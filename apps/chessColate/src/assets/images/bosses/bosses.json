@@ -1,0 +1,279 @@
+{
+ "version": 1,
+ "crest": {
+  "w": 64,
+  "h": 72,
+  "smW": 32,
+  "smH": 36
+ },
+ "portrait": {
+  "w": 48,
+  "h": 48
+ },
+ "bosses": {
+  "ardilla": {
+   "name": "Ardilla",
+   "animal": "ardilla",
+   "zone": 1,
+   "plan": "Bullet",
+   "minutes": 1,
+   "throws": "bellotas",
+   "cellW": 100,
+   "cellH": 84,
+   "animations": {
+    "idle": {
+     "file": "boss-ardilla-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "throw": {
+     "file": "boss-ardilla-throw.png",
+     "frames": 3,
+     "fps": 8
+    },
+    "hurt": {
+     "file": "boss-ardilla-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "defeated": {
+     "file": "boss-ardilla-defeated.png",
+     "frames": 2,
+     "fps": 4
+    }
+   },
+   "portrait": "boss-ardilla-portrait.png",
+   "projectile": {
+    "file": "boss-ardilla-projectile.png",
+    "frames": 2,
+    "fps": 8,
+    "frameW": 12,
+    "frameH": 14
+   },
+   "crest": {
+    "large": "crest-ardilla.png",
+    "small": "crest-ardilla-sm.png"
+   }
+  },
+  "conejo": {
+   "name": "Conejo",
+   "animal": "conejo",
+   "zone": 2,
+   "plan": "Blitz",
+   "minutes": 3,
+   "throws": "zanahorias",
+   "cellW": 92,
+   "cellH": 88,
+   "animations": {
+    "idle": {
+     "file": "boss-conejo-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "throw": {
+     "file": "boss-conejo-throw.png",
+     "frames": 3,
+     "fps": 8
+    },
+    "hurt": {
+     "file": "boss-conejo-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "defeated": {
+     "file": "boss-conejo-defeated.png",
+     "frames": 2,
+     "fps": 4
+    }
+   },
+   "portrait": "boss-conejo-portrait.png",
+   "projectile": {
+    "file": "boss-conejo-projectile.png",
+    "frames": 2,
+    "fps": 8,
+    "frameW": 15,
+    "frameH": 11
+   },
+   "crest": {
+    "large": "crest-conejo.png",
+    "small": "crest-conejo-sm.png"
+   }
+  },
+  "mono": {
+   "name": "Mono",
+   "animal": "mono",
+   "zone": 3,
+   "plan": "Blitz+",
+   "minutes": 5,
+   "throws": "plátanos",
+   "cellW": 104,
+   "cellH": 80,
+   "animations": {
+    "idle": {
+     "file": "boss-mono-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "throw": {
+     "file": "boss-mono-throw.png",
+     "frames": 3,
+     "fps": 8
+    },
+    "hurt": {
+     "file": "boss-mono-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "defeated": {
+     "file": "boss-mono-defeated.png",
+     "frames": 2,
+     "fps": 4
+    }
+   },
+   "portrait": "boss-mono-portrait.png",
+   "projectile": {
+    "file": "boss-mono-projectile.png",
+    "frames": 2,
+    "fps": 8,
+    "frameW": 14,
+    "frameH": 12
+   },
+   "crest": {
+    "large": "crest-mono.png",
+    "small": "crest-mono-sm.png"
+   }
+  },
+  "caballo": {
+   "name": "Caballo",
+   "animal": "caballo",
+   "zone": 4,
+   "plan": "Rápida",
+   "minutes": 10,
+   "throws": "herraduras",
+   "cellW": 96,
+   "cellH": 88,
+   "animations": {
+    "idle": {
+     "file": "boss-caballo-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "throw": {
+     "file": "boss-caballo-throw.png",
+     "frames": 3,
+     "fps": 8
+    },
+    "hurt": {
+     "file": "boss-caballo-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "defeated": {
+     "file": "boss-caballo-defeated.png",
+     "frames": 2,
+     "fps": 4
+    }
+   },
+   "portrait": "boss-caballo-portrait.png",
+   "projectile": {
+    "file": "boss-caballo-projectile.png",
+    "frames": 2,
+    "fps": 8,
+    "frameW": 13,
+    "frameH": 13
+   },
+   "crest": {
+    "large": "crest-caballo.png",
+    "small": "crest-caballo-sm.png"
+   }
+  },
+  "elefante": {
+   "name": "Elefante",
+   "animal": "elefante",
+   "zone": 5,
+   "plan": "Rápida+",
+   "minutes": 20,
+   "throws": "bolas de masa",
+   "cellW": 112,
+   "cellH": 84,
+   "animations": {
+    "idle": {
+     "file": "boss-elefante-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "throw": {
+     "file": "boss-elefante-throw.png",
+     "frames": 3,
+     "fps": 8
+    },
+    "hurt": {
+     "file": "boss-elefante-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "defeated": {
+     "file": "boss-elefante-defeated.png",
+     "frames": 2,
+     "fps": 4
+    }
+   },
+   "portrait": "boss-elefante-portrait.png",
+   "projectile": {
+    "file": "boss-elefante-projectile.png",
+    "frames": 2,
+    "fps": 8,
+    "frameW": 14,
+    "frameH": 14
+   },
+   "crest": {
+    "large": "crest-elefante.png",
+    "small": "crest-elefante-sm.png"
+   }
+  },
+  "tortuga": {
+   "name": "Tortuga",
+   "animal": "tortuga",
+   "zone": 6,
+   "plan": "Clásica",
+   "minutes": 30,
+   "throws": "conchas (pan dulce)",
+   "cellW": 112,
+   "cellH": 76,
+   "animations": {
+    "idle": {
+     "file": "boss-tortuga-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "throw": {
+     "file": "boss-tortuga-throw.png",
+     "frames": 3,
+     "fps": 8
+    },
+    "hurt": {
+     "file": "boss-tortuga-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "defeated": {
+     "file": "boss-tortuga-defeated.png",
+     "frames": 2,
+     "fps": 4
+    }
+   },
+   "portrait": "boss-tortuga-portrait.png",
+   "projectile": {
+    "file": "boss-tortuga-projectile.png",
+    "frames": 2,
+    "fps": 8,
+    "frameW": 14,
+    "frameH": 12
+   },
+   "crest": {
+    "large": "crest-tortuga.png",
+    "small": "crest-tortuga-sm.png"
+   }
+  }
+ }
+}
