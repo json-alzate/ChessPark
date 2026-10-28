@@ -20,6 +20,16 @@ from pixel import C
 EXPECTED_HEIGHT = {
     'choco': (40, 42), 'tormenta': (38, 42), 'tony': (38, 42), 'kiana': (44, 48), 'zack': (44, 48),
     'nannukk': (53, 56), 'romeo': (34, 36), 'maryluna': (31, 34), 'luna': (29, 32), 'gatita': (27, 30),
+    'nannukk_monstruo': (53, 56),  # versión monstruo de Nannukk (misma talla XL que el perro); cada monstruo nuevo añade aquí su fila
+    'zack_monstruo': (44, 48),     # Zack monstruo: talla L, la celda del Zack perro (58×47)
+    'kiana_monstruo': (44, 48),    # Kiana monstruo: talla L, la celda de la Kiana perra (58×47)
+    'tony_monstruo': (38, 42),     # Tony monstruo: talla M, la celda del Tony perro (54×43)
+    'romeo_monstruo': (34, 36),    # Romeo monstruo: talla S–M, 1 px más alto que el Romeo perro (45×37)
+    'maryluna_monstruo': (31, 34), # Maryluna monstruo: talla S, la celda de la Maryluna perra (41×34)
+    'tormenta_monstruo': (38, 42), # Tormenta monstruo: talla M, la celda de la Tormenta perra (54×43)
+    'choco_monstruo': (40, 42),    # Chocolate monstruo: talla M, la celda del Choco perro (54×43)
+    'luna_monstruo': (29, 32),     # Luna monstruo: talla S, la celda de la Luna perra (38×32)
+    'gatita_monstruo': (27, 30),   # NG monstruo: talla S, la más pequeña, la celda de la gatita original (35×29)
 }
 ON_GROUND = [a for a in export_pack.REQUIRED if a not in export_pack.AIRBORNE]
 
@@ -72,7 +82,8 @@ class Manifiesto(_Built):
 
     def test_cada_uno_tiene_las_cinco_animaciones_con_sus_cuadros(self):
         for cid, entry in self.chars.items():
-            self.assertEqual({a: v['frames'] for a, v in entry['animations'].items()}, export_pack.REQUIRED, cid)
+            # las cinco obligatorias, con sus cuadros; se admiten además las de sus habilidades (README de personajes)
+            self.assertEqual({a: v['frames'] for a, v in entry['animations'].items() if a in export_pack.REQUIRED}, export_pack.REQUIRED, cid)
 
     def test_no_sobra_ningun_archivo(self):
         files = {'pack.json'}
@@ -122,8 +133,13 @@ class Poses(_Built):
             self.assertIn(collar, _opaque_colors(portrait), f'{cid}: retrato sin collar')
 
     def test_los_collares_no_se_repiten(self):
-        collars = [e['collar'].lower() for e in self.chars.values()]
-        self.assertEqual(len(collars), len(set(collars)))
+        # Un personaje y su versión monstruo (`<id>_monstruo`) comparten collar a propósito: se compara entre personajes distintos.
+        sufijo = '_monstruo'
+        base = {cid: (cid[:-len(sufijo)] if cid.endswith(sufijo) else cid) for cid in self.chars}
+        for a, ea in self.chars.items():
+            for b, eb in self.chars.items():
+                if base[a] != base[b]:
+                    self.assertNotEqual(ea['collar'].lower(), eb['collar'].lower(), f'{a} y {b} con el mismo collar')
 
     def test_sin_negro_puro(self):
         for cid, entry in self.chars.items():

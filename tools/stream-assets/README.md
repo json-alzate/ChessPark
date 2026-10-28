@@ -101,6 +101,8 @@ Los 10 personajes de la manada y el mapa por zonas siguen el contrato de
 ./.venv/bin/python preview_pack.py [--only choco] # docs/local/preview/: hoja ×8 por personaje, tallas y 1×/2×
 ./.venv/bin/python export_map.py [--check]        # mapa: módulos map_*.py (ASSETS + META)
 ./.venv/bin/python preview_map.py [--only 1,2]    # docs/local/preview/: zona con puntos, tira animada y GIF, nodos, papel
+./.venv/bin/python export_bosses.py [--check]     # jefes de zona y sus escudos: módulos boss_<animal>.py → images/bosses/
+./.venv/bin/python preview_bosses.py              # docs/local/preview/bosses.png (+ 1×/2× y siluetas)
 ```
 
 | Archivo | Qué contiene |
@@ -110,3 +112,5 @@ Los 10 personajes de la manada y el mapa por zonas siguen el contrato de
 | `export_pack.py` / `preview_pack.py` / `test_pack_assets.py` | Exportador, vistas previas y pruebas de la manada |
 | `map_*.py` | Una parte del mapa (una zona, los nodos, el papel): `ASSETS` y `META` |
 | `export_map.py` / `preview_map.py` / `test_map_assets.py` | Exportador, vistas previas y pruebas del mapa |
+| `boss_kit.py` / `boss_<animal>.py` | Los seis jefes de zona: poses comunes y escudo de armas; un módulo por jefe (`docs/personajes/jefes/`) |
+| `export_bosses.py` / `preview_bosses.py` / `test_boss_assets.py` | Exportador, hoja de comparación y pruebas de los jefes |
