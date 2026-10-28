@@ -12,19 +12,49 @@ su poder y sus habilidades. Este espacio es la **fuente de verdad** de quiénes 
 
 | Personaje | Qué es | Collar | Tamaño | Ficha | Sprites |
 |---|---|---|---|---|---|
-| **Chocolate** («Choco» en el juego) | Perro marrón oscuro (hoy el único del juego) | verde con franja naranja | M (referencia) | ❓ | ✅ en el juego |
-| **Nannukk** | Alaskan malamute | ❓ (rosa de prueba) | XL | [nannukk.md](./nannukk.md) | 🧪 prueba |
-| Kiana | Husky rojizo | ❓ | ❓ | ❓ | — |
-| Romeo | Perrito canela de pelo áspero | ❓ | ❓ | ❓ | — |
-| Luna | Chihuahua beige | ❓ | ❓ | ❓ | — |
-| Maryluna | Perrita crema de pelo hirsuto, collar rosa y negro en la foto | ❓ | ❓ | ❓ | — |
-| Tony | Perro negro de pecho blanco | ❓ | ❓ | ❓ | — |
-| Tormenta | Perro canela de tamaño medio | ❓ | ❓ | ❓ | — |
-| Zack | Husky de ojos azules | ❓ | ❓ | ❓ | — |
-| La gatita | Gatita atigrada blanca y naranja | ❓ | S | ❓ | — |
+| **Chocolate** («Choco» en el juego) | Perro marrón oscuro, el más divertido; persigue gatos (hoy el único del juego) | verde con franja naranja (el del juego) | M (referencia) | [chocolate-monstruo.md](./chocolate-monstruo.md) | ficha en curso; ✅ en el juego como perrito |
+| **Nannukk** | Alaskan malamute | rosa cálido (Jheison) | XL | [nannukk.md](./nannukk.md) | 🧪 prueba |
+| Kiana | Husky cobriza y blanca; serenísima y dormilona | rosado (distinto del de Nannukk, Jheison) | L | [kiana-monstruo.md](./kiana-monstruo.md) | ficha en curso |
+| Romeo | Perrito canela de pelo áspero, orejitas torcidas; muy valiente, adora a Nannukk | rojo (Jheison) | S–M | [romeo-monstruo.md](./romeo-monstruo.md) | ficha en curso |
+| Luna | Chihuahua beige, una «piraña» feroz; se rescata y **en un punto de la historia se va** (murió de vejez) | rosado suave (Jheison) | S | [luna-monstruo.md](./luna-monstruo.md) | ficha en curso |
+| Maryluna | Perrita crema de pelo hirsuto; destaca por sus orejas y la asustan los truenos | rosado fucsia (Jheison) | S | [maryluna-monstruo.md](./maryluna-monstruo.md) | ficha en curso |
+| Tony | Perro negro de pecho blanco; valiente, cazador y escapista; lo asustan los fuegos artificiales | azul (Jheison) | M | [tony-monstruo.md](./tony-monstruo.md) | ficha en curso |
+| Tormenta | Perrita canela, «una locura», como el diablo de Tasmania | negro (Jheison) | M | [tormenta-monstruo.md](./tormenta-monstruo.md) | ficha en curso |
+| Zack | Husky negro y blanco con un ojo azul; el señor sereno de la manada | amarillo (Jheison) | L | [zack-monstruo.md](./zack-monstruo.md) | ficha en curso |
+| La gatita (**NG**) | Gatita calicó, muy curiosa, saltarina y ágil; se rescata y **en un punto de la historia se va** (la atropelló un carro) | morado (Jheison) | S | [gatita-monstruo.md](./gatita-monstruo.md) | ficha en curso |
 
 Los nombres de Kiana a Zack son los de los zips de fotos; se corrigen aquí si alguno no corresponde. **Chocolate pasa a ser
 un personaje más de la manada**: su ficha se escribe como las demás.
+
+## Lo que comparten todos los monstruos
+
+- ✅ **Todos aúllan**: cuando están juntos y cuando uno se separa; **Nannukk y Zack** suelen iniciar los aullidos y **Romeo** reacciona a Nannukk
+  (ver [El aullido de la manada](./HISTORIA.md#el-aullido-de-la-manada)). Cada uno necesita un sprite `howl` (cabeza arriba, boca en «O»); ❓ cuándo se oye en el juego (ideas: al empezar una partida, al rescatar a otro, al ganar).
+- **Adorno del color de su collar**, al cuello y visible en todas las poses (ver la tabla de abajo). Solo el color, sin marcas.
+- **Una sola exageración** por personaje y **silueta distinta** de los demás (los de la misma talla se distinguen por ella).
+- **Un poder de estrella** (solo cuando coge la estrella, sin tocar las mecánicas y dando extras como galletas): ver [PODERES.md](./PODERES.md).
+- **Miedos por ruido** (Maryluna con los truenos, Tony con los cohetes) solo de personalidad y de escenas, sin cambiar reglas.
+
+## Collares de la manada
+
+Cada monstruo lleva un **adorno al cuello del color del collar de su perro** (solo el color, sin logos). Jheison no tiene los tonos exactos: da el color y yo pongo un **tono estándar**; los rosas salen de las
+fotos (con poca luz y collares finos o tapados por el pelo). Se corrigen cuando dé los exactos. Hay **cuatro rosas**, así que se
+distinguen por saturación y luminosidad, no por el matiz:
+
+| Personaje | Color (Jheison) | Tono estándar | De dónde sale |
+|---|---|---|---|
+| Nannukk | rosa cálido | `#ee6f86` | provisional: su collar no se ve en las fotos |
+| Maryluna | rosado **fucsia** (con una pieza negra) | `#e8338a` | su collar de las fotos, el más saturado |
+| Luna | rosado **suave** | `#ea9ec4` | su collar no se ve; se tomó el rosa de su cama de las fotos |
+| Kiana | rosa **antiguo** (apagado) | `#c98a9c` | su collar fino de las fotos |
+| Tony | azul | `#3d7be0` | estándar (Jheison no dio el tono) |
+| Zack | amarillo | `#ffd23f` | estándar |
+| Tormenta | negro | `#2a2a31` | estándar (no negro puro) |
+| Romeo | rojo | `#e5483f` | estándar |
+| La gatita | morado (moradito) | `#b79be6` | estándar: no hay collar en su foto |
+| Chocolate | verde con franja naranja (el del juego) | `#7fd35a` y `#f0903c` | el que ya tiene en el juego |
+
+⚠️ Azules cercanos: Tony (azul) y, según el color final, Luna o la gatita si se acercaran al azul. Se revisa al ver todos juntos.
 
 ## Reglas de tamaño
 

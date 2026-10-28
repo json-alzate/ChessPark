@@ -67,6 +67,28 @@ con sus fichas. ❓ Si las zonas 5 y 6 ya se juegan con casi toda la manada, o s
 
 ✅ Chocolate entra como **Choco**. Ver [Chocolate](#chocolate).
 
+### Luna y NG: se rescatan y, en un punto de la historia, se van
+
+- ✅ **Luna y NG se rescatan y se juegan como los demás.** Vuelve, entonces, el plan de **9 por rescatar** (con las galletas, si se confirma esa idea).
+- ✅ **En un punto de la historia se van**: ✅ **Luna murió de vejez** y ✅ **NG, la gatita, murió atropellada por un carro.** Ninguna de las dos se asustaba de nada.
+- ✅ **Con la escena y el dramatismo correspondientes:** es un momento que **despierte emociones**.
+- 💡 **Cómo contarlo, pensando en un público de adultos y niños:** con ternura y sin imágenes duras. Nada de mostrar la muerte ni el accidente: a Luna, una despedida
+  tranquila (se duerme de vieja, la manada la acompaña y aúlla por ella); a NG, un vacío en la manada (un día no vuelve; la manada la busca, la espera, aúlla por ella). El
+  juego les da **un cierre** antes de seguir (una escena, el aullido de la manada, algo que se queda: una estrella, un objeto suyo).
+- 💡 **Cuándo:** no al principio (para que dé tiempo a encariñarse y a jugar con ellas). Una por zona avanzada, o ambas antes de la zona 7, para que el final tenga peso.
+  ❓ En qué zona o punto se van cada una y qué pasa con su poder y su lugar en la manada (💡 se quedan en un recuerdo: la manada las lleva en la historia, aunque ya no corran).
+- ❓ El **pique entre Chocolate y NG** (él la perseguía) era una fuente de humor: ¿se queda como un recuerdo cariñoso, y se usa justo antes de que ella se vaya para que duela más?
+
+### El aullido de la manada
+
+- ✅ **Todos aúllan.** Aúllan **cuando están juntos** y **cuando uno se separa**.
+- ✅ **Quienes inician los aullidos** suelen ser **Nannukk y Zack** (la líder y el señor). ✅ **Romeo reacciona a Nannukk**: se suma a su aullido. ❓ Confirmar que es eso lo que quería decir.
+- 💡 **Como mecánica:** cuando un personaje **se queda atrás** (el golpeado que vuelve al resolver el ejercicio), **Nannukk y Zack aúllan para llamarlo** y vuelve al grupo.
+- 💡 Cuando la **manada está completa** (zona 7), aúllan **todos juntos**. 💡 Y el aullido sirve también para **recordar a Luna y a NG**.
+- ❓ En qué otros momentos aúllan.
+
+
+
 ### Chocolate
 
 El chocolate es dañino para los perros, y hay dudas de si un personaje con ese nombre manda un mensaje malo.
@@ -204,6 +226,8 @@ llevarían los perros siguiendo el rastro, para que se vea **en qué punto del v
   llenas y las que faltan, apagadas. Así el mapa cuenta la historia y a la vez es la barra de progreso.
 - **Cada zona es una parada con la cara de su jefe** (ardilla, conejo, mono, caballo, elefante, tortuga) y la última, la silueta del Rey de
   las Sombras. Las zonas que **aún no se han abierto salen en silueta o con un «?»**, de modo que sigue sin verse todo el mapa de una vez.
+  ✅ (Jheison, 2026-10-27) **La parada del jefe va al final de su zona**, como en las zonas: el viaje empieza en la panadería con las
+  galletas de la zona 1 y el jefe llega después de ellas, no en los primeros puntos.
 - **Un marcador con la huella de la manada** (o la cara del líder) indica dónde están. Dentro de la zona actual se ven sus 7 o 8 puntos como
   puntitos de la ruta.
 - **Se va oscureciendo:** el papel se ve cada vez más gris y quemado hacia el final, igual que las zonas.
@@ -231,6 +255,15 @@ ejercicio), cada capítulo pide ejercicios de **un solo patrón** con la dificul
 ELO), se guarda cuánto acierta en **cada patrón** (`mastery`), tras cada capítulo hay **2 ejercicios de repaso del patrón más flojo**, y al
 vencer al último guardián empieza otra **ronda** con los mismos patrones, más difíciles.
 
+✅ **Decisiones de Jheison (2026-10-27):**
+- **Repetir un punto ya superado** (el usuario lo vuelve a tocar) pide ejercicios **del ELO de ahora**: superar el ataque doble a 800 y repetirlo a 1600 da ejercicios de 1600.
+- **Además, el propio juego, en su recorrido, ofrece los repasos**: de los **temas flojos** y también **de los que ya se dominan** (para consolidarlos al nivel de ahora). No depende de que el usuario los busque.
+- Se habla siempre de **temas tácticos** (en el código y en este documento, «patrón» es lo mismo).
+- ✅ **El juego es independiente** del perfil de ChessColate (no toca su ELO ni crea Plan), pero **lleva su propio ELO por tema, calculado como en las rutinas normales**. (Antes era «fase 2, opcional»: ya es decisión.)
+- ✅ **El catálogo de ejercicios alcanza**, y **los temas más comunes van al principio** (zona 1 y siguientes).
+- ✅ **Primera sesión:** una **historia muy corta y diciente** (como hoy la del frasco); los cortos **no son largos**; **no se muestra la tarjeta del mapa** («El camino hasta el frasco»): con las zonas que se ven al inicio basta.
+- ✅ **El contador de metros y el récord de distancia se eliminan** («ya no aplica»).
+
 Con eso, el problema «un tema no es igual a un ELO bajo que a uno alto» ya está medio resuelto: **la zona dice el *qué*, el ELO dice el
 *cuánto***, y no van atados. 💡 Propuesta para completarlo:
 
@@ -244,7 +277,7 @@ Con eso, el problema «un tema no es igual a un ELO bajo que a uno alto» ya est
    - *Campamento al final de cada zona* (nuevo): un nodo de descanso de la manada con ~5 ejercicios **mezclados de todos los patrones ya
      vistos**, elegidos por lo flojos que están y por **cuánto hace que no se ven** (`lastSeen` ya lo guarda), siempre al ELO de ahora.
    - *Rondas* (ya existe): al derrotar al Rey de las Sombras, el mapa vuelve a empezar en modo difícil.
-4. **Un ELO por patrón (fase 2, opcional).** Hoy un solo ELO sirve para todos, pero uno puede ser fuerte en horquillas y flojo en
+4. **Un ELO por patrón (✅ decidido: va).** Hoy un solo ELO sirve para todos, pero uno puede ser fuerte en horquillas y flojo en
    clavadas. Se guardaría un **ELO por patrón** (parte del general y se mueve solo con ese patrón); los ejercicios de un patrón se piden
    a *su* ELO. Es lo que de verdad contesta a «¿es lo mismo este tema con otro ELO?». Pide cambiar el formato de lo guardado
    (`RunnerCampaign` pasaría a la versión 3, con migración).
@@ -291,6 +324,35 @@ patrón, récord de distancia y ELO propio de la campaña.
   caben todos en fila: se puede mostrar al líder y a unos 4 o 5 más, y el resto como un contador («×10») o agrupado en «racimos».
 - ❓ Cómo convive la manada con el **ejercicio de ajedrez** que se resuelve al final de la carrera (hoy: correr primero, resolver
   después).
+
+### Niveles al estilo Mario (ideas de Jheison, por desarrollar)
+
+✅ **Principio:** el juego es **una capa divertida sobre el entrenamiento táctico** para **reducir su fricción y ayudar a crear el hábito** de entrenar, para que los usuarios **vuelvan**.
+**No hay que complejizarlo.** Todo lo de abajo se mide con esa vara: si añade reglas que hay que aprender o alarga la espera para llegar al ejercicio, sobra.
+
+- ✅ Los mundos se parecerán a los de **Mario**: obstáculos, mecánicas propias y **niveles únicos** (no todos iguales).
+- ✅ **Las piezas pueden ser enemigos:** en algunos niveles **tirarán cosas** a los personajes, como las bolitas de Mario.
+- ✅ **Vacíos donde se puede caer** el monstruo.
+- ✅ **Se muestran todas las piezas del ejercicio antes de llegar a la puerta**, que es el ejercicio como tal (hoy salen del FEN en oleadas, y eso se mantiene).
+- ✅ **Poderes de estrella:** cada monstruo tiene un poder que **solo usa cuando coge la estrella**, que actúa sobre el mundo del nivel y da **extras** (Nannukk rompe una torre y gana **5 galletas**), y
+  **no modifica las mecánicas**. Ver [PODERES.md](./PODERES.md). Las habilidades de «segundo toque» (planeo, tercer salto, pisotón en el aire, siesta que cura) **se descartaron**.
+- ✅ **Los miedos** (Maryluna con los **truenos**, Tony con los **juegos pirotécnicos**) son de **personalidad y de escenas** (una pose `scared`), no cambian reglas.
+- 💡 **Cada punto de tema táctico es un nivel (un «mundo» al estilo Mario) y, dentro, se cargan varios ejercicios del tema como las llaves de las puertas:** resolver un ejercicio
+  abre una puerta del nivel. Cada punto es como **jugar un plan** (un bloque de ejercicios del mismo tema con el ELO subiendo), y cada zona/animal coincide con un plan de ChessColate.
+  Solo los puntos `pattern`, `boss` y `door` llevan tema táctico; `rescue` y `camp` no. ❓ Cuántos ejercicios por punto (💡 3 y 5 en los jefes). Se desarrolla en `NIVELES.md`.
+- 💡 **Los niveles se generan por procedimiento** (decisión delegada a quien lo diseña: ✅ «lo decides tú»), para que no se sientan repetitivos: un esqueleto por **tema táctico y bioma de la zona**
+  (plataformas, vacíos, cajas, torres, piezas que tiran cosas, estrella), con **semilla** del punto (`zona:orden`) y del ejercicio, y las **piezas del ejercicio** colocadas antes de la puerta.
+- ✅ **Cada zona tiene su propio fondo** (en la pradera no hay montañas): el fondo del runner debe corresponder a la zona que se juega.
+- ❓ Cómo se enlaza con el identificador de cada punto del mapa (`zona:orden`).
+
+Primero se llenan las fichas de los personajes y luego se crean.
+
+### Conseguir monstruos con galletas (idea de Jheison, por definir)
+
+- 💡 **Hacen falta cierta cantidad de galletas para obtener (rescatar) a un monstruo** (los nueve, incluidas Luna y NG).
+- ✅ El objetivo es **incentivar que se jueguen los niveles** (las galletas se ganan jugando).
+- ❓ Cuántas galletas cuesta cada uno, si el precio sube con la talla o el orden, y cómo convive con las galletas que ya compran pelajes
+  (hoy se gastan en el armario). Se define después, con la economía completa.
 
 ## Cambios que esto pide en el código
 

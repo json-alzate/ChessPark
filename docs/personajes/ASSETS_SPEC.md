@@ -146,7 +146,9 @@ ELO mínimo; el número lo escribe la app) y `map-path-dot.png` (puntito del cam
 ### Mapa de papel (minimapa)
 
 - `paper-map.png` **220×320**: pergamino doblado con pliegues, bordes quemados y una ruta que serpentea por **siete paradas**
-  (posiciones en `map.json`, clave `paper`).
+  (posiciones en `map.json`, clave `paper`). **Como en las zonas, el jefe es lo último de cada zona:** primero van sus galletas
+  (la última, la del jefe) y la parada va justo detrás, antes de la primera galleta de la zona siguiente; la ruta empieza en la
+  panadería con una galleta, y a progreso 0 la huella está ahí, antes de la primera galleta.
 - **El rastro son galletas-tablero**: `cookie-board.png` (10×10, opción B de la galleta con grosor: damero de 4×3 casillas
   chocolate/vainilla y canto) y `cookie-board-empty.png` (la misma, apagada, en gris) y `cookie-gold.png` (dorada y crema, rara).
 - Paradas: `paper-stop-<jefe>-<open|locked>.png` (20×20) para `ardilla`, `conejo`, `mono`, `caballo`, `elefante`, `tortuga` y
@@ -170,6 +172,48 @@ pack. **Forma fijada en P0** (detalle en la cabecera de `export_map.py`):
 Comandos, igual que el pack: escribe, `--check`, `preview_map.py` (que también produce una **tira animada por zona** para verla en movimiento) y
 `test_map_assets.py` (tamaños exactos, transparencia donde toca, nodos dentro del lienzo, conteo de puntos por zona, **al menos 4
 animaciones de ambiente por zona dentro del lienzo**, determinismo).
+
+## Fondos de la carrera por zona
+
+Carpeta de salida: `apps/chessColate/src/assets/images/runner-zones/` · manifiesto: `zones.json` (en su propia carpeta: el `--check`
+de `export_runner.py` rechaza cualquier archivo de `images/runner/` que no genere él). Los dibuja `tools/stream-assets/runner_zones.py`
+y los escribe `export_runner_zones.py` (con `--check`); `preview_runner_zones.py` deja en `docs/local/preview/` las siete zonas
+lado a lado (con Chocolate, una torre negra y un peón blanco) sin tono y con **cada mundo que les toca** en la app (el mismo reparto
+de capítulos, el tono suavizado y el filo claro de las zonas oscuras), y cada una ampliada; `test_runner_zones.py` las prueba.
+
+- Por zona, cuatro capas que **se repiten en horizontal sin costura** (lo que toca un borde se dibuja también al otro lado):
+  `zone-<n>-sky.png` 256×148, `zone-<n>-far.png` 256×96, `zone-<n>-near.png` 256×72 y `zone-<n>-ground.png` 128×22 (el borde de
+  tierra justo detrás del tablero). Todas apoyan en la fila `base` = 148 del lienzo del runner (`GROUND_Y + 6`; el tablero tapa
+  las últimas 6 filas) y van en ese orden de dibujo, con paralaje 0,02 · 0,1 · 0,25 · 0,55.
+- Cada capa reutiliza la paleta y el decorado de la escena de su zona (`map_zone<n>.py`) y su **oscuridad** (el mismo oscurecido
+  de `mapkit.grade` con el nivel de la zona, sin viñeta). La lejanía se funde con el horizonte. **Solo la zona 4 (cañón) tiene
+  relieve alto**; la pradera (zona 2) es llana: nada de montañas. En el pantano y la guarida una **bruma baja y clara** (`low_mist`)
+  aclara la franja donde se corre sin aclarar el cielo, y en la guarida no hay piezas de ajedrez a ras de suelo en lo cercano (la
+  torre rota está en la lejanía): no deben confundirse con las de la carrera.
+- `zones.json`: `{version, base, zones: {'1': {name, boss, darkness, points, clouds, layers: [{name, file, w, h, y, speed}]}}}`.
+  `points` es el número de puntos de la zona en el mapa (sale de los mismos módulos que `map.json`): con él la app reparte los
+  capítulos entre las zonas igual que el mapa. `darkness` (0–6) decide en la app el filo claro del perrito y las piezas negras
+  (desde 5). `clouds` dice si pasan las nubes blancas de `runner.json` (no en el cañón cubierto, la sabana al anochecer, el pantano
+  con niebla ni la guarida de tormenta). La app solo baja las capas de la zona que toca y rechaza una zona cuya primera capa no sea
+  `sky` o a la que le falte `file`, `w`, `y` o `speed`.
+- Nada es negro puro, cada capa tiene algo y la zona 1 es la más clara y la 7 la más oscura, **también con el tono de cada mundo
+  que les pone la app** (la zona n + 1 con su mundo más claro, más oscura que la n con su mundo más oscuro). La tierra de cada zona
+  tiene el tono (±40°) y al menos el 60 % de la saturación de su escena del mapa, y en el pantano y la guarida la franja justo
+  encima del tablero es más clara que el resto del fondo (pruebas).
+
+## Jefes de zona y escudos de armas
+
+Carpeta de salida: `apps/chessColate/src/assets/images/bosses/` · manifiesto: `bosses.json`. Fichas y tabla: [`jefes/README.md`](./jefes/README.md).
+Los dibujan `tools/stream-assets/boss_<animal>.py` (con `boss_kit.py`), los escribe `export_bosses.py` (con `--check`), `preview_bosses.py`
+deja la hoja de comparación en `docs/local/preview/bosses.png` y `test_boss_assets.py` los prueba.
+
+- Por jefe: `boss-<animal>-idle|throw|hurt|defeated.png` (tiras de 2, 3, 2 y 2 cuadros, una sola celda entre 1,3 y 1,6 veces la de
+  Nannukk, pies en la última fila), `boss-<animal>-portrait.png` 48×48, `boss-<animal>-projectile.png` (lo que tira, 2 cuadros) y el
+  escudo `crest-<animal>.png` 64×72 y `crest-<animal>-sm.png` 32×36 (transparente fuera de la forma del escudo).
+- `bosses.json`: `{version, crest: {w, h, smW, smH}, portrait: {w, h}, bosses: {'<animal>': {name, animal, zone, plan, minutes, throws,
+  cellW, cellH, animations: {idle: {file, frames, fps}, …}, portrait, projectile: {file, frames, fps, frameW, frameH},
+  crest: {large, small}}}}`, en orden de zona.
+- **Los iconos de los planes (`images/plan-icons/`) no se tocan**: los escudos se integran en el Home en otro paso.
 
 ## Pantalla de prueba («Laboratorio de la manada»)
 

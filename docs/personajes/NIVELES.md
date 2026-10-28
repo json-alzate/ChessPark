@@ -1,0 +1,490 @@
+# Niveles del Chess Runner
+
+> Cómo es un nivel, qué es cada punto del mapa, cómo se generan los niveles y cómo funcionan los repasos. Parte de lo decidido en
+> [HISTORIA.md](./HISTORIA.md) («Niveles al estilo Mario», «Temas, ELO y repaso», «Luna y NG», «Puntos del mapa») y de
+> [PODERES.md](./PODERES.md). Cómo funciona hoy el juego: [`../ARQUITECTURA.md`](../ARQUITECTURA.md) §5.2c y
+> [`../implementado/CHESS_RUNNER_FLOW.md`](../implementado/CHESS_RUNNER_FLOW.md). **Es un documento de diseño: no hay código.**
+>
+> **Leyenda:** ✅ decidido por Jheison · 💡 propuesta, por confirmar · ❓ abierto.
+>
+> En este documento se dice **«tema táctico»** (en el código, `theme` o `pattern`: es lo mismo).
+
+## La vara de medir
+
+✅ **El juego es una capa divertida sobre el entrenamiento táctico**: reduce su **fricción** y ayuda a crear el **hábito** de
+entrenar, para que los usuarios **vuelvan**. **No hay que complejizarlo.** Todo lo de este documento se mide así:
+
+- Si obliga a **aprender una regla nueva**, sobra.
+- Si **alarga la espera hasta el ejercicio**, sobra.
+- Si hace sentir **castigo** por fallar un ejercicio de ajedrez, sobra.
+- Los monstruos son **amables**; las piezas-enemigo, traviesas, no terroríficas.
+
+## Resumen en una página
+
+| Pregunta | Respuesta corta |
+|---|---|
+| ¿Qué es un punto del mapa? | Un nivel. Seis tipos: `pattern`, `boss`, `rescue`, `camp`, `door`, `king` (ver [Los puntos del mapa](#los-puntos-del-mapa)) |
+| ¿Qué es un nivel de tema táctico? | 💡 Un «mundo» al estilo Mario donde **cada ejercicio es la llave de una puerta**. Es como jugar un plan de ChessColate: varios ejercicios del mismo tema con el ELO subiendo |
+| ¿Cuántos ejercicios? | 💡 **3** por punto, **5** en los jefes y en el Rey |
+| ¿Qué se ve antes de la puerta? | ✅ **Todas las piezas del ejercicio**, en oleadas como hoy |
+| ¿Cómo se identifica un nivel? | Con **`zona:orden`** (por ejemplo `1:3`): tema, progreso, medalla y semilla cuelgan de él |
+| ¿Cómo se crean los niveles? | ✅ Por procedimiento («lo decides tú»). 💡 Tramos de un catálogo pequeño, elegidos por el **bioma** de la zona, con semilla `zona:orden` + ejercicio |
+| ¿Qué pasa al repetir un punto? | ✅ Pide ejercicios **del ELO de ahora** |
+| ¿Quién propone los repasos? | ✅ **El propio juego**, de los temas flojos **y** de los dominados |
+| ¿ELO? | ✅ **Propio del juego y por tema**, calculado como en las rutinas; no toca el perfil ni crea un Plan |
+
+## Los puntos del mapa
+
+El mapa (`assets/images/map/map.json`) tiene **siete zonas** y **55 puntos**. Cada punto tiene un tipo (`kind`) y un orden dentro de
+su zona (`order`). Solo llevan tema táctico `pattern`, `boss` y `door` (y el `king`, que es el examen final).
+
+### Los seis tipos
+
+| Tipo | Qué es para quien juega | ¿Tema táctico? | Estados en el mapa |
+|---|---|---|---|
+| `pattern` | Un **nivel de un tema táctico** (un «mundo»): 💡 3 ejercicios del mismo tema, del más fácil al más difícil | Sí, uno | `locked`, `open`, `current`, `done1/2/3` |
+| `boss` | El **jefe de la zona** (el animal). 💡 Un **examen** de 5 ejercicios que mezcla los temas de su zona; se pasa con 4 | Sí, la mezcla de la zona | igual que `pattern` |
+| `rescue` | El punto donde se **libera a uno o dos monstruos** de la manada. 💡 Sin ejercicio: un tramo corto hasta la jaula y una escena | No | `locked`, `open`, `current`, `done` |
+| `camp` | 💡 El **campamento**: un descanso **opcional** con un **repaso mixto** de temas ya vistos, sin presión. Es también **el sitio al que se vuelve a practicar si se falla el examen del jefe** | No (mezcla de los vistos) | `locked`, `open`, `current`, `done` |
+| `door` | Zona 7: 💡 un **portal por cada animal** (zonas 1 a 6), con una mezcla de los temas de esa zona al ELO de ahora: el gran repaso | Sí, los de una zona | `locked`, `open`, `current`, `done` |
+| `king` | El **Rey de las Sombras**, el final. 💡 5 ejercicios que mezclan todo y terminan en un mate | Sí, mezcla final | `locked`, `open`, `current`, `done` |
+
+💡 Para no confundir palabras: en este documento la **puerta** es la del ejercicio dentro de un nivel, y los puntos `door` de la zona
+7 se llaman **portales**.
+
+### Cómo se reparten
+
+| Zona | Jefe | Puntos (orden: tipo) | Con tema |
+|---|---|---|---|
+| 1 Bosque | Ardilla | 1–3 `pattern` · 4 `rescue` · 5–6 `pattern` · 7 `camp` · 8 `boss` | 6 |
+| 2 Praderas | Conejo | igual que la zona 1 | 6 |
+| 3 Selva | Mono | igual que la zona 1 | 6 |
+| 4 Cañón | Caballo | igual que la zona 1 | 6 |
+| 5 Sabana | Elefante | 1–2 `pattern` · 3 `rescue` · 4–5 `pattern` · 6 `camp` · 7 `boss` | 5 |
+| 6 Pantano | Tortuga | igual que la zona 5 | 5 |
+| 7 Guarida | Rey de las Sombras | 1–2 `door` · 3 `pattern` · 4–5 `door` · 6 `pattern` · 7–8 `door` · 9 `king` | 9 |
+| **Total** | | **55** | **43** |
+
+Fíjate en algo que el mapa ya trae bien: **el campamento está justo antes del jefe** en todas las zonas. Es el sitio natural para
+prepararse y, si el examen sale mal, para volver.
+
+### El rescate
+
+- ✅ Los monstruos **se rescatan en las zonas**: se empieza con Choco y los demás se encuentran a lo largo del recorrido.
+- 💡 Hay **9 por rescatar** y **6 puntos de rescate**: 1 o 2 por punto (por ejemplo 2, 2, 2, 1, 1, 1), de modo que llegan todos
+  antes de la zona 7. ❓ Quién va en qué zona (se decide con las fichas).
+- 💡 **Cómo se juega:** un tramo corto (10–15 s) sin ejercicio que acaba en una jaula; la manada aúlla, la jaula se abre y el
+  monstruo se une. La escena **avanza sola** (con un toque para saltarla) y muestra su **poder de estrella** en una tarjeta que se cierra
+  sola. Es un premio, no una prueba.
+- ❓ Si el rescate cuesta galletas (idea de [Conseguir monstruos con galletas](./HISTORIA.md#conseguir-monstruos-con-galletas-idea-de-jheison-por-definir)).
+  💡 Si se hace, que las galletas se junten **jugando los niveles anteriores de la zona**, para que el rescate nunca sea una pared.
+
+### Luna y NG
+
+- ✅ **Luna y NG se rescatan y se juegan como los demás.**
+- ✅ **En un punto de la historia se van** (Luna, de vieja; NG, atropellada), **con la escena y el dramatismo correspondientes**.
+- 💡 Con ternura y sin imágenes duras (ver [HISTORIA.md](./HISTORIA.md#luna-y-ng-se-rescatan-y-en-un-punto-de-la-historia-se-van)).
+  Para los niveles, lo único que importa es que **su despedida no se juega**: es una escena entre dos puntos (por ejemplo, al llegar a un
+  campamento), que no bloquea nada ni cambia las reglas.
+- ❓ En qué punto se va cada una y qué pasa con su poder de estrella (💡 deja de salir en la carrera; se queda en un recuerdo).
+
+## Un nivel por dentro
+
+### La idea
+
+💡 **Cada punto de tema táctico es un nivel, un «mundo» al estilo Mario**, y dentro, **cada ejercicio del tema es la llave de una
+puerta**. Correr lleva hasta la puerta; resolver el ejercicio la abre; tras la última puerta está la bandera del punto.
+
+💡 **Cada punto es como jugar un plan de ChessColate**: un bloque de ejercicios **del mismo tema** con el **ELO subiendo**. Es lo que ya hace
+hoy cada capítulo (bloques de 5 con el ELO subiendo, `BLOCK_ELO_OFFSETS`), solo que repartido en puertas.
+
+### Cómo se juega un punto (`pattern`)
+
+1. **Entrada** (≤ 2 s): el nombre del tema y el monstruo líder. La primera vez que aparece un tema, antes va su **lección** (ya existe).
+2. **Tramo** (💡 ~15–20 s): plataformas, galletas, algún vacío, alguna pieza que tira cosas, según la zona.
+3. **Antesala**: ✅ **se muestran todas las piezas del ejercicio antes de llegar a la puerta**, en oleadas como hoy (salen del FEN). Se
+   saltan como ahora. Es el momento de mirar la posición «de lado».
+4. **La puerta**: el monstruo se para, se abre el tablero con el ejercicio (60 s de reloj, +10 s si se cumplió la misión, como hoy).
+5. **Resolver abre la puerta** y empieza el siguiente tramo solo, sin tocar nada (como hoy, que la siguiente carrera arranca sola).
+6. Tras la **tercera puerta**, la **bandera**: medalla del punto (`done1/2/3`), galletas, y el mapa avanza.
+
+«Saltar carrera» sigue disponible siempre: quien solo quiere el ejercicio va directo a la puerta.
+
+### Cuántos ejercicios
+
+| Punto | 💡 Ejercicios | 💡 ELO de cada uno (respecto al ELO de ahora del tema) | Se pasa con |
+|---|---|---|---|
+| `pattern` | **3** | −100 · 0 · +100 | las 3 puertas abiertas |
+| `boss` | **5** | −200 · −120 · −40 · +40 · +140 (los de hoy) | 4 de 5 |
+| `door` (portal) | **3** | −100 · 0 · +100, cada uno de un tema distinto de su zona | las 3 puertas |
+| `king` | **5** | como el jefe; el último, un mate | 4 de 5 |
+| `camp` | **5**, opcional | −100 (sin presión, como el repaso de hoy) | no se «pasa»: se juega o no |
+
+Por qué 3 y no 5 como hoy: con tres tramos y tres ejercicios un punto dura **unos 3 minutos** (ver [Riesgos](#riesgos)), y eso cabe en
+una pausa del día; con cinco, se va a los 5–6 minutos. ❓ Confirmar 3 y 5.
+
+Una vuelta completa serían **143 ejercicios** (28 `pattern` × 3 + 6 jefes × 5 + 6 portales × 3 + 2 `pattern` de la zona 7 × 3 + el
+Rey × 5); hoy son 100 (20 × 5).
+
+### Qué pasa al fallar
+
+Fallar un ejercicio de ajedrez **no se castiga con el nivel**: se aprende.
+
+- 💡 **La puerta no se abre** y el tablero ofrece, como hoy, ver la solución y repasar la lección del tema. Al cerrarlo, el monstruo sigue: en
+  el siguiente tramo aparece **una llave de repuesto**, otro ejercicio del mismo tema **100 puntos más fácil** (lo que hoy hace
+  `FAIL_ELO_EASING`, hasta 2 veces).
+- Las **puertas ya abiertas se quedan abiertas**: si la partida se acaba a mitad de un punto, al volver se sigue en la puerta donde iba
+  (hoy ya se guarda `solvedInBlock`).
+- La **medalla** sale de los fallos, como las estrellas de hoy (`starsForFails`): sin fallos `done3`, con uno `done2`, con más `done1`.
+- La **partida** sigue con sus límites de hoy (3 corazones y 3 ejercicios fallidos). ❓ Si en los niveles nuevos se mantiene el límite de
+  3 fallos o basta con los corazones.
+- **En el jefe:** si no llega a 4 de 5, 💡 la manada **vuelve al campamento** (la huella del mapa retrocede un punto), donde le espera un repaso
+  ya preparado **con los temas que falló**. Puede reintentar al jefe cuando quiera, sin esperar ni pagar nada: el campamento se
+  **ofrece**, no se impone.
+
+### Cómo se ve la puerta
+
+💡 Una puerta de madera con **el emblema del tema táctico** (el mismo icono que el tema tiene en el juego) y una cerradura con forma de
+pieza. Al acercarse, la puerta «late» (el mismo pulso que los puntos `open` del mapa). Al resolver, la cerradura gira, la puerta se
+abre hacia dentro y salen unas galletas. Cada zona la viste a su manera (tronco en el bosque, madriguera en la pradera, piedra en las
+ruinas, empalizada en el cañón, barro y paja en la sabana, juncos en el pantano, hierro oscuro en la guarida), sin cambiar su forma:
+**se reconoce siempre igual**.
+
+### Vacíos
+
+✅ **Hay vacíos donde se puede caer el monstruo.**
+
+- 💡 Un vacío **siempre se puede saltar con un salto normal** (no hace falta el doble salto), salvo los «golosos», que tienen camino
+  por abajo.
+- 💡 **Caer cuenta como un choque**: cuesta un corazón y el monstruo reaparece en el último suelo firme, un poco antes del borde. No se
+  repite el tramo ni se pierde nada más. Con la manada, el que cae se queda atrás y vuelve al resolver el ejercicio (la idea del aullido).
+- 💡 **Nunca hay vacíos en la antesala** del ejercicio: ahí la atención es para las piezas de la posición.
+- 💡 Un vacío se ve antes de llegar (borde marcado, fondo oscuro); nunca hay uno detrás de un salto obligado sin ver dónde se cae.
+
+### Piezas-enemigo que tiran cosas
+
+✅ **Las piezas pueden ser enemigos**: en algunos niveles **tiran cosas** a los personajes, como las bolitas de Mario.
+
+- 💡 Son piezas del set del usuario **teñidas de violeta**, como el Rey de las Sombras (sus súbditas), para que se distingan de las
+  **piezas del ejercicio**, que salen con sus colores normales y nunca tiran nada.
+- 💡 **Avisan antes** (se balancean medio segundo), tiran **una cosa cada vez**, lenta y en arco, que se salta o se deja pasar.
+  Tocarla es un choque.
+- 💡 Lo que tiran es **amable y del bioma**: bellotas (bosque), terrones de tierra (pradera), cocos pequeños (selva), piedritas (cañón),
+  bolitas de barro (sabana), burbujas (pantano), bolitas de sombra (guarida).
+- 💡 **Desde la zona 2** y en pocos tramos al principio; nunca en la antesala ni dos a la vez en la pantalla.
+
+### La estrella y los poderes de estrella
+
+✅ Cada monstruo tiene un **poder de estrella** que **solo usa cuando coge la estrella**, que actúa **sobre el mundo del nivel**, da
+**extras** (sobre todo galletas) y **no modifica las mecánicas** (ni el ejercicio, ni el ELO, ni los corazones, ni el salto, ni el control
+de un toque). Ejemplo de Jheison: Nannukk rompe una torre y gana **5 galletas**. Los poderes de cada uno: [PODERES.md](./PODERES.md).
+
+PODERES.md deja para este documento cuánto dura, cuántas hay y quién la gana. 💡 Propuesta:
+
+| Pregunta | 💡 Propuesta |
+|---|---|
+| ¿Cuántas estrellas por nivel? | **Una por punto**, en el tramo antes de la segunda puerta (en el jefe, antes de la tercera) |
+| ¿Dónde? | Al principio de un respiro, a una altura que **un salto normal alcanza** (como hoy) |
+| ¿Cuánto dura? | **6 s** (hoy son 4 s de «imparable»; con el poder hace falta un poco más para lucirlo) |
+| ¿Qué pasa al cogerla? | Lo de hoy (imparable unos segundos) **y** el poder del monstruo sobre lo que tenga delante |
+| ¿Quién la gana? | **El monstruo que corre delante** (el líder). En manada, 💡 el líder; ❓ si se reparte |
+| ¿Hay algo con lo que usar el poder? | Sí: el generador pone **justo después de la estrella** 2–4 cosas con las que interactúa el poder del líder (torres para Nannukk, cajas para Luna, proyectiles para Zack…). Así **el poder siempre luce** |
+
+Los **poderes de campaña** de hoy (`nose`, `spring`, `shield`…, pasivos que se ganan al dominar un tema) son otra cosa y siguen como están.
+
+### Cada zona, un plan de ChessColate
+
+✅ Las seis primeras zonas las gobierna el animal de un plan por defecto de ChessColate (del más rápido al más pausado). 💡 Que cada
+zona **se sienta** como su plan, sin cambiar reglas:
+
+| Zona | Plan | Animal | 💡 Carácter del nivel (solo decorado y ritmo) |
+|---|---|---|---|
+| 1 Bosque | Bullet | Ardilla | tramos cortos y alegres, pocos obstáculos |
+| 2 Praderas | Blitz | Conejo | vacíos cortos seguidos, como saltitos |
+| 3 Selva | Blitz+ | Mono | plataformas a distinta altura, lianas de fondo |
+| 4 Cañón | Rápida | Caballo | obstáculos en forma de **L**, como el caballo |
+| 5 Sabana | Rápida+ | Elefante | obstáculos grandes con espacio para preparar el salto |
+| 6 Pantano | Clásica | Tortuga | tramos pausados pero con más cosas que mirar |
+| 7 Guarida | — | Rey de las Sombras | todo lo anterior, más oscuro; siempre con la manada completa (✅) |
+
+- 💡 «Como jugar un plan» quiere decir el **formato** (un bloque del mismo tema con el ELO subiendo) y la **identidad** (el animal, su
+  escudo de armas, su color). El reloj del ejercicio sigue siendo el mismo en todas las zonas.
+- ✅ El juego **no crea un Plan** ni toca el ELO del perfil. ❓ Si al vencer a un jefe se le **sugiere** al usuario probar el plan real
+  de ese animal en ChessColate (solo una invitación, sin enlazar datos).
+
+### El identificador `zona:orden`
+
+El mapa ya llama a cada punto `zona:orden` (`runner-world-map`: «el mismo que usarán los niveles cuando se conecten»). 💡 Que sea **la
+llave de todo** lo del punto:
+
+- **Qué se juega:** una tabla de datos `zona:orden → tema(s)` (por ejemplo `1:3 → fork`, `1:8 → mezcla de la zona 1`).
+- **El progreso:** la medalla (`done1/2/3`) y las puertas abiertas se guardan por `zona:orden`.
+- **La semilla** del nivel (ver abajo).
+- **La analítica**, para saber dónde se atasca la gente.
+- 💡 **Estable:** si se redibuja el mapa, los `order` no se renumeran; un punto nuevo lleva un número nuevo. La **ronda** va aparte
+  (`1:3` en la ronda 2 es el mismo punto, más difícil).
+
+## Generación por procedimiento
+
+✅ **«Lo decides tú».** Esta es la propuesta concreta (💡 en sus detalles).
+
+### Qué se genera y qué no
+
+- **Se genera:** el recorrido de cada tramo (suelo, plataformas, vacíos, cajas, torres, piezas que tiran, galletas, la estrella).
+- **No se genera:** la antesala (son **las piezas del ejercicio**, del FEN, como hoy), la puerta, la física del salto, el control.
+- **Se reutiliza lo que ya existe:** las oleadas de piezas y su ritmo (`runner-sequence.util.ts`), las figuras de galletas
+  (`runner-cookies.util.ts`), el comportamiento de cada pieza (`PIECE_BEHAVIOR`) y la estrella.
+
+### El método: tramos de un catálogo pequeño
+
+💡 Un nivel no se inventa casilla a casilla: se **encadenan tramos cortos** (3–5 s cada uno) de un **catálogo de unas 15–20 piezas de
+nivel**, cada una diseñada a mano y comprobada. Así cada pieza es justa por sí misma, y la variedad sale de **combinarlas**.
+
+| Tramo (ejemplos) | Qué tiene | Desde |
+|---|---|---|
+| Llano con galletas | suelo y una figura de galletas | zona 1 |
+| Escalón | dos alturas de suelo | zona 1 |
+| Vacío corto | un hueco que se salta con un salto normal | zona 1 |
+| Plataformas | dos o tres plataformas a distinta altura, con suelo debajo | zona 1 |
+| Cajas | cajas de madera (las rompe Luna) | zona 1 |
+| Torre | una torre frágil (la rompe Nannukk) | zona 2 |
+| Pieza que tira | una pieza violeta que tira una cosa | zona 2 |
+| Vacío doble | dos huecos con un islote | zona 3 |
+| Forma de L | obstáculos en L | zona 4 |
+| Bloque secreto | un bloque que suena (lo abre Maryluna) | zona 2 |
+| Respiro con estrella | sin obstáculos, la estrella en alto | todas |
+| Antesala | las piezas del ejercicio en oleadas | todas (fija) |
+
+### El esqueleto: por bioma y por tema
+
+- 💡 **El bioma de la zona** decide **qué tramos se usan y con qué frecuencia** (una tabla de pesos por zona: el bosque pide más llanos y
+  cajas; la pradera, más vacíos cortos; el cañón, más formas de L…) y **cómo se dibujan** (el fondo de la zona, B3).
+- 💡 **El tema táctico** solo cambia **detalles que se ven**, nunca reglas: el emblema de la puerta, el color de las banderitas y un adorno
+  del tramo que lo recuerde (por ejemplo, dos caminos que se abren en el ataque doble, una piedra «clavada» en la clavada). ❓ Si vale
+  la pena: es bonito pero no necesario.
+- 💡 **El esqueleto de un punto** es siempre el mismo y se aprende sin explicarlo: `entrada → tramo → antesala → puerta`, tres veces, y la
+  bandera. El tramo antes de la segunda puerta lleva el **respiro con la estrella** y, justo detrás, lo que el poder del líder usa.
+
+### La semilla
+
+- 💡 **Semilla = `zona:orden` + ronda + el identificador del ejercicio.** El mismo ejercicio en el mismo punto da **el mismo
+  tramo** (sirve para reproducir un fallo y para pruebas); un ejercicio distinto da un tramo distinto. Como los ejercicios casi
+  nunca se repiten, **repetir un punto es jugar un nivel nuevo** que se siente de la misma zona.
+- Hoy ya pasa algo parecido: «la misma carrera da las mismas galletas» (la figura sale del ritmo y del número de la pieza).
+
+### Variedad sin repetirse
+
+💡 Reglas del generador:
+
+1. **No repetir el mismo tramo dos veces seguidas**, ni la misma secuencia de tres tramos dentro de un punto.
+2. **Cada tramo aparece al menos una vez cada pocos puntos** de su zona (se lleva la cuenta por la semilla, no hace falta guardar nada).
+3. **Lo nuevo de la zona sale pronto**: el primer punto de una zona estrena su tramo característico (el vacío corto en la pradera, la L
+   en el cañón), sin explicarlo.
+
+### Dificultad
+
+- 💡 **La dificultad del tramo sube con la zona y con la puerta** (la tercera puerta tiene un tramo algo más denso que la primera), con un
+  tope. Es lo mismo que hoy hace el «nivel» de la carrera.
+- 💡 **El ELO del ejercicio solo la toca un poco:** por franjas de 200 puntos se añade como mucho un obstáculo más por tramo. **La
+  dificultad de verdad está en el ejercicio**; la carrera no debe frenar a quien sabe poco de saltos ni frustrar a un ajedrecista
+  fuerte con poca habilidad en el móvil.
+- 💡 **Tras fallar una puerta, el tramo de la llave de repuesto es más tranquilo**, nunca más difícil.
+
+### Cómo se prueba que siempre se puede pasar y que no se repite
+
+Igual que hoy las pruebas de equilibrio (`runner-balance.spec.ts`) simulan jugadores con ruido, 💡 se prueba **sin pantalla**, con
+miles de semillas:
+
+| Qué se comprueba | Cómo | Umbral 💡 |
+|---|---|---|
+| **Siempre se puede pasar** | un «jugador perfecto» simulado con la física real juega 10 000 niveles por zona | 100 % sin caer ni chocar |
+| **Es justo** | jugadores con ruido (σ 0,05 / 0,09 / 0,12 s, como hoy) | el normal pierde de media menos de 1 corazón por tramo; nadie pierde los 3 antes de la primera puerta |
+| **Cada tramo, por separado** | cada pieza del catálogo se prueba sola: hueco ≤ alcance de un salto normal con margen, suelo firme tras cada vacío, nada que aparezca sin verse | todos |
+| **No se repite demasiado** | se cuentan las secuencias de 3 tramos en 1 000 puntos seguidos de una zona | ninguna secuencia > 5 % |
+| **Se parece a su zona** | la frecuencia real de cada tramo frente a la tabla de pesos del bioma | ±5 puntos |
+| **Es reproducible** | misma semilla → mismo nivel | idéntico |
+| **Dura lo que debe** | duración de cada tramo y del punto entero | tramo 15–20 s; punto sin ejercicios < 75 s |
+| **A simple vista** | una vista previa con unas cuantas semillas fijas (como las hojas de contacto de los assets), mirada por una persona | — |
+
+## Repasos y maestría
+
+### Lo que ya hace hoy el juego
+
+El perrito tiene **un ELO propio** (`campaign.rating`, parte del del usuario − 300, entre 600 y 1500), cada capítulo pide ejercicios de un
+solo tema con el ELO subiendo, se guarda **cuánto acierta en cada tema** (`mastery`: resueltos, fallados y cuándo se vio por última
+vez), tras cada capítulo hay **2 ejercicios de repaso** del tema más flojo, y la **pantalla inicial** ya muestra hasta **dos temas para
+repasar** (`runner-start.util.ts`): «te cuesta» (el que más se falla: jugado 2 veces o más y fallado el 30 % o más) y «no lo olvides» (un
+dominado, con 3 estrellas o un 80 % de acierto, el que hace más tiempo que no se ve). Hoy tocarlos abre su lección.
+
+### Lo decidido
+
+- ✅ **Repetir un punto superado pide ejercicios del ELO de ahora**: superar el ataque doble a 800 y repetirlo a 1600 da ejercicios de 1600.
+- ✅ **El propio juego ofrece los repasos** en su recorrido: de los **temas flojos** y también de los **dominados** (para consolidarlos al
+  nivel de ahora). No depende de que el usuario los busque.
+- ✅ **El juego es independiente del perfil** de ChessColate: no toca su ELO ni crea un Plan.
+- ✅ **Lleva su propio ELO por tema, calculado como en las rutinas normales**: la misma fórmula de ELO que usa
+  `ProfileService.calculateEloPuzzlePlan` (que llama a `EloCalculatorService.calculateElo` de `common-utils`: resultado esperado según la
+  diferencia de ELO / 400, por un factor K). Se guarda en `RunnerCampaign`, que pasa a la **versión 3 con migración**.
+
+### El ELO por tema
+
+💡 Cómo funcionaría, en sencillo:
+
+- **Dos números:** el **ELO del monstruo** (el general, el de la barra de arriba; se mueve con cada ejercicio, como hoy) y **un ELO por
+  tema** (solo se mueve con los ejercicios de ese tema).
+- **El ELO de un tema empieza** en el ELO general del momento en que se ve por primera vez (en las rutinas empieza en 1500, pero aquí
+  empezar en el general respeta el «empieza por debajo, gana confianza» de hoy).
+- **Los ejercicios de un tema se piden a su ELO**, con la subida del punto (−100, 0, +100).
+- **El «ELO de ahora» de un tema** (para que el ✅ del 800 → 1600 se cumpla sin perder lo que da el ELO por tema): 💡 si el tema **no es
+  flojo** y su ELO **se quedó por debajo del general** (porque se jugó hace mucho, cuando se sabía menos), **se pone al día**: sube hasta el
+  general antes de jugar. Si el tema **es flojo** (`isWeak`), se pide **a su propio ELO**, para que repasarlo no frustre. Si está **por
+  encima** del general, a su ELO.
+- ❓ El factor K: las rutinas usan K = 32 siempre; el juego hoy usa 32 los 30 primeros ejercicios y 24 después. 💡 Usar el de las
+  rutinas en el ELO por tema y dejar el general como está.
+- El catálogo tiene ejercicios de 400 a 2800 en casi todos los temas, pero algunos empiezan más arriba (por ejemplo `intermezzo` desde 640,
+  `dovetailMate` desde 660) o acaban antes (`smotheredMate` hasta 2300, `mateIn1` hasta 2480). 💡 El ELO pedido se ajusta al rango del tema
+  (el proveedor ya busca ELOs vecinos).
+
+### La medalla del punto
+
+- 💡 La **medalla** de un punto es su estado `done1/2/3` del mapa: la **mejor** vez que se jugó (sin fallos, 3; con uno, 2; con más, 1).
+- 💡 **Repasar un punto puede mejorar su medalla** y da **galletas** (por ejemplo +3 por puerta abierta y +10 si la medalla sube).
+- 💡 **Fallar un repaso no quita nada**: ni medalla, ni galletas, ni avance en el mapa, ni corazones de la partida. El ELO sí se mueve,
+  como en cualquier ejercicio (❓ confirmar).
+
+### Ejemplo con números
+
+Una usuaria con ELO **1100** en ChessColate empieza el juego: el monstruo arranca en **800** (1100 − 300). Llega al punto **`1:3`**, el
+ataque doble (`fork`), por primera vez. El ELO del tema empieza en **800**. Cálculo con la fórmula de las rutinas (K = 32):
+
+| Puerta | ELO del ejercicio | Resultado | Cambio | ELO del tema |
+|---|---|---|---|---|
+| 1 | 800 − 100 = **700** | resuelto | +12 | 812 |
+| 2 | 812 + 0 = **812** | resuelto | +16 | 828 |
+| 3 | 828 + 100 = **928** | fallado | −12 | 816 |
+| 3 (llave de repuesto) | 816 + 100 − 100 = **816** | resuelto | +16 | 832 |
+
+Un fallo → **medalla `done2`** (dos estrellas). Fallos 1 de 4: el 25 %, así que **no** es un tema flojo.
+
+**Meses después**, el ELO general del monstruo es **1600** (ha subido jugando otros temas). Desde el mapa vuelve a tocar el `1:3`. El
+ELO del ataque doble sigue en 832, pero no es flojo y se quedó atrás, así que **se pone al día a 1600** (✅ «ejercicios de 1600»):
+
+| Puerta | ELO del ejercicio | Resultado | Cambio | ELO del tema |
+|---|---|---|---|---|
+| 1 | **1500** | resuelto | +12 | 1612 |
+| 2 | **1612** | resuelto | +16 | 1628 |
+| 3 | **1728** | resuelto | +20 | 1648 |
+
+Sin fallos → la medalla **sube de `done2` a `done3`** y gana galletas (💡 3 × 3 + 10 = 19). Si hubiera fallado la tercera, el tema bajaría
+a 1616, la llave de repuesto sería de 1616, y la medalla **seguiría en `done2`**: no pierde nada.
+
+**En cambio, la clavada** (`pin`) le cuesta: la ha jugado 10 veces y ha fallado 4 (40 %, es floja), y su ELO es **1380**. Si la repasa, se
+pide a **su** ELO: 1280, 1380 y 1480, no a 1600.
+
+**En el campamento de la zona 2** (`2:7`), con el general en 1000, el repaso mixto podría ser:
+
+| # | Tema | Por qué sale | ELO del tema | ELO pedido (−100) |
+|---|---|---|---|---|
+| 1 | clavada | te cuesta (40 % de fallos) | 820 | 720 |
+| 2 | clavada | te cuesta | 832 (resolvió el anterior: +12) | 732 |
+| 3 | pieza colgada | dominada, hace 40 ejercicios que no se ve | 950 → al día 1000 | 900 |
+| 4 | mate en 1 | dominado | 1040 | 940 |
+| 5 | un tema de la zona 2 que falló en el jefe | lo que el jefe le pidió | 960 | 860 |
+
+### Cuándo y cómo se ofrece cada repaso
+
+| Dónde | Cuándo | Qué es | ¿Obligatorio? | Premio |
+|---|---|---|---|---|
+| **En el recorrido** | 💡 al empezar el punto siguiente, solo si hay algo que repasar | 💡 **una puerta de repaso** al inicio del nivel, con su emblema (un tema flojo o un dominado olvidado, alternando), al ELO de ahora del tema. Sustituye a los 2 ejercicios de repaso de hoy entre capítulos | sí, pero es solo una puerta | galletas; mejora la estadística del tema |
+| **En el jefe** | siempre | 💡 de los 5 ejercicios, **uno es de un tema de una zona anterior** («lo que el jefe te recuerda», el reencuentro de HISTORIA) | es parte del examen | — |
+| **En el campamento** | al llegar (justo antes del jefe) y al volver tras fallar el examen | 💡 **5 ejercicios mezclados** de los temas ya vistos: los flojos, los dominados que más tiempo llevan sin verse y, si viene de fallar, los del jefe | **no**: «Descansar» o «Seguir» | galletas; nunca quita nada |
+| **En el mapa** | cuando el usuario toca un punto ya superado | ✅ el mismo nivel, con ejercicios **del ELO de ahora** | no | 💡 sube la medalla y galletas |
+| **En la pantalla inicial** | al entrar (ya existe) | hasta **dos chips**: «te cuesta» y «no lo olvides» (`startReviews`). 💡 Tocarlo abre la lección (como hoy) y, al final, **«Repasar»**: un mini-nivel de 3 puertas de ese tema al ELO de ahora. El botón grande sigue siendo **uno solo: «Jugar»** | no | 💡 galletas |
+| **En la zona 7** | los portales | 💡 la zona 7 es el gran repaso (el borrador de HISTORIA): un portal por animal, con sus temas mezclados | sí | — |
+| **Al acabar una ronda** | tras vencer al Rey | otra ronda con los mismos temas, más difíciles (ya existe); con el ELO por tema, sale sola «del ELO de ahora» | — | — |
+
+💡 Regla para no agobiar: **como mucho una puerta de repaso por punto**, y ninguna en el primer punto de una sesión (lo primero del día
+es lo que toca, sin rodeos).
+
+## Cuántos temas hacen falta
+
+Hoy `CHAPTERS` tiene **20 temas** y el mapa tiene **43 puntos con tema** (34 en las zonas 1 a 6 entre `pattern` y `boss`, y 9 en la zona 7).
+✅ **El catálogo alcanza** (los 36 temas candidatos tienen ejercicios en casi todo el rango de ELO) y ✅ **los temas más comunes van al
+principio**.
+
+| Opción | Cuántos temas | A favor | En contra |
+|---|---|---|---|
+| **A. Un tema por punto, jefe incluido** | 34 + `mateIn4` y `mateIn5` = **36** (los 20 de hoy + 16, el borrador de HISTORIA) | encaja punto por punto con el mapa | el jefe enseña un tema nuevo en vez de examinar; 16 lecciones nuevas |
+| **B. Un tema por `pattern`, el jefe examina** (💡 la que recomiendo) | 28 + 2 = **30** (los 20 de hoy + 10) | el jefe es un examen de la zona (lo que HISTORIA ya proponía); 10 lecciones nuevas, no 16 | hay que elegir qué 6 del borrador quedan fuera (o van a la ronda 2) |
+| **C. Los mismos 20, a más ELO** | **20** | no hace falta ninguna lección nueva | un tema repetido en otra zona se siente repetido; el mapa no enseña nada nuevo a partir de la mitad |
+| **D. Mezcla: B en la ronda 1, temas nuevos en la ronda 2** | 30 y luego más | la ronda 2 tiene novedad además de dificultad | dos repartos que mantener |
+
+- 💡 Con B, el reparto sería el borrador de HISTORIA quitando el último tema de cada zona o pasándolo a la ronda 2. El orden dentro de cada
+  zona, ✅ **los más comunes primero**: 💡 se mide por cuántos ejercicios tiene cada tema en el catálogo a ELO bajo, y en la zona 1 van los
+  más visuales y frecuentes (pieza colgada, mate en 1, ataque doble, clavada).
+- 💡 La zona 7 no enseña casi nada nuevo: sus dos `pattern` son `mateIn4` y `mateIn5` y el resto es repaso (borrador de HISTORIA).
+- ❓ Qué opción.
+
+## La primera sesión
+
+✅ **Una historia muy corta y diciente** (como hoy la del frasco), con **cortos que no son largos** (se saltan con un toque, caben en
+pocos segundos), y **sin la tarjeta del mapa** («El camino hasta el frasco»): con las zonas que se ven al inicio basta.
+
+💡 En niveles, la primera sesión sería: prólogo corto → lección del primer tema (pieza colgada) → el punto `1:1` con sus tres puertas, con
+el **primer tramo casi llano** (sin vacíos ni piezas que tiran) para que lo único nuevo sea correr y resolver. La primera estrella sale
+en el segundo tramo y el poder de Choco se ve solo, sin explicarlo. Al terminar, la pantalla inicial ya muestra el mapa y «Jugar».
+
+## Qué hace falta en el código (visión general)
+
+Todo dentro de `features/chess-runner/` y `tools/stream-assets/`, en piezas pequeñas y por orden:
+
+1. **Datos de los puntos:** una tabla `zona:orden → tipo, tema(s), número de ejercicios` (un archivo de datos o una constante, junto a
+   `CHAPTERS`, que pasa a ser la lista de temas con su orden).
+2. **Campaña versión 3** (`RunnerCampaign`, `runner-campaign.util.ts`): avance por **punto** en vez de por capítulo, **medalla por
+   `zona:orden`**, puertas abiertas del punto en curso, **ELO por tema**, y una **migración** desde la versión 2 que no pierda nada (el
+   capítulo de hoy se lleva a su punto; las estrellas, a medallas; `mastery` se queda tal cual; el ELO de cada tema visto empieza en el
+   general). Probada con datos guardados reales.
+3. **El ELO por tema:** la fórmula de siempre (como en `ProfileService.calculateEloPuzzlePlan` / `common-utils`), en la lógica pura de la
+   campaña, con la regla de «ponerse al día».
+4. **El generador de niveles:** una función pura (semilla → lista de tramos) con su catálogo de tramos y sus pesos por zona. Sin Angular,
+   probado con miles de semillas (ver la tabla de pruebas).
+5. **El motor de la carrera** (`runner-engine.util.ts`): suelo a varias alturas, vacíos, cajas y torres, piezas que tiran, la puerta, y el
+   efecto del poder de estrella del líder. **Sin tocar la física del salto ni el control.**
+6. **El flujo de la página** (`ChessRunnerPage`, `RunnerGame`): entrar a un punto, encadenar puertas, la bandera, el campamento (opcional), el
+   rescate (escena), el examen del jefe y la vuelta al campamento, y repetir un punto desde el mapa.
+7. **El mapa** (`runner-world-map`, `runner-world.util.ts`): estados reales por punto (hoy reparte el avance en proporción) y tocar un punto
+   superado para repetirlo.
+8. **Los repasos:** la puerta de repaso, el campamento mixto y el mini-nivel desde los chips de la pantalla inicial (`runner-start.util.ts`).
+9. **Arte** (`tools/stream-assets/`, deterministas con `--check`): tramos por bioma, la puerta por zona, los proyectiles, la jaula del
+   rescate, el campamento y las piezas violeta. Más las **lecciones** y textos de los temas nuevos (es/en).
+10. **`docs/ARQUITECTURA.md`** y `CHESS_RUNNER_FLOW.md` al día con cada paso.
+
+💡 Orden sugerido: 1 → 2 → 3 (sin cambiar lo que se ve) → 4 y 5 con un solo bioma → 6 y 7 → 8 → el resto de biomas y el arte.
+
+## Riesgos
+
+| Riesgo | Por qué importa | 💡 Cómo se evita |
+|---|---|---|
+| **Un nivel demasiado largo** | 3 tramos (~1 min) + 3 ejercicios (~1–2 min) ≈ **3 minutos**; el jefe, ~5. Si se alarga, cuesta empezar | tramos de 15–20 s (no los 25–30 de hoy), 3 ejercicios y no 5, la prueba de duración en el generador |
+| **Fricción hasta el ejercicio** | el juego existe para llegar al ejercicio con ganas, no para retrasarlo | la primera puerta llega en **menos de 20 s** desde «Jugar»; «Saltar carrera» siempre; nada de tarjetas que haya que cerrar |
+| **Caer y frustrarse** | un vacío mal puesto hace odiar el nivel | cada tramo probado solo; caer = un choque; reaparece al borde |
+| **Reglas nuevas** | piezas que tiran, vacíos, poderes… pueden sentirse como cosas que aprender | todo se entiende al verlo; nada que explicar con texto; se estrena de uno en uno, zona a zona |
+| **El ELO por tema con pocos datos** | un tema jugado 3 veces tiene un ELO poco fiable | empieza en el general; la regla de «ponerse al día»; los chips solo con 2+ jugados |
+| **Romper lo guardado** | la versión 3 cambia el formato | migración probada con datos reales; nunca borrar `chessColate_runner_campaign` |
+| **Que se sienta repetido** | 143 ejercicios y muchos tramos por ronda | catálogo de tramos por bioma, la regla de no repetir, la semilla con el ejercicio |
+| **El mapa y la campaña no coinciden** | hoy el mapa reparte el avance en proporción | conectar por `zona:orden` es lo primero |
+| **Rendimiento en móvil** | más cosas en pantalla | tramos con pocos objetos a la vez; las pruebas de rendimiento de hoy |
+
+## Preguntas abiertas para Jheison
+
+1. ❓ ¿**3 ejercicios por punto y 5 en los jefes**? (💡 sí)
+2. ❓ ¿El jefe es un **examen** (mezcla de la zona, se pasa con 4 de 5) o un tema más? Y por tanto, ¿**30 o 36 temas** (opciones B o A)?
+3. ❓ Tras fallar al jefe, ¿el campamento se **sugiere** (💡) o hay que pasar por él?
+4. ❓ ¿Se mantiene el **límite de 3 ejercicios fallidos** por partida en los niveles, o bastan los corazones?
+5. ❓ ¿Vale la regla del **«ELO de ahora»** (un tema que no es flojo se pone al día con el ELO general; uno flojo se pide a su ELO)?
+6. ❓ ¿Fallar un repaso **mueve el ELO** del tema (como en las rutinas) aunque no quite medalla ni galletas?
+7. ❓ La **estrella**: ¿una por punto, 6 s, la gana el líder?
+8. ❓ ¿La **puerta de repaso** dentro del recorrido (una como mucho por punto) sustituye a los 2 ejercicios de repaso de hoy?
+9. ❓ ¿El rescate cuesta **galletas**, o es gratis al llegar?
+10. ❓ ¿En qué punto se van **Luna y NG**, y qué pasa con su poder?
+11. ❓ ¿Al vencer a un jefe se **invita** a probar el plan real de su animal en ChessColate?
