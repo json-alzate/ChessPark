@@ -23,6 +23,7 @@ import {
   STAR_PALETTE,
 } from './pixel-art';
 import { POWER_ICONS } from './power-icons';
+import { RunnerZoneBackdrop } from '../services/runner-sprites.service';
 import { drawGround, drawScenery, FEET_Y, RUNNER_HEIGHT, Sprites } from './scenery';
 
 /** Cómo está el perrito: dormido, quieto atento, corriendo, saltando, aturdido o contento. */
@@ -70,6 +71,8 @@ export interface StageAssets {
   sprites: Sprites;
   /** Las piezas del set del usuario, por clave (`bk`, `wn`…). */
   pieces: ReadonlyMap<string, CanvasImageSource>;
+  /** El fondo de la zona del mapa de la escena (la del capítulo); sin él, el escenario de siempre. */
+  backdrop?: RunnerZoneBackdrop | null;
 }
 
 /** Lado del cuadro con que se dibuja una pieza a escala 1: el mismo que en la carrera. */
@@ -105,6 +108,63 @@ function shadowed(image: CanvasImageSource, size: number): CanvasImageSource {
   }
   bySize.set(size, result);
   return result;
+}
+
+/** Desde esta oscuridad de zona (pantano 5, guarida 6) el perrito y las piezas negras llevan un filo claro para no perderse. */
+export const RIM_DARKNESS = 5;
+const RIM_COLOR = 'rgba(255, 240, 220, 0.45)';
+const RIM_OFFSETS: readonly (readonly [number, number])[] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+const rimCache = new WeakMap<object, Map<string, CanvasImageSource | null>>();
+
+/**
+ * La silueta clara de `image` dibujada a `w`×`h` (para una hoja de sprites, la hoja entera). Se hace una vez y se guarda; sin
+ * lienzo (o si falla), `null` y no hay filo.
+ */
+export function rimSilhouette(image: CanvasImageSource, w: number, h: number): CanvasImageSource | null {
+  const key = `${w}x${h}`;
+  let bySize = rimCache.get(image as object);
+  if (!bySize) {
+    bySize = new Map<string, CanvasImageSource | null>();
+    rimCache.set(image as object, bySize);
+  }
+  if (bySize.has(key)) {
+    return bySize.get(key) ?? null;
+  }
+  let result: CanvasImageSource | null = null;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(image, 0, 0, w, h);
+      // `source-in` deja el color solo donde había dibujo, con su misma forma
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = RIM_COLOR;
+      ctx.fillRect(0, 0, w, h);
+      result = canvas;
+    }
+  } catch {
+    result = null;
+  }
+  bySize.set(key, result);
+  return result;
+}
+
+/** El filo: la silueta (su trozo `sx, sy, sw, sh`) un píxel a cada lado de donde va el dibujo; lo que asoma lo rodea. */
+export function drawRim(
+  ctx: CanvasRenderingContext2D,
+  silhouette: CanvasImageSource,
+  source: readonly [number, number, number, number],
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+): void {
+  const [sx, sy, sw, sh] = source;
+  for (const [ox, oy] of RIM_OFFSETS) {
+    ctx.drawImage(silhouette, sx, sy, sw, sh, dx + ox, dy + oy, dw, dh);
+  }
 }
 
 /** Dibuja el perrito en su pose. */
@@ -322,7 +382,7 @@ function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: Stag
 export function drawStage(ctx: CanvasRenderingContext2D, assets: StageAssets, width: number, time: number, frame: StageFrame): void {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, width, RUNNER_HEIGHT);
-  drawScenery(ctx, assets.sprites, { width, distance: frame.scroll, time, world: frame.world });
+  drawScenery(ctx, assets.sprites, { width, distance: frame.scroll, time, world: frame.world, backdrop: assets.backdrop });
   drawGround(ctx, assets.sprites, width, frame.scroll);
   // Los objetos van de más lejos a más cerca: primero los de atrás (peldaño, frasco), luego el perrito y delante lo demás
   const behind = frame.props.filter((p) => p.kind === 'pedestal');

@@ -10,16 +10,14 @@ import { RunnerSession, SessionRules } from './runner-session';
 const clampElo = (elo: number): number => Math.min(Math.max(elo, CATALOG_MIN_ELO), CATALOG_MAX_ELO);
 
 /**
- * Todo lo que el Chess Runner lleva de un jugador: la **campaña** (el capítulo, lo que domina de cada patrón, sus poderes), la
- * **partida** en curso (corazones, fallos, metros, galletas) y el **récord**. La pantalla solo decide qué se ve y cuándo;
+ * Todo lo que el Chess Runner lleva de un jugador: la **campaña** (el capítulo, lo que domina de cada patrón, sus poderes) y la
+ * **partida** en curso (corazones, fallos, resueltos, galletas). La pantalla solo decide qué se ve y cuándo;
  * aquí está qué cambia con cada ejercicio, cada poder ganado y cada carrera. Sin Angular: recibe el servicio que guarda.
  */
 export class RunnerGame {
   campaign: RunnerCampaign;
   session: RunnerSession;
   mods: RunnerModifiers;
-  /** El mejor récord guardado, en metros. */
-  record: number;
   /** El ELO del perrito al empezar la partida: con él se cuenta lo ganado en ella. */
   ratingAtStart = 0;
 
@@ -27,7 +25,6 @@ export class RunnerGame {
     this.campaign = store.loadCampaign();
     this.mods = modifiersFor(this.campaign.powers);
     this.session = new RunnerSession(this.rules());
-    this.record = store.best();
   }
 
   /** Las reglas de la partida con los poderes que lleva el perrito. */
@@ -55,11 +52,10 @@ export class RunnerGame {
     this.newMatch();
   }
 
-  /** Una partida nueva: corazones, fallos y distancia a cero. La campaña y el récord, no. */
+  /** Una partida nueva: corazones, fallos, resueltos y galletas a cero. La campaña, no. */
   newMatch(): void {
     this.mods = modifiersFor(this.campaign.powers);
     this.session = new RunnerSession(this.rules());
-    this.record = this.store.best();
     this.ratingAtStart = this.campaign.rating;
   }
 
@@ -163,21 +159,6 @@ export class RunnerGame {
     if (this.mods.maxHearts > before) {
       this.session.hearts += this.mods.maxHearts - before;
     }
-  }
-
-  // ------------------------------------------------------------------ distancia y récord
-
-  /** Lo corrido en una carrera pasa a la cuenta de la partida (y puede ser récord). */
-  bank(meters: number): void {
-    this.session.meters += meters;
-    this.saveRecord(this.session.meters);
-  }
-
-  /** Guarda `meters` si supera el récord. Devuelve `true` si lo es. */
-  saveRecord(meters: number): boolean {
-    const isNew = this.store.save(meters);
-    this.record = this.store.best();
-    return isNew;
   }
 
   // ------------------------------------------------------------------------ galletas y pelajes

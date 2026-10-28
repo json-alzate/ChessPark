@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 
+import { zoneIndexForChapter } from '../utils/runner-world.util';
+
 /** Una tira de cuadros de la hoja de sprites del runner. */
 export interface RunnerSprite {
   image: CanvasImageSource;
@@ -13,6 +15,57 @@ interface RunnerManifest {
   sprites: Record<string, { file: string; frameW: number; frameH: number; frames: number; fps: number }>;
 }
 
+/** Una capa del fondo de una zona: un tile que se repite a lo ancho, con su fila y su paralaje. */
+export interface RunnerZoneLayer {
+  name: string;
+  image: CanvasImageSource;
+  /** Ancho del tile (se repite) y alto, en píxeles lógicos. */
+  w: number;
+  h: number;
+  /** Fila del lienzo lógico donde va su borde de arriba. */
+  y: number;
+  /** Paralaje: cuánto se mueve por cada píxel que avanza el suelo. */
+  speed: number;
+}
+
+/** El fondo de una zona del mapa (cielo, lejanía, cerca y borde de tierra), en orden de dibujo: el cielo primero. */
+export interface RunnerZoneBackdrop {
+  id: string;
+  name: string;
+  /** Puntos de la zona en el mapa: con ellos se reparten los capítulos entre las zonas (`zoneIndexForChapter`). */
+  points: number;
+  /** Lo oscura que es (0 = bosque, 6 = guarida), la misma del mapa: en las oscuras el perrito y las piezas negras llevan filo claro. */
+  darkness: number;
+  /** ¿Pasan las nubes del escenario por delante de su cielo? */
+  clouds: boolean;
+  layers: RunnerZoneLayer[];
+}
+
+type ZoneLayerEntry = Omit<RunnerZoneLayer, 'image'> & { file: string };
+
+/** Una zona tal como la describe `zones.json`, sin sus imágenes. */
+interface ZoneEntry extends Omit<RunnerZoneBackdrop, 'layers'> {
+  layers: ZoneLayerEntry[];
+}
+
+interface ZonesManifest {
+  zones: Record<
+    string,
+    { name: string; points: number; darkness?: number; clouds?: boolean; layers?: ZoneLayerEntry[] }
+  >;
+}
+
+/** Capas que se pueden dibujar: el cielo primero (tapa todo el lienzo) y cada una con su archivo, ancho, fila y paralaje. */
+function drawableLayers(layers: readonly ZoneLayerEntry[]): boolean {
+  return (
+    layers.length > 0 &&
+    layers[0].name === 'sky' &&
+    layers.every(
+      (layer) => typeof layer.file === 'string' && layer.w > 0 && Number.isFinite(layer.y) && Number.isFinite(layer.speed),
+    )
+  );
+}
+
 /**
  * Carga los assets pixel-art del runner (los genera `tools/stream-assets/export_runner.py`): lee
  * `runner.json` y baja cada tira una sola vez; las siguientes carreras la reutilizan.
@@ -20,7 +73,11 @@ interface RunnerManifest {
 @Injectable({ providedIn: 'root' })
 export class RunnerSpritesService {
   private readonly BASE = 'assets/images/runner/';
+  /** Los fondos por zona (`tools/stream-assets/export_runner_zones.py`), aparte para no tocar `runner.json`. */
+  private readonly ZONES_BASE = 'assets/images/runner-zones/';
   private cache: Promise<Map<string, RunnerSprite>> | null = null;
+  private zoneListCache: Promise<ZoneEntry[]> | null = null;
+  private zoneCache = new Map<string, Promise<RunnerZoneBackdrop | null>>();
 
   load(): Promise<Map<string, RunnerSprite>> {
     if (!this.cache) {
@@ -54,6 +111,79 @@ export class RunnerSpritesService {
       })
     );
     return new Map(entries);
+  }
+
+  /**
+   * El fondo de la zona del mapa en la que cae el capítulo `chapter` (de `chapterCount`), con el mismo reparto que el mapa
+   * (`zoneIndexForChapter`). Solo baja `zones.json` (una vez) y las capas de **esa** zona (unos pocos KB; cada zona una vez).
+   * **Nunca falla**: sin `zones.json`, con la zona mal descrita o si alguna de sus capas no carga, `null`, y quien dibuja usa
+   * el escenario de siempre. Lo que falla no se queda guardado: la próxima vez se reintenta.
+   */
+  loadZoneForChapter(chapter: number, chapterCount: number): Promise<RunnerZoneBackdrop | null> {
+    return this.zoneList().then((zones) => {
+      const zone = zones[zoneIndexForChapter(zones.map((entry) => entry.points), chapter, chapterCount)];
+      return zone ? this.loadZone(zone) : null;
+    });
+  }
+
+  private zoneList(): Promise<ZoneEntry[]> {
+    if (!this.zoneListCache) {
+      this.zoneListCache = this.fetchZoneList().then((zones) => {
+        if (zones.length === 0) this.zoneListCache = null;
+        return zones;
+      });
+    }
+    return this.zoneListCache;
+  }
+
+  /** Las zonas de `zones.json` en orden (zona 1 primero). Una zona mal descrita se queda en su sitio: no descuadra el reparto. */
+  private async fetchZoneList(): Promise<ZoneEntry[]> {
+    try {
+      const response = await fetch(`${this.ZONES_BASE}zones.json`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const manifest = (await response.json()) as ZonesManifest;
+      return Object.entries(manifest?.zones ?? {})
+        .sort(([a], [b]) => Number(a) - Number(b))
+        .map(([id, zone]) => ({
+          id,
+          name: zone.name,
+          points: Number.isFinite(zone.points) ? zone.points : 0,
+          darkness: Number.isFinite(zone.darkness) ? (zone.darkness as number) : 0,
+          clouds: zone.clouds !== false,
+          layers: Array.isArray(zone.layers) ? zone.layers : [],
+        }));
+    } catch (error) {
+      console.warn('Chess Runner: sin fondos por zona, se usa el escenario de siempre', error);
+      return [];
+    }
+  }
+
+  private loadZone(zone: ZoneEntry): Promise<RunnerZoneBackdrop | null> {
+    let cached = this.zoneCache.get(zone.id);
+    if (!cached) {
+      cached = this.fetchZone(zone).then((backdrop) => {
+        if (!backdrop) this.zoneCache.delete(zone.id);
+        return backdrop;
+      });
+      this.zoneCache.set(zone.id, cached);
+    }
+    return cached;
+  }
+
+  private async fetchZone(zone: ZoneEntry): Promise<RunnerZoneBackdrop | null> {
+    if (!drawableLayers(zone.layers)) {
+      console.warn(`Chess Runner: el fondo de la zona ${zone.id} está mal descrito en zones.json`);
+      return null;
+    }
+    try {
+      const layers = await Promise.all(
+        zone.layers.map(async (layer) => ({ ...layer, image: await this.loadImage(`${this.ZONES_BASE}${layer.file}`) })),
+      );
+      return { ...zone, layers };
+    } catch (error) {
+      console.warn(`Chess Runner: el fondo de la zona ${zone.id} no cargó`, error);
+      return null;
+    }
   }
 
   private loadImage(src: string): Promise<HTMLImageElement> {

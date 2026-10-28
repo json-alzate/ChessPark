@@ -50,6 +50,7 @@ import { RunnerLessonModalComponent } from '../../components/runner-lesson-modal
 import { RunnerCard, RunnerCardComponent } from '../../components/runner-card/runner-card.component';
 import { RunnerGameOver, RunnerGameOverComponent } from '../../components/runner-game-over/runner-game-over.component';
 import { RunnerStoryComponent } from '../../components/runner-story/runner-story.component';
+import { RunnerStartComponent, RunnerStartReview } from '../../components/runner-start/runner-start.component';
 import { epilogueScene, guardianOf, introScene, prologue, StoryScene, victoryScene } from '../../story/story-scenes';
 import { lessonFor, RunnerLesson } from '../../lessons/runner-lessons.data';
 import {
@@ -60,6 +61,7 @@ import {
 import { CampaignEvent, CampaignStep, RunnerCampaign } from '../../campaign/runner-campaign.model';
 import { nextBeat, seenKeys } from '../../campaign/runner-beats.util';
 import { BLOCK_SIZE, CHAPTERS, RunnerWorld } from '../../campaign/runner-curriculum';
+import { startReviews, todayGoal } from '../../campaign/runner-start.util';
 import { DOG_SKINS, skinPreviewUrl } from '../../rendering/dog-skins';
 import { RunnerSpritesService } from '../../services/runner-sprites.service';
 import {
@@ -77,20 +79,24 @@ import { RunnerPiecesService } from '../../services/runner-pieces.service';
 import { RunnerPuzzleService } from '../../services/runner-puzzle.service';
 import { RunnerRecordService } from '../../services/runner-record.service';
 import { buildRunnerSequence, pieceKey } from '../../utils/runner-sequence.util';
+import { withTimeout } from '../../utils/runner-timeout.util';
 
 /**
  * En qué punto está la pantalla:
+ * - `start`: la pantalla inicial de quien ya jugó (dónde va, qué tema táctico sigue, un botón para jugar y qué repasar).
  * - `loading`: buscando el ejercicio.
  * - `story`: una escena de la historia, sin palabras (el prólogo, llegar a un mundo, vencer al guardián, el final).
  * - `lesson`: la lección del patrón (un tablero pequeño con frases cortas), la primera vez que se entrena.
- * - `card`: una tarjeta entre escenas: el camino hasta el frasco (tras el prólogo) o el poder que se acaba de ganar.
+ * - `card`: la tarjeta del poder que se acaba de ganar (tras la escena de victoria); sigue sola tras un momento.
  * - `running`: la carrera.
  * - `puzzle`: el ejercicio en el tablero, con su reloj.
  * - `result`: se resolvió (y en un momento sigue sola la siguiente carrera), se falló o se acabó el tiempo.
- * - `gameover`: se acabó la partida (3 choques o 3 ejercicios fallidos): distancia y récord.
- * - `error`: el catálogo no respondió.
+ * - `gameover`: se acabó la partida (3 choques o 3 ejercicios fallidos): resueltos, galletas y dónde va en el mapa.
+ * - `error`: el catálogo no respondió (o tardó más de `LOAD_TIMEOUT_MS`): el aviso con «Reintentar».
+ *
+ * Ningún estado deja la pantalla vacía: cada uno tiene su vista y los que esperan algo de fuera tienen un tiempo máximo.
  */
-type RunnerPageStatus = 'loading' | 'story' | 'lesson' | 'card' | 'running' | 'puzzle' | 'result' | 'gameover' | 'error';
+type RunnerPageStatus = 'start' | 'loading' | 'story' | 'lesson' | 'card' | 'running' | 'puzzle' | 'result' | 'gameover' | 'error';
 
 
 /** Cómo terminó el ejercicio. */
@@ -124,8 +130,21 @@ const RATING_STEPS = 14;
 const RATING_STEP_MS = 50;
 /** Lo que sube el nivel de la carrera contra un guardián: más rápida y con más piezas encadenadas. */
 const BOSS_LEVEL_BUMP = 2;
-/** Cuánto se ve el aviso de que se ha batido el récord. */
-const RECORD_BANNER_MS = 2600;
+/**
+ * Lo más que se espera a que llegue el ejercicio (la precarga y, si no trajo nada, otra petición). Pasado ese tiempo se enseña
+ * el error con «Reintentar»: la pantalla nunca se queda en «Buscando un ejercicio…» para siempre. El catálogo ya corta cada
+ * descarga a los 8 s (y la repite en el espejo), así que esto solo salta si algo se queda colgado de verdad.
+ */
+const LOAD_TIMEOUT_MS = 20_000;
+/** Lo más que se espera al set de piezas antes de seguir sin él (el lienzo avisará y se jugará el ejercicio a secas). */
+const PIECES_TIMEOUT_MS = 8_000;
+/**
+ * Margen sobre la duración de una escena antes de darla por terminada aunque el lienzo no haya avisado (los dibujos tardan o
+ * no llegan): la historia nunca deja la pantalla parada.
+ */
+const SCENE_SLACK_MS = 8_000;
+/** Cuánto se queda la tarjeta del poder nuevo antes de seguir sola (tocarla sigue antes). */
+const POWER_CARD_MS = 7_000;
 /** ELO de partida si no hay perfil. */
 const DEFAULT_ELO = 1200;
 
@@ -150,6 +169,7 @@ const DEFAULT_ELO = 1200;
     RunnerStoryComponent,
     RunnerCardComponent,
     RunnerGameOverComponent,
+    RunnerStartComponent,
   ],
   templateUrl: './chess-runner.page.html',
   styleUrl: './chess-runner.page.scss',
@@ -185,7 +205,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   forceStopBoardTimer = false;
   result: RunnerResult | null = null;
 
-  /** Todo lo que se lleva del jugador: la campaña, la partida en curso, los poderes y el récord. */
+  /** Todo lo que se lleva del jugador: la campaña, la partida en curso y los poderes. */
   private game = new RunnerGame(this.records);
   /** El mundo de la carrera en curso (el tono del escenario). */
   world: RunnerWorld = 'day';
@@ -193,9 +213,13 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   scene: StoryScene | null = null;
   /** Qué hacer cuando acabe la escena. */
   private afterScene: (() => void) | null = null;
-  /** La tarjeta que se enseña (el camino o un poder nuevo) y qué hacer al cerrarla. */
+  /** La tarjeta que se enseña (un poder nuevo) y qué hacer al cerrarla. */
   card: RunnerCard | null = null;
   private afterCard: (() => void) | null = null;
+  /** Lo que hace seguir solas a la escena (si el lienzo no avisa) y a la tarjeta del poder. */
+  private storyTimeout: ReturnType<typeof setTimeout> | null = null;
+  /** Cuánto se queda la tarjeta antes de seguir sola (la tarjeta lo enseña llenando su botón). */
+  readonly cardMs = POWER_CARD_MS;
   /** La lección que se está enseñando, si toca. */
   lesson: RunnerLesson | null = null;
   /** Si el ejercicio resuelto cerró un capítulo. */
@@ -213,10 +237,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   get mods(): RunnerModifiers {
     return this.game.mods;
   }
-  /** El récord guardado. */
-  get record(): number {
-    return this.game.record;
-  }
 
   /** Un hueco por corazón posible (crece con el poder del corazón). */
   get heartSlots(): number[] {
@@ -233,10 +253,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   private wallHintAt: number | null = null;
   /** El aviso del doble salto está a la vista. */
   wallHintVisible = false;
-  /** Se acaba de pasar el récord de distancia: el aviso está a la vista (una vez por partida). */
-  recordBannerVisible = false;
-  private recordBeaten = false;
-  private recordTimeout: ReturnType<typeof setTimeout> | null = null;
   private wallHintTimeout: ReturnType<typeof setTimeout> | null = null;
   /** La misión de la carrera en curso, cómo va y los segundos que ganó para el ejercicio. */
   mission: Mission | null = null;
@@ -308,7 +324,8 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
       heart,
       heartOutline,
       homeOutline,
-      trophyOutline, playForwardOutline,
+      trophyOutline,
+      playForwardOutline,
       playOutline,
       refreshOutline,
       skullOutline,
@@ -339,16 +356,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   /** Se agotaron los ejercicios fallidos: lo que quede por ver es la solución y el final. */
   get outOfStrikes(): boolean {
     return this.session.outOfStrikes;
-  }
-
-  /** Metros de la partida hasta ahora. */
-  get meters(): number {
-    return this.session.meters + this.progress.meters;
-  }
-
-  /** El récord a mostrar: el guardado, o la distancia de esta partida si ya lo supera. */
-  get bestMeters(): number {
-    return Math.max(this.record, this.meters);
   }
 
   /** Qué toca jugar: el patrón, el puesto dentro de su bloque y lo difícil que es. */
@@ -530,39 +537,52 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.stopRatingAnimation();
     this.shownRating = this.game.rating;
     this.resetScreen();
-    // Quien ya jugó vuelve al panel (su camino, sus poderes, el armario) y empieza cuando quiere; la primera vez va directo al juego
+    // Quien ya jugó vuelve a la pantalla inicial y empieza cuando quiere (un toque); la primera vez va directo al prólogo
     if (this.campaign.puzzles > 0) {
-      this.showLobby();
+      this.showStart();
     } else {
       void this.loadNext();
     }
   }
 
-  /** Las piezas del set del usuario, como imágenes para el logo y el camino; sin ellas, esas imágenes quedan vacías. */
+  /**
+   * Las piezas del set del usuario, como imágenes para el logo y el camino; sin ellas, esas imágenes quedan vacías. Si el set
+   * tarda más de `PIECES_TIMEOUT_MS` se sigue sin él (con lo que ya hubiera), para no dejar la pantalla cargando.
+   */
   private async loadPieces(): Promise<void> {
-    this.pieceUrls = await this.pieceSets
-      .load()
+    this.pieceUrls = await withTimeout(this.pieceSets.load(), PIECES_TIMEOUT_MS)
       .then((set) => set.urls)
-      .catch(() => new Map<string, string>());
+      .catch(() => this.pieceUrls);
   }
 
-  /** El panel al entrar: lo mismo que al acabar una partida, pero sin partida a medias y con «Jugar». */
-  private showLobby(): void {
-    this.gameOver = {
-      reason: 'lobby',
-      meters: 0,
-      record: this.record,
-      newRecord: false,
-      chapter: this.campaign.chapter + 1,
-      round: this.campaign.round + 1,
-      rating: this.game.rating,
-      ratingGain: 0,
-      solved: 0,
-      cookies: 0,
-    };
+  /** La pantalla inicial: dónde va, el siguiente tema táctico, «Jugar», qué conviene repasar y la racha. */
+  private showStart(): void {
+    const exclude = this.step.theme;
+    // Solo los que tienen lección que enseñar al tocarlos (hoy, todos los del currículo)
+    this.startReviews = startReviews(this.campaign, exclude)
+      .filter((review) => lessonFor(review.theme) !== null)
+      .map((review) => ({ ...review, name: this.appService.getNameThemePuzzleByValue(review.theme) }));
     void this.loadPieces();
     void this.loadSkinPreviews();
-    this.status = 'gameover';
+    this.status = 'start';
+  }
+
+  /** Los temas tácticos que la pantalla inicial sugiere repasar. */
+  startReviews: RunnerStartReview[] = [];
+
+  /** La meta de hoy (resolver un ejercicio): cumplida, para seguir la racha o para empezarla. */
+  get todayGoal(): 'done' | 'keep' | 'start' {
+    return todayGoal(this.campaign, this.game.today(), this.dayStreak);
+  }
+
+  /** El perrito con su pelaje, por si el monstruo líder no carga. */
+  get leaderFallback(): string | null {
+    return this.skinPreviews.get(this.skin) ?? null;
+  }
+
+  /** Tocar un tema para repasar abre su lección (el tablero pequeño); lo que se juega lo sigue decidiendo la campaña. */
+  openReview(theme: string): void {
+    void this.openLesson(theme);
   }
 
   /** La pantalla de una partida nueva: sin cuentas de la carrera anterior ni avisos. */
@@ -570,8 +590,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.runCookies = 0;
     this.wallHintAt = null;
     this.wallHintVisible = false;
-    this.recordBeaten = false;
-    this.recordBannerVisible = false;
     this.gameOver = null;
     this.chapterDone = null;
     this.progress = { ...EMPTY_PROGRESS };
@@ -587,15 +605,14 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   private stopEverything(): void {
     this.stopRatingAnimation();
-    // Lo corrido hasta aquí cuenta para el récord aunque se salga a media partida
-    if (this.status !== 'gameover') {
-      this.game.saveRecord(this.meters);
-    }
     // Una carga que llegue tarde no debe pintar nada en una pantalla que ya se fue
     this.generation++;
     this.clearTransition();
+    this.clearStoryTimer();
     this.scene = null;
     this.afterScene = null;
+    this.card = null;
+    this.afterCard = null;
     this.clearWallHint();
     this.forceStopBoardTimer = true;
     this.puzzleToPlay = null;
@@ -607,6 +624,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   async loadNext(): Promise<void> {
     const generation = ++this.generation;
     this.clearTransition();
+    this.clearStoryTimer();
     this.scene = null;
     this.afterScene = null;
     this.status = 'loading';
@@ -619,11 +637,11 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     const elo = this.game.targetRating;
     const pending = this.prefetched;
     this.prefetched = null;
-    // La precarga vale si se pidió para este mismo paso y ELO (si se falló en vez de acertar, el siguiente cambia).
-    // Si no trajo nada (un fallo de red pasajero) se vuelve a intentar antes de dar error
-    const puzzle =
-      (pending && pending.key === this.stepKey(step.theme, elo) ? await pending.promise : null) ??
-      (await this.fetchFor(step, elo));
+    // Con un tiempo máximo: una descarga colgada (o que falla) acaba en el error con «Reintentar», nunca en una espera sin fin
+    const puzzle = await withTimeout(this.findPuzzle(step, elo, pending), LOAD_TIMEOUT_MS).catch((error: unknown) => {
+      console.warn('Chess Runner: no llegó el ejercicio', error);
+      return null;
+    });
 
     // Se salió de la pantalla (o se pidió otro) mientras bajaba
     if (generation !== this.generation) {
@@ -663,6 +681,19 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   }
 
   /**
+   * El ejercicio de este paso: la precarga, si se pidió para este mismo paso y ELO (si se falló en vez de acertar, el siguiente
+   * cambia); si no trajo nada (un fallo de red pasajero) se vuelve a intentar antes de dar error.
+   */
+  private async findPuzzle(
+    step: CampaignStep,
+    elo: number,
+    pending: { key: string; promise: Promise<Puzzle | null> } | null
+  ): Promise<Puzzle | null> {
+    const prefetched = pending && pending.key === this.stepKey(step.theme, elo) ? await pending.promise : null;
+    return prefetched ?? this.fetchFor(step, elo);
+  }
+
+  /**
    * Antes de correr, lo que toque enseñar: el prólogo, la llegada al mundo o la lección del patrón (cada cosa, una vez).
    * Devuelve `true` si ha empezado alguna; al acabar vuelve a preguntar hasta que ya no toca nada.
    */
@@ -681,35 +712,49 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
           this.startRun();
         }
       };
-      // Tras el prólogo, el camino entero: qué hay que recorrer para recuperar el frasco
-      this.playScene(beat.kind === 'prologue' ? prologue : introScene(beat.chapter), beat.kind === 'prologue' ? () => this.showCard({ kind: 'journey' }, next) : next);
+      // Tras el prólogo sigue directo lo que toque (la llegada al primer mundo, la lección del patrón y la carrera): sin tarjetas
+      this.playScene(beat.kind === 'prologue' ? prologue : introScene(beat.chapter), next);
     }
     return true;
   }
 
-  /** Enseña una tarjeta y, al cerrarla, hace `then`. */
+  /** Enseña una tarjeta y, al cerrarla (o pasado `POWER_CARD_MS`, sola), hace `then`. */
   private showCard(card: RunnerCard, then: () => void): void {
+    this.clearStoryTimer();
     this.card = card;
     this.afterCard = then;
     this.status = 'card';
+    this.storyTimeout = setTimeout(() => {
+      this.storyTimeout = null;
+      this.closeCard();
+    }, POWER_CARD_MS);
   }
 
-  /** «Seguir» en una tarjeta. */
+  /** «Seguir» en una tarjeta (o se acabó su tiempo). */
   closeCard(): void {
     if (this.status !== 'card' || !this.afterCard) {
       return;
     }
+    this.clearStoryTimer();
     const then = this.afterCard;
     this.afterCard = null;
     this.card = null;
     then();
   }
 
-  /** Enseña una escena de la historia y, al acabar (o al saltarla), hace `then`. */
+  /**
+   * Enseña una escena de la historia y, al acabar (o al saltarla), hace `then`. Si el lienzo no avisa a tiempo (los dibujos
+   * tardan o se quedan colgados), la escena se da por terminada a su duración más `SCENE_SLACK_MS`.
+   */
   private playScene(scene: StoryScene, then: () => void): void {
+    this.clearStoryTimer();
     this.scene = scene;
     this.afterScene = then;
     this.status = 'story';
+    this.storyTimeout = setTimeout(() => {
+      this.storyTimeout = null;
+      this.endScene();
+    }, scene.duration * 1000 + SCENE_SLACK_MS);
   }
 
   /** La escena acabó sola. */
@@ -731,6 +776,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     if (this.status !== 'story' || !this.afterScene) {
       return;
     }
+    this.clearStoryTimer();
     const then = this.afterScene;
     this.afterScene = null;
     this.scene = null;
@@ -808,17 +854,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     if (firstWall > 0 && !this.game.hasSeen(seenKeys.doubleJumpHint)) {
       this.wallHintAt = firstWall - 1;
     }
-  }
-
-  private showRecordBanner(): void {
-    this.recordBeaten = true;
-    this.recordBannerVisible = true;
-    this.sounds.playCheckmateSound();
-    navigator.vibrate?.([30, 40, 30]);
-    this.recordTimeout = setTimeout(() => {
-      this.recordTimeout = null;
-      this.recordBannerVisible = false;
-    }, RECORD_BANNER_MS);
   }
 
   /** Sale el aviso del doble salto un momento y se da por visto. */
@@ -907,10 +942,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
       this.showWallHint();
     }
     this.checkMission();
-    // Pasar el récord de distancia (el de antes de esta partida) se celebra una vez
-    if (!this.recordBeaten && this.record > 0 && this.meters > this.record && this.status === 'running') {
-      this.showRecordBanner();
-    }
   }
 
   private collectCookies(count: number): void {
@@ -932,7 +963,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     }
     this.runStats = stats;
     this.checkMission(stats);
-    this.bankRun(stats.meters);
+    this.closeRun();
     void this.analytics.logEvent('chess_runner_finished', {
       obstacles: stats.total,
       stumbles: stats.stumbles,
@@ -951,10 +982,9 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     }, TRANSITION_MS);
   }
 
-  /** Lo corrido en la carrera pasa a la cuenta de la partida y la carrera se pone a cero. */
-  private bankRun(meters: number): void {
-    this.game.bank(meters);
-    this.progress = { ...this.progress, meters: 0, cookies: 0 };
+  /** La carrera acabó: sus galletas ya están en la cuenta de la partida, así que su contador vuelve a cero. */
+  private closeRun(): void {
+    this.progress = { ...this.progress, cookies: 0 };
     this.runCookies = 0;
   }
 
@@ -963,7 +993,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     if (this.status !== 'running') {
       return;
     }
-    this.bankRun(this.progress.meters);
+    this.closeRun();
     void this.analytics.logEvent('chess_runner_finished', {
       obstacles: this.sequence.length,
       stumbles: this.progress.stumbles,
@@ -1134,14 +1164,19 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   /** «Ver el patrón»: la lección animada del patrón que se entrena, en una ventana, tras fallar un ejercicio. */
   async showPatternLesson(): Promise<void> {
-    const lesson = lessonFor(this.step.theme);
+    await this.openLesson(this.step.theme);
+  }
+
+  /** La lección de un tema en un modal, si la tiene. */
+  private async openLesson(theme: string): Promise<void> {
+    const lesson = lessonFor(theme);
     if (!lesson) {
       return;
     }
     const modal = await this.modalController.create({
       component: RunnerLessonModalComponent,
       cssClass: 'runner-lesson-modal',
-      componentProps: { lesson, title: this.patternName },
+      componentProps: { lesson, title: this.appService.getNameThemePuzzleByValue(theme) },
     });
     await modal.present();
   }
@@ -1155,18 +1190,14 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     }
   }
 
-  /** Se acabó la partida: se guarda el récord y se enseña cómo quedó. */
+  /** Se acabó la partida: se enseña cómo quedó (capítulo, ELO, resueltos, galletas y dónde va en el mapa). */
   private endGame(reason: RunnerGameOver['reason']): void {
-    const meters = this.meters;
     this.generation++;
     this.clearTransition();
+    this.clearStoryTimer();
     this.forceStopBoardTimer = true;
-    const newRecord = this.game.saveRecord(meters);
     this.gameOver = {
       reason,
-      meters,
-      record: this.record,
-      newRecord,
       chapter: this.campaign.chapter + 1,
       round: this.campaign.round + 1,
       rating: this.game.rating,
@@ -1184,11 +1215,9 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.status = 'gameover';
     void this.analytics.logEvent('chess_runner_game_over', {
       reason,
-      meters,
       level: this.level,
       solved: this.solvedCount,
       cookies: this.cookiesTotal,
-      new_record: newRecord,
     });
   }
 
@@ -1213,9 +1242,9 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     void this.loadNext();
   }
 
-  /** La equis de la barra: a mitad de partida lleva al panel (con lo corrido guardado); desde el panel, al inicio. */
+  /** La equis de la barra: a mitad de partida lleva al panel (la campaña ya está guardada); desde un panel, al inicio. */
   exit(): void {
-    if (this.status === 'gameover' || this.status === 'error') {
+    if (this.status === 'start' || this.status === 'gameover' || this.status === 'error') {
       this.goToHome();
     } else {
       this.endGame('quit');
@@ -1231,17 +1260,19 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   }
 
   private clearWallHint(): void {
-    if (this.recordTimeout) {
-      clearTimeout(this.recordTimeout);
-      this.recordTimeout = null;
-    }
-    this.recordBannerVisible = false;
     if (this.wallHintTimeout) {
       clearTimeout(this.wallHintTimeout);
       this.wallHintTimeout = null;
     }
     this.wallHintVisible = false;
     this.wallHintAt = null;
+  }
+
+  private clearStoryTimer(): void {
+    if (this.storyTimeout) {
+      clearTimeout(this.storyTimeout);
+      this.storyTimeout = null;
+    }
   }
 
   private clearTransition(): void {

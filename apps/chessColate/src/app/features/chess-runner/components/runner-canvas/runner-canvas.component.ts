@@ -19,12 +19,13 @@ import {
   RunnerDifficulty,
   SCATTER_COOKIES,
 } from '../../config/runner.config';
-import { RunnerPowerId, RunnerWorld } from '../../campaign/runner-curriculum';
+import { CHAPTERS, RunnerPowerId, RunnerWorld } from '../../campaign/runner-curriculum';
 import { DEFAULT_SKIN, withSkin } from '../../rendering/dog-skins';
 import { RunnerPiece, RunnerState, RunnerStats } from '../../models/runner.model';
 import { RunnerPiecesService } from '../../services/runner-pieces.service';
-import { RunnerSpritesService } from '../../services/runner-sprites.service';
+import { RunnerSpritesService, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
 import { createRun, jump, metersOf, runnerStats, stepRun } from '../../utils/runner-engine.util';
+import { withTimeout } from '../../utils/runner-timeout.util';
 import { isJumpKey, logicalWidth, runnerScale } from '../../utils/runner-input.util';
 import { RunnerRenderer } from './runner-renderer';
 
@@ -62,6 +63,10 @@ export interface RunnerProgress {
 const STEP = 1 / 120;
 /** Si la pestaña estuvo en segundo plano, no se simula todo lo perdido de golpe. */
 const MAX_FRAME = 0.05;
+/** Lo más que se espera a los sprites y las piezas antes de avisar con `failed`. */
+const ASSETS_TIMEOUT_MS = 10_000;
+/** Lo más que se espera al fondo de la zona: si no llega, se corre con el escenario de siempre. */
+const BACKDROP_TIMEOUT_MS = 4_000;
 
 /**
  * El lienzo del Chess Runner: dibuja la carrera, la mueve con un paso fijo y convierte un toque (o
@@ -101,6 +106,8 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
   @Input() difficulty: RunnerDifficulty = difficultyForLevel(1);
   /** El mundo en el que se corre (el tono del escenario). */
   @Input() world: RunnerWorld = 'day';
+  /** El capítulo de la campaña: decide la zona del mapa cuyo fondo se ve (`zoneIndexForChapter`). */
+  @Input() chapter = 0;
   /** La pieza del jefe del capítulo, si esta carrera es la del jefe (`bn`, `bk`…). */
   @Input() boss: string | null = null;
   /** Galletas que lleva hacia el próximo corazón: un choque hace saltar hasta `SCATTER_COOKIES` de ellas. */
@@ -139,11 +146,18 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
   async ngAfterViewInit(): Promise<void> {
     let sprites;
     let pieces;
+    let backdrop: RunnerZoneBackdrop | null;
     try {
-      [sprites, pieces] = await Promise.all([this.spritesService.load(), this.piecesService.load()]);
+      // Con un tiempo máximo: si los dibujos se quedan colgados, la pantalla pasa al ejercicio en vez de quedarse en blanco
+      [sprites, pieces, backdrop] = await withTimeout(
+        Promise.all([this.spritesService.load(), this.piecesService.load(), this.loadBackdrop()]),
+        ASSETS_TIMEOUT_MS
+      );
     } catch (error) {
       console.error('Chess Runner: no se cargaron los sprites ni las piezas', error);
-      this.zone.run(() => this.failed.emit());
+      if (!this.destroyed) {
+        this.zone.run(() => this.failed.emit());
+      }
       return;
     }
     if (this.destroyed) {
@@ -161,6 +175,7 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
     this.state = createRun(this.sequence, width, this.difficulty, this.mods);
     this.renderer = new RunnerRenderer(ctx, withSkin(sprites, this.skin), pieces.images, width);
     this.renderer.world = this.world;
+    this.renderer.backdrop = backdrop;
     this.renderer.gear = this.gear;
     this.renderer.boss = this.boss;
     this.zone.run(() => this.progress.emit(this.currentProgress()));
@@ -186,6 +201,17 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
     const zoneElement = this.zoneElement;
     zoneElement?.removeEventListener('pointerdown', this.pointerDown);
     window.removeEventListener('keydown', this.onKeyDown);
+  }
+
+  /**
+   * El fondo de la zona del capítulo (solo sus capas); nunca falla ni se hace esperar más de la cuenta: sin él, `null` y el
+   * escenario de siempre.
+   */
+  private loadBackdrop(): Promise<RunnerZoneBackdrop | null> {
+    return withTimeout(
+      Promise.resolve().then(() => this.spritesService.loadZoneForChapter(this.chapter, CHAPTERS.length)),
+      BACKDROP_TIMEOUT_MS
+    ).catch(() => null);
   }
 
   // ------------------------------------------------------------------ tamaño

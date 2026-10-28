@@ -1,12 +1,16 @@
 /**
  * El escenario del Chess Runner: cielo, nubes, horizonte, colinas, el tono y los efectos de cada mundo y el suelo de
  * tablero. Lo comparten la carrera y las escenas de la historia, así que no sabe de estados de juego: recibe lo justo
- * para dibujar un instante (cuánto ha avanzado el suelo, el reloj y el mundo).
+ * para dibujar un instante (cuánto ha avanzado el suelo, el reloj, el mundo y, si lo hay, el fondo de la zona del mapa).
+ *
+ * Con el fondo de una zona (`backdrop`, de `runner-zones/zones.json`) el cielo, la lejanía, lo cercano y el borde de tierra son
+ * los de esa zona (sin colinas ni horizonte de piezas); sin él, o si a la zona le faltan capas, el escenario de siempre.
+ * Todo son `drawImage` de tiras ya cargadas: nada se calcula píxel a píxel en cada fotograma.
  */
 
 import { RUNNER_CANVAS_HEIGHT } from '../config/runner.config';
 import { RunnerWorld } from '../campaign/runner-curriculum';
-import { RunnerSprite } from '../services/runner-sprites.service';
+import { RunnerSprite, RunnerZoneBackdrop, RunnerZoneLayer } from '../services/runner-sprites.service';
 
 export type Sprites = ReadonlyMap<string, RunnerSprite>;
 
@@ -28,6 +32,8 @@ export interface SceneryView {
   /** Segundos: mueve lo que se anima solo (estrellas, niebla, lluvia). */
   time: number;
   world: RunnerWorld;
+  /** El fondo de la zona del mapa en la que se corre; sin él (o sin capas), el escenario de siempre. */
+  backdrop?: RunnerZoneBackdrop | null;
 }
 
 /** Cómo se tiñe el escenario en cada mundo: el color por encima del cielo y las colinas. */
@@ -39,6 +45,14 @@ export const WORLD_TINT: Record<RunnerWorld, string | null> = {
   dawn: 'rgba(255, 120, 175, 0.22)',
   storm: 'rgba(70, 20, 40, 0.55)',
 };
+
+/**
+ * Con fondo de zona el tono del mundo va más suave: la zona ya trae su propia oscuridad (la del mapa) y con el tono entero las
+ * zonas oscuras se emborronarían. La niebla, más aún: su tono es claro y aclararía la sabana por encima de las zonas anteriores
+ * (la rampa de oscuridad la comprueba `tools/stream-assets/test_runner_zones.py` con estos mismos valores).
+ */
+export const ZONE_TINT_ALPHA: Partial<Record<RunnerWorld, number>> = { mist: 0.15 };
+const ZONE_TINT_DEFAULT = 0.6;
 
 /** Estrellas del mundo de noche: (x relativa al ancho, y), fijas. */
 const STARS: [number, number][] = [
@@ -86,8 +100,8 @@ function drawCelestial(ctx: CanvasRenderingContext2D, view: SceneryView): void {
   }
 }
 
-/** Efectos que pasan por delante de las colinas: estrellas, niebla y lluvia con relámpagos. */
-function drawWeather(ctx: CanvasRenderingContext2D, view: SceneryView): void {
+/** Efectos que pasan por delante de las colinas: estrellas, niebla y lluvia con relámpagos (`soft`: bancos de niebla más tenues). */
+function drawWeather(ctx: CanvasRenderingContext2D, view: SceneryView, soft = false): void {
   const { width, world, time, distance } = view;
   if (world === 'night' || world === 'storm') {
     STARS.forEach(([x, y], index) => {
@@ -98,7 +112,7 @@ function drawWeather(ctx: CanvasRenderingContext2D, view: SceneryView): void {
   }
   if (world === 'mist') {
     // Bandas de niebla que se desplazan despacio, a distintas alturas
-    ctx.fillStyle = 'rgba(232, 238, 245, 0.24)';
+    ctx.fillStyle = soft ? 'rgba(232, 238, 245, 0.15)' : 'rgba(232, 238, 245, 0.24)';
     [GROUND_Y - 46, GROUND_Y - 30, GROUND_Y - 14].forEach((y, i) => {
       const drift = ((distance * (0.04 + i * 0.015) + i * 70) % (width + 120)) - 60;
       ctx.fillRect(Math.round(width - drift - 140), y, 140, 7);
@@ -120,17 +134,16 @@ function drawWeather(ctx: CanvasRenderingContext2D, view: SceneryView): void {
   }
 }
 
-/** Cielo, astro, nubes, horizonte, colinas, el tono del mundo y su clima: todo lo que va detrás de lo que juega. */
-export function drawScenery(ctx: CanvasRenderingContext2D, sprites: Sprites, view: SceneryView): void {
-  const { width, distance, world } = view;
-  const sky = sprites.get('scene-sky');
-  if (sky) {
-    // La tira del cielo es de 4 px de ancho: se estira (todas sus columnas son iguales)
-    ctx.drawImage(sky.image, 0, 0, sky.frameW, sky.frameH, 0, 0, width, GROUND_Y + 6);
+/** Una capa de la zona: su tile repetido a lo ancho, desplazado con su paralaje. */
+function drawZoneLayer(ctx: CanvasRenderingContext2D, layer: RunnerZoneLayer, width: number, distance: number): void {
+  const offset = Math.floor(distance * layer.speed) % layer.w;
+  for (let x = -offset; x < width; x += layer.w) {
+    ctx.drawImage(layer.image, x, layer.y);
   }
-  drawCelestial(ctx, view);
+}
 
-  // Las nubes avanzan lento y las colinas algo más: el paralaje da sensación de profundidad
+/** Las nubes del escenario, que avanzan lento. */
+function drawClouds(ctx: CanvasRenderingContext2D, sprites: Sprites, width: number, distance: number): void {
   const clouds: [string, number, number][] = [['scene-cloud-0', 20, 0.06], ['scene-cloud-1', 52, 0.1]];
   for (const [name, y, speed] of clouds) {
     const cloud = sprites.get(name);
@@ -140,6 +153,56 @@ export function drawScenery(ctx: CanvasRenderingContext2D, sprites: Sprites, vie
       ctx.drawImage(cloud.image, Math.round(width - x), y);
     }
   }
+}
+
+/** El tono del mundo sobre todo lo de detrás (`alpha` lo suaviza). */
+function drawTint(ctx: CanvasRenderingContext2D, view: SceneryView, alpha: number): void {
+  const tint = WORLD_TINT[view.world];
+  if (!tint) {
+    return;
+  }
+  const previous = ctx.globalAlpha;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = tint;
+  ctx.fillRect(0, 0, view.width, GROUND_Y + 6);
+  ctx.globalAlpha = previous;
+}
+
+/**
+ * El fondo de una zona: sus capas en orden y, justo detrás del cielo, el astro y las nubes (si las tiene); encima, el tono del
+ * mundo (suave) y su clima. El cielo va primero (lo comprueba `RunnerSpritesService` al cargar).
+ */
+function drawZoneScenery(ctx: CanvasRenderingContext2D, sprites: Sprites, view: SceneryView, backdrop: RunnerZoneBackdrop): void {
+  const { width, distance } = view;
+  for (const layer of backdrop.layers) {
+    drawZoneLayer(ctx, layer, width, distance);
+    if (layer.name === 'sky') {
+      drawCelestial(ctx, view);
+      if (backdrop.clouds) {
+        drawClouds(ctx, sprites, width, distance);
+      }
+    }
+  }
+  drawTint(ctx, view, ZONE_TINT_ALPHA[view.world] ?? ZONE_TINT_DEFAULT);
+  drawWeather(ctx, view, true);
+}
+
+/** Cielo, astro, nubes, horizonte, colinas, el tono del mundo y su clima: todo lo que va detrás de lo que juega. */
+export function drawScenery(ctx: CanvasRenderingContext2D, sprites: Sprites, view: SceneryView): void {
+  if (view.backdrop && view.backdrop.layers.length > 0) {
+    drawZoneScenery(ctx, sprites, view, view.backdrop);
+    return;
+  }
+  const { width, distance } = view;
+  const sky = sprites.get('scene-sky');
+  if (sky) {
+    // La tira del cielo es de 4 px de ancho: se estira (todas sus columnas son iguales)
+    ctx.drawImage(sky.image, 0, 0, sky.frameW, sky.frameH, 0, 0, width, GROUND_Y + 6);
+  }
+  drawCelestial(ctx, view);
+
+  // Las nubes avanzan lento y las colinas algo más: el paralaje da sensación de profundidad
+  drawClouds(ctx, sprites, width, distance);
 
   // Un horizonte de piezas de ajedrez gigantes, muy lejos (lo que más tarda en pasar)
   const skyline = sprites.get('scene-skyline');
@@ -158,11 +221,7 @@ export function drawScenery(ctx: CanvasRenderingContext2D, sprites: Sprites, vie
     }
   }
 
-  const tint = WORLD_TINT[world];
-  if (tint) {
-    ctx.fillStyle = tint;
-    ctx.fillRect(0, 0, width, GROUND_Y + 6);
-  }
+  drawTint(ctx, view, 1);
   drawWeather(ctx, view);
 }
 

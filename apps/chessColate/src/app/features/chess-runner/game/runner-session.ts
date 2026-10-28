@@ -12,15 +12,13 @@ export const DEFAULT_RULES: SessionRules = { maxHearts: MAX_HEARTS, cookiesPerHe
 
 /**
  * Una partida del Chess Runner: la cadena de carreras y ejercicios hasta perder. Lleva la cuenta de los corazones
- * (uno por choque), los ejercicios fallidos, los metros y las galletas. Sin Angular: la pantalla la usa y la prueba
+ * (uno por choque), los ejercicios fallidos, los resueltos y las galletas. Sin Angular: la pantalla la usa y la prueba
  * no necesita pantalla.
  */
 export class RunnerSession {
   hearts: number;
   strikes = 0;
   solved = 0;
-  /** Metros de las carreras ya terminadas (la carrera en curso va aparte). */
-  meters = 0;
   cookies = 0;
   /** Galletas que llevan hacia el próximo corazón. */
   cookieStreak = 0;

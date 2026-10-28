@@ -12,18 +12,21 @@
           </div>
           <div class="flex flex-col leading-none">
             <span class="text-lg font-extrabold">{{ 'CHESS_RUNNER.title' | transloco }}</span>
+            <!-- Lo de la partida: en la pantalla inicial aún no hay partida -->
+            @if (status !== 'start') {
             <span class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-base-content/60" data-testid="session">
               {{ 'CHESS_RUNNER.session' | transloco: { count: solvedCount } }}
               @if (campaign.round > 0) {
               <span data-testid="round-chip"> · {{ 'CHESS_RUNNER.round' | transloco: { count: campaign.round + 1 } }}</span>
               }
             </span>
+            }
           </div>
         </div>
       </div>
-      <div class="flex flex-none items-center gap-2">
-        <!-- Días seguidos jugando -->
-        @if (dayStreak >= 2) {
+      <div class="flex flex-none items-center gap-1">
+        <!-- Días seguidos jugando (la pantalla inicial ya los cuenta con la meta de hoy) -->
+        @if (dayStreak >= 2 && status !== 'start') {
         <span class="badge badge-warning gap-1 font-bold tabular-nums" data-testid="day-streak"
           [attr.aria-label]="'CHESS_RUNNER.dayStreak' | transloco: { count: dayStreak }">
           <ion-icon name="flame"></ion-icon>{{ dayStreak }}
@@ -33,16 +36,19 @@
         <span class="badge badge-ghost gap-1 font-bold tabular-nums" data-testid="rating"
           [class.!badge-success]="status === 'result' && ratingChange && ratingChange.to > ratingChange.from"
           [class.!badge-error]="status === 'result' && ratingChange && ratingChange.to < ratingChange.from">
-          {{ 'CHESS_RUNNER.rating' | transloco }} {{ shownRating }}
+          {{ 'CHESS_RUNNER.rating' | transloco }}
+          <!-- El número en el color del ELO; cuando sube o baja, en el del badge (verde o rojo) -->
+          <span [style.color]="status === 'result' && ratingChange && ratingChange.to !== ratingChange.from ? null : '#bf811c'"
+            data-testid="rating-value">{{ shownRating }}</span>
         </span>
         @if (devTools) {
         <!-- Atajo de desarrollo al laboratorio de la manada (no existe en la versión publicada) -->
-        <button class="btn btn-square btn-ghost" (click)="openLab()" [attr.aria-label]="'CHESS_RUNNER.openLab' | transloco"
+        <button class="btn btn-square btn-ghost h-11 w-11" (click)="openLab()" [attr.aria-label]="'CHESS_RUNNER.openLab' | transloco"
           data-testid="open-lab">
           <ion-icon name="flask-outline" class="h-5 w-5"></ion-icon>
         </button>
         }
-        <button class="btn btn-square btn-ghost" (click)="exit()" [attr.aria-label]="'CHESS_RUNNER.exit' | transloco"
+        <button class="btn btn-square btn-ghost h-11 w-11" (click)="exit()" [attr.aria-label]="'CHESS_RUNNER.exit' | transloco"
           data-testid="exit">
           <ion-icon name="close-outline" class="h-5 w-5"></ion-icon>
         </button>
@@ -70,6 +76,13 @@
         <button class="btn btn-ghost" (click)="goToHome()">{{ 'CHESS_RUNNER.error.back' | transloco }}</button>
       </div>
     </div>
+    }
+
+    @case ('start') {
+    <app-runner-start [campaign]="campaign" [step]="step" [patternName]="patternName" [chapterCount]="chapterCount" [urls]="pieceImages"
+      [names]="chapterNames" [reviews]="startReviews" [dayStreak]="dayStreak" [goal]="todayGoal" [wardrobe]="wardrobe"
+      [previews]="skinPreviews" [wallet]="wallet" [leaderFallback]="leaderFallback"
+      (play)="playAgain()" (review)="openReview($event)" (buy)="buySkin($event)" (wear)="wearSkin($event)"></app-runner-start>
     }
 
     @case ('gameover') {
@@ -110,8 +123,8 @@
 
     @case ('card') {
     @if (card; as current) {
-    <app-runner-card [card]="current" [urls]="pieceImages" [names]="chapterNames" [chapterCount]="chapterCount"
-      (next)="closeCard()"></app-runner-card>
+    <!-- El poder nuevo: sigue solo tras un momento; tocar la tarjeta sigue antes -->
+    <app-runner-card [card]="current" [autoMs]="cardMs" (next)="closeCard()"></app-runner-card>
     }
     }
 
@@ -141,17 +154,12 @@
         </span>
       </div>
 
-      <!-- Distancia, racha, récord y galletas hacia el próximo corazón -->
+      <!-- La racha y las galletas hacia el próximo corazón -->
       <div class="flex items-center justify-between gap-2 px-4 pb-2 text-xs font-bold text-base-content/70" data-testid="stats">
-        <span data-testid="meters">{{ 'CHESS_RUNNER.meters' | transloco: { count: meters } }}</span>
         <span class="badge badge-sm gap-1 font-bold transition-colors" [class.badge-warning]="progress.combo >= 3"
           [class.badge-ghost]="progress.combo < 3" data-testid="combo">
           <ion-icon name="flame"></ion-icon>
           {{ 'CHESS_RUNNER.combo' | transloco: { count: progress.combo } }}
-        </span>
-        <span class="flex items-center gap-1" data-testid="record">
-          <ion-icon name="trophy-outline"></ion-icon>
-          {{ 'CHESS_RUNNER.meters' | transloco: { count: bestMeters } }}
         </span>
         <span class="flex items-center gap-1" data-testid="cookies"
           [attr.title]="'CHESS_RUNNER.cookiesHint' | transloco: { count: cookiesPerHeart }">
@@ -170,7 +178,7 @@
       </div>
 
       <div class="relative">
-        <app-runner-canvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [gear]="campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="cookieStreak" [skin]="skin" [tapZone]="zone"
+        <app-runner-canvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [chapter]="campaign.chapter" [gear]="campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="cookieStreak" [skin]="skin" [tapZone]="zone"
           (runnerEvent)="onRunnerEvent($event)" (progress)="onRunnerProgress($event)"
           (finished)="onRunnerFinished($event)" (failed)="onRunnerFailed()"></app-runner-canvas>
         <!-- Se anuncia el nivel un instante al empezar cada carrera; no recoge toques -->
@@ -195,15 +203,6 @@
             } @else {
             {{ 'CHESS_RUNNER.missions.' + m.kind | transloco: { current: missionCurrent, target: m.target } }}
             }
-          </span>
-        </div>
-        }
-        <!-- Se ha pasado el récord de distancia -->
-        @if (recordBannerVisible) {
-        <div class="wall-hint pointer-events-none absolute inset-x-0 top-16 flex justify-center" data-testid="record-banner">
-          <span class="flex items-center gap-2 rounded-xl bg-warning px-4 py-1.5 text-sm font-extrabold text-warning-content shadow-lg">
-            <ion-icon name="trophy-outline"></ion-icon>
-            {{ 'CHESS_RUNNER.popup.record' | transloco }}
           </span>
         </div>
         }

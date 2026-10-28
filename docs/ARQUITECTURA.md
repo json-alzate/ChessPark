@@ -323,33 +323,63 @@ flota), falanges, galletas con figuras variadas (`runner-cookies.util.ts`), salt
 piezas salen del FEN en **oleadas** con respiros de galletas y un ritmo que se aprieta con el nivel (`runner-sequence.util.ts`, ~25–32 s). Las piezas son **las del set que el usuario eligió en Ajustes**: `RunnerPiecesService` parte el
 sprite SVG de `cm-chessboard` en doce imágenes.
 
-`game/runner-game.ts` (`RunnerGame`, sin Angular) junta campaña, partida y récord; la página solo decide qué se ve y cuándo.
-Una **partida** (`game/runner-session.ts`: 3 corazones y 3 ejercicios fallidos como máximo, metros recorridos y galletas) es aparte de
-la campaña, que sigue donde iba. Los **poderes** que se ganan al dominar cada patrón (`config/runner-powers.ts`) cambian las reglas de la
+`game/runner-game.ts` (`RunnerGame`, sin Angular) junta campaña y partida; la página solo decide qué se ve y cuándo.
+Una **partida** (`game/runner-session.ts`: 3 corazones y 3 ejercicios fallidos como máximo, resueltos y galletas) es aparte de
+la campaña, que sigue donde iba. **No hay metros ni récord de distancia** (se quitaron: lo que cuenta es lo entrenado). Los **poderes** que se ganan al dominar cada patrón (`config/runner-powers.ts`) cambian las reglas de la
 carrera y el aspecto del perrito (`rendering/dog-gear.ts`); cada carrera trae una **misión** corta (`game/runner-missions.ts`) que, cumplida,
 da tiempo extra para el ejercicio; las galletas se guardan y compran **pelajes** (`rendering/dog-skins.ts`). La **historia se cuenta sin
 letreros** (`story/`, `rendering/stage.ts`: escenas que son funciones puras del tiempo, con globos de dibujitos) y cada patrón se enseña
 con una **lección** (`lessons/`: un tablero pequeño animado con frases que explican la idea, qué mirar, qué se juega, por qué
-funciona y cómo reconocerlo; ejemplos comprobados con `chess.js`). `ChessRunnerPage` lleva el flujo (historia → camino → lección → carrera → ejercicio →
+funciona y cómo reconocerlo; ejemplos comprobados con `chess.js`). `ChessRunnerPage` lleva el flujo (historia → lección → carrera → ejercicio →
 victoria → poder) con el tablero del ejercicio y el de su resultado en **la misma vista** (un solo `@if` fuera del `@switch`): con un `@case`
-por estado Angular lo destruía al resolver y el tablero repetía la primera jugada del rival. **No crea un `Plan`** y no toca el ELO.
-Lo único que guarda en el dispositivo es **el récord de distancia y la campaña (ELO, galletas, pelajes, días seguidos)** (`RunnerRecordService`, `localStorage`). Los sprites del
+por estado Angular lo destruía al resolver y el tablero repetía la primera jugada del rival. **Ningún estado deja la pantalla vacía**:
+lo que depende de fuera tiene un tiempo máximo (`utils/runner-timeout.util.ts`): el ejercicio, 20 s y luego el error con «Reintentar»;
+el set de piezas, 8 s y se sigue sin él; los dibujos de la escena y de la carrera, 6 y 10 s y se salta la escena o se juega el ejercicio
+a secas; y cada escena se da por terminada a su duración + 8 s aunque el lienzo no avise. Tras vencer a un guardián todo **sigue solo**
+(escena de victoria → tarjeta del poder, que se cierra sola a los 7 s o al tocarla → lo siguiente); tras el prólogo no hay tarjeta del
+camino: va directo a la lección o a la carrera. **No crea un `Plan`** y no toca el ELO.
+Lo único que guarda en el dispositivo es **la campaña (ELO, galletas, pelajes, días seguidos)** (`RunnerRecordService`, `localStorage`
+`chessColate_runner_campaign`); el antiguo récord de distancia (`chessColate_runner_best_m`) se borra al crear el servicio. Los sprites del
 perrito y el escenario los genera `tools/stream-assets/export_runner.py` (el mismo pipeline que el directo 24/7); el resto del arte
-(galleta, frasco, iconos, equipo, guardianes teñidos) está dibujado con código. Detalle:
+(galleta, frasco, iconos, equipo, guardianes teñidos) está dibujado con código. **El fondo de la carrera es el de la zona del mapa**
+en la que cae el capítulo (bosque, praderas sin montañas, selva, cañón, sabana, pantano/costa, guarida; cada vez más oscuro):
+`RunnerCanvasComponent` recibe `chapter`, `zoneIndexForChapter` (`utils/runner-world.util.ts`, el mismo reparto proporcional que el
+mapa) elige la zona y `rendering/scenery.ts` dibuja sus cuatro capas con paralaje (`drawImage` de tiles ya cargados) y el tono del
+mundo encima, más suave (la niebla, aún más). Las capas y `zones.json` (en `assets/images/runner-zones/`, aparte de `runner/`) los
+genera `tools/stream-assets/export_runner_zones.py`; `RunnerSpritesService.loadZoneForChapter()` baja `zones.json` una vez y **solo
+las cuatro capas de la zona del capítulo** (cada zona una vez), valida el manifiesto (cielo primero, fila, ancho y paralaje) y nunca
+falla: sin ellas (o si tardan más de 4 s) se usa el escenario de siempre. Las **escenas de la historia** (`RunnerStoryComponent` →
+`StageAssets.backdrop`) usan el mismo fondo: la intro y la victoria, el de su capítulo; el prólogo, el bosque; el epílogo, la
+guarida. En las zonas oscuras (pantano y guarida, `darkness >= 5`) el perrito y las piezas negras llevan un filo claro de 1 px
+(`rimSilhouette`/`drawRim` de `rendering/stage.ts`, siluetas cacheadas). Detalle:
 [`implementado/CHESS_RUNNER_FLOW.md`](./implementado/CHESS_RUNNER_FLOW.md).
 
 **Laboratorio de la manada** (`pages/pack-lab/`, ruta `chess-runner/laboratorio`, con un atajo solo en desarrollo): solo sirve para revisar los assets
 nuevos de la manada y del mapa (contrato en [`personajes/ASSETS_SPEC.md`](./personajes/ASSETS_SPEC.md)). `PackAssetsService` lee
-`assets/images/pack/pack.json`, `assets/images/map/map.json` y `assets/images/runner/runner.json` **sin caché** (los exportadores
+`assets/images/pack/pack.json`, `assets/images/map/map.json`, `assets/images/runner/runner.json` y `assets/images/bosses/bosses.json` **sin caché** (los exportadores
 de `tools/stream-assets/` los reescriben mientras se revisan; «Recargar» los pide con `?v=` y `cache: 'no-store'`) y
 `utils/pack-manifest.util.ts` los normaliza **sin listas fijas** de personajes ni zonas: lo que falte llega vacío y la pantalla
 muestra un estado vacío. Tras cargar, la página prueba cada PNG de los manifiestos (`labImages` + `brokenImages`, con `Image()`)
 y avisa «falta X» de los que no cargan; también mide en un `canvas` el alto visible del primer cuadro de `run`
 (`visibleHeight` + `opaqueHeight`; «—» si no se puede). `utils/pack-lab.util.ts` (puro) decide el cuadro de cada instante, el «Recorrido», el
-salto por fases, el sprite de cada estado de un punto, a qué zona va cada parada del papel (por jefe) y el rastro de galletas del
-papel; `components/pack-sprite` pinta un cuadro de una tira con
+salto por fases, el sprite de cada estado de un punto, a qué zona va cada parada del papel (por jefe), el rastro de galletas del
+papel y dónde va la huella (`markerAt`: en el último checkpoint alcanzado o, a progreso 0, al inicio de la ruta antes de la primera
+galleta; en el papel la parada de cada jefe va al final de su zona); `components/pack-sprite` pinta un cuadro de una tira con
 zoom entero y `components/pack-lab-map` el mapa por zonas y el de papel (con el zoom de la página, salvo que no quepa a lo ancho:
-mide su ancho con `ResizeObserver`, aplazando la medida un fotograma, y baja al mayor entero que quepa, `fitScale`; con 393 px queda a ×1). No guarda nada.
+mide su ancho con `ResizeObserver`, aplazando la medida un fotograma, y baja al mayor entero que quepa, `fitScale`; con 393 px queda a ×1). `components/pack-lab-bosses` enseña los **jefes de zona con su escudo de armas** (`bosses.json`, normalizado por `normalizeBosses`): por jefe, el escudo grande, el pequeño a 1× y 2×, el retrato, el jefe animado (selector de animación para todos) con su proyectil, y al lado el **icono actual del plan** del Home (`plan-icons/plan<minutos>.png`) para ver cómo encajaría; con el zoom de la página limita al jefe a ×2 y al escudo a ×3. No guarda nada.
+
+**La pantalla inicial** (`components/runner-start`, estado `start` de `ChessRunnerPage`; solo para quien ya jugó, la primera vez va directo
+al prólogo): sin scroll en 393×852, el mapa compacto, el siguiente tema táctico presentado por el monstruo líder (`components/runner-leader`,
+tira `idle` de `pack.json`; sin ella, el perrito), **un solo botón «Jugar»**, hasta dos temas que conviene repasar (el que de verdad se falla, `isWeak`, y uno
+dominado, `campaign/runner-start.util.ts`, puro; tocarlos abre su lección, no cambia lo que se juega) y la racha con la meta de hoy
+(resolver uno: sale de `lastDay`, no se guarda nada nuevo). Debajo, poderes y armario (`components/runner-locker`, compartido con el final).
+
+**El mapa** (`components/runner-world-map`, lo usan `runner-game-over`, el final de una partida, y la pantalla inicial con `compact`): enseña **la zona del mapa en la que va el perrito**, con su camino, sus
+puntos y las animaciones de ambiente, **ampliado con CSS al ancho de la pantalla** (no a un zoom entero, para que ocupe el panel), y un selector para mirar las otras seis (las que aún no se alcanzan salen apagadas y con candado).
+En la versión compacta solo se ve una ventana de la zona del perrito (240 px de alto) centrada en su punto, con el nombre de la zona encima, sin selector ni puntos que se toquen. Lee `map.json` con
+`PackAssetsService` y `utils/runner-world.util.ts` (puro) reparte el avance de la campaña entre los puntos **en proporción** (capítulo ÷ capítulos × puntos): mientras
+los 20 capítulos no se reagrupen en zonas y jefes (ver `personajes/HISTORIA.md`), el mapa y la campaña solo coinciden en el principio y el final. Sin mapa o sin zonas, enseña el camino de
+guardianes de `components/runner-map` como antes (ya no hay tarjeta del camino tras el prólogo). No guarda nada.
 
 ### 5.3 Recordatorios de entrenamiento
 

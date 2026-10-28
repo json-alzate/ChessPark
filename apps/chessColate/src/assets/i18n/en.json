@@ -1346,7 +1346,6 @@
       "boss": "Guardian · rating {{rating}}"
     },
     "heartsLabel": "{{count}} hearts",
-    "meters": "{{count}} m",
     "cookiesHint": "Every {{count}} cookies you win back a heart",
     "strikes": "Misses: {{count}} of {{max}}",
     "legend": {
@@ -1368,11 +1367,7 @@
       "title": "Game over",
       "hits": "You ran out of hearts.",
       "strikes": "You missed three exercises.",
-      "quit": "You left the game: your distance is saved.",
-      "lobby": "Pick up where you left off.",
-      "play": "Play",
-      "newRecord": "New record",
-      "record": "Record: {{count}} m",
+      "quit": "You left the game: your progress is saved.",
       "level": "Chapter",
       "solved": "Solved",
       "cookies": "Cookies",
@@ -1546,10 +1541,10 @@
     },
     "popup": {
       "perfect": "Perfect!",
-      "star": "Unstoppable!",
-      "record": "New record!"
+      "star": "Unstoppable!"
     },
     "powers": {
+      "title": "Powers",
       "new": "New power",
       "nose": {
         "name": "Nose",
@@ -1592,14 +1587,25 @@
         "desc": "Solving a puzzle heals two hearts instead of one."
       }
     },
-    "journey": {
-      "title": "The road to the jar",
-      "body": "Defeat the {{count}} guardians, one per tactical pattern, and win the cookies back."
+    "world": {
+      "chooseZone": "Choose a zone",
+      "zone": "Zone {{n}}",
+      "locked": "Locked",
+      "level": "Level {{id}}",
+      "label": "{{zone}}: {{done}} of {{total}} points done",
+      "zoneOf": "zone {{n}} of {{total}}"
     },
     "continue": "Continue",
     "wardrobe": {
       "title": "Wardrobe",
       "wear": "Wear",
+      "aria": "{{name}}: {{state}}",
+      "state": {
+        "worn": "worn",
+        "owned": "wear it",
+        "affordable": "buy for {{price}} cookies",
+        "locked": "needs {{price}} cookies"
+      },
       "skins": {
         "choco": "Chocolate",
         "golden": "Golden",
@@ -1610,6 +1616,22 @@
       }
     },
     "dayStreak": "{{count}} days in a row",
+    "start": {
+      "next": "Next tactical theme",
+      "nextReview": "Tactical theme review",
+      "chapter": "Chapter {{n}}/{{total}}",
+      "blockLabel": "{{done}} of {{total}} solved",
+      "boss": "Guardian's turn",
+      "play": "Play",
+      "reviewTitle": "Worth reviewing",
+      "reviewAria": "See the {{theme}} lesson ({{why}})",
+      "weak": "needs work",
+      "mastered": "keep it fresh",
+      "streakMany": "{{count}} days in a row",
+      "goalDone": "Today's goal done",
+      "goalKeep": "Solve 1 today to keep your streak",
+      "goalStart": "Today's goal: solve 1 exercise"
+    },
     "missions": {
       "perfects": "Perfect {{current}}/{{target}}",
       "cookies": "Cookies {{current}}/{{target}}",
@@ -1652,7 +1674,7 @@
   },
   "PACK_LAB": {
     "title": "Pack lab",
-    "subtitle": "Test screen to review the pack and map sprites. It reads pack.json and map.json as they are.",
+    "subtitle": "Test screen to review the pack, map and boss sprites with their crests. It reads pack.json, map.json and bosses.json as they are.",
     "back": "Back to Chess Runner",
     "reload": "Reload the manifests",
     "missing": "Could not read: {{files}}.",
@@ -1697,6 +1719,21 @@
       "title": "Little race",
       "auto": "Jump on their own",
       "jump": "Everybody jump!"
+    },
+    "bosses": {
+      "title": "Bosses and coats of arms",
+      "empty": "There are no bosses in bosses.json yet.",
+      "emptyHint": "Run export_bosses.py to generate them.",
+      "hint": "The six zone bosses, one per ChessColate plan, with the crest for the Home cards. Next to it, the plan’s current icon.",
+      "animation": "Boss animation",
+      "zone": "Zone {{n}}",
+      "plan": "Plan {{plan}} ({{minutes}} min)",
+      "throws": "throws: {{what}}",
+      "crestLarge": "Crest (64×72)",
+      "crestSmall": "Small crest (1× and 2×)",
+      "planIcon": "Current plan icon",
+      "portrait": "Portrait",
+      "noAnim": "This boss has no “{{name}}” animation."
     },
     "map": {
       "title": "Map by zones",

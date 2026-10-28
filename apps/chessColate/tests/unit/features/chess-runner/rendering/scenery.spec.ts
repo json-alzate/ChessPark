@@ -1,6 +1,15 @@
 import { WORLDS, RunnerWorld } from '@features/chess-runner/campaign/runner-curriculum';
-import { drawGround, drawScenery, FEET_Y, GROUND_Y, RUNNER_HEIGHT, SceneryView, WORLD_TINT } from '@features/chess-runner/rendering/scenery';
-import { RunnerSprite } from '@features/chess-runner/services/runner-sprites.service';
+import {
+  drawGround,
+  drawScenery,
+  FEET_Y,
+  GROUND_Y,
+  RUNNER_HEIGHT,
+  SceneryView,
+  WORLD_TINT,
+  ZONE_TINT_ALPHA,
+} from '@features/chess-runner/rendering/scenery';
+import { RunnerSprite, RunnerZoneBackdrop } from '@features/chess-runner/services/runner-sprites.service';
 
 const ANCHO = 200;
 
@@ -152,6 +161,104 @@ describe('el escenario', () => {
           }
         }
       });
+    });
+  });
+
+  describe('con el fondo de una zona del mapa', () => {
+    const CAPAS = { cielo: { capa: 'cielo' }, lejos: { capa: 'lejos' }, cerca: { capa: 'cerca' }, tierra: { capa: 'tierra' } };
+    const zona = (cambios: Partial<RunnerZoneBackdrop> = {}): RunnerZoneBackdrop => ({
+      id: '2',
+      name: 'Praderas',
+      points: 8,
+      darkness: 1,
+      clouds: true,
+      layers: [
+        { name: 'sky', image: CAPAS.cielo as unknown as CanvasImageSource, w: 256, h: 148, y: 0, speed: 0.02 },
+        { name: 'far', image: CAPAS.lejos as unknown as CanvasImageSource, w: 256, h: 96, y: 52, speed: 0.1 },
+        { name: 'near', image: CAPAS.cerca as unknown as CanvasImageSource, w: 256, h: 72, y: 76, speed: 0.25 },
+        { name: 'ground', image: CAPAS.tierra as unknown as CanvasImageSource, w: 128, h: 22, y: 126, speed: 0.55 },
+      ],
+      ...cambios,
+    });
+
+    it('dibuja sus capas en orden, cada una en su fila, y nada del escenario de siempre (ni colinas ni horizonte)', () => {
+      const { ctx } = contexto();
+
+      drawScenery(ctx, sprites(), vista({ backdrop: zona() }));
+
+      const orden = imagenes(ctx);
+      expect(orden).not.toContain(IMAGENES.colinas);
+      expect(orden).not.toContain(IMAGENES.horizonte);
+      expect(orden).not.toContain(IMAGENES.sky);
+      const primeras = [CAPAS.cielo, CAPAS.lejos, CAPAS.cerca, CAPAS.tierra].map((c) => orden.indexOf(c));
+      expect(primeras).toEqual([...primeras].sort((a, b) => a - b));
+      expect(orden.indexOf(CAPAS.cielo)).toBeLessThan(orden.indexOf(IMAGENES.nube0));
+      expect(orden.indexOf(IMAGENES.nube0)).toBeLessThan(orden.indexOf(CAPAS.lejos));
+      const fila = (capa: unknown) => ctx.drawImage.mock.calls.find((c) => c[0] === capa)![2];
+      expect([fila(CAPAS.cielo), fila(CAPAS.lejos), fila(CAPAS.cerca), fila(CAPAS.tierra)]).toEqual([0, 52, 76, 126]);
+    });
+
+    it('repite cada tile hasta cubrir el ancho y cada capa se desplaza con su paralaje', () => {
+      const llamadas = (distance: number, capa: unknown) => {
+        const { ctx } = contexto();
+        drawScenery(ctx, sprites(), vista({ width: 300, distance, backdrop: zona() }));
+        return ctx.drawImage.mock.calls.filter((c) => c[0] === capa).map((c) => (c[1] as number) + 0);
+      };
+
+      expect(llamadas(0, CAPAS.tierra)).toEqual([0, 128, 256]);
+      expect(llamadas(100, CAPAS.lejos)[0]).toBe(-10);
+      expect(llamadas(100, CAPAS.cerca)[0]).toBe(-25);
+      expect(llamadas(100, CAPAS.tierra)[0]).toBe(-55);
+      expect(llamadas(256 / 0.1, CAPAS.lejos)[0]).toBe(0);
+    });
+
+    it('sin nubes si la zona no las tiene', () => {
+      const { ctx } = contexto();
+
+      drawScenery(ctx, sprites(), vista({ backdrop: zona({ clouds: false }) }));
+
+      expect(imagenes(ctx)).not.toContain(IMAGENES.nube0);
+    });
+
+    it('el mundo sigue tiñendo encima, más suave, y deja el pincel como estaba', () => {
+      const { ctx, colores } = contexto();
+      const alfas: number[] = [];
+      ctx.globalAlpha = 1;
+      ctx.fillRect.mockImplementation(() => {
+        colores.push(String(ctx.fillStyle));
+        alfas.push(ctx.globalAlpha);
+      });
+
+      drawScenery(ctx, sprites(), vista({ world: 'sunset', backdrop: zona() }));
+
+      expect(alfas[colores.indexOf(WORLD_TINT.sunset as string)]).toBe(0.6);
+      expect(ctx.globalAlpha).toBe(1);
+    });
+
+    it('la niebla, aún más suave: su tono claro no aclara la zona por encima de las anteriores', () => {
+      const { ctx, colores } = contexto();
+      const alfas: number[] = [];
+      ctx.globalAlpha = 1;
+      ctx.fillRect.mockImplementation(() => {
+        colores.push(String(ctx.fillStyle));
+        alfas.push(ctx.globalAlpha);
+      });
+
+      drawScenery(ctx, sprites(), vista({ world: 'mist', backdrop: zona() }));
+
+      expect(ZONE_TINT_ALPHA.mist).toBeLessThan(0.6);
+      expect(alfas[colores.indexOf(WORLD_TINT.mist as string)]).toBe(ZONE_TINT_ALPHA.mist);
+      // y sus bancos de niebla, más tenues que sin fondo de zona
+      expect(colores).toContain('rgba(232, 238, 245, 0.15)');
+      expect(colores).not.toContain('rgba(232, 238, 245, 0.24)');
+    });
+
+    it('si la zona se quedó sin capas (no cargaron), el escenario de siempre', () => {
+      const { ctx } = contexto();
+
+      drawScenery(ctx, sprites(), vista({ backdrop: zona({ layers: [] }) }));
+
+      expect(imagenes(ctx)).toContain(IMAGENES.colinas);
     });
   });
 

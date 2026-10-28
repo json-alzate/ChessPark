@@ -4,10 +4,10 @@ import { COOKIE_ART, COOKIE_PALETTE, drawPixelArt, POWER_STAR_ART, POWER_STAR_PA
 import { drawGround, drawScenery, FEET_Y, RUNNER_HEIGHT, Sprites } from '../../rendering/scenery';
 import { RunnerPowerId, RunnerWorld } from '../../campaign/runner-curriculum';
 import { drawDogGear } from '../../rendering/dog-gear';
-import { drawPiece } from '../../rendering/stage';
+import { drawPiece, drawRim, RIM_DARKNESS, rimSilhouette } from '../../rendering/stage';
 import { RunnerCookie, RunnerObstacle, RunnerState } from '../../models/runner.model';
 import { RunnerPieceSet } from '../../services/runner-pieces.service';
-import { RunnerSprite } from '../../services/runner-sprites.service';
+import { RunnerSprite, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
 import { pieceKey } from '../../utils/runner-sequence.util';
 
 export { FEET_Y, GROUND_Y, RUNNER_HEIGHT } from '../../rendering/scenery';
@@ -64,6 +64,8 @@ export class RunnerRenderer {
   private particles: Particle[] = [];
   /** El mundo en el que se corre: tiñe el escenario. */
   world: RunnerWorld = 'day';
+  /** El fondo de la zona del mapa en la que se corre; sin él, el escenario de siempre. */
+  backdrop: RunnerZoneBackdrop | null = null;
   /** La pieza del jefe del capítulo (`bn`, `bk`…), que asoma al fondo al acabar la carrera; sin jefe, `null`. */
   boss: string | null = null;
   /** Lo que lleva puesto el perrito: los poderes que ha ganado. */
@@ -78,6 +80,11 @@ export class RunnerRenderer {
 
   resize(width: number): void {
     this.width = width;
+  }
+
+  /** En las zonas oscuras (`RIM_DARKNESS`) el perrito y las piezas negras se recortan con un filo claro. */
+  private get rimmed(): boolean {
+    return (this.backdrop?.darkness ?? 0) >= RIM_DARKNESS;
   }
 
   /** Suelta un efecto en (x, y): `y` es la altura sobre el suelo. */
@@ -110,7 +117,13 @@ export class RunnerRenderer {
       const strength = (state.dog.stumble - (state.mods.stumbleTime - SHAKE_TIME)) / SHAKE_TIME;
       ctx.translate(Math.round(Math.sin(state.time * 90) * 2 * strength), Math.round(Math.cos(state.time * 70) * 1.5 * strength));
     }
-    drawScenery(ctx, this.sprites, { width: this.width, distance: state.distance, time: state.time, world: this.world });
+    drawScenery(ctx, this.sprites, {
+      width: this.width,
+      distance: state.distance,
+      time: state.time,
+      world: this.world,
+      backdrop: this.backdrop,
+    });
     drawGround(ctx, this.sprites, this.width, state.distance);
     this.drawBoss(state);
     for (const cookie of state.pickups) {
@@ -398,6 +411,8 @@ export class RunnerRenderer {
     }
     // La sombra se queda en el suelo aunque la pieza flote o salte
     const lifted = Math.max(0, obstacle.y);
+    // En las zonas oscuras las piezas negras llevan filo claro: si no, se pierden contra el fondo
+    const rim = this.rimmed && obstacle.color === 'b' ? rimSilhouette(image, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE) : null;
     for (let i = 0; i < obstacle.count; i++) {
       const pieceX = obstacle.x + i * obstacle.spacing;
       const centerX = pieceX + (obstacle.width - (obstacle.count - 1) * obstacle.spacing) / 2;
@@ -407,13 +422,12 @@ export class RunnerRenderer {
       ctx.globalAlpha = obstacle.hit ? 0.35 : 1;
       // El set de piezas es vectorial: se dibuja suavizado para que no salga con dientes de sierra
       ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(
-        image,
-        Math.round(centerX - PIECE_DRAW_SIZE / 2),
-        Math.round(FEET_Y + PIECE_FOOT_PADDING - lifted - PIECE_DRAW_SIZE),
-        PIECE_DRAW_SIZE,
-        PIECE_DRAW_SIZE
-      );
+      const left = Math.round(centerX - PIECE_DRAW_SIZE / 2);
+      const top = Math.round(FEET_Y + PIECE_FOOT_PADDING - lifted - PIECE_DRAW_SIZE);
+      if (rim) {
+        drawRim(ctx, rim, [0, 0, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE], left, top, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE);
+      }
+      ctx.drawImage(image, left, top, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE);
       ctx.imageSmoothingEnabled = false;
       ctx.globalAlpha = 1;
     }
@@ -481,17 +495,14 @@ export class RunnerRenderer {
     // Mientras es invulnerable parpadea, para que se vea que no puede chocar
     const blinking = dog.stumble > 0 && Math.floor(dog.stumble * 12) % 2 === 0;
     ctx.globalAlpha = blinking ? 0.45 : 1;
-    ctx.drawImage(
-      sprite.image,
-      frame * sprite.frameW,
-      0,
-      sprite.frameW,
-      sprite.frameH,
-      Math.round(dog.x - sprite.frameW / 2),
-      Math.round(FEET_Y - dog.y - sprite.frameH),
-      sprite.frameW,
-      sprite.frameH
-    );
+    const left = Math.round(dog.x - sprite.frameW / 2);
+    const top = Math.round(FEET_Y - dog.y - sprite.frameH);
+    const source = [frame * sprite.frameW, 0, sprite.frameW, sprite.frameH] as const;
+    const rim = this.rimmed ? rimSilhouette(sprite.image, sprite.frameW * sprite.frames, sprite.frameH) : null;
+    if (rim) {
+      drawRim(ctx, rim, source, left, top, sprite.frameW, sprite.frameH);
+    }
+    ctx.drawImage(sprite.image, ...source, left, top, sprite.frameW, sprite.frameH);
     // Lo que lleva puesto por los patrones dominados (solo si corre: en el tropiezo y la meta el sprite cambia de forma)
     if (this.gear.length > 0 && (sprite === this.sprites.get('dog-run') || sprite === this.sprites.get('dog-jump'))) {
       drawDogGear(ctx, this.gear, Math.round(dog.x - sprite.frameW / 2), Math.round(FEET_Y - dog.y - sprite.frameH), {

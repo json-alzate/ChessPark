@@ -1346,7 +1346,6 @@
       "boss": "Guardián · ELO {{rating}}"
     },
     "heartsLabel": "{{count}} corazones",
-    "meters": "{{count}} m",
     "cookiesHint": "Cada {{count}} galletas recuperas un corazón",
     "strikes": "Fallos: {{count}} de {{max}}",
     "legend": {
@@ -1368,11 +1367,7 @@
       "title": "Fin de la partida",
       "hits": "Te quedaste sin corazones.",
       "strikes": "Fallaste tres ejercicios.",
-      "quit": "Saliste de la partida: lo que corriste ya está guardado.",
-      "lobby": "Sigue donde lo dejaste.",
-      "play": "Jugar",
-      "newRecord": "Nuevo récord",
-      "record": "Récord: {{count}} m",
+      "quit": "Saliste de la partida: tu progreso ya está guardado.",
       "level": "Capítulo",
       "solved": "Resueltos",
       "cookies": "Galletas",
@@ -1546,10 +1541,10 @@
     },
     "popup": {
       "perfect": "¡Perfecto!",
-      "star": "¡Imparable!",
-      "record": "¡Récord superado!"
+      "star": "¡Imparable!"
     },
     "powers": {
+      "title": "Poderes",
       "new": "Poder nuevo",
       "nose": {
         "name": "Olfato",
@@ -1592,14 +1587,25 @@
         "desc": "Resolver un ejercicio cura dos corazones en vez de uno."
       }
     },
-    "journey": {
-      "title": "El camino hasta el frasco",
-      "body": "Vence a los {{count}} guardianes, uno por patrón táctico, y recupera las galletas."
+    "world": {
+      "chooseZone": "Elige una zona",
+      "zone": "Zona {{n}}",
+      "locked": "Cerrada",
+      "level": "Nivel {{id}}",
+      "label": "{{zone}}: {{done}} de {{total}} puntos hechos",
+      "zoneOf": "zona {{n}} de {{total}}"
     },
     "continue": "Seguir",
     "wardrobe": {
       "title": "Armario",
       "wear": "Ponerle",
+      "aria": "{{name}}: {{state}}",
+      "state": {
+        "worn": "puesto",
+        "owned": "ponerle",
+        "affordable": "comprar por {{price}} galletas",
+        "locked": "faltan galletas ({{price}})"
+      },
       "skins": {
         "choco": "Chocolate",
         "golden": "Dorado",
@@ -1610,6 +1616,22 @@
       }
     },
     "dayStreak": "{{count}} días seguidos jugando",
+    "start": {
+      "next": "Siguiente tema táctico",
+      "nextReview": "Repaso del tema táctico",
+      "chapter": "Capítulo {{n}}/{{total}}",
+      "blockLabel": "{{done}} de {{total}} resueltos",
+      "boss": "Turno del guardián",
+      "play": "Jugar",
+      "reviewTitle": "Conviene repasar",
+      "reviewAria": "Ver la lección de {{theme}} ({{why}})",
+      "weak": "te cuesta",
+      "mastered": "no lo olvides",
+      "streakMany": "{{count}} días seguidos",
+      "goalDone": "Meta de hoy cumplida",
+      "goalKeep": "Resuelve 1 hoy y la racha sigue",
+      "goalStart": "Meta de hoy: resuelve 1 ejercicio"
+    },
     "missions": {
       "perfects": "Perfectos {{current}}/{{target}}",
       "cookies": "Galletas {{current}}/{{target}}",
@@ -1652,7 +1674,7 @@
   },
   "PACK_LAB": {
     "title": "Laboratorio de la manada",
-    "subtitle": "Pantalla de prueba para revisar los sprites de la manada y del mapa. Lee pack.json y map.json tal como estén.",
+    "subtitle": "Pantalla de prueba para revisar los sprites de la manada, del mapa y de los jefes con sus escudos. Lee pack.json, map.json y bosses.json tal como estén.",
     "back": "Volver al Chess Runner",
     "reload": "Recargar los manifiestos",
     "missing": "No se pudo leer: {{files}}.",
@@ -1697,6 +1719,21 @@
       "title": "Carrerita",
       "auto": "Saltar solos",
       "jump": "¡Saltar todos!"
+    },
+    "bosses": {
+      "title": "Jefes y escudos de armas",
+      "empty": "Aún no hay jefes en bosses.json.",
+      "emptyHint": "Corre export_bosses.py para generarlos.",
+      "hint": "Los seis jefes de zona, uno por plan de ChessColate, con el escudo para las tarjetas del Home. Al lado, el icono actual del plan.",
+      "animation": "Animación de los jefes",
+      "zone": "Zona {{n}}",
+      "plan": "Plan {{plan}} ({{minutes}} min)",
+      "throws": "tira: {{what}}",
+      "crestLarge": "Escudo (64×72)",
+      "crestSmall": "Escudo pequeño (1× y 2×)",
+      "planIcon": "Icono actual del plan",
+      "portrait": "Retrato",
+      "noAnim": "Este jefe no tiene la animación «{{name}}»."
     },
     "map": {
       "title": "Mapa por zonas",
