@@ -1,23 +1,25 @@
 import { Injectable } from '@angular/core';
 
-import { PackCharacter, PackMap, RunnerBackdropSprite } from '../models/pack.model';
+import { PackBoss, PackCharacter, PackMap, RunnerBackdropSprite } from '../models/pack.model';
 import { opaqueHeight } from '../utils/pack-lab.util';
-import { normalizeMap, normalizePack, normalizeRunnerBackdrop } from '../utils/pack-manifest.util';
+import { normalizeBosses, normalizeMap, normalizePack, normalizeRunnerBackdrop } from '../utils/pack-manifest.util';
 
 /** Lo que el Laboratorio de la manada necesita: la manada, el mapa, los fondos del runner y qué manifiesto no se pudo leer. */
 export interface PackAssets {
   characters: PackCharacter[];
   map: PackMap;
   backdrop: Record<string, RunnerBackdropSprite>;
-  /** Manifiestos que faltan o vienen rotos (`pack`, `map`, `runner`): la pantalla lo muestra en vez de romperse. */
-  missing: Array<'pack' | 'map' | 'runner'>;
+  /** Los jefes de zona con su escudo de armas (`bosses.json`). Ausente = ninguno (las pruebas no lo ponen). */
+  bosses?: PackBoss[];
+  /** Manifiestos que faltan o vienen rotos (`pack`, `map`, `runner`, `bosses`): la pantalla lo muestra en vez de romperse. */
+  missing: Array<'pack' | 'map' | 'runner' | 'bosses'>;
   /** Cadena para no reutilizar imágenes viejas al recargar (`?v=…`), o vacía. */
   version: string;
 }
 
 /**
- * Lee los manifiestos de la manada (`assets/images/pack/pack.json`), del mapa (`assets/images/map/map.json`) y del escenario
- * del runner (`assets/images/runner/runner.json`) y los normaliza. **No guarda nada en caché**: esos archivos se regeneran
+ * Lee los manifiestos de la manada (`assets/images/pack/pack.json`), del mapa (`assets/images/map/map.json`), del escenario
+ * del runner (`assets/images/runner/runner.json`) y de los jefes (`assets/images/bosses/bosses.json`) y los normaliza. **No guarda nada en caché**: esos archivos se regeneran
  * mientras se revisan (`tools/stream-assets/export_pack.py`, `export_map.py`), así que cada carga los vuelve a pedir.
  */
 @Injectable({ providedIn: 'root' })
@@ -25,23 +27,29 @@ export class PackAssetsService {
   static readonly PACK_BASE = 'assets/images/pack/';
   static readonly MAP_BASE = 'assets/images/map/';
   static readonly RUNNER_BASE = 'assets/images/runner/';
+  static readonly BOSSES_BASE = 'assets/images/bosses/';
+  /** Los iconos de los planes del Home (`plan1.png`…`plan30.png`), para compararlos con los escudos. */
+  static readonly PLAN_ICONS_BASE = 'assets/images/plan-icons/';
 
   /** `fresh` = pedirlos saltándose la caché del navegador (botón «Recargar»). */
   async load(options: { fresh?: boolean } = {}): Promise<PackAssets> {
     const version = options.fresh ? `v=${Date.now()}` : '';
-    const [pack, map, runner] = await Promise.all([
+    const [pack, map, runner, bosses] = await Promise.all([
       this.readJson(`${PackAssetsService.PACK_BASE}pack.json`, version),
       this.readJson(`${PackAssetsService.MAP_BASE}map.json`, version),
       this.readJson(`${PackAssetsService.RUNNER_BASE}runner.json`, version),
+      this.readJson(`${PackAssetsService.BOSSES_BASE}bosses.json`, version),
     ]);
     const missing: PackAssets['missing'] = [];
     if (pack === null) missing.push('pack');
     if (map === null) missing.push('map');
     if (runner === null) missing.push('runner');
+    if (bosses === null) missing.push('bosses');
     return {
       characters: normalizePack(pack),
       map: normalizeMap(map),
       backdrop: normalizeRunnerBackdrop(runner),
+      bosses: normalizeBosses(bosses),
       missing,
       version,
     };

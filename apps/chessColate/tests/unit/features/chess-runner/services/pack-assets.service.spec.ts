@@ -1,6 +1,6 @@
 import { PackAssetsService } from '@features/chess-runner/services/pack-assets.service';
 
-import { MAP_VACIO, MAP_ZONA, PACK_UNO, PACK_VARIOS } from '@tests/support/pack-lab';
+import { BOSSES_DOS, MAP_VACIO, MAP_ZONA, PACK_UNO, PACK_VARIOS } from '@tests/support/pack-lab';
 
 const RUNNER = { sprites: { 'scene-floor': { file: 'scene-floor.png', frameW: 32, frameH: 20, frames: 1, fps: 1 } } };
 
@@ -32,12 +32,13 @@ describe('PackAssetsService', () => {
     (globalThis as unknown as { fetch: unknown }).fetch = original;
   });
 
-  it('lee los tres manifiestos de sus carpetas', async () => {
-    servir({ 'pack.json': PACK_UNO, 'map.json': MAP_VACIO, 'runner.json': RUNNER });
+  it('lee los cuatro manifiestos de sus carpetas', async () => {
+    servir({ 'pack.json': PACK_UNO, 'map.json': MAP_VACIO, 'runner.json': RUNNER, 'bosses.json': BOSSES_DOS });
 
     await service.load();
 
     expect(fetchFalso.mock.calls.map(([url]) => url).sort()).toEqual([
+      'assets/images/bosses/bosses.json',
       'assets/images/map/map.json',
       'assets/images/pack/pack.json',
       'assets/images/runner/runner.json',
@@ -45,13 +46,14 @@ describe('PackAssetsService', () => {
   });
 
   it('con un solo personaje y el mapa vacío: un personaje y ninguna zona, sin avisos', async () => {
-    servir({ 'pack.json': PACK_UNO, 'map.json': MAP_VACIO, 'runner.json': RUNNER });
+    servir({ 'pack.json': PACK_UNO, 'map.json': MAP_VACIO, 'runner.json': RUNNER, 'bosses.json': BOSSES_DOS });
 
     const assets = await service.load();
 
     expect(assets.characters.map((c) => c.id)).toEqual(['choco']);
     expect(assets.map.zones).toEqual([]);
     expect(assets.backdrop['scene-floor']).toEqual({ file: 'scene-floor.png', frameW: 32, frameH: 20 });
+    expect(assets.bosses?.map((b) => b.id)).toEqual(['ardilla', 'conejo']);
     expect(assets.missing).toEqual([]);
   });
 
@@ -66,7 +68,7 @@ describe('PackAssetsService', () => {
   });
 
   it('si falta un manifiesto o falla la red, sigue con lo demás y lo apunta', async () => {
-    servir({ 'pack.json': PACK_UNO, 'runner.json': new Error('sin red') });
+    servir({ 'pack.json': PACK_UNO, 'runner.json': new Error('sin red'), 'bosses.json': BOSSES_DOS });
 
     const assets = await service.load();
 
@@ -74,6 +76,16 @@ describe('PackAssetsService', () => {
     expect(assets.map.zones).toEqual([]);
     expect(assets.backdrop).toEqual({});
     expect(assets.missing).toEqual(['map', 'runner']);
+    expect(assets.bosses).toHaveLength(2);
+  });
+
+  it('sin bosses.json lo apunta como faltante y entrega una lista de jefes vacía', async () => {
+    servir({ 'pack.json': PACK_UNO, 'map.json': MAP_VACIO, 'runner.json': RUNNER });
+
+    const assets = await service.load();
+
+    expect(assets.bosses).toEqual([]);
+    expect(assets.missing).toEqual(['bosses']);
   });
 
   it('un JSON roto cuenta como que falta', async () => {

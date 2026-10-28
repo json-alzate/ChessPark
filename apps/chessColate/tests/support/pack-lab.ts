@@ -83,7 +83,8 @@ export const MAP_ZONA = {
   },
   nodes: {},
   paper: {
-    stops: [{ boss: 'ardilla', x: 40, y: 280 }],
+    // como en el papel real: las galletas de la zona y, detrás, la parada de su jefe
+    stops: [{ boss: 'ardilla', x: 65, y: 255 }],
     trail: [
       { x: 50, y: 270, zone: '1' },
       { x: 60, y: 260, zone: '1' },
@@ -105,5 +106,30 @@ export const MAP_ZONA = {
     'paper-stop-ardilla-open': sprite('paper-stop-ardilla-open.png', 20, 20),
     'paper-stop-ardilla-locked': sprite('paper-stop-ardilla-locked.png', 20, 20),
     'paper-marker': sprite('paper-marker.png', 12, 12, 2),
+  },
+};
+
+/** Un manifiesto de jefes (`bosses.json`) con dos jefes, como lo escribe `export_bosses.py`. */
+export const BOSSES_DOS = {
+  version: 1,
+  crest: { w: 64, h: 72, smW: 32, smH: 36 },
+  portrait: { w: 48, h: 48 },
+  bosses: {
+    conejo: {
+      name: 'Conejo', animal: 'conejo', zone: 2, plan: 'Blitz', minutes: 3, throws: 'zanahorias', cellW: 92, cellH: 88,
+      animations: {
+        idle: { file: 'boss-conejo-idle.png', frames: 2, fps: 3 },
+        throw: { file: 'boss-conejo-throw.png', frames: 3, fps: 8 },
+      },
+      portrait: 'boss-conejo-portrait.png',
+      projectile: { file: 'boss-conejo-projectile.png', frames: 2, fps: 8, frameW: 12, frameH: 14 },
+      crest: { large: 'crest-conejo.png', small: 'crest-conejo-sm.png' },
+    },
+    ardilla: {
+      name: 'Ardilla', animal: 'ardilla', zone: 1, plan: 'Bullet', minutes: 1, throws: 'bellotas', cellW: 100, cellH: 84,
+      animations: { idle: { file: 'boss-ardilla-idle.png', frames: 2, fps: 3 } },
+      portrait: 'boss-ardilla-portrait.png',
+      crest: { large: 'crest-ardilla.png', small: 'crest-ardilla-sm.png' },
+    },
   },
 };

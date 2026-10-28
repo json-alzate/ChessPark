@@ -23,9 +23,9 @@ import {
   trailCookie,
 } from '@features/chess-runner/utils/pack-lab.util';
 import { MapZone } from '@features/chess-runner/models/pack.model';
-import { normalizeMap, normalizePack, normalizeRunnerBackdrop } from '@features/chess-runner/utils/pack-manifest.util';
+import { normalizeBosses, normalizeMap, normalizePack, normalizeRunnerBackdrop } from '@features/chess-runner/utils/pack-manifest.util';
 
-import { MAP_ZONA, PACK_VARIOS } from '@tests/support/pack-lab';
+import { BOSSES_DOS, MAP_ZONA, PACK_VARIOS } from '@tests/support/pack-lab';
 
 const [choco, , luna] = normalizePack(PACK_VARIOS);
 const mapa = normalizeMap(MAP_ZONA);
@@ -149,40 +149,42 @@ describe('papel', () => {
     expect(trailCookie(0, 1, trail, {})).toBeNull();
   });
 
-  it('la huella va al último checkpoint alcanzado, o en la ruta antes de la primera parada sin tapar su cara', () => {
-    const { trail, stops } = mapa.paper;
+  it('la huella va al último checkpoint alcanzado, o al inicio de la ruta antes de la primera galleta', () => {
+    const { trail } = mapa.paper;
     const papel = { w: mapa.logical.paperW, h: mapa.logical.paperH };
-    // parada (40, 280) y primer checkpoint (50, 270): 16 px hacia atrás en esa dirección
-    expect(markerAt(0, trail, stops, papel)).toEqual({ x: 29, y: 291 });
-    expect(markerAt(2, trail, stops, papel)).toEqual({ x: 60, y: 260 });
-    expect(markerAt(99, trail, stops, papel)).toEqual({ x: 70, y: 250 });
-    expect(markerAt(0, [], [], papel)).toBeNull();
+    // checkpoints (50, 270) y (60, 260): 16 px hacia atrás del primero, del lado contrario al segundo
+    expect(markerAt(0, trail, papel)).toEqual({ x: 39, y: 281 });
+    expect(markerAt(2, trail, papel)).toEqual({ x: 60, y: 260 });
+    expect(markerAt(99, trail, papel)).toEqual({ x: 70, y: 250 });
+    expect(markerAt(0, [], papel)).toBeNull();
   });
 
-  it('con progreso 0 la huella no pisa la caja (20×20) de la primera parada del papel real', () => {
-    const stop = { boss: 'ardilla', x: 40, y: 292 };
-    const m = markerAt(0, [{ x: 59, y: 295, zone: '1' }], [stop], { w: 220, h: 320 });
-    expect(m).toEqual({ x: 24, y: 290 });
-    // la huella mide 12×12: su borde derecho queda en el borde izquierdo de la parada
-    expect((m?.x ?? 99) + 6).toBeLessThanOrEqual(stop.x - 10);
+  it('con progreso 0 la huella no pisa la primera galleta (10×10) del papel real, y el jefe ya no está ahí', () => {
+    // el comienzo real de la ruta: la panadería abajo a la izquierda y la ruta hacia la derecha
+    const trail = [
+      { x: 40, y: 292, zone: '1' },
+      { x: 58, y: 295, zone: '1' },
+    ];
+    const m = markerAt(0, trail, { w: 220, h: 320 });
+    expect(m).toEqual({ x: 24, y: 289 });
+    // la huella mide 12×12: su borde derecho queda antes del borde izquierdo de la galleta
+    expect((m?.x ?? 99) + 6).toBeLessThanOrEqual(trail[0].x - 5);
   });
 
-  it('la huella cae en la parada sin rastro y en el primer checkpoint sin paradas', () => {
-    const papel = { w: 220, h: 320 };
-    expect(markerAt(0, [], [{ boss: 'ardilla', x: 40, y: 280 }], papel)).toEqual({ x: 40, y: 280 });
-    expect(markerAt(0, [{ x: 50, y: 270, zone: '1' }], [], papel)).toEqual({ x: 50, y: 270 });
+  it('con un solo checkpoint la huella cae en él', () => {
+    expect(markerAt(0, [{ x: 50, y: 270, zone: '1' }], { w: 220, h: 320 })).toEqual({ x: 50, y: 270 });
   });
 
   it('la huella entera (12×12) queda dentro del papel por los cuatro lados', () => {
     const papel = { w: 220, h: 320 };
     // arriba a la izquierda: el centro iría a (-11, 5) y se queda a media huella del borde
-    expect(markerAt(0, [{ x: 30, y: 5, zone: '1' }], [{ boss: 'ardilla', x: 5, y: 5 }], papel)).toEqual({ x: 6, y: 6 });
+    expect(markerAt(0, [{ x: 5, y: 5, zone: '1' }, { x: 30, y: 5, zone: '1' }], papel)).toEqual({ x: 6, y: 6 });
     // abajo a la derecha: iría a (231, 315)
-    expect(markerAt(0, [{ x: 190, y: 315, zone: '1' }], [{ boss: 'ardilla', x: 215, y: 315 }], papel)).toEqual({ x: 214, y: 314 });
+    expect(markerAt(0, [{ x: 215, y: 315, zone: '1' }, { x: 190, y: 315, zone: '1' }], papel)).toEqual({ x: 214, y: 314 });
     // también un checkpoint pegado al borde
-    expect(markerAt(1, [{ x: 220, y: 0, zone: '1' }], [], papel)).toEqual({ x: 214, y: 6 });
+    expect(markerAt(1, [{ x: 220, y: 0, zone: '1' }], papel)).toEqual({ x: 214, y: 6 });
     // un papel más chico que la huella la deja en la esquina, sin coordenadas negativas
-    expect(markerAt(1, [{ x: 3, y: 3, zone: '1' }], [], { w: 8, h: 8 })).toEqual({ x: 6, y: 6 });
+    expect(markerAt(1, [{ x: 3, y: 3, zone: '1' }], { w: 8, h: 8 })).toEqual({ x: 6, y: 6 });
   });
 
   it('el zoom del mapa baja al mayor entero que quepa a lo ancho (nunca menos de 1)', () => {
@@ -224,6 +226,24 @@ describe('stopZoneId', () => {
 });
 
 describe('labImages', () => {
+  it('suma los PNG de los jefes (retrato, escudos, proyectil y animaciones) en la carpeta `bosses`', () => {
+    const imagenes = labImages({ characters: [], map: mapa, backdrop: {}, bosses: normalizeBosses(BOSSES_DOS) });
+    const claves = imagenes.map((i) => `${i.folder}/${i.file}`);
+
+    expect(claves).toEqual(
+      expect.arrayContaining([
+        'bosses/crest-conejo.png',
+        'bosses/crest-conejo-sm.png',
+        'bosses/boss-conejo-portrait.png',
+        'bosses/boss-conejo-projectile.png',
+        'bosses/boss-conejo-idle.png',
+        'bosses/boss-conejo-throw.png',
+        'bosses/crest-ardilla.png',
+      ]),
+    );
+    expect(new Set(claves).size).toBe(claves.length);
+  });
+
   it('reúne tiras, retratos, sprites del mapa, ambientes y fondos sin repetir', () => {
     const imagenes = labImages({
       characters: [choco, luna],
@@ -237,6 +257,7 @@ describe('labImages', () => {
     expect(claves).toContain('pack/pack-luna-idle.png');
     expect(claves).toContain('map/map-fx-1-hojas.png');
     expect(claves).toContain('runner/scene-floor.png');
+    expect(claves.filter((c) => c.startsWith('bosses/'))).toHaveLength(0);
     expect(new Set(claves).size).toBe(claves.length);
     expect(claves.filter((c) => c.startsWith('pack/'))).toHaveLength(1 + 5 + 2);
   });

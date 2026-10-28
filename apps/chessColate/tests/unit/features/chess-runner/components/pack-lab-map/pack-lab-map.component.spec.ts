@@ -227,9 +227,9 @@ describe('PackLabMapComponent', () => {
     const galletas = () => todos('lab-cookie').map((c) => c.getAttribute('data-cookie'));
 
     expect(galletas()).toEqual(['cookie-board-empty', 'cookie-board-empty', 'cookie-board-empty']);
-    // con progreso 0 la huella va en la ruta antes de la parada (29, 291), no encima de la cara del jefe (40, 280)
-    expect(uno('lab-marker')?.style.left).toBe('23px');
-    expect(uno('lab-marker')?.style.top).toBe('285px');
+    // con progreso 0 la huella va al inicio de la ruta (39, 281), antes de la primera galleta (50, 270)
+    expect(uno('lab-marker')?.style.left).toBe('33px');
+    expect(uno('lab-marker')?.style.top).toBe('275px');
     const deslizador = uno('lab-progress') as HTMLInputElement;
     expect(deslizador.max).toBe('3');
 

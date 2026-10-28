@@ -1,11 +1,12 @@
 import {
   MAP_LOGICAL_DEFAULT,
+  normalizeBosses,
   normalizeMap,
   normalizePack,
   normalizeRunnerBackdrop,
 } from '@features/chess-runner/utils/pack-manifest.util';
 
-import { MAP_VACIO, MAP_ZONA, PACK_UNO, PACK_VARIOS } from '@tests/support/pack-lab';
+import { BOSSES_DOS, MAP_VACIO, MAP_ZONA, PACK_UNO, PACK_VARIOS } from '@tests/support/pack-lab';
 
 describe('normalizePack', () => {
   it('con un solo personaje devuelve ese, con sus datos y sus animaciones en el orden de siempre', () => {
@@ -100,7 +101,7 @@ describe('normalizeMap', () => {
       paper: { stops: [...MAP_ZONA.paper.stops, { x: 1 }], trail: [...MAP_ZONA.paper.trail, { zone: '3' }] },
     });
 
-    expect(paper.stops).toEqual([{ boss: 'ardilla', x: 40, y: 280 }]);
+    expect(paper.stops).toEqual([{ boss: 'ardilla', x: 65, y: 255 }]);
     expect(paper.trail).toHaveLength(3);
     expect(paper.trail[2]).toEqual({ x: 70, y: 250, zone: '2' });
   });
@@ -117,5 +118,41 @@ describe('normalizeRunnerBackdrop', () => {
 
     expect(fondo).toEqual({ 'scene-floor': { file: 'scene-floor.png', frameW: 32, frameH: 20 } });
     expect(normalizeRunnerBackdrop(undefined)).toEqual({});
+  });
+});
+
+describe('normalizeBosses', () => {
+  it('ordena los jefes por zona y trae su plan, lo que tiran, sus animaciones, su retrato y sus dos escudos', () => {
+    const jefes = normalizeBosses(BOSSES_DOS);
+
+    expect(jefes.map((j) => j.id)).toEqual(['ardilla', 'conejo']);
+    const conejo = jefes[1];
+    expect(conejo).toMatchObject({ name: 'Conejo', zone: 2, plan: 'Blitz', minutes: 3, throws: 'zanahorias', cellW: 92, cellH: 88 });
+    expect(conejo.animationNames).toEqual(['idle', 'throw']);
+    expect(conejo.portrait).toBe('boss-conejo-portrait.png');
+    expect(conejo.projectile).toEqual({ file: 'boss-conejo-projectile.png', frames: 2, fps: 8, frameW: 12, frameH: 14 });
+    expect(conejo.crest).toEqual({
+      large: 'crest-conejo.png',
+      small: 'crest-conejo-sm.png',
+      largeSize: { w: 64, h: 72 },
+      smallSize: { w: 32, h: 36 },
+    });
+    expect(conejo.portraitSize).toEqual({ w: 48, h: 48 });
+  });
+
+  it('un jefe sin proyectil ni escudos viene con eso vacío, y los tamaños salen de los de siempre si faltan', () => {
+    const [jefe] = normalizeBosses({ bosses: { mono: { name: 'Mono', zone: 3 } } });
+
+    expect(jefe.projectile).toBeNull();
+    expect(jefe.crest.large).toBeNull();
+    expect(jefe.crest.largeSize).toEqual({ w: 64, h: 72 });
+    expect(jefe.animationNames).toEqual([]);
+  });
+
+  it('con un manifiesto ausente, roto o sin jefes devuelve una lista vacía y no rompe', () => {
+    expect(normalizeBosses(undefined)).toEqual([]);
+    expect(normalizeBosses('x')).toEqual([]);
+    expect(normalizeBosses({ bosses: [] })).toEqual([]);
+    expect(normalizeBosses({ bosses: { raro: 7, otro: null } })).toEqual([]);
   });
 });

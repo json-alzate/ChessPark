@@ -1,9 +1,11 @@
 import {
+  BossStrip,
   MapAmbient,
   MapPoint,
   MapSprite,
   MapZone,
   PackAnimation,
+  PackBoss,
   PackCharacter,
   PackMap,
   PaperStop,
@@ -194,4 +196,67 @@ export function normalizeRunnerBackdrop(raw: unknown): Record<string, RunnerBack
     if (parsed) result[name] = { file: parsed.file, frameW: parsed.frameW, frameH: parsed.frameH };
   }
   return result;
+}
+
+const CREST_DEFAULT = { w: 64, h: 72, smW: 32, smH: 36 };
+const PORTRAIT_DEFAULT = { w: 48, h: 48 };
+
+function bossStrip(raw: unknown): BossStrip | null {
+  if (!isObject(raw)) return null;
+  const file = text(raw['file']);
+  if (!file) return null;
+  const fps = finite(raw['fps']);
+  return { file, frames: positiveInt(raw['frames']) ?? 1, fps: fps && fps > 0 ? fps : 4 };
+}
+
+function boss(id: string, raw: unknown, data: Raw): PackBoss | null {
+  if (!isObject(raw)) return null;
+  const animations: Record<string, BossStrip> = {};
+  if (isObject(raw['animations'])) {
+    for (const [name, value] of Object.entries(raw['animations'])) {
+      const parsed = bossStrip(value);
+      if (parsed) animations[name] = parsed;
+    }
+  }
+  const crestData = isObject(data['crest']) ? data['crest'] : {};
+  const portraitData = isObject(data['portrait']) ? data['portrait'] : {};
+  const crestRaw = isObject(raw['crest']) ? raw['crest'] : {};
+  const projectileStrip = bossStrip(raw['projectile']);
+  const projectileRaw = isObject(raw['projectile']) ? raw['projectile'] : {};
+  const frameW = positiveInt(projectileRaw['frameW']);
+  const frameH = positiveInt(projectileRaw['frameH']);
+  return {
+    id,
+    name: text(raw['name']) ?? id,
+    animal: text(raw['animal']) ?? id,
+    zone: finite(raw['zone']),
+    plan: text(raw['plan']) ?? '',
+    minutes: finite(raw['minutes']),
+    throws: text(raw['throws']) ?? '',
+    cellW: positiveInt(raw['cellW']) ?? 100,
+    cellH: positiveInt(raw['cellH']) ?? 84,
+    animations,
+    animationNames: Object.keys(animations),
+    portrait: text(raw['portrait']),
+    portraitSize: { w: positiveInt(portraitData['w']) ?? PORTRAIT_DEFAULT.w, h: positiveInt(portraitData['h']) ?? PORTRAIT_DEFAULT.h },
+    projectile: projectileStrip && frameW && frameH ? { ...projectileStrip, frameW, frameH } : null,
+    crest: {
+      large: text(crestRaw['large']),
+      small: text(crestRaw['small']),
+      largeSize: { w: positiveInt(crestData['w']) ?? CREST_DEFAULT.w, h: positiveInt(crestData['h']) ?? CREST_DEFAULT.h },
+      smallSize: { w: positiveInt(crestData['smW']) ?? CREST_DEFAULT.smW, h: positiveInt(crestData['smH']) ?? CREST_DEFAULT.smH },
+    },
+  };
+}
+
+/**
+ * Los jefes de zona con su escudo de armas (`bosses.json`), ordenados por zona. Sin lista fija: lo que falte o venga roto se
+ * deja vacío y la pantalla lo muestra como un estado vacío.
+ */
+export function normalizeBosses(raw: unknown): PackBoss[] {
+  if (!isObject(raw) || !isObject(raw['bosses'])) return [];
+  return Object.entries(raw['bosses'])
+    .map(([id, value]) => boss(id, value, raw))
+    .filter((b): b is PackBoss => b !== null)
+    .sort((a, b) => (a.zone ?? 99) - (b.zone ?? 99) || a.id.localeCompare(b.id));
 }

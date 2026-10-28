@@ -418,7 +418,7 @@ export class PackLabMapComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   get marker() {
-    return markerAt(this.progress, this.map.paper.trail, this.map.paper.stops, { w: this.map.logical.paperW, h: this.map.logical.paperH });
+    return markerAt(this.progress, this.map.paper.trail, { w: this.map.logical.paperW, h: this.map.logical.paperH });
   }
 
   get markerSprite(): MapSprite | null {

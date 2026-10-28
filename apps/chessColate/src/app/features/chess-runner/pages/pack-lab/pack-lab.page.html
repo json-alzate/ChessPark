@@ -265,6 +265,9 @@
 
       <!-- Mapa: zonas y papel -->
       <app-pack-lab-map [map]="assets.map" [clock]="mapMs" [zoom]="zoom" [urlOf]="mapUrl" />
+
+      <!-- Jefes de zona y sus escudos de armas -->
+      <app-pack-lab-bosses [bosses]="assets.bosses ?? []" [clock]="mapMs" [zoom]="zoom" [urlOf]="bossUrl" [planIconOf]="planIconUrl" />
       }
     </div>
   </div>

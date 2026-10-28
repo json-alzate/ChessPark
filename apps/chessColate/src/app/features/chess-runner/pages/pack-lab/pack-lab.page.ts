@@ -5,9 +5,10 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowBackOutline, pause, play, playSkipForward, refreshOutline } from 'ionicons/icons';
 
+import { PackLabBossesComponent } from '../../components/pack-lab-bosses/pack-lab-bosses.component';
 import { PackLabMapComponent } from '../../components/pack-lab-map/pack-lab-map.component';
 import { PackSpriteComponent } from '../../components/pack-sprite/pack-sprite.component';
-import { PackCharacter, RunnerBackdropSprite } from '../../models/pack.model';
+import { PackBoss, PackCharacter, RunnerBackdropSprite } from '../../models/pack.model';
 import { PackAssets, PackAssetsService } from '../../services/pack-assets.service';
 import {
   LAB_JUMP_HEIGHT,
@@ -50,7 +51,7 @@ const RENDER_EVERY_MS = 33;
 @Component({
   selector: 'app-pack-lab',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, PackSpriteComponent, PackLabMapComponent],
+  imports: [IonContent, IonIcon, TranslocoPipe, PackSpriteComponent, PackLabMapComponent, PackLabBossesComponent],
   templateUrl: './pack-lab.page.html',
   styleUrls: ['./pack-lab.page.scss'],
 })
@@ -404,12 +405,23 @@ export class PackLabPage implements OnInit, OnDestroy, ViewWillEnter, ViewWillLe
 
   readonly mapUrl = (file: string): string => PackAssetsService.url(PackAssetsService.MAP_BASE, file, this.version);
 
+  readonly bossUrl = (file: string): string => PackAssetsService.url(PackAssetsService.BOSSES_BASE, file, this.version);
+
+  /** El icono actual del plan de un jefe en el Home (`plan<minutos>.png`), para compararlo con su escudo. */
+  readonly planIconUrl = (boss: PackBoss): string | null =>
+    boss.minutes === null ? null : PackAssetsService.url(PackAssetsService.PLAN_ICONS_BASE, `plan${boss.minutes}.png`, this.version);
+
   private runnerUrl(file: string): string {
     return PackAssetsService.url(PackAssetsService.RUNNER_BASE, file, this.version);
   }
 
   private imageUrl(image: LabImage): string {
-    const base = { pack: PackAssetsService.PACK_BASE, map: PackAssetsService.MAP_BASE, runner: PackAssetsService.RUNNER_BASE };
+    const base = {
+      pack: PackAssetsService.PACK_BASE,
+      map: PackAssetsService.MAP_BASE,
+      runner: PackAssetsService.RUNNER_BASE,
+      bosses: PackAssetsService.BOSSES_BASE,
+    };
     return PackAssetsService.url(base[image.folder], image.file, this.version);
   }
 }

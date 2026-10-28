@@ -93,3 +93,33 @@ export interface RunnerBackdropSprite {
   frameW: number;
   frameH: number;
 }
+
+/** Una tira de una animación de un jefe (`bosses.json`). */
+export interface BossStrip {
+  file: string;
+  frames: number;
+  fps: number;
+}
+
+/** Un jefe de zona con su escudo de armas (`assets/images/bosses/bosses.json`): sprites, retrato, proyectil y escudos. */
+export interface PackBoss {
+  id: string;
+  name: string;
+  animal: string;
+  /** Zona del mapa que gobierna (1 a 6) o `null` si el manifiesto no la dice. */
+  zone: number | null;
+  /** El plan de ChessColate que representa («Bullet», «Blitz»…) y sus minutos (el icono del plan es `plan<minutos>.png`). */
+  plan: string;
+  minutes: number | null;
+  /** Qué tira (bellotas, zanahorias…). */
+  throws: string;
+  cellW: number;
+  cellH: number;
+  animations: Record<string, BossStrip>;
+  animationNames: string[];
+  portrait: string | null;
+  portraitSize: { w: number; h: number };
+  projectile: (BossStrip & { frameW: number; frameH: number }) | null;
+  /** Los dos escudos de armas (grande y pequeño) y su tamaño en px lógicos. */
+  crest: { large: string | null; small: string | null; largeSize: { w: number; h: number }; smallSize: { w: number; h: number } };
+}

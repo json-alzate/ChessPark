@@ -4,6 +4,7 @@ import {
   MapSprite,
   MapZone,
   PackAnimation,
+  PackBoss,
   PackCharacter,
   PackMap,
   PaperStop,
@@ -139,8 +140,9 @@ export function paperVariants(sprites: Record<string, MapSprite>): string[] {
 }
 
 /**
- * La galleta de cada checkpoint del rastro: llena hasta `progress`, dorada en el último de cada zona (el jefe). Lo de la
- * dorada al final de la zona es solo una convención del laboratorio para verla: la spec no dice dónde la usará el juego.
+ * La galleta de cada checkpoint del rastro: llena hasta `progress`, dorada en el último de cada zona (el jefe, que va justo
+ * antes de su parada: en el papel el jefe es lo último de su zona). Lo de la dorada al final de la zona es solo una convención
+ * del laboratorio para verla: la spec no dice dónde la usará el juego.
  */
 export function trailCookie(index: number, progress: number, trail: PaperTrailPoint[], sprites: Record<string, MapSprite>): string | null {
   const pick = (...names: string[]) => names.find((name) => name in sprites) ?? null;
@@ -150,15 +152,15 @@ export function trailCookie(index: number, progress: number, trail: PaperTrailPo
 }
 
 /**
- * Dónde va la huella de la manada: en el último checkpoint alcanzado. Si aún no hay ninguno, en la ruta justo **antes** de la
- * primera parada (a `clear` px de su centro, del lado contrario al primer checkpoint) para no tapar la cara del jefe: 16 =
- * media parada (10) + media huella (6). Sin rastro, en la parada; sin parada, en el primer checkpoint. El centro se limita a
- * `[half, paper.w − half]` × `[half, paper.h − half]` para que la huella entera (12×12, `half` = 6) quede dentro del papel.
+ * Dónde va la huella de la manada: en el último checkpoint alcanzado. Si aún no hay ninguno, al **inicio de la ruta** (la
+ * panadería): `clear` px antes del primer checkpoint, del lado contrario al segundo, para no tapar la galleta (16 = media
+ * galleta, 5, + media huella, 6, + 5 de aire). Las paradas
+ * de los jefes van al final de su zona, así que la primera queda lejos. Con un solo checkpoint, en él. El centro se limita
+ * a `[half, paper.w − half]` × `[half, paper.h − half]` para que la huella entera (12×12, `half` = 6) quede dentro del papel.
  */
 export function markerAt(
   progress: number,
   trail: PaperTrailPoint[],
-  stops: PaperStop[],
   paper: { w: number; h: number },
   clear = 16,
   half = 6,
@@ -166,18 +168,18 @@ export function markerAt(
   // si el papel es más chico que la huella, queda pegada a la esquina de arriba a la izquierda
   const inside = (v: number, size: number) => Math.max(half, Math.min(Math.max(half, size - half), v));
   const at = (x: number, y: number) => ({ x: inside(x, paper.w), y: inside(y, paper.h) });
-  if (progress > 0 && trail.length) {
-    const t = trail[Math.min(progress, trail.length) - 1];
+  const first = trail[0];
+  if (!first) return null;
+  if (progress > 0) {
+    const t = trail[Math.min(Math.floor(progress), trail.length) - 1] ?? first;
     return at(t.x, t.y);
   }
-  const stop = stops[0];
-  if (!stop) return trail[0] ? at(trail[0].x, trail[0].y) : null;
-  const next = trail[0];
-  const length = next ? Math.hypot(next.x - stop.x, next.y - stop.y) : 0;
-  if (!next || length === 0) return at(stop.x, stop.y);
+  const next = trail[1];
+  const length = next ? Math.hypot(next.x - first.x, next.y - first.y) : 0;
+  if (!next || length === 0) return at(first.x, first.y);
   return at(
-    Math.round(stop.x - ((next.x - stop.x) * clear) / length),
-    Math.round(stop.y - ((next.y - stop.y) * clear) / length),
+    Math.round(first.x - ((next.x - first.x) * clear) / length),
+    Math.round(first.y - ((next.y - first.y) * clear) / length),
   );
 }
 
@@ -211,15 +213,16 @@ export function stopZoneId(stops: PaperStop[], index: number, zones: MapZone[]):
 
 /** Un PNG que pinta el laboratorio y la carpeta en la que vive. */
 export interface LabImage {
-  folder: 'pack' | 'map' | 'runner';
+  folder: 'pack' | 'map' | 'runner' | 'bosses';
   file: string;
 }
 
-/** Todos los PNG que usan los manifiestos (tiras, retratos, sprites del mapa y fondos del runner), sin repetir. */
+/** Todos los PNG que usan los manifiestos (tiras, retratos, sprites del mapa, fondos del runner y jefes con sus escudos), sin repetir. */
 export function labImages(assets: {
   characters: PackCharacter[];
   map: PackMap;
   backdrop: Record<string, RunnerBackdropSprite>;
+  bosses?: PackBoss[];
 }): LabImage[] {
   const seen = new Set<string>();
   const out: LabImage[] = [];
@@ -235,6 +238,13 @@ export function labImages(assets: {
   for (const sprite of Object.values(assets.map.sprites)) add('map', sprite.file);
   for (const zone of assets.map.zones) for (const fx of zone.ambient) add('map', fx.file);
   for (const sprite of Object.values(assets.backdrop)) add('runner', sprite.file);
+  for (const b of assets.bosses ?? []) {
+    add('bosses', b.portrait);
+    add('bosses', b.crest.large);
+    add('bosses', b.crest.small);
+    add('bosses', b.projectile?.file);
+    for (const name of b.animationNames) add('bosses', b.animations[name]?.file);
+  }
   return out;
 }
 
