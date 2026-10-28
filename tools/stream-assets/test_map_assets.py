@@ -17,6 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 import export_map
+import map_paper
 from pack_common import check, compare, frames_of
 
 ZONE = (220, 420)
@@ -376,14 +377,30 @@ class RastroDelPapel(_Built):
         self.assertEqual(zones, [str(z) for z, n in enumerate(PAPER_CHECKPOINTS, start=1) for _ in range(n)])
 
     def test_el_rastro_avanza_por_la_ruta_sin_saltos(self):
-        # Paradas y galletas intercaladas en el orden del viaje: la parada de cada zona y luego sus galletas.
+        # Paradas y galletas intercaladas en el orden del viaje: las galletas de cada zona y luego su parada (el jefe al final).
         seq, trail = [], iter(self.paper['trail'])
         for z, (stop, n) in enumerate(zip(self.paper['stops'], PAPER_CHECKPOINTS), start=1):
-            seq.append(stop)
             seq.extend(next(trail) for _ in range(n))
+            seq.append(stop)
         for a, b in zip(seq, seq[1:]):
             gap = ((a['x'] - b['x']) ** 2 + (a['y'] - b['y']) ** 2) ** 0.5
             self.assertLessEqual(gap, TRAIL_STEP, f'salto de {gap:.0f} px entre {a} y {b}')
+
+    def test_el_jefe_es_lo_ultimo_de_su_zona(self):
+        # Por el camino impreso: cada parada queda más lejos que la última galleta de su zona y antes de la primera de la
+        # siguiente; el viaje empieza en la panadería con una galleta, no con un jefe.
+        pts, acc = map_paper.route()
+
+        def along(p):
+            return acc[min(range(len(pts)), key=lambda i: (pts[i][0] - p['x']) ** 2 + (pts[i][1] - p['y']) ** 2)]
+
+        trail, end = self.paper['trail'], 0
+        for z, (stop, n) in enumerate(zip(self.paper['stops'], PAPER_CHECKPOINTS), start=1):
+            end += n
+            self.assertGreater(along(stop), along(trail[end - 1]), f'el jefe de la zona {z} va antes de su última galleta')
+            if end < len(trail):
+                self.assertLess(along(stop), along(trail[end]), f'el jefe de la zona {z} va después de la zona siguiente')
+        self.assertLess(along(trail[0]), along(self.paper['stops'][0]))
 
     def test_galletas_y_paradas_no_se_pisan(self):
         boxes = [(t['x'], t['y'], 10) for t in self.paper['trail']] + [(s['x'], s['y'], 20) for s in self.paper['stops']]

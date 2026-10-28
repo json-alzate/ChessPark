@@ -20,9 +20,10 @@ Mapa de papel del Chess Runner (el minimapa): el pergamino, el rastro de galleta
 
 Rastro: una galleta por checkpoint de patrón, en orden, con su `zone` ('1'…'7'). Reparto (HISTORIA, «Puntos del mapa»: un
 checkpoint por patrón; el rescate y el campamento no cuentan): zonas 1–4, 6 cada una (5 patrones + el jefe); zonas 5–6, 5
-(4 + el jefe); zona 7, 9 (6 puertas de repaso + mateIn4 + mateIn5 + el Rey) = 6·4 + 5·2 + 9 = 43. Cada parada va a la
-ENTRADA de su zona (es el cartel del territorio: a progreso 0 la huella está en la primera parada) y detrás vienen sus
-galletas; la última de cada zona es la del jefe (la app la pinta dorada) y queda justo antes de la parada siguiente.
+(4 + el jefe); zona 7, 9 (6 puertas de repaso + mateIn4 + mateIn5 + el Rey) = 6·4 + 5·2 + 9 = 43. Como en las zonas, el
+jefe es lo ÚLTIMO de cada zona: primero van sus galletas, la última es la del jefe (la app la pinta dorada) y la parada va
+justo detrás, antes de la primera galleta de la zona siguiente. A progreso 0 la huella está al inicio de la ruta (la
+panadería), antes de la primera galleta.
 """
 import functools
 import math
@@ -36,7 +37,7 @@ BOSSES = ('ardilla', 'conejo', 'mono', 'caballo', 'elefante', 'tortuga', 'rey')
 ZONE_CHECKPOINTS = (6, 6, 6, 6, 5, 5, 9)
 STOP, COOKIE_PX = 20, 10
 STOP_GAP = 19        # de una parada a la galleta de al lado (por el camino): ni se pisan ni se separan de su zona
-PAD = (20, 16)       # de la panadería a la primera parada y de la última galleta a la torre
+PAD = (20, 16)       # de la panadería a la primera galleta y de la última parada (el Rey) a la torre
 
 # Puntos de control de la ruta (px del papel), de abajo (panadería) a arriba (torre): cinco pasadas que serpentean.
 ROUTE = [(22, 300), (40, 292), (82, 298), (126, 288), (166, 294), (192, 276), (190, 250), (158, 236), (112, 244),
@@ -95,11 +96,11 @@ def layout():
     sp = (total - sum(PAD) - gaps * STOP_GAP) / inner
     stops, trail, s = [], [], PAD[0]
     for z, (boss, n) in enumerate(zip(BOSSES, ZONE_CHECKPOINTS), start=1):
-        stops.append((boss, s))
-        s += STOP_GAP
         for k in range(n):
             trail.append((str(z), s))
             s += sp if k < n - 1 else STOP_GAP
+        stops.append((boss, s))
+        s += STOP_GAP
     return stops, trail, sp
 
 
@@ -183,6 +184,9 @@ def _paper_base(v, seed):
             continue                                                       # ni sobre una viñeta o una parada
         holes.append((hx, hy, hr))
     amp_bottom = cfg.get('burn_bottom', cfg['burn'][1])
+    # paradas pegadas al borde (la del mono va junto al margen izquierdo): el quemado las rodea sin comerse su caja
+    edge_boxes = [(x0 - 3, y0 - 3, x1 + 3, y1 + 3) for x0, y0, x1, y1 in boxes[len(VIGNETTES):]
+                  if min(x0, y0, W - x1, H - y1) < 30]
     for y in range(H):
         for x in range(W):
             # profundidad del quemado: distancia al borde, con las esquinas más comidas y un borde irregular
@@ -192,6 +196,8 @@ def _paper_base(v, seed):
             k = max(0.0, min(1.0, (y - (H - 48)) / 24))            # abajo (donde empieza la ruta) quema menos
             amp = cfg['burn'][1] + (amp_bottom - cfg['burn'][1]) * k
             depth = cfg['burn'][0] + amp * burn_n(x * 1.0, y * 1.0) + 2.2 * small(x * 3.0, y * 3.0)
+            for x0, y0, x1, y1 in edge_boxes:
+                depth = min(depth, d + math.hypot(max(x0 - x, 0, x - x1), max(y0 - y, 0, y - y1)))
             hole = min([math.hypot(x - hx, y - hy) - hr for hx, hy, hr in holes] or [99])
             if d < depth - 3 or hole < 0:
                 continue                                  # quemado del todo: transparente

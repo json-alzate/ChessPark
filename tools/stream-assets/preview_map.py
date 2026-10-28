@@ -162,13 +162,15 @@ def paper_sheet(b):
         img = b.frames(name)[0].copy()
         for i, p in enumerate(trail):
             cookie = 'cookie-board' if i < half else 'cookie-board-empty'
-            if i == 30 and b.has('cookie-gold'):
-                cookie = 'cookie-gold'
+            zone_end = i == len(trail) - 1 or trail[i + 1]['zone'] != p['zone']
+            if i < half and zone_end and b.has('cookie-gold'):
+                cookie = 'cookie-gold'       # la del jefe: la última de su zona, justo antes de su parada
             if b.has(cookie):
                 f = b.frames(cookie)[0]
                 img.paste(f, (p['x'] - f.size[0] // 2, p['y'] - f.size[1] // 2), f)
         for i, s in enumerate(stops):
-            sprite = f'paper-stop-{s["boss"]}-{"open" if i <= 3 else "locked"}'
+            reached = int(trail[max(half - 1, 0)]['zone']) if trail else 1     # la zona en la que va la huella
+            sprite = f'paper-stop-{s["boss"]}-{"open" if i < reached else "locked"}'
             if b.has(sprite):
                 f = b.frames(sprite)[0]
                 img.paste(f, (s['x'] - f.size[0] // 2, s['y'] - f.size[1] // 2), f)
