@@ -1,0 +1,293 @@
+{
+ "version": 1,
+ "base": 148,
+ "zones": {
+  "1": {
+   "name": "Bosque",
+   "boss": "ardilla",
+   "darkness": 0,
+   "points": 8,
+   "clouds": true,
+   "layers": [
+    {
+     "name": "sky",
+     "file": "zone-1-sky.png",
+     "w": 256,
+     "h": 148,
+     "y": 0,
+     "speed": 0.02
+    },
+    {
+     "name": "far",
+     "file": "zone-1-far.png",
+     "w": 256,
+     "h": 96,
+     "y": 52,
+     "speed": 0.1
+    },
+    {
+     "name": "near",
+     "file": "zone-1-near.png",
+     "w": 256,
+     "h": 72,
+     "y": 76,
+     "speed": 0.25
+    },
+    {
+     "name": "ground",
+     "file": "zone-1-ground.png",
+     "w": 128,
+     "h": 22,
+     "y": 126,
+     "speed": 0.55
+    }
+   ]
+  },
+  "2": {
+   "name": "Praderas",
+   "boss": "conejo",
+   "darkness": 1,
+   "points": 8,
+   "clouds": true,
+   "layers": [
+    {
+     "name": "sky",
+     "file": "zone-2-sky.png",
+     "w": 256,
+     "h": 148,
+     "y": 0,
+     "speed": 0.02
+    },
+    {
+     "name": "far",
+     "file": "zone-2-far.png",
+     "w": 256,
+     "h": 96,
+     "y": 52,
+     "speed": 0.1
+    },
+    {
+     "name": "near",
+     "file": "zone-2-near.png",
+     "w": 256,
+     "h": 72,
+     "y": 76,
+     "speed": 0.25
+    },
+    {
+     "name": "ground",
+     "file": "zone-2-ground.png",
+     "w": 128,
+     "h": 22,
+     "y": 126,
+     "speed": 0.55
+    }
+   ]
+  },
+  "3": {
+   "name": "Selva",
+   "boss": "mono",
+   "darkness": 2,
+   "points": 8,
+   "clouds": true,
+   "layers": [
+    {
+     "name": "sky",
+     "file": "zone-3-sky.png",
+     "w": 256,
+     "h": 148,
+     "y": 0,
+     "speed": 0.02
+    },
+    {
+     "name": "far",
+     "file": "zone-3-far.png",
+     "w": 256,
+     "h": 96,
+     "y": 52,
+     "speed": 0.1
+    },
+    {
+     "name": "near",
+     "file": "zone-3-near.png",
+     "w": 256,
+     "h": 72,
+     "y": 76,
+     "speed": 0.25
+    },
+    {
+     "name": "ground",
+     "file": "zone-3-ground.png",
+     "w": 128,
+     "h": 22,
+     "y": 126,
+     "speed": 0.55
+    }
+   ]
+  },
+  "4": {
+   "name": "Cañón",
+   "boss": "caballo",
+   "darkness": 3,
+   "points": 8,
+   "clouds": false,
+   "layers": [
+    {
+     "name": "sky",
+     "file": "zone-4-sky.png",
+     "w": 256,
+     "h": 148,
+     "y": 0,
+     "speed": 0.02
+    },
+    {
+     "name": "far",
+     "file": "zone-4-far.png",
+     "w": 256,
+     "h": 96,
+     "y": 52,
+     "speed": 0.1
+    },
+    {
+     "name": "near",
+     "file": "zone-4-near.png",
+     "w": 256,
+     "h": 72,
+     "y": 76,
+     "speed": 0.25
+    },
+    {
+     "name": "ground",
+     "file": "zone-4-ground.png",
+     "w": 128,
+     "h": 22,
+     "y": 126,
+     "speed": 0.55
+    }
+   ]
+  },
+  "5": {
+   "name": "Sabana",
+   "boss": "elefante",
+   "darkness": 4,
+   "points": 7,
+   "clouds": false,
+   "layers": [
+    {
+     "name": "sky",
+     "file": "zone-5-sky.png",
+     "w": 256,
+     "h": 148,
+     "y": 0,
+     "speed": 0.02
+    },
+    {
+     "name": "far",
+     "file": "zone-5-far.png",
+     "w": 256,
+     "h": 96,
+     "y": 52,
+     "speed": 0.1
+    },
+    {
+     "name": "near",
+     "file": "zone-5-near.png",
+     "w": 256,
+     "h": 72,
+     "y": 76,
+     "speed": 0.25
+    },
+    {
+     "name": "ground",
+     "file": "zone-5-ground.png",
+     "w": 128,
+     "h": 22,
+     "y": 126,
+     "speed": 0.55
+    }
+   ]
+  },
+  "6": {
+   "name": "Pantano",
+   "boss": "tortuga",
+   "darkness": 5,
+   "points": 7,
+   "clouds": false,
+   "layers": [
+    {
+     "name": "sky",
+     "file": "zone-6-sky.png",
+     "w": 256,
+     "h": 148,
+     "y": 0,
+     "speed": 0.02
+    },
+    {
+     "name": "far",
+     "file": "zone-6-far.png",
+     "w": 256,
+     "h": 96,
+     "y": 52,
+     "speed": 0.1
+    },
+    {
+     "name": "near",
+     "file": "zone-6-near.png",
+     "w": 256,
+     "h": 72,
+     "y": 76,
+     "speed": 0.25
+    },
+    {
+     "name": "ground",
+     "file": "zone-6-ground.png",
+     "w": 128,
+     "h": 22,
+     "y": 126,
+     "speed": 0.55
+    }
+   ]
+  },
+  "7": {
+   "name": "Guarida",
+   "boss": "rey",
+   "darkness": 6,
+   "points": 9,
+   "clouds": false,
+   "layers": [
+    {
+     "name": "sky",
+     "file": "zone-7-sky.png",
+     "w": 256,
+     "h": 148,
+     "y": 0,
+     "speed": 0.02
+    },
+    {
+     "name": "far",
+     "file": "zone-7-far.png",
+     "w": 256,
+     "h": 96,
+     "y": 52,
+     "speed": 0.1
+    },
+    {
+     "name": "near",
+     "file": "zone-7-near.png",
+     "w": 256,
+     "h": 72,
+     "y": 76,
+     "speed": 0.25
+    },
+    {
+     "name": "ground",
+     "file": "zone-7-ground.png",
+     "w": 128,
+     "h": 22,
+     "y": 126,
+     "speed": 0.55
+    }
+   ]
+  }
+ }
+}
