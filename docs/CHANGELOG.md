@@ -121,6 +121,7 @@ y el versionado sigue [SemVer](https://semver.org/lang/es/) para `versionName`.
   bloque, historial, caballo y menú.
 
 ### Cambiado
+- **Tarjetas de rutina del menú**: sin botones de ojo ni de play ni panel «Qué entrenas»; toda la tarjeta se toca para empezar la sesión.
 - Reorganización interna del código por funcionalidad y suite de pruebas ampliada (unitarias y
   E2E con Playwright). No cambia nada visible.
 

@@ -18,7 +18,7 @@ import {
   LoadingController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { eyeOffOutline, eyeOutline, playOutline, timeOutline } from 'ionicons/icons';
+import { timeOutline } from 'ionicons/icons';
 
 // services
 import { BlockService } from '@features/training/services/block.service';
@@ -65,13 +65,10 @@ export class TrainingMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Índice de la tarjeta activa en el slider mobile (arranca en la recomendada). */
   activeSlide = this.recommendedIndex;
 
-  /** Plan cuya lista de bloques ("Qué entrenas") está revelada; null si ninguna. */
-  revealedPlan: number | null = null;
-
   @ViewChild('swiperRef') swiperRef?: ElementRef<SwiperEl>;
 
   constructor(private loadingController: LoadingController) {
-    addIcons({ eyeOutline, eyeOffOutline, playOutline, timeOutline });
+    addIcons({ timeOutline });
   }
 
   ngOnInit(): void {
@@ -110,22 +107,6 @@ export class TrainingMenuComponent implements OnInit, AfterViewInit, OnDestroy {
 
   imageFor(preset: TrainingPlanPreset): string {
     return planImage(`plan${preset.plan}` as PlanTypes);
-  }
-
-  // ---- Qué entrenas (revelar bloques sin iniciar la rutina) -----------------
-
-  /** Muestra/oculta la lista de bloques sin iniciar la rutina. */
-  toggleBlocks(plan: number, event: Event): void {
-    event.stopPropagation();
-    this.revealedPlan = this.revealedPlan === plan ? null : plan;
-    this.cdr.markForCheck();
-  }
-
-  /** Duración en formato m:ss. */
-  formatDuration(seconds: number): string {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${s.toString().padStart(2, '0')}`;
   }
 
   // ---- ELO ------------------------------------------------------------------
