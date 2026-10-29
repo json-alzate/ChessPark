@@ -97,6 +97,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   openLoginModal() {
     this.modalController.create({
       component: LoginComponent,
+      cssClass: 'login-modal',
       componentProps: {
         segmentEmailPassword: 'login'
       }

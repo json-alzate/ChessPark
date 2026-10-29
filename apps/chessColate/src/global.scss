@@ -292,6 +292,37 @@ ion-modal {
   }
 }
 
+/* Modal de inicio de sesión: diálogo centrado en desktop, alto suficiente para el formulario y fondo opaco */
+@media (min-width: 1024px) {
+  ion-modal.login-modal {
+    --width: 480px;
+    --height: 92vh;
+    --max-height: 860px;
+    --border-radius: 16px;
+    // Mismo motivo que en puzzle-solution-modal: con 0.4 se ve la página de atrás.
+    --backdrop-opacity: 0.85;
+  }
+
+  // `.main-container` pide min-h-screen (alto de la ventana); en un modal más bajo eso
+  // siempre desborda. El fondo pasa al ion-content para que no quede franja al final.
+  ion-modal.login-modal ion-content {
+    --background: var(--color-base-200);
+  }
+
+  ion-modal.login-modal .main-container {
+    min-height: 0;
+  }
+
+  ion-modal.login-modal::part(handle) {
+    display: none;
+  }
+
+  ion-modal.login-modal::part(content) {
+    border-radius: 16px;
+    animation: none;
+  }
+}
+
 /* Modal de añadir bloque: diálogo centrado en desktop con altura fija y scroll interno */
 @media (min-width: 1024px) {
   ion-modal.block-settings-modal-desktop {

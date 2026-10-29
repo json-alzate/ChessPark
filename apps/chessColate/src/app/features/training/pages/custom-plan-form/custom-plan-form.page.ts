@@ -160,6 +160,7 @@ export class CustomPlanFormPage implements OnInit, OnDestroy {
 
     const modal = await this.modalController.create({
       component: LoginComponent,
+      cssClass: 'login-modal',
       componentProps: { segmentEmailPassword: 'login' },
     });
     await modal.present();

@@ -6,6 +6,18 @@
   margin: 2rem 0;
 }
 
+// En escritorio el modal tiene alto fijo: se recorta el aire vertical para que
+// la pestaña de iniciar sesión entre sin scroll.
+@media (min-width: 1024px) {
+  .row-buttons-providers {
+    margin-top: 1rem;
+  }
+
+  .divider {
+    margin: 1.25rem 0;
+  }
+}
+
 .validator-hint {
   display: block;
   min-height: 1.25rem;

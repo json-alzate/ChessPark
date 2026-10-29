@@ -580,6 +580,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.modalController
       .create({
         component: LoginComponent,
+        cssClass: 'login-modal',
         componentProps: {
           segmentEmailPassword: 'login',
         },
