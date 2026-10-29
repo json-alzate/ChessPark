@@ -1,7 +1,9 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { ModalController, MenuController } from '@ionic/angular/standalone';
+import { IonIcon, ModalController, MenuController, ToastController } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { logoApple, logoGooglePlaystore } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
 import { LoginComponent } from '../login/login.component';
@@ -12,12 +14,13 @@ import { AuthService } from '@core/account/auth.service';
 import { Profile } from '@chesspark/models';
 import { Store, select } from '@ngrx/store';
 import { AuthState, getIsInitialized } from '@chesspark/state';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { STORE_LINKS } from '@core/app/store-links';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule, IonIcon, TranslocoPipe],
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.scss'],
 })
@@ -29,8 +32,14 @@ export class NavbarComponent implements OnInit, OnDestroy {
   profileService = inject(ProfileService);
   authService = inject(AuthService);
   store = inject(Store<AuthState>);
+  private toastController = inject(ToastController);
+  private transloco = inject(TranslocoService);
 
   readonly isNativePlatform = Capacitor.isNativePlatform();
+
+  constructor() {
+    addIcons({ logoApple, logoGooglePlaystore });
+  }
 
   profile: Profile | null = null;
   isAuthenticated = false;
@@ -130,5 +139,22 @@ export class NavbarComponent implements OnInit, OnDestroy {
    */
   navigateToDonation() {
     this.router.navigate(['/donation']);
+  }
+
+  /**
+   * Abre la ficha de la app en la tienda; si aún no está publicada, avisa «Próximamente».
+   */
+  async openStore(store: 'playStore' | 'appStore'): Promise<void> {
+    const url = STORE_LINKS[store];
+    if (url) {
+      window.open(url, '_blank', 'noopener');
+      return;
+    }
+    const toast = await this.toastController.create({
+      message: this.transloco.translate('DOWNLOAD.homeCard.comingSoon'),
+      duration: 2000,
+      position: 'bottom',
+    });
+    await toast.present();
   }
 }

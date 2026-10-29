@@ -64,9 +64,6 @@ import { KingImagePipe } from '@shared/pipes/king-image.pipe';
 })
 export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
   readonly isNativePlatform = Capacitor.isNativePlatform();
-  // Actualizar cuando las apps estén publicadas
-  readonly playStoreUrl = '';
-  readonly appStoreUrl = '';
 
   infinitePuzzle: Puzzle | null = null;
   isInfinitePuzzleSolved = false;

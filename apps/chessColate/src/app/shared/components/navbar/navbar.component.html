@@ -70,6 +70,16 @@
             d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
         </svg>
       </button>
+    } @else {
+      <!-- Web: logos de las tiendas; abren la ficha o avisan «Próximamente» si aún no está publicada -->
+      <button class="btn btn-ghost btn-circle btn-sm" (click)="openStore('playStore')" type="button"
+        [title]="'DOWNLOAD.stores.googlePlay' | transloco" [attr.aria-label]="'DOWNLOAD.stores.googlePlay' | transloco">
+        <ion-icon name="logo-google-playstore" class="text-xl" aria-hidden="true"></ion-icon>
+      </button>
+      <button class="btn btn-ghost btn-circle btn-sm" (click)="openStore('appStore')" type="button"
+        [title]="'DOWNLOAD.stores.appStore' | transloco" [attr.aria-label]="'DOWNLOAD.stores.appStore' | transloco">
+        <ion-icon name="logo-apple" class="text-xl" aria-hidden="true"></ion-icon>
+      </button>
     }
 
     <button class="btn btn-ghost btn-circle btn-sm" (click)="openNotificationsMenu()" type="button"

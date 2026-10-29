@@ -121,6 +121,7 @@ y el versionado sigue [SemVer](https://semver.org/lang/es/) para `versionName`.
   bloque, historial, caballo y menú.
 
 ### Cambiado
+- **Tiendas en la web**: los logos de Google Play y App Store van en el toolbar y abren la ficha de la app; mientras no esté publicada avisan «Próximamente». Se quita la tarjeta «Próximamente en móvil» del inicio en móvil (queda la de escritorio).
 - **Tarjetas de rutina del menú**: sin botones de ojo ni de play ni panel «Qué entrenas»; toda la tarjeta se toca para empezar la sesión.
 - Reorganización interna del código por funcionalidad y suite de pruebas ampliada (unitarias y
   E2E con Playwright). No cambia nada visible.

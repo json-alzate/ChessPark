@@ -1087,6 +1087,10 @@
       "title": "Coming soon on mobile",
       "description": "ChessColate will be available on Google Play and App Store very soon.",
       "comingSoon": "Coming soon"
+    },
+    "stores": {
+      "googlePlay": "Google Play",
+      "appStore": "App Store"
     }
   },
   "RETO_333": {

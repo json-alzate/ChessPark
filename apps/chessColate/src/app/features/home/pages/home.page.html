@@ -528,28 +528,7 @@
           </a>
 
           } @else {
-          <!-- WEB: tarjeta próximamente en tiendas -->
-          <!-- Mobile -->
-          <div class="px-2 mt-4 mb-8 lg:hidden">
-            <div class="card bg-base-100 shadow-sm border border-base-200 text-center">
-              <div class="card-body p-5 space-y-3">
-                <div class="flex justify-center">
-                  <img src="assets/images/home_icon.png" alt="ChessColate" class="w-14 h-14 object-contain" />
-                </div>
-                <div>
-                  <h3 class="font-bold text-base leading-tight">{{ 'DOWNLOAD.homeCard.title' | transloco }}</h3>
-                  <p class="text-xs text-base-content/60 mt-1 leading-snug">{{ 'DOWNLOAD.homeCard.description' |
-                    transloco }}</p>
-                </div>
-                <div class="flex gap-2 justify-center pt-1 opacity-50">
-                  <ion-icon name="logo-google-playstore" class="text-2xl"></ion-icon>
-                  <ion-icon name="logo-apple" class="text-2xl"></ion-icon>
-                </div>
-                <div class="badge badge-outline badge-sm mx-auto">{{ 'DOWNLOAD.homeCard.comingSoon' | transloco }}</div>
-              </div>
-            </div>
-          </div>
-          <!-- Desktop -->
+          <!-- WEB: tarjeta próximamente en tiendas (solo desktop; en móvil los logos van en el toolbar) -->
           <div
             class="hidden lg:absolute lg:inset-0 lg:top-2 lg:flex lg:flex-col items-center justify-center gap-3 px-5 py-4 bg-base-100 rounded-xl shadow-sm border border-base-200 text-center">
             <img src="assets/images/home_icon.png" alt="ChessColate" class="w-12 h-12 object-contain" />
