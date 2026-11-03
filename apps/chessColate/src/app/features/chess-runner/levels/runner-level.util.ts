@@ -1,0 +1,189 @@
+/**
+ * La lógica pura de los niveles: cómo se arma la carrera de cada puerta, a qué ELO es su ejercicio y cómo avanza quien juega.
+ * Sin Angular ni almacenamiento: recibe una definición (`RunnerLevelDef`) y un `LevelRun` y devuelve otro nuevo.
+ *
+ * Un nivel se juega puerta a puerta: **tramo** (vacíos y galletas) → **antesala** (las piezas del ejercicio) → **ejercicio**
+ * (la llave). Resolverlo abre la puerta; tras la última, la bandera y la medalla.
+ */
+
+import { RunnerCampaign } from '../campaign/runner-campaign.model';
+import { FAIL_ELO_EASING, MAX_FAIL_EASING } from '../campaign/runner-curriculum';
+import { starsForFails } from '../campaign/runner-campaign.util';
+import { isWeak } from '../campaign/runner-start.util';
+import { difficultyForLevel, HOLE_WIDTH, RunnerDifficulty } from '../config/runner.config';
+import { RunnerPiece } from '../models/runner.model';
+import { buildAntechamber } from '../utils/runner-sequence.util';
+import { generateTrack } from './runner-level-gen';
+import { LevelDoor, LevelEvent, LevelRun, RunnerLevelDef } from './runner-level.model';
+
+/** Lo que sube la dificultad de la carrera con cada puerta del nivel (como los 0,18 por ejercicio de un capítulo). */
+const DOOR_LEVEL_STEP = 0.18;
+/** Hueco que sigue a un vacío, de 0 (el menor) a 1: aterrizar con calma. */
+const HOLE_LANDING_BEAT = 0.3;
+
+/** Los niveles se identifican como `zona:orden`. */
+export function levelId(zone: number, order: number): string {
+  return `${zone}:${order}`;
+}
+
+/** Quien empieza un nivel está en su primera puerta, sin fallos. */
+export function startLevelRun(def: RunnerLevelDef): LevelRun {
+  return { id: def.id, door: 0, fails: 0, failsInDoor: 0 };
+}
+
+/** La puerta que toca, o `null` si ya están todas abiertas. */
+export function currentDoor(def: RunnerLevelDef, run: LevelRun): LevelDoor | null {
+  return def.doors[run.door] ?? null;
+}
+
+/** El tema de la puerta que toca: el suyo o el del nivel. */
+export function doorTheme(def: RunnerLevelDef, run: LevelRun): string {
+  return currentDoor(def, run)?.theme ?? def.theme;
+}
+
+/** El nivel se juega: tiene al menos una puerta (un rescate, de momento, no). */
+export function isPlayable(def: RunnerLevelDef): boolean {
+  return def.doors.length > 0;
+}
+
+/**
+ * El campamento con lo que conviene repasar: primero los temas que cuestan y luego los que hace más tiempo que no se ven, de los ya
+ * jugados; si aún no hay bastantes, se completa con los de su zona. Sin repetir mientras queden temas.
+ */
+export function withCampThemes(def: RunnerLevelDef, campaign: RunnerCampaign): RunnerLevelDef {
+  const seen = Object.keys(campaign.mastery).sort((a, b) => (campaign.mastery[a]?.lastSeen ?? 0) - (campaign.mastery[b]?.lastSeen ?? 0));
+  const ordered = [...seen.filter((theme) => isWeak(campaign, theme)), ...seen.filter((theme) => !isWeak(campaign, theme))];
+  const fallback = def.doors.map((door) => door.theme ?? def.theme);
+  const themes = [...new Set([...ordered, ...fallback])];
+  return { ...def, doors: def.doors.map((door, index) => ({ ...door, theme: themes[index % themes.length] })) };
+}
+
+/**
+ * El ELO del ejercicio de la puerta que toca: el del perrito más el desvío de la puerta. Tras un fallo en esta puerta la llave de
+ * repuesto es 100 más fácil (hasta 2 fallos), como en un capítulo.
+ */
+export function doorElo(def: RunnerLevelDef, run: LevelRun, rating: number): number {
+  const door = currentDoor(def, run);
+  const easing = Math.min(run.failsInDoor, MAX_FAIL_EASING) * FAIL_ELO_EASING;
+  return rating + (door?.eloOffset ?? 0) - easing;
+}
+
+/** La dificultad de la carrera de una puerta: la del nivel, algo más cada puerta. */
+export function doorDifficulty(def: RunnerLevelDef, run: LevelRun): RunnerDifficulty {
+  return difficultyForLevel(def.difficulty + run.door * DOOR_LEVEL_STEP);
+}
+
+/**
+ * Todo lo que se corre hasta una puerta, en orden: el tramo del nivel y, tras él, la antesala con las piezas del ejercicio. Sale
+ * de los datos del nivel y del ejercicio, sin azar: el mismo ejercicio da siempre la misma carrera.
+ */
+export function buildLevelRun(def: RunnerLevelDef, run: LevelRun, fen: string, uid: string, context: { elo: number; round: number } = { elo: 0, round: 0 }): RunnerPiece[] {
+  const door = currentDoor(def, run);
+  if (!door) {
+    return [];
+  }
+  const spans =
+    door.track ??
+    generateTrack({
+      zone: def.zone,
+      order: def.order,
+      door: run.door,
+      star: door.star === true && run.failsInDoor === 0,
+      easy: run.failsInDoor > 0,
+      elo: context.elo,
+      round: context.round,
+      uid,
+    }).spans;
+  const track: RunnerPiece[] = spans.map((span) => ({
+    kind: 'pawn',
+    color: 'w',
+    span,
+    beat: span.kind === 'hole' ? HOLE_LANDING_BEAT : undefined,
+  }));
+  const level = def.difficulty + run.door * DOOR_LEVEL_STEP;
+  const antechamber = buildAntechamber(fen, `${def.id}:${run.door}:${uid}`, {
+    level,
+    parade: door.antechamber === 'parade',
+    calm: def.calm || run.failsInDoor > 0,
+  });
+  return [...track, ...antechamber];
+}
+
+/**
+ * Lo que pasa al acabar el ejercicio de la puerta: resolver la abre (y con la última llega la bandera con su medalla); fallar la
+ * deja cerrada, cuenta el fallo y la siguiente llave será más fácil.
+ */
+export function applyDoorResult(def: RunnerLevelDef, run: LevelRun, solved: boolean): { run: LevelRun; event: LevelEvent } {
+  if (def.passMark !== undefined) {
+    // Un examen: sea cual sea el resultado se pasa a la siguiente puerta, y al final se cuenta
+    const next: LevelRun = { ...run, door: run.door + 1, failsInDoor: 0, fails: run.fails + (solved ? 0 : 1) };
+    if (next.door < def.doors.length) {
+      return { run: next, event: solved ? { kind: 'doorOpened', door: run.door } : { kind: 'doorStays', door: run.door } };
+    }
+    return { run: next, event: levelEnd(def, next) };
+  }
+  if (!solved) {
+    return {
+      run: { ...run, fails: run.fails + 1, failsInDoor: run.failsInDoor + 1 },
+      event: { kind: 'doorStays', door: run.door },
+    };
+  }
+  const next: LevelRun = { ...run, door: run.door + 1, failsInDoor: 0 };
+  if (next.door >= def.doors.length) {
+    return { run: next, event: { kind: 'levelDone', id: def.id, medal: medalFor(run.fails) } };
+  }
+  return { run: next, event: { kind: 'doorOpened', door: run.door } };
+}
+
+/** Cómo acaba un nivel con todas sus puertas jugadas: la bandera o, en un examen con menos resueltos de los que pide, volver a intentarlo. */
+export function levelEnd(def: RunnerLevelDef, run: LevelRun): LevelEvent {
+  if (def.passMark !== undefined && def.doors.length - run.fails < def.passMark) {
+    return { kind: 'levelFailed', id: def.id };
+  }
+  return { kind: 'levelDone', id: def.id, medal: medalFor(run.fails) };
+}
+
+/** La medalla del nivel según los fallos: ninguno, 3; uno, 2; más, 1 (las mismas estrellas de un capítulo). */
+export function medalFor(fails: number): 1 | 2 | 3 {
+  return starsForFails(fails) as 1 | 2 | 3;
+}
+
+/**
+ * Lo que está mal en la definición de un nivel (vacío si está bien). Son las reglas de diseño de `NIVELES.md` que el motor da por
+ * hechas: así un nivel nuevo con un vacío imposible o pegado a la antesala se detecta al escribirlo, no jugándolo.
+ */
+export function levelProblems(def: RunnerLevelDef): string[] {
+  const problems: string[] = [];
+  if (def.doors.length === 0) {
+    problems.push('el nivel no tiene puertas');
+  }
+  if (def.id !== `${def.zone}:${def.order}`) {
+    problems.push(`el id ${def.id} no es zona:orden (${def.zone}:${def.order})`);
+  }
+  def.doors.forEach((door, index) => {
+    const label = `puerta ${index + 1}`;
+    const track = door.track ?? [];
+    const kinds = track.map((span) => span.kind);
+    if (kinds[0] === 'hole') {
+      problems.push(`${label}: empieza con un vacío (hay que ver el suelo antes)`);
+    }
+    if (kinds[kinds.length - 1] === 'hole') {
+      problems.push(`${label}: acaba con un vacío, pegado a la antesala`);
+    }
+    track.forEach((span, i) => {
+      if (span.kind === 'hole') {
+        if (span.width > HOLE_WIDTH.long) {
+          problems.push(`${label}: un vacío de ${span.width} px no se salta con un salto normal (máximo ${HOLE_WIDTH.long})`);
+        }
+        if (kinds[i + 1] === 'hole') {
+          problems.push(`${label}: dos vacíos seguidos sin cinta de galletas entre ellos`);
+        }
+      }
+    });
+  });
+  const stars = def.doors.flatMap((door) => door.track ?? []).filter((span) => span.kind === 'cookies' && span.star).length;
+  if (stars > 1) {
+    problems.push(`hay ${stars} estrellas: debe haber una por nivel`);
+  }
+  return problems;
+}

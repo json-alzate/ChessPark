@@ -13,7 +13,10 @@ import {
   COOKIE_SIZE,
   difficultyForLevel,
   DOG_BOX,
+  DOOR_GAP,
+  DOOR_STOP,
   FIRST_GAP,
+  HOLE_EDGE,
   LUNGE_HOP,
   LUNGE_START,
   LUNGE_TIME,
@@ -21,11 +24,14 @@ import {
   PERFECT_COOKIES,
   PERFECT_RATIO,
   PIECE_BEHAVIOR,
+  PLATFORM_EDGE,
   PX_PER_METER,
   RunnerDifficulty,
   RUNNER_PHYSICS as P,
+  SHOT,
   SMASH_COOKIES,
   STAR_SECONDS,
+  THROWER,
   WALL_COUNT,
   WALL_MIN_SPACING,
 } from '../config/runner.config';
@@ -33,14 +39,19 @@ import {
   RunnerBox,
   RunnerCookie,
   RunnerDog,
+  RunnerHole,
   RunnerEvents,
+  RunnerGoal,
   RunnerObstacle,
   RunnerPiece,
   RunnerPieceKind,
+  RunnerPlatform,
+  RunnerShot,
   RunnerState,
   RunnerStats,
 } from '../models/runner.model';
-import { cookiesFor } from './runner-cookies.util';
+import { DOOR_WIDTH } from '../rendering/door';
+import { cookiesFor, holeCookies, ribbon } from './runner-cookies.util';
 
 /** Cuánto más allá del borde derecho sale un obstáculo nuevo. */
 const SPAWN_MARGIN = 10;
@@ -102,7 +113,8 @@ export function createRun(
   sequence: RunnerPiece[],
   width: number,
   difficulty: RunnerDifficulty = difficultyForLevel(1),
-  mods: RunnerModifiers = BASE_MODIFIERS
+  mods: RunnerModifiers = BASE_MODIFIERS,
+  goal: RunnerGoal = 'exit'
 ): RunnerState {
   return {
     phase: 'running',
@@ -122,12 +134,19 @@ export function createRun(
       doubleQueued: false,
     },
     obstacles: [],
+    holes: [],
+    platforms: [],
+    throwers: [],
+    shots: [],
+    goal,
+    door: null,
     pickups: [],
     queue: [...sequence],
     untilSpawn: FIRST_GAP,
     nextId: 1,
     jumpBuffer: 0,
-    total: sequence.length,
+    // Los tramos (vacíos, cintas de galletas) no son piezas: no cuentan para el avance ni para la velocidad
+    total: sequence.filter((piece) => !piece.span).length,
     cleared: 0,
     stumbles: 0,
     combo: 0,
@@ -150,6 +169,8 @@ export function noEvents(): RunnerEvents {
     cleared: [],
     stumbled: null,
     shielded: null,
+    fell: null,
+    struck: null,
     perfect: [],
     starTaken: false,
     smashed: [],
@@ -159,7 +180,17 @@ export function noEvents(): RunnerEvents {
   };
 }
 
-const onGround = (dog: RunnerDog) => dog.y <= 0 && dog.vy <= 0;
+const onGround = (dog: RunnerDog) => dog.y <= (dog.floor ?? 0) && dog.vy <= 0;
+
+/** ¿Tiene el perrito esta plataforma bajo los pies? */
+function isOver(dog: RunnerDog, platform: RunnerPlatform): boolean {
+  return dog.x > platform.x - PLATFORM_EDGE && dog.x < platform.x + platform.width + PLATFORM_EDGE;
+}
+
+/** ¿Está el perrito sobre este vacío, en el suelo y con el centro dentro? Entonces cae. */
+export function fallsInto(dog: Pick<RunnerDog, 'x' | 'y' | 'vy'>, hole: Pick<RunnerHole, 'x' | 'width' | 'fell'>): boolean {
+  return !hole.fell && dog.y <= 0 && dog.vy <= 0 && dog.x > hole.x + HOLE_EDGE && dog.x < hole.x + hole.width - HOLE_EDGE;
+}
 
 /** Lo que del perrito puede chocar ahora mismo. */
 export function dogBox(dog: RunnerDog): RunnerBox {
@@ -226,7 +257,7 @@ export function jump(state: RunnerState): {
   const { dog } = state;
   if (onGround(dog)) {
     return {
-      state: { ...state, dog: { ...dog, vy: P.jumpVelocity, jumps: 1 }, jumpBuffer: 0 },
+      state: { ...state, dog: { ...dog, vy: P.jumpVelocity, jumps: 1, floor: 0 }, jumpBuffer: 0 },
       jumped: true,
       double: false,
     };
@@ -261,6 +292,7 @@ export function stepRun(
 
   // --- Vertical ---------------------------------------------------------------------------------
   if (!onGround(dog)) {
+    const before = dog.y;
     dog.vy -= P.gravity * dt;
     dog.y += dog.vy * dt;
     if (dog.doubleQueued && dog.vy <= DOUBLE_AT_VY) {
@@ -271,7 +303,16 @@ export function stepRun(
       events.jumped = true;
       events.doubleJumped = true;
     }
-    if (dog.y <= 0) {
+    // Cayendo sobre una plataforma se aterriza encima; por debajo se la atraviesa
+    const landedOn = dog.vy <= 0 ? state.platforms.find((p) => before >= p.height && dog.y <= p.height && isOver(dog, p)) : undefined;
+    if (landedOn) {
+      dog.y = landedOn.height;
+      dog.floor = landedOn.height;
+      dog.vy = 0;
+      dog.jumps = 0;
+      dog.doubleQueued = false;
+      events.landed = true;
+    } else if (dog.y <= 0) {
       dog.y = 0;
       dog.vy = 0;
       dog.jumps = 0;
@@ -290,12 +331,59 @@ export function stepRun(
     placeObstacle({ ...o, plan: o.plan - scroll }, state.speed)
   );
   let pickups = state.pickups.map((c) => ({ ...c, x: c.x - scroll }));
+  let holes = state.holes.map((h) => ({ ...h, x: h.x - scroll }));
+  let platforms = state.platforms.map((p) => ({ ...p, x: p.x - scroll })).filter((p) => p.x + p.width > DESPAWN_X);
+  // Se acabó la plataforma bajo los pies: cae, y aún le queda un salto en el aire para seguir
+  if ((dog.floor ?? 0) > 0 && !platforms.some((p) => p.height === dog.floor && isOver(dog, p))) {
+    dog.floor = 0;
+    dog.jumps = 1;
+  }
+  let door = state.door ? { ...state.door, x: state.door.x - scroll } : null;
+  /** Hasta dónde llega (borde derecho) lo último que ha salido en este paso: tras ello, y con la cola vacía, va la puerta. */
+  let spawnedUntil: number | null = null;
   let queue = state.queue;
   let untilSpawn = state.untilSpawn - scroll;
   let nextId = state.nextId;
+  let throwers = state.throwers;
+  let shots = state.shots;
+
+  // --- Salen los tramos del camino (vacíos y cintas de galletas) ----------------------------------
+  const nextSpan = queue[0]?.span;
+  if (state.phase === 'running' && nextSpan && untilSpawn <= 0) {
+    const piece = queue[0];
+    const span = nextSpan;
+    const plan = state.width + SPAWN_MARGIN;
+    queue = queue.slice(1);
+    if (span.kind === 'hole') {
+      holes.push({ id: nextId++, x: plan, width: span.width, fell: false });
+      const arc = holeCookies(plan, span.width, nextId);
+      nextId = arc.nextId;
+      pickups = [...pickups, ...arc.cookies];
+      // Tras el vacío, el hueco de siempre para aterrizar y prepararse
+      untilSpawn = queue.length > 0 ? span.width + gapTimeAfter(state.difficulty, piece.beat) * state.speed : 0;
+    } else if (span.kind === 'platform') {
+      platforms.push({ id: nextId++, x: plan, width: span.width, height: span.height });
+      // Una fila de galletas sobre ella: premia subir, sin obligar
+      for (let x = plan + 6; x < plan + span.width - COOKIE_SIZE; x += COOKIE_SIZE + 5) {
+        pickups = [...pickups, { id: nextId++, x, y: span.height + 3 }];
+      }
+      untilSpawn = queue.length > 0 ? span.width + (span.gap ?? gapTimeAfter(state.difficulty, piece.beat) * state.speed) : 0;
+    } else if (span.kind === 'thrower') {
+      throwers = [...throwers, { id: nextId++, x: plan, phase: 'enter', timer: 0 }];
+      untilSpawn = queue.length > 0 ? span.seconds * state.speed : 0;
+    } else {
+      const length = span.seconds * state.speed;
+      const made = ribbon(plan, length, nextId, span.shape ?? 0, span.star === true);
+      nextId = made.nextId;
+      pickups = [...pickups, ...made.cookies];
+      state.starSpawned = state.starSpawned || span.star === true;
+      untilSpawn = queue.length > 0 ? length : 0;
+    }
+    spawnedUntil = plan + (span.kind === 'hole' || span.kind === 'platform' ? span.width : span.seconds * state.speed);
+  }
 
   // --- Salen los obstáculos ---------------------------------------------------------------------
-  if (state.phase === 'running' && queue.length > 0 && untilSpawn <= 0) {
+  if (state.phase === 'running' && queue.length > 0 && untilSpawn <= 0 && !queue[0].span) {
     const piece = queue[0];
     const shape = OBSTACLE_SHAPES[piece.kind];
     const count = (piece.wall ?? 1) > 1 ? WALL_COUNT : 1;
@@ -329,6 +417,7 @@ export function stepRun(
           restPx
         : 0;
     untilSpawn = gapPx;
+    spawnedUntil = born.plan + width;
     // La estrella sale en el primer respiro de la carrera
     const star = restPx > 0 && !state.starSpawned;
     const extra = cookiesFor(born, gapPx, nextId, restPx, gapPx / state.speed, star);
@@ -336,6 +425,11 @@ export function stepRun(
     pickups = [...pickups, ...extra.cookies];
     state.starSpawned = state.starSpawned || star;
     obstacles.push(born);
+  }
+
+  // Con la cola vacía, la puerta de un nivel sale tras lo último que salió
+  if (state.goal === 'door' && !door && queue.length === 0 && spawnedUntil !== null) {
+    door = { x: spawnedUntil + DOOR_GAP, width: DOOR_WIDTH };
   }
 
   // --- Choques y superados ----------------------------------------------------------------------
@@ -402,6 +496,84 @@ export function stepRun(
   });
   obstacles = obstacles.filter((o) => o.x + o.width > DESPAWN_X);
 
+  // --- Los vacíos: caer en uno es un choque (con la estrella, el perrito pasa volando) ---------------
+  if (dog.stumble <= 0 && !starting) {
+    const hole = holes.find((h) => fallsInto(dog, h));
+    if (hole) {
+      holes = holes.map((h) => (h.id === hole.id ? { ...h, fell: true } : h));
+      if (shields > 0) {
+        shields--;
+        dog.stumble = SHIELD_GRACE;
+        events.shielded = hole;
+      } else {
+        stumbles++;
+        dog.stumble = state.mods.stumbleTime;
+        combo = 0;
+        events.fell = hole;
+      }
+    }
+  }
+  holes = holes.filter((h) => h.x + h.width > DESPAWN_X);
+
+  // --- La pieza traviesa llega, avisa, tira una cosa y se va --------------------------------------
+  const holdX = state.width - THROWER.fromRight;
+  throwers = throwers
+    .map((t) => {
+      const timer = t.timer + dt;
+      switch (t.phase) {
+        case 'enter':
+          return t.x - scroll <= holdX ? { ...t, x: holdX, phase: 'wind' as const, timer: 0 } : { ...t, x: t.x - scroll };
+        case 'wind':
+          if (timer < THROWER.windSeconds) {
+            return { ...t, timer };
+          }
+          shots = [...shots, { id: nextId++, x: t.x, y: SHOT.launchY, vy: SHOT.launchVy }];
+          return { ...t, phase: 'toss' as const, timer: 0 };
+        case 'toss':
+          return timer < THROWER.tossSeconds ? { ...t, timer } : { ...t, phase: 'leave' as const, timer: 0 };
+        default:
+          return { ...t, x: t.x + THROWER.leaveSpeed * dt };
+      }
+    })
+    .filter((t) => t.x < state.width + 30);
+
+  // --- Lo que tira vuela en arco y rueda: se salta o, con la estrella, se arrolla --------------------
+  const shotBox = (shot: RunnerShot): RunnerBox => ({ x0: shot.x, x1: shot.x + SHOT.size, y0: shot.y, y1: shot.y + SHOT.size });
+  shots = shots.flatMap((shot) => {
+    let vy = shot.vy - P.gravity * dt;
+    let y = shot.y + vy * dt;
+    if (y <= 0) {
+      y = 0;
+      vy = Math.abs(vy) * SHOT.bounce;
+      vy = vy < SHOT.minBounceVy ? 0 : vy;
+    }
+    const moved: RunnerShot = { ...shot, x: shot.x - (state.speed + SHOT.extraSpeed) * dt, y, vy };
+    if (moved.x + SHOT.size < DESPAWN_X) {
+      return [];
+    }
+    if (!boxesOverlap(box, shotBox(moved))) {
+      return [moved];
+    }
+    if (starting) {
+      bonus += SMASH_COOKIES;
+      return [];
+    }
+    if (dog.stumble > 0) {
+      return [moved];
+    }
+    if (shields > 0) {
+      shields--;
+      dog.stumble = SHIELD_GRACE;
+      events.shielded = moved;
+    } else {
+      stumbles++;
+      dog.stumble = state.mods.stumbleTime;
+      combo = 0;
+      events.struck = moved;
+    }
+    return [];
+  });
+
   // --- Galletas y la estrella ---------------------------------------------------------------------
   const reach: RunnerBox = {
     x0: box.x0 - state.mods.pickupReachX,
@@ -425,11 +597,26 @@ export function stepRun(
 
   // --- Fin del recorrido ------------------------------------------------------------------------
   let phase = state.phase;
-  if (phase === 'running' && queue.length === 0 && obstacles.every((o) => o.hit || o.cleared)) {
+  if (
+    phase === 'running' &&
+    queue.length === 0 &&
+    obstacles.every((o) => o.hit || o.cleared) &&
+    holes.every((h) => h.fell || h.x + h.width < box.x0) &&
+    (state.goal !== 'door' || door !== null)
+  ) {
     phase = 'finishing';
     events.finishing = true;
   }
-  if (phase === 'finishing') {
+  if (phase === 'finishing' && door) {
+    // El suelo sigue pasando, cada vez más despacio, hasta que la puerta llega al perrito: ahí se para y toca el ejercicio
+    const gap = door.x - CONTACT_X - DOOR_STOP;
+    if (gap <= 0) {
+      phase = 'done';
+      events.done = true;
+    } else {
+      state.speed = Math.max(24, Math.min(state.speed, gap * 2));
+    }
+  } else if (phase === 'finishing') {
     dog.x += P.finishSpeed * dt;
     if (dog.x > state.width + 30) {
       phase = 'done';
@@ -443,6 +630,11 @@ export function stepRun(
     phase,
     dog,
     obstacles,
+    holes,
+    platforms,
+    throwers,
+    shots,
+    door,
     pickups,
     queue,
     untilSpawn,

@@ -28,6 +28,8 @@ export type AnalyticsEventName =
   | 'chess_runner_started'
   | 'chess_runner_finished'
   | 'chess_runner_game_over'
+  | 'chess_runner_level_started'
+  | 'chess_runner_level_done'
   | 'chess_runner_skin'
   | 'coordinates_started'
   | 'coordinates_completed'

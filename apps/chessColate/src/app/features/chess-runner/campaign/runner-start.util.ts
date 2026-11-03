@@ -6,6 +6,9 @@
 import { RunnerCampaign } from './runner-campaign.model';
 import { learnedThemes } from './runner-campaign.util';
 import { CHAPTERS } from './runner-curriculum';
+import { failRate, isWeak } from './runner-theme-elo.util';
+
+export { isWeak };
 
 /** Un tema táctico que conviene repasar: uno que de verdad se falla (`weak`) o uno ya dominado que hace tiempo que no se ve (`mastered`). */
 export interface StartReview {
@@ -16,24 +19,6 @@ export interface StartReview {
 /** Ejercicios resueltos de un tema (con ese acierto o más) a partir de los cuales se da por dominado. */
 const MASTERED_MIN_SOLVED = 3;
 const MASTERED_MIN_ACCURACY = 0.8;
-/** Para decir «te cuesta» hace falta haber jugado el tema unas veces y fallar al menos una de cada tres o cuatro. */
-const WEAK_MIN_PLAYED = 2;
-const WEAK_MIN_FAIL_RATE = 0.3;
-
-/** Qué parte de los ejercicios de un tema se falló (0 si aún no se ha jugado). */
-function failRate(campaign: RunnerCampaign, theme: string): number {
-  const stat = campaign.mastery[theme];
-  const played = stat ? stat.solved + stat.failed : 0;
-  return played > 0 ? stat.failed / played : 0;
-}
-
-/** Un tema cuesta si se ha jugado al menos dos veces y se falla el 30 % o más (no basta con que haga tiempo que no se ve). */
-export function isWeak(campaign: RunnerCampaign, theme: string): boolean {
-  const stat = campaign.mastery[theme];
-  const played = stat ? stat.solved + stat.failed : 0;
-  return played >= WEAK_MIN_PLAYED && failRate(campaign, theme) >= WEAK_MIN_FAIL_RATE;
-}
-
 /** Un tema está dominado si su capítulo se cerró con 3 estrellas o si se acierta casi siempre. */
 export function isMastered(campaign: RunnerCampaign, theme: string): boolean {
   const chapter = CHAPTERS.findIndex((c) => c.theme === theme);
@@ -52,7 +37,8 @@ export function isMastered(campaign: RunnerCampaign, theme: string): boolean {
  */
 export function startReviews(campaign: RunnerCampaign, exclude?: string): StartReview[] {
   const reviews: StartReview[] = [];
-  const learned = learnedThemes(campaign).filter((theme) => theme !== exclude);
+  // Lo aprendido por capítulos y lo jugado en los puntos del mapa
+  const learned = [...new Set([...learnedThemes(campaign), ...Object.keys(campaign.mastery)])].filter((theme) => theme !== exclude);
   // El que más se falla; en un empate, el más antiguo del currículo (el orden se mantiene)
   const weak = learned
     .filter((theme) => isWeak(campaign, theme) && !isMastered(campaign, theme))

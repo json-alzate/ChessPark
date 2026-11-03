@@ -96,6 +96,27 @@ export const PX_PER_METER = 8;
 /** Alto del lienzo lógico: cabe el salto (unos 47 px) con holgura sobre el suelo. */
 export const RUNNER_CANVAS_HEIGHT = 176;
 
+/**
+ * Los vacíos del suelo (ver `RunnerSpan`): el perrito cae si, en el suelo, su centro queda dentro del vacío menos este borde de cada
+ * lado (indulgente: rozar el canto no cuenta). Un salto sencillo (0,78 s en el aire) cubre de sobra los anchos que usan los niveles.
+ */
+export const HOLE_EDGE = 4;
+/** Ancho de los vacíos de los niveles, en píxeles lógicos: los cortos son «saltitos»; el máximo deja ~0,35 s de margen a la velocidad inicial. */
+export const HOLE_WIDTH = { short: 30, normal: 38, long: 46 } as const;
+/** Alturas de las galletas del arco que cruza un vacío (la del medio en lo alto del salto). */
+export const HOLE_COOKIE_ARC: readonly number[] = [16, 30, 16];
+
+/** Una plataforma se pisa con este margen a cada lado del centro del perrito (indulgente: el borde cuenta). */
+export const PLATFORM_EDGE = 3;
+/** Cuántos segundos se queda arriba la pieza traviesa avisando y tirando, a qué distancia del borde derecho y lo rápido que se va. */
+export const THROWER = { windSeconds: 0.5, tossSeconds: 0.25, fromRight: 30, leaveSpeed: 70 } as const;
+/** Lo que tira: su lado al chocar, lo que corre además del suelo, cómo sale y cuánto rebota. Lenta y en arco: se ve venir. */
+export const SHOT = { size: 6, extraSpeed: 30, launchY: 18, launchVy: 90, bounce: 0.35, minBounceVy: 30 } as const;
+
+/** Con una puerta al final: píxeles entre lo último que sale (la última pieza o tramo) y la puerta, y lo que se acerca el perrito antes de pararse. */
+export const DOOR_GAP = 230;
+export const DOOR_STOP = 2;
+
 /** Antes del primer obstáculo, para que dé tiempo a ver la pantalla y entender el control. */
 export const FIRST_GAP = 170;
 
@@ -171,8 +192,8 @@ export const COOKIE_HIGH_Y = 100;
 export const PERFECT_RATIO = 0.95;
 export const PERFECT_COOKIES = 3;
 /** La estrella: segundos que dura, altura a la que flota y galletas que da cada pieza que arrolla. */
-export const STAR_SECONDS = 4;
-export const STAR_Y = 34;
+export const STAR_SECONDS = 6;
+export const STAR_Y = 50;
 export const SMASH_COOKIES = 2;
 /** Galletas (de las que llevan hacia el siguiente corazón) que se pierden como máximo con cada choque: salen volando. */
 export const SCATTER_COOKIES = 8;

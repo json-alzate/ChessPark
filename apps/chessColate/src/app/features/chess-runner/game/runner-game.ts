@@ -1,6 +1,8 @@
 import { CampaignEvent, CampaignStep, RunnerCampaign } from '../campaign/runner-campaign.model';
-import { activeDayStreak, applyResult, currentStep, dayKey, depthOf, hasSeen, markSeen, startingRating, touchDay } from '../campaign/runner-campaign.util';
+import { activeDayStreak, applyLevelResult, applyResult, currentStep, dayKey, depthOf, hasSeen, markSeen, startingRating, touchDay, withMedal } from '../campaign/runner-campaign.util';
 import { CATALOG_MAX_ELO, CATALOG_MIN_ELO, RunnerWorld, worldOfChapter } from '../campaign/runner-curriculum';
+import { advanceRoute, newPack, RouteAdvance, rescueAt, withActive } from '../campaign/runner-pack.util';
+import { themeRating } from '../campaign/runner-theme-elo.util';
 import { modifiersFor, RunnerModifiers } from '../config/runner-powers';
 import { DOG_SKINS, isSkinId, skinById } from '../rendering/dog-skins';
 import { RunnerRecordService } from '../services/runner-record.service';
@@ -81,9 +83,9 @@ export class RunnerGame {
     return this.campaign.rating - this.ratingAtStart;
   }
 
-  /** El ELO que se pide al catálogo para el ejercicio de este paso. */
+  /** El ELO que se pide al catálogo para el ejercicio de este paso: el de ahora de su tema, con el desvío del paso. */
   get targetRating(): number {
-    return clampElo(this.campaign.rating + this.step.eloOffset);
+    return clampElo(themeRating(this.campaign, this.step.theme) + this.step.eloOffset);
   }
 
   get world(): RunnerWorld {
@@ -94,7 +96,7 @@ export class RunnerGame {
   after(solved: boolean, puzzleRating?: number): { step: CampaignStep; elo: number } {
     const { campaign } = applyResult(this.campaign, solved, puzzleRating);
     const step = currentStep(campaign);
-    return { step, elo: clampElo(campaign.rating + step.eloOffset) };
+    return { step, elo: clampElo(themeRating(campaign, step.theme) + step.eloOffset) };
   }
 
   hasSeen(key: string): boolean {
@@ -133,6 +135,76 @@ export class RunnerGame {
   /** Días seguidos jugando que siguen vivos hoy. */
   get dayStreak(): number {
     return activeDayStreak(this.campaign, this.today());
+  }
+
+  /** El ELO que se pide al catálogo para un ejercicio de `theme` a `eloOffset` de su ELO de ahora (la puerta de un nivel). */
+  ratingFor(eloOffset: number, theme: string): number {
+    return clampElo(themeRating(this.campaign, theme) + eloOffset);
+  }
+
+  /**
+   * El ejercicio de la puerta de un nivel (`levels/`), resuelto o no: cuenta en la partida y en las estadísticas del tema y mueve
+   * el ELO, pero no avanza el bloque ni el capítulo de la campaña. Sin `pressure` (el campamento), un fallo no cuenta para acabar la partida.
+   */
+  recordLevelResult(theme: string, solved: boolean, puzzleRating?: number, pressure = true): CampaignEvent[] {
+    if (solved) {
+      this.session.recordSolved();
+    } else if (pressure) {
+      this.session.recordFailed();
+    }
+    const { campaign, events } = applyLevelResult(this.campaign, theme, solved, puzzleRating);
+    this.campaign = campaign;
+    if (solved) {
+      const today = touchDay(this.campaign, this.today());
+      this.campaign = today.campaign;
+    }
+    this.store.saveCampaign(this.campaign);
+    return events;
+  }
+
+  /** La bandera de un nivel: guarda su medalla si es la mejor hasta ahora y el personaje que lo corrió avanza por su ruta. */
+  recordMedal(id: string, medal: number): RouteAdvance | null {
+    this.campaign = withMedal(this.campaign, id, medal);
+    const advance = this.campaign.pack ? advanceRoute(this.campaign.pack, id, medal) : null;
+    if (advance) {
+      this.campaign = { ...this.campaign, pack: advance.pack };
+    }
+    this.store.saveCampaign(this.campaign);
+    return advance;
+  }
+
+  // -------------------------------------------------------------------------------- la manada
+
+  /** El personaje que se juega y su ruta, si ya se eligió con quién empezar. */
+  get activeMember(): { id: string; point: string } | null {
+    const pack = this.campaign.pack;
+    const member = pack?.members[pack.active];
+    return pack && member ? { id: pack.active, point: member.point } : null;
+  }
+
+  /** Empieza con los personajes elegidos. */
+  choosePack(chosen: readonly string[]): void {
+    this.campaign = { ...this.campaign, pack: newPack(chosen) };
+    this.store.saveCampaign(this.campaign);
+  }
+
+  /** Cambia a quién se juega. */
+  setActive(id: string): void {
+    if (this.campaign.pack) {
+      this.campaign = { ...this.campaign, pack: withActive(this.campaign.pack, id) };
+      this.store.saveCampaign(this.campaign);
+    }
+  }
+
+  /** El personaje activo abre la jaula de su punto. Devuelve a los rescatados. */
+  rescue(point: string): string[] {
+    if (!this.campaign.pack) {
+      return [];
+    }
+    const { pack, rescued } = rescueAt(this.campaign.pack, point);
+    this.campaign = { ...this.campaign, pack };
+    this.store.saveCampaign(this.campaign);
+    return rescued;
   }
 
   /** Un ejercicio fallado (o sin tiempo): cuenta un fallo y baja el ELO. Devuelve lo que ocurrió. */

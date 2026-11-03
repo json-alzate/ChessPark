@@ -1317,6 +1317,39 @@
     }
   },
   "CHESS_RUNNER": {
+    "pack": {
+      "chooseStory": "Se llevaron al panadero y dejaron a la manada en jaulas. Solo uno se escapó, y alcanza a abrir de un golpe las de quienes elijas.",
+      "rescueDescMany": "Ahora les toca recorrer el camino desde el principio, con sus propios ejercicios.",
+      "bossBeaten": {"ardilla": "¡La Ardilla te deja pasar!", "conejo": "¡El Conejo te deja pasar!", "mono": "¡El Mono te deja pasar!", "caballo": "¡El Caballo te deja pasar!", "elefante": "¡El Elefante te deja pasar!", "tortuga": "¡La Tortuga te deja pasar!"},
+      "bakerTitle": "¡El panadero es libre!",
+      "bakerDesc": "Los ocho llegaron y el tablero vuelve a llenarse de galletas. Puedes repasar cualquier punto con ejercicios de tu ELO de ahora.",
+      "examTitle": "{{solved}} de {{needed}}: esta vez no alcanzó",
+      "examDesc": "No pierdes nada. Repasa en el campamento, tócalo en el mapa, y vuelve cuando quieras.",
+      "kind": {"rescue": "Abrir la jaula", "boss": "Jefe de la zona", "camp": "Campamento", "door": "Portal", "king": "El Rey de las Sombras"},
+      "chooseTitle": "¿Con quién empiezas?",
+      "chooseHint": "Elige uno o varios. Los demás te esperan en sus jaulas por el camino, y cada uno recorre el mapa entero.",
+      "chooseStart": "Empezar con {{count}}",
+      "barLabel": "La manada: toca a uno para jugar con él",
+      "state": {
+        "caged": "en su jaula",
+        "freed": "liberado",
+        "road": "en el camino",
+        "castle": "en la puerta del castillo",
+        "gone": "se fue"
+      },
+      "rescuePlay": "Abrir la jaula",
+      "rescueBadge": "¡Libre!",
+      "rescueDesc": "Ahora le toca recorrer el camino desde el principio, con sus propios ejercicios.",
+      "farewellTitle": "Hasta siempre, {{name}}",
+      "farewell": {
+        "luna": "Luna ya era muy viejita. Se durmió tranquila junto a la manada, que aulló por ella. Su camino queda en el mapa.",
+        "gatita": "Un día NG no volvió. La manada la buscó y la esperó, y aulló por ella. Nunca le tuvo miedo a nada."
+      },
+      "castleTitle": "{{name}} llegó al castillo",
+      "castleCount": "{{count}} de 8 en la puerta: se abre cuando estén los ocho.",
+      "castleOpen": "¡Los ocho en la puerta: ya se abre!",
+      "castleNext": "Ahora le toca a {{name}}."
+    },
     "title": "Chess Runner",
     "openLab": "Laboratorio de la manada",
     "canvasLabel": "El perrito corre y salta las piezas del ejercicio",
@@ -1325,27 +1358,30 @@
     "exit": "Salir",
     "skip": "Saltar carrera",
     "runClean": "Carrera sin tropiezos.",
+    "runStumble": "Carrera con 1 tropiezo.",
     "runStumbles": "Carrera con {{count}} tropiezos.",
-    "combo": "Racha {{count}}",
-    "lessonLabel": "Un tablero pequeño enseña el patrón",
+    "combo": "Combo {{count}}",
+    "lessonLabel": "Un tablero pequeño enseña el tema táctico",
     "lessonContinue": "Empezar",
-    "lessonShow": "Ver el patrón",
+    "lessonShow": "Ver el tema táctico",
     "lessonClose": "Cerrar la lección",
     "storySkip": "Saltar la escena",
     "map": {
       "label": "Tu camino: {{done}} de {{total}} guardianes vencidos"
     },
     "story": {
-      "prologue": "El perrito duerme y el Rey de las Sombras se lleva el frasco de galletas",
+      "prologue": "El perrito duerme y el Rey de las Sombras se lleva el frasco de galletas; la manada queda en jaulas y solo él sigue libre",
       "intro": "El perrito llega a un mundo nuevo y un guardián le corta el paso",
       "victory": "El perrito vence al guardián y gana un poder",
-      "epilogue": "El perrito recupera el frasco y amanece"
+      "epilogue": "El perrito recupera el frasco y amanece",
+      "door": "La puerta está cerrada: se abre resolviendo un ejercicio"
     },
     "levelHint": {
       "first": "Salta las piezas del ejercicio",
       "doubleJump": "Nuevo: dos toques seguidos, doble salto",
       "review": "Repaso",
-      "boss": "Guardián · ELO {{rating}}"
+      "boss": "Guardián · ELO {{rating}}",
+      "holes": "Salta los vacíos del suelo"
     },
     "heartsLabel": "{{count}} corazones",
     "cookiesHint": "Cada {{count}} galletas recuperas un corazón",
@@ -1370,7 +1406,7 @@
       "hits": "Te quedaste sin corazones.",
       "strikes": "Fallaste tres ejercicios.",
       "quit": "Saliste de la partida: tu progreso ya está guardado.",
-      "level": "Capítulo",
+      "level": "Punto",
       "solved": "Resueltos",
       "cookies": "Galletas",
       "again": "Jugar otra vez"
@@ -1539,6 +1575,76 @@
         "play": "La torre da jaque desde f8, protegida por el caballo.",
         "why": "El rey no puede capturar la torre ni pasar a h7 o f7: ¡mate del gancho!",
         "tip": "El peón protege al caballo y el caballo a la torre: una cadena que cierra todas las salidas."
+      },
+      "advancedPawn": {
+        "idea": "Un peón muy avanzado vale casi tanto como una dama",
+        "see": "El peón blanco está a una casilla de coronar. Mira si alguien puede detenerlo.",
+        "play": "El peón avanza a b8 y se convierte en dama.",
+        "why": "El rey negro queda demasiado lejos para impedirlo: ¡dama nueva!",
+        "tip": "Antes de nada, mira los peones que van muy adelantados: los tuyos y los del rival."
+      },
+      "attackingF2F7": {
+        "idea": "f7 es la casilla más débil al empezar: solo la defiende el rey",
+        "see": "La dama y el alfil apuntan a la vez a f7.",
+        "play": "La dama se come el peón de f7, apoyada por el alfil.",
+        "why": "El rey no puede comérsela y no tiene adónde ir: ¡mate!",
+        "tip": "Si dos piezas tuyas miran a f7 (o a f2), comprueba si la entrada ya funciona."
+      },
+      "sacrifice": {
+        "idea": "Entregar una pieza puede valer la pena si lo que viene después gana más",
+        "see": "La torre negra es la única que vigila la última fila.",
+        "play": "La dama se entrega en b8. La torre tiene que comérsela y la otra torre la recoge dando jaque.",
+        "why": "Ya nadie defiende la última fila y los peones le tapan la salida al rey: ¡mate!",
+        "tip": "Antes de descartar una jugada porque pierde material, mira qué pasa justo después."
+      },
+      "clearance": {
+        "idea": "A veces una pieza propia estorba: hay que apartarla sin perder tiempo",
+        "see": "El alfil está en medio de la columna, entre la torre y la dama negra.",
+        "play": "El alfil se aparta dando jaque en h7. Tras comérselo, la torre entra en e8.",
+        "why": "El jaque no dio tiempo a salvar a la dama: un alfil a cambio de la dama.",
+        "tip": "Cuando una pieza tuya tape una línea buena, busca adónde puede irse con amenaza."
+      },
+      "interference": {
+        "idea": "Una pieza que se cruza corta la línea de defensa del rival",
+        "see": "Sin la torre de a7, la dama daría mate en g7. Mira la fila que la une con g7.",
+        "play": "El peón avanza a e7 y corta esa fila.",
+        "why": "La torre ya no llega a g7: tiene que comerse el peón y entonces la dama se la come a ella.",
+        "tip": "Si una sola pieza defiende lo importante, busca una casilla en mitad de su línea."
+      },
+      "dovetailMate": {
+        "idea": "La dama da mate pegada al rey, apoyada, y sus propias piezas le tapan la salida",
+        "see": "Detrás del rey negro están su torre y su peón: esas dos salidas ya están cerradas.",
+        "play": "La dama llega a e6, en diagonal junto al rey, protegida por el caballo.",
+        "why": "La dama vigila todas las demás casillas y no se la pueden comer: ¡mate de Cozio!",
+        "tip": "Cuando las piezas del rival rodean a su rey, solo tienes que cerrar lo que queda libre."
+      },
+      "quietMove": {
+        "idea": "La jugada más fuerte puede no ser un jaque ni una captura",
+        "see": "Si la dama llegara a g7 con apoyo, sería mate. Hoy no llega.",
+        "play": "El alfil se coloca en silencio en f6. Después, la dama va a h6 y luego a g7.",
+        "why": "Sin amenaza directa, el rival no tiene cómo impedir el plan: ¡mate!",
+        "tip": "Si no hay jaque que funcione, pregúntate qué pieza falta en el ataque y llévala."
+      },
+      "mateIn3": {
+        "idea": "Dos torres que se turnan empujan al rey hasta el borde",
+        "see": "Una torre vigila la fila de abajo: el rey negro no puede bajar.",
+        "play": "Una da jaque y la otra cierra la siguiente fila. Se turnan, subiendo.",
+        "why": "Tres jaques y el rey ya no tiene más filas: ¡mate en 3!",
+        "tip": "Cuenta las filas que le quedan al rey: te dice cuántos jaques hacen falta."
+      },
+      "mateIn4": {
+        "idea": "Cuando cada jugada es un jaque, calcular lejos es más fácil",
+        "see": "El rey negro está en la esquina, detrás de sus peones, y la dama mira hacia g8.",
+        "play": "El caballo da jaque tras jaque y la dama se entrega en g8: la torre tiene que comérsela.",
+        "why": "La torre le tapa la salida a su propio rey y el caballo da el último jaque. ¡Mate en 4!",
+        "tip": "Empieza calculando los jaques: dejan pocas respuestas y la línea se ve clara."
+      },
+      "mateIn5": {
+        "idea": "Un mate largo son muchos pasos sencillos seguidos",
+        "see": "El peón de g6 le quita casillas al rey negro y la columna h está a punto de abrirse.",
+        "play": "Las dos torres se entregan en h8, una tras otra, para abrirle el camino a la dama.",
+        "why": "Cada jaque obliga, así que no hay ramas que calcular: ¡mate en 5!",
+        "tip": "No intentes verlo todo de golpe: comprueba una jugada obligada detrás de otra."
       }
     },
     "popup": {
@@ -1592,14 +1698,18 @@
     "world": {
       "chooseZone": "Elige una zona",
       "zone": "Zona {{n}}",
+      "zoneNames": { "1": "Bosque", "2": "Praderas", "3": "Selva", "4": "Cañón", "5": "Sabana", "6": "Pantano", "7": "Guarida" },
       "locked": "Cerrada",
       "level": "Nivel {{id}}",
       "label": "{{zone}}: {{done}} de {{total}} puntos hechos",
-      "zoneOf": "zona {{n}} de {{total}}"
+      "zoneOf": "zona {{n}} de {{total}}",
+      "prevZone": "Zona anterior",
+      "nextZone": "Zona siguiente",
+      "tapHint": "Toca un nivel para volver a jugarlo"
     },
     "continue": "Seguir",
     "wardrobe": {
-      "title": "Armario",
+      "title": "Armario de Choco",
       "wear": "Ponerle",
       "aria": "{{name}}: {{state}}",
       "state": {
@@ -1621,6 +1731,7 @@
     "start": {
       "next": "Siguiente tema táctico",
       "nextReview": "Repaso del tema táctico",
+      "point": "Punto {{n}}/{{total}}",
       "chapter": "Capítulo {{n}}/{{total}}",
       "blockLabel": "{{done}} de {{total}} resueltos",
       "boss": "Turno del guardián",
@@ -1637,14 +1748,23 @@
     "missions": {
       "perfects": "Perfectos {{current}}/{{target}}",
       "cookies": "Galletas {{current}}/{{target}}",
-      "combo": "Racha {{current}}/{{target}}",
+      "combo": "Combo {{current}}/{{target}}",
       "star": "Coge la estrella",
       "clean": "Sin choques",
       "done": "¡Misión! +{{seconds}} s"
     },
     "lessonTry": "Pruébalo tú",
     "lessonTryHint": "Ahora tú: haz la jugada. Toca la pieza y luego su casilla.",
-    "lessonTryWrong": "Esa no. Mira lo que se señala e inténtalo otra vez."
+    "lessonTryWrong": "Esa no. Mira lo que se señala e inténtalo otra vez.",
+    "openLevel": "Jugar el nivel {{id}} (desarrollo)",
+    "level": {
+      "done": "Nivel {{id}} superado",
+      "medal": "{{count}} de 3 estrellas",
+      "desc": "La puerta se abre y el camino sigue. +{{cookies}} galletas.",
+      "descReplay": "Buen repaso. +{{cookies}} galletas.",
+      "descCastle": "El camino acaba en el castillo. +{{cookies}} galletas.",
+      "descLast": "Hasta aquí llega su camino. +{{cookies}} galletas."
+    }
   },
   "KNIGHT_TOUR": {
     "title": "Recorrido del caballo",
@@ -1686,7 +1806,8 @@
       "count": "{{count}} de {{total}}",
       "all": "Todos",
       "empty": "Aún no hay personajes en pack.json.",
-      "none": "Elige al menos un personaje para verlo."
+      "none": "Elige al menos un personaje para verlo.",
+      "howl": "Aullido de la manada ({{count}})"
     },
     "play": {
       "title": "Animación",

@@ -19,6 +19,10 @@ export const seenKeys = {
   epilogue: 'epilogue',
   /** El aviso del doble salto, que sale justo antes de la primera falange. */
   doubleJumpHint: 'hint:doubleJump',
+  /** La cinemática de la puerta de un nivel, que explica que se abre resolviendo ejercicios (se ve la primera vez). */
+  doorIntro: 'intro:door',
+  /** El aviso de los vacíos del suelo, que sale la primera vez que un nivel trae uno. */
+  holeHint: 'hint:hole',
   intro: (chapter: number) => `intro:${chapter}`,
   lesson: (theme: string) => `lesson:${theme}`,
   review: (theme: string) => `review:${theme}`,

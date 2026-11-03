@@ -1,4 +1,4 @@
-import { MapNodeState, MapZone } from '../models/pack.model';
+import { MapGate, MapNodeState, MapPoint, MapZone } from '../models/pack.model';
 
 /** El sprite de «hecho» según las estrellas del capítulo que representa el punto (sin estrellas = el más sencillo). */
 function doneState(stars: number): MapNodeState {
@@ -42,6 +42,70 @@ export function zoneNodeStates(
     });
   }
   return states;
+}
+
+/** La ruta de un personaje tal como la pinta el mapa. */
+export interface RouteView {
+  /** El punto que le toca (`zona:orden`). */
+  point: string;
+  /** Sus medallas, por punto. */
+  medals: Readonly<Record<string, number>>;
+  /** El punto que le toca está tras la puerta cerrada del castillo. */
+  gated: boolean;
+  /** Los puntos cuya jaula aún tiene a alguien dentro: las demás se pintan abiertas. */
+  cages?: readonly string[];
+}
+
+/** Cómo está cada punto para un personaje: los de antes de su punto, hechos con su medalla; el suyo, el actual; el resto, cerrados. */
+export function routeNodeStates(zones: readonly MapZone[], route: RouteView): Record<string, MapNodeState[]> {
+  const states: Record<string, MapNodeState[]> = {};
+  let passed = true;
+  for (const zone of zones) {
+    states[zone.id] = zone.points.map((point) => {
+      const id = `${zone.id}:${point.order}`;
+      if (id === route.point) {
+        passed = false;
+        return route.gated ? 'locked' : 'current';
+      }
+      return passed ? doneState(route.medals[id] ?? 0) : 'locked';
+    });
+  }
+  return states;
+}
+
+/** Un personaje en el mapa: el punto en que va, o su casilla de la puerta. */
+export interface MapFace {
+  id: string;
+  point: string;
+  /** Su casilla de la puerta del castillo (0 a 7), si ya llegó. */
+  square: number | null;
+  active: boolean;
+}
+
+/** Medida de una carita y lo que se separa del centro del punto para no taparlo. */
+const FACE_SIZE = 12;
+const FACE_LIFT = 15;
+const FACE_STEP = 7;
+
+/**
+ * Dónde se dibuja cada carita de una zona (esquina superior izquierda, en px lógicos): encima de su punto y, si coinciden varias, en
+ * abanico para que no se tapen; en el castillo, en su casilla. El activo va el último, para que quede encima.
+ */
+export function faceSpots(zoneId: string, points: readonly MapPoint[], gate: MapGate | undefined, faces: readonly MapFace[]): (MapFace & { x: number; y: number })[] {
+  const spots: (MapFace & { x: number; y: number })[] = [];
+  const seated = gate ? faces.filter((face) => face.square !== null && gate.squares[face.square]) : [];
+  for (const face of seated) {
+    const square = gate!.squares[face.square as number];
+    spots.push({ ...face, x: square.x - FACE_SIZE / 2, y: square.y - FACE_SIZE / 2 });
+  }
+  for (const point of points) {
+    const here = faces.filter((face) => face.square === null && face.point === `${zoneId}:${point.order}`);
+    here.forEach((face, index) => {
+      const offset = (index - (here.length - 1) / 2) * FACE_STEP;
+      spots.push({ ...face, x: Math.round(point.x + offset - FACE_SIZE / 2), y: point.y - FACE_LIFT - FACE_SIZE / 2 });
+    });
+  }
+  return spots.sort((a, b) => Number(a.active) - Number(b.active));
 }
 
 /** La zona que se enseña primero: la del punto actual; si no hay (ronda terminada), la última con algo hecho; si no, la primera. */

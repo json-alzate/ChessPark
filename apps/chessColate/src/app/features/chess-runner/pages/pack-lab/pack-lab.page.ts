@@ -205,6 +205,19 @@ export class PackLabPage implements OnInit, OnDestroy, ViewWillEnter, ViewWillLe
     this.selected = this.allSelected ? new Set() : new Set(this.characters.map((c) => c.id));
   }
 
+  /** Los personajes que tienen la animación `howl` (todos los monstruos aúllan). */
+  get howlers(): PackCharacter[] {
+    return this.characters.filter((c) => !!c.animations['howl']);
+  }
+
+  /** «Aullido de la manada»: elige a todos los que aúllan y reproduce `howl` a la vez, para ver cómo se ve el coro. */
+  howlTogether(): void {
+    this.selected = new Set(this.howlers.map((c) => c.id));
+    this.anim = 'howl';
+    this.animMs = 0;
+    this.paused = false;
+  }
+
   portraitUrl(character: PackCharacter): string | null {
     return character.portrait ? this.packUrl(character.portrait) : null;
   }

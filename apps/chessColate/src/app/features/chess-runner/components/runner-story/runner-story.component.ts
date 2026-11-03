@@ -19,7 +19,7 @@ import { RUNNER_CANVAS_HEIGHT } from '../../config/runner.config';
 import { drawStage, StageAssets } from '../../rendering/stage';
 import { DEFAULT_SKIN, withSkin } from '../../rendering/dog-skins';
 import { RunnerPiecesService } from '../../services/runner-pieces.service';
-import { RunnerSpritesService, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
+import { RunnerSprite, RunnerSpritesService, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
 import { StoryScene } from '../../story/story-scenes';
 import { logicalWidth, runnerScale } from '../../utils/runner-input.util';
 import { withTimeout } from '../../utils/runner-timeout.util';
@@ -78,6 +78,8 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
   @Input({ required: true }) scene!: StoryScene;
   /** El pelaje del perrito. */
   @Input() skin = DEFAULT_SKIN;
+  /** Quien protagoniza la escena, si no es el perrito (`<id>_monstruo`). */
+  @Input() character: string | null = null;
   @Output() finished = new EventEmitter<void>();
   @Output() failed = new EventEmitter<void>();
 
@@ -105,11 +107,12 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
     let sprites;
     let pieces;
     let backdrop: RunnerZoneBackdrop | null;
+    let character: ReadonlyMap<string, RunnerSprite> | null;
     // la escena puede cambiar mientras carga: el fondo es el de la escena que se pidió, y si cambió, `play` pide el suyo
     const firstScene = this.scene;
     try {
-      [sprites, pieces, backdrop] = await withTimeout(
-        Promise.all([this.spritesService.load(), this.piecesService.load(), this.loadBackdrop(firstScene)]),
+      [sprites, pieces, backdrop, character] = await withTimeout(
+        Promise.all([this.spritesService.load(), this.piecesService.load(), this.loadBackdrop(firstScene), this.character ? this.spritesService.loadCharacter(this.character) : null]),
         ASSETS_TIMEOUT_MS
       );
     } catch (error) {
@@ -138,7 +141,7 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
     canvas.width = width * scale * density;
     canvas.height = RUNNER_CANVAS_HEIGHT * scale * density;
     ctx.setTransform(scale * density, 0, 0, scale * density, 0, 0);
-    const assets: StageAssets = { sprites: withSkin(sprites, this.skin), pieces: pieces.images, backdrop };
+    const assets: StageAssets = { sprites: new Map([...withSkin(sprites, this.skin), ...(character ?? [])]), pieces: pieces.images, backdrop, character: !!character };
     let backdropChapter = sceneChapter(firstScene);
     this.loading = false;
 

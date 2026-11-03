@@ -47,6 +47,11 @@
           data-testid="open-lab">
           <ion-icon name="flask-outline" class="h-5 w-5"></ion-icon>
         </button>
+        <!-- Y a los niveles: el primero del mapa (también se abre con ?nivel=1:1) -->
+        <button class="btn btn-square btn-ghost h-11 w-11" (click)="openLevel('1:1')" [attr.aria-label]="'CHESS_RUNNER.openLevel' | transloco: { id: '1:1' }"
+          data-testid="open-level">
+          <ion-icon name="flag-outline" class="h-5 w-5"></ion-icon>
+        </button>
         }
         <button class="btn btn-square btn-ghost h-11 w-11" (click)="exit()" [attr.aria-label]="'CHESS_RUNNER.exit' | transloco"
           data-testid="exit">
@@ -78,16 +83,20 @@
     </div>
     }
 
+    @case ('choose') {
+    <app-runner-pack-choose (start)="onPackChosen($event)"></app-runner-pack-choose>
+    }
     @case ('start') {
-    <app-runner-start [campaign]="campaign" [step]="step" [patternName]="patternName" [chapterCount]="chapterCount" [urls]="pieceImages"
+    <app-runner-start [campaign]="campaign" [step]="startStep" [patternName]="startName" [chapterCount]="chapterCount" [urls]="pieceImages"
+      [route]="routeView" [faces]="mapFaces" [gateOpen]="gateOpen" [members]="packMembers" [activeId]="activeId" [routeIndex]="routeIndex" [routeTotal]="routeTotal" [rescue]="startLevel?.kind === 'rescue'" (member)="selectMember($event)"
       [names]="chapterNames" [reviews]="startReviews" [dayStreak]="dayStreak" [goal]="todayGoal" [wardrobe]="wardrobe"
-      [previews]="skinPreviews" [wallet]="wallet" [leaderFallback]="leaderFallback"
-      (play)="playAgain()" (review)="openReview($event)" (buy)="buySkin($event)" (wear)="wearSkin($event)"></app-runner-start>
+      [previews]="skinPreviews" [wallet]="wallet" [leaderFallback]="leaderFallback" [playable]="playableLevels"
+      (play)="playRoute()" (level)="openLevel($event)" (review)="openReview($event)" (buy)="buySkin($event)" (wear)="wearSkin($event)"></app-runner-start>
     }
 
     @case ('gameover') {
     @if (gameOver; as over) {
-    <app-runner-game-over [over]="over" [campaign]="campaign" [urls]="pieceImages" [names]="chapterNames" [chapterCount]="chapterCount"
+    <app-runner-game-over [over]="over" [route]="routeView" [faces]="mapFaces" [gateOpen]="gateOpen" [campaign]="campaign" [urls]="pieceImages" [names]="chapterNames" [chapterCount]="routeView ? routeTotal : chapterCount"
       [wardrobe]="wardrobe" [previews]="skinPreviews" [wallet]="wallet" [nextPattern]="patternName"
       (again)="playAgain()" (exit)="goToHome()" (buy)="buySkin($event)" (wear)="wearSkin($event)"></app-runner-game-over>
     }
@@ -97,7 +106,7 @@
     <!-- Una escena de la historia, sin palabras; tocar en cualquier parte la salta -->
     @if (scene) {
     <div class="mx-auto flex w-full max-w-[720px] flex-col items-center gap-3 pt-4" data-testid="story" (click)="skipStory()">
-      <app-runner-story [scene]="scene" [skin]="skin" (finished)="onStoryFinished()" (failed)="onStoryFailed()"></app-runner-story>
+      <app-runner-story [scene]="scene" [skin]="skin" [character]="runnerCharacter" (finished)="onStoryFinished()" (failed)="onStoryFailed()"></app-runner-story>
       <button class="btn btn-ghost btn-sm" (click)="skipStory(); $event.stopPropagation()"
         [attr.aria-label]="'CHESS_RUNNER.storySkip' | transloco" data-testid="story-skip">
         <ion-icon name="play-forward-outline"></ion-icon>
@@ -124,7 +133,7 @@
     @case ('card') {
     @if (card; as current) {
     <!-- El poder nuevo: sigue solo tras un momento; tocar la tarjeta sigue antes -->
-    <app-runner-card [card]="current" [autoMs]="cardMs" (next)="closeCard()"></app-runner-card>
+    <app-runner-card [card]="current" [autoMs]="current.kind === 'farewell' ? 0 : cardMs" (next)="closeCard()"></app-runner-card>
     }
     }
 
@@ -178,12 +187,15 @@
       </div>
 
       <div class="relative">
-        <app-runner-canvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [chapter]="campaign.chapter" [gear]="campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="cookieStreak" [skin]="skin" [tapZone]="zone"
+        <app-runner-canvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [chapter]="levelDef ? levelDef.backdropChapter : campaign.chapter" [door]="levelDef !== null" [levelZone]="levelDef ? levelDef.zone : null" [gear]="runnerCharacter ? [] : campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="cookieStreak" [skin]="skin" [character]="runnerCharacter" [tapZone]="zone"
           (runnerEvent)="onRunnerEvent($event)" (progress)="onRunnerProgress($event)"
           (finished)="onRunnerFinished($event)" (failed)="onRunnerFailed()"></app-runner-canvas>
         <!-- Se anuncia el nivel un instante al empezar cada carrera; no recoge toques -->
         <div class="level-banner pointer-events-none absolute inset-x-0 top-6 flex flex-col items-center gap-1" aria-hidden="true"
           data-testid="level-banner">
+          @if (levelBossPortrait; as portrait) {
+          <img [src]="portrait" alt="" class="h-24 w-24 [image-rendering:pixelated]" data-testid="banner-boss" />
+          }
           <span class="rounded-xl bg-base-100/80 px-4 py-1 text-2xl font-extrabold tracking-wide" data-testid="banner-title">{{ patternName }}</span>
           @if (bannerHint !== 'none') {
           <span class="rounded-lg px-3 py-0.5 text-xs font-bold uppercase tracking-wide"
@@ -270,7 +282,9 @@
                 {{ puzzleRating }}
               </span>
               }
+              @if (underPressure) {
               <span data-testid="strikes">{{ 'CHESS_RUNNER.strikes' | transloco: { count: strikes, max: maxStrikes } }}</span>
+              }
             </span>
           </div>
           @if (status === 'puzzle' && puzzleToPlay) {
@@ -292,7 +306,7 @@
             @if (runStats.clean) {
             {{ 'CHESS_RUNNER.runClean' | transloco }}
             } @else {
-            {{ 'CHESS_RUNNER.runStumbles' | transloco: { count: runStats.stumbles } }}
+            {{ (runStats.stumbles === 1 ? 'CHESS_RUNNER.runStumble' : 'CHESS_RUNNER.runStumbles') | transloco: { count: runStats.stumbles } }}
             }
           </p>
           }
@@ -313,6 +327,9 @@
               </span>
               }
             </p>
+            @if (themeElo) {
+            <p class="text-xs font-semibold opacity-70" data-testid="theme-elo">{{ puzzlePatternName }} · {{ themeElo }}</p>
+            }
             @if (result.kind === 'solved') {
             <!-- Resuelto: sin botones, la siguiente carrera arranca sola -->
             @if (chapterDone; as done) {

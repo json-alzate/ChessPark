@@ -23,7 +23,7 @@ import { CHAPTERS, RunnerPowerId, RunnerWorld } from '../../campaign/runner-curr
 import { DEFAULT_SKIN, withSkin } from '../../rendering/dog-skins';
 import { RunnerPiece, RunnerState, RunnerStats } from '../../models/runner.model';
 import { RunnerPiecesService } from '../../services/runner-pieces.service';
-import { RunnerSpritesService, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
+import { RunnerLevelKit, RunnerSprite, RunnerSpritesService, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
 import { createRun, jump, metersOf, runnerStats, stepRun } from '../../utils/runner-engine.util';
 import { withTimeout } from '../../utils/runner-timeout.util';
 import { isJumpKey, logicalWidth, runnerScale } from '../../utils/runner-input.util';
@@ -108,14 +108,20 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
   @Input() world: RunnerWorld = 'day';
   /** El capítulo de la campaña: decide la zona del mapa cuyo fondo se ve (`zoneIndexForChapter`). */
   @Input() chapter = 0;
+  /** La zona del nivel que se corre: de ella salen las piezas de los vacíos, las plataformas y lo que tira; sin nivel, `null`. */
+  @Input() levelZone: number | null = null;
   /** La pieza del jefe del capítulo, si esta carrera es la del jefe (`bn`, `bk`…). */
   @Input() boss: string | null = null;
   /** Galletas que lleva hacia el próximo corazón: un choque hace saltar hasta `SCATTER_COOKIES` de ellas. */
   @Input() carrying = 0;
+  /** La carrera acaba en una puerta (un nivel): el perrito corre hasta ella y se para, en vez de salirse de la pantalla. */
+  @Input() door = false;
   /** Los poderes que lleva el perrito, que se ven en su aspecto. */
   @Input() gear: readonly RunnerPowerId[] = [];
   /** El pelaje del perrito. */
   @Input() skin = DEFAULT_SKIN;
+  /** El personaje de `pack.json` que corre en lugar del perrito; `null`, el perrito. */
+  @Input() character: string | null = null;
   /** Las reglas con esos poderes. */
   @Input() mods: RunnerModifiers = BASE_MODIFIERS;
   /** Ancho máximo del lienzo en px; en escritorio un tablero de 1000 px sería exagerado. */
@@ -147,10 +153,12 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
     let sprites;
     let pieces;
     let backdrop: RunnerZoneBackdrop | null;
+    let kit: RunnerLevelKit | null;
+    let character: ReadonlyMap<string, RunnerSprite> | null;
     try {
       // Con un tiempo máximo: si los dibujos se quedan colgados, la pantalla pasa al ejercicio en vez de quedarse en blanco
-      [sprites, pieces, backdrop] = await withTimeout(
-        Promise.all([this.spritesService.load(), this.piecesService.load(), this.loadBackdrop()]),
+      [sprites, pieces, backdrop, kit, character] = await withTimeout(
+        Promise.all([this.spritesService.load(), this.piecesService.load(), this.loadBackdrop(), this.loadLevelKit(), this.character ? this.spritesService.loadCharacter(this.character) : null]),
         ASSETS_TIMEOUT_MS
       );
     } catch (error) {
@@ -172,10 +180,11 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
     }
 
     const width = this.layout();
-    this.state = createRun(this.sequence, width, this.difficulty, this.mods);
-    this.renderer = new RunnerRenderer(ctx, withSkin(sprites, this.skin), pieces.images, width);
+    this.state = createRun(this.sequence, width, this.difficulty, this.mods, this.door ? 'door' : 'exit');
+    this.renderer = new RunnerRenderer(ctx, new Map([...withSkin(sprites, this.skin), ...(character ?? [])]), pieces.images, width);
     this.renderer.world = this.world;
     this.renderer.backdrop = backdrop;
+    this.renderer.kit = kit;
     this.renderer.gear = this.gear;
     this.renderer.boss = this.boss;
     this.zone.run(() => this.progress.emit(this.currentProgress()));
@@ -212,6 +221,15 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
       Promise.resolve().then(() => this.spritesService.loadZoneForChapter(this.chapter, CHAPTERS.length)),
       BACKDROP_TIMEOUT_MS
     ).catch(() => null);
+  }
+
+  /** Las piezas de nivel de la zona; como el fondo, nunca falla ni se hace esperar: sin ellas, `null` y unas formas sencillas. */
+  private loadLevelKit(): Promise<RunnerLevelKit | null> {
+    if (this.levelZone === null) {
+      return Promise.resolve(null);
+    }
+    const zone = this.levelZone;
+    return withTimeout(Promise.resolve().then(() => this.spritesService.loadLevelKit(zone)), BACKDROP_TIMEOUT_MS).catch(() => null);
   }
 
   // ------------------------------------------------------------------ tamaño
@@ -321,6 +339,19 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
         collected.push('shield');
         progressed = true;
         this.renderer?.addFx('spark', state.dog.x + 6, state.dog.y + 12, state.time);
+      }
+      if (events.fell) {
+        // Caer a un vacío cuenta como un choque: el polvo sube desde el hueco y el suelo se recompone con tablas
+        collected.push('stumble');
+        progressed = true;
+        this.renderer?.addFx('dust', events.fell.x + events.fell.width / 2, 0, state.time);
+        this.renderer?.burst(Math.min(this.carrying, SCATTER_COOKIES), state.dog.x, state.dog.y + 18, state.time);
+      }
+      if (events.struck) {
+        collected.push('stumble');
+        progressed = true;
+        this.renderer?.addFx('dust', state.dog.x, state.dog.y, state.time);
+        this.renderer?.burst(Math.min(this.carrying, SCATTER_COOKIES), state.dog.x, state.dog.y + 18, state.time);
       }
       if (events.stumbled) {
         collected.push('stumble');

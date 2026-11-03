@@ -6,6 +6,7 @@ import { refreshOutline } from 'ionicons/icons';
 
 import { RunnerCampaign } from '../../campaign/runner-campaign.model';
 import { RunnerLockerComponent, RunnerWardrobeItem } from '../runner-locker/runner-locker.component';
+import { MapFace, RouteView } from '../../utils/runner-world.util';
 import { RunnerWorldMapComponent } from '../runner-world-map/runner-world-map.component';
 
 /** Por qué se acabó la partida y cómo quedó. */
@@ -79,7 +80,7 @@ export type { RunnerWardrobeItem };
   </div>
 
   <!-- El mapa hasta el Rey de las Sombras: la zona en que está el perrito (o, sin mapa, el camino de guardianes) -->
-  <app-runner-world-map class="-mx-4 !w-[calc(100%+2rem)]" [chapter]="campaign.chapter" [chapterCount]="chapterCount" [stars]="campaign.stars"
+  <app-runner-world-map class="-mx-4 !w-[calc(100%+2rem)]" [route]="route" [faces]="faces" [gateOpen]="gateOpen" [chapter]="campaign.chapter" [chapterCount]="chapterCount" [stars]="campaign.stars"
     [powers]="campaign.powers" [urls]="urls" [names]="names" [mastery]="campaign.mastery"></app-runner-world-map>
   <!-- Los poderes y el armario de pelajes -->
   <app-runner-locker [powers]="campaign.powers" [wardrobe]="wardrobe" [previews]="previews" [wallet]="wallet"
@@ -97,6 +98,10 @@ export class RunnerGameOverComponent {
 
   @Input({ required: true }) over!: RunnerGameOver;
   @Input({ required: true }) campaign!: RunnerCampaign;
+  /** La ruta del personaje que se juega, para el mapa. */
+  @Input() route: RouteView | null = null;
+  @Input() faces: readonly MapFace[] = [];
+  @Input() gateOpen = false;
   /** Las piezas del set del usuario como imágenes, por clave (`bp`, `bk`…). */
   @Input() urls: ReadonlyMap<string, string> = new Map();
   /** Los nombres de los patrones, en el orden de los capítulos. */

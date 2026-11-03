@@ -1,13 +1,14 @@
-import { COOKIE_SIZE, PIECE_BEHAVIOR, PIECE_DRAW_SIZE } from '../../config/runner.config';
+import { COOKIE_SIZE, PIECE_BEHAVIOR, PIECE_DRAW_SIZE, SHOT } from '../../config/runner.config';
 import { CONTACT_X } from '../../utils/runner-engine.util';
 import { COOKIE_ART, COOKIE_PALETTE, drawPixelArt, POWER_STAR_ART, POWER_STAR_PALETTE } from '../../rendering/pixel-art';
-import { drawGround, drawScenery, FEET_Y, RUNNER_HEIGHT, Sprites } from '../../rendering/scenery';
+import { drawGround, drawScenery, FEET_Y, GROUND_Y, RUNNER_HEIGHT, Sprites } from '../../rendering/scenery';
 import { RunnerPowerId, RunnerWorld } from '../../campaign/runner-curriculum';
 import { drawDogGear } from '../../rendering/dog-gear';
+import { drawDoor } from '../../rendering/door';
 import { drawPiece, drawRim, RIM_DARKNESS, rimSilhouette } from '../../rendering/stage';
 import { RunnerCookie, RunnerObstacle, RunnerState } from '../../models/runner.model';
 import { RunnerPieceSet } from '../../services/runner-pieces.service';
-import { RunnerSprite, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
+import { RunnerLevelKit, RunnerSprite, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
 import { pieceKey } from '../../utils/runner-sequence.util';
 
 export { FEET_Y, GROUND_Y, RUNNER_HEIGHT } from '../../rendering/scenery';
@@ -66,6 +67,8 @@ export class RunnerRenderer {
   world: RunnerWorld = 'day';
   /** El fondo de la zona del mapa en la que se corre; sin él, el escenario de siempre. */
   backdrop: RunnerZoneBackdrop | null = null;
+  /** Las piezas de nivel de la zona; sin ellas, unas formas sencillas. */
+  kit: RunnerLevelKit | null = null;
   /** La pieza del jefe del capítulo (`bn`, `bk`…), que asoma al fondo al acabar la carrera; sin jefe, `null`. */
   boss: string | null = null;
   /** Lo que lleva puesto el perrito: los poderes que ha ganado. */
@@ -125,6 +128,12 @@ export class RunnerRenderer {
       backdrop: this.backdrop,
     });
     drawGround(ctx, this.sprites, this.width, state.distance);
+    this.drawHoles(state);
+    this.drawPlatforms(state);
+    if (state.door && state.door.x < this.width) {
+      // La puerta del final del tramo: la cerradura late mientras espera
+      drawDoor(this.ctx, state.door.x, 0, 0.5 + 0.5 * Math.sin(state.time * 6));
+    }
     this.drawBoss(state);
     for (const cookie of state.pickups) {
       if (cookie.kind === 'star') {
@@ -139,6 +148,7 @@ export class RunnerRenderer {
     for (const obstacle of state.obstacles) {
       this.drawObstacle(obstacle);
     }
+    this.drawThrowers(state);
     this.drawFx(state);
     if (state.starTime > 0) {
       this.drawStarAura(state);
@@ -155,6 +165,110 @@ export class RunnerRenderer {
     this.drawSpeedLines(state);
     if (shaking) {
       ctx.restore();
+    }
+  }
+
+  /**
+   * Los vacíos del suelo: un hueco oscuro con el canto marcado (se ve venir) o, si el perrito cayó, el suelo recompuesto con tres
+   * tablas. Se pintan sobre el suelo y bajo todo lo demás.
+   */
+  private drawHoles(state: RunnerState): void {
+    const { ctx } = this;
+    for (const hole of state.holes) {
+      if (hole.x > this.width || hole.x + hole.width < 0) {
+        continue;
+      }
+      const x = Math.round(hole.x);
+      const w = Math.round(hole.width);
+      if (hole.fell) {
+        ctx.fillStyle = '#8a5a2b';
+        ctx.fillRect(x, GROUND_Y, w, 5);
+        ctx.fillStyle = '#5c3a1a';
+        for (let i = 1; i < 3; i++) {
+          ctx.fillRect(x + Math.round((w * i) / 3), GROUND_Y, 1, 5);
+        }
+        ctx.fillRect(x, GROUND_Y + 5, w, 1);
+        continue;
+      }
+      const tile = this.kit?.get('void');
+      const edge = this.kit?.get('void-edge');
+      if (tile && edge) {
+        // El fondo sigue bajando bajo el tablero con su color más oscuro, para que no se vea dónde acaba el dibujo
+        ctx.fillStyle = '#17131f';
+        ctx.fillRect(x, GROUND_Y, w, RUNNER_HEIGHT - GROUND_Y);
+        const frame = Math.floor(state.time * tile.fps) % tile.frames;
+        for (let at = 0; at < w; at += tile.frameW) {
+          const part = Math.min(tile.frameW, w - at);
+          ctx.drawImage(tile.image, frame * tile.frameW, 0, part, tile.frameH, x + at, GROUND_Y, part, tile.frameH);
+        }
+        ctx.drawImage(edge.image, x, GROUND_Y);
+        ctx.save();
+        ctx.translate(x + w, GROUND_Y);
+        ctx.scale(-1, 1);
+        ctx.drawImage(edge.image, 0, 0);
+        ctx.restore();
+        continue;
+      }
+      ctx.fillStyle = '#17131f';
+      ctx.fillRect(x, GROUND_Y, w, RUNNER_HEIGHT - GROUND_Y);
+      // El canto claro a cada lado, para verlo venir
+      ctx.fillStyle = '#ffe9a8';
+      ctx.fillRect(x - 1, GROUND_Y, 1, 6);
+      ctx.fillRect(x + w, GROUND_Y, 1, 6);
+      ctx.fillStyle = '#2c2438';
+      ctx.fillRect(x + 2, GROUND_Y + 10, w - 4, 2);
+    }
+  }
+
+  /** Las plataformas: un canto a cada lado y el centro repetido; sin piezas de nivel, una tabla sencilla. */
+  private drawPlatforms(state: RunnerState): void {
+    const { ctx } = this;
+    const sprite = this.kit?.get('platform');
+    for (const platform of state.platforms) {
+      if (platform.x > this.width || platform.x + platform.width < 0) {
+        continue;
+      }
+      const x = Math.round(platform.x);
+      const y = Math.round(FEET_Y - platform.height);
+      if (!sprite) {
+        ctx.fillStyle = '#8a5a2b';
+        ctx.fillRect(x, y, platform.width, 6);
+        continue;
+      }
+      const w = sprite.frameW;
+      for (let at = 0; at < platform.width; at += w) {
+        const part = Math.min(w, platform.width - at);
+        const frame = at === 0 ? 0 : at + w >= platform.width ? 2 : 1;
+        ctx.drawImage(sprite.image, frame * w, 0, part, sprite.frameH, x + at, y, part, sprite.frameH);
+      }
+    }
+  }
+
+  /** Las piezas traviesas y lo que tiran. Avisan balanceándose (`wind`) antes de tirar; lo que tiran gira en el aire. */
+  private drawThrowers(state: RunnerState): void {
+    const { ctx } = this;
+    const thrower = this.kit?.get('thrower');
+    const shot = this.kit?.get('projectile');
+    for (const piece of state.throwers) {
+      const x = Math.round(piece.x);
+      if (!thrower) {
+        ctx.fillStyle = '#7a4aa8';
+        ctx.fillRect(x, FEET_Y - 24, 14, 24);
+        continue;
+      }
+      const frame = piece.phase === 'wind' ? 1 : piece.phase === 'toss' ? 2 : 0;
+      ctx.drawImage(thrower.image, frame * thrower.frameW, 0, thrower.frameW, thrower.frameH, x, FEET_Y - thrower.frameH, thrower.frameW, thrower.frameH);
+    }
+    for (const flying of state.shots) {
+      const x = Math.round(flying.x);
+      const y = Math.round(FEET_Y - flying.y - SHOT.size);
+      if (!shot) {
+        ctx.fillStyle = '#c9a0ff';
+        ctx.fillRect(x, y, SHOT.size, SHOT.size);
+        continue;
+      }
+      const frame = Math.floor(state.time * shot.fps) % shot.frames;
+      ctx.drawImage(shot.image, frame * shot.frameW, 0, shot.frameW, shot.frameH, x - 1, y - 1, shot.frameW, shot.frameH);
     }
   }
 
@@ -316,6 +430,12 @@ export class RunnerRenderer {
     ctx.beginPath();
     ctx.arc(cx, cy, 8 + pulse * 2, 0, Math.PI * 2);
     ctx.fill();
+    const star = this.kit?.get('star');
+    if (star) {
+      const frame = Math.floor(time * star.fps) % star.frames;
+      ctx.drawImage(star.image, frame * star.frameW, 0, star.frameW, star.frameH, Math.round(cx - star.frameW / 2), Math.round(cy - star.frameH / 2 + Math.sin(time * 5)), star.frameW, star.frameH);
+      return;
+    }
     drawPixelArt(ctx, POWER_STAR_ART, POWER_STAR_PALETTE, Math.round(cookie.x), Math.round(FEET_Y - cookie.y - COOKIE_SIZE) + Math.round(Math.sin(time * 5) * 1));
   }
 
@@ -457,7 +577,7 @@ export class RunnerRenderer {
 
   private dogSprite(state: RunnerState): { sprite: RunnerSprite | undefined; frame: number } {
     const { dog } = state;
-    const airborne = dog.y > 0 || dog.vy > 0;
+    const airborne = dog.y > (dog.floor ?? 0) || dog.vy > 0;
     const named = (name: string) => this.sprites.get(`dog-${name}`);
     const animated = (sprite: RunnerSprite | undefined) =>
       sprite ? Math.floor(state.time * sprite.fps) % sprite.frames : 0;
@@ -495,14 +615,16 @@ export class RunnerRenderer {
     // Mientras es invulnerable parpadea, para que se vea que no puede chocar
     const blinking = dog.stumble > 0 && Math.floor(dog.stumble * 12) % 2 === 0;
     ctx.globalAlpha = blinking ? 0.45 : 1;
-    const left = Math.round(dog.x - sprite.frameW / 2);
-    const top = Math.round(FEET_Y - dog.y - sprite.frameH);
+    const width = Math.round(sprite.frameW * (sprite.scale ?? 1));
+    const height = Math.round(sprite.frameH * (sprite.scale ?? 1));
+    const left = Math.round(dog.x - width / 2);
+    const top = Math.round(FEET_Y - dog.y - height);
     const source = [frame * sprite.frameW, 0, sprite.frameW, sprite.frameH] as const;
     const rim = this.rimmed ? rimSilhouette(sprite.image, sprite.frameW * sprite.frames, sprite.frameH) : null;
     if (rim) {
-      drawRim(ctx, rim, source, left, top, sprite.frameW, sprite.frameH);
+      drawRim(ctx, rim, source, left, top, width, height);
     }
-    ctx.drawImage(sprite.image, ...source, left, top, sprite.frameW, sprite.frameH);
+    ctx.drawImage(sprite.image, ...source, left, top, width, height);
     // Lo que lleva puesto por los patrones dominados (solo si corre: en el tropiezo y la meta el sprite cambia de forma)
     if (this.gear.length > 0 && (sprite === this.sprites.get('dog-run') || sprite === this.sprites.get('dog-jump'))) {
       drawDogGear(ctx, this.gear, Math.round(dog.x - sprite.frameW / 2), Math.round(FEET_Y - dog.y - sprite.frameH), {
@@ -513,7 +635,7 @@ export class RunnerRenderer {
     ctx.globalAlpha = 1;
 
     if (dog.stumble > state.mods.stumbleTime - 0.5) {
-      this.drawStars(state, FEET_Y - dog.y - sprite.frameH);
+      this.drawStars(state, FEET_Y - dog.y - height);
     }
   }
 

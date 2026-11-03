@@ -1,6 +1,6 @@
 import {
   BossStrip,
-  MapAmbient,
+  MapAmbient, MapGate,
   MapPoint,
   MapSprite,
   MapZone,
@@ -113,6 +113,21 @@ function ambient(raw: unknown, sprites: Record<string, MapSprite>): MapAmbient |
   return { ...strip, frames: positiveInt(raw['frames']) ?? strip.frames, sprite: name, x, y, fps: fps && fps > 0 ? fps : 4 };
 }
 
+function gate(raw: unknown): MapGate | undefined {
+  if (!isObject(raw)) return undefined;
+  const name = text(raw['sprite']);
+  const x = finite(raw['x']);
+  const y = finite(raw['y']);
+  if (!name || x === null || y === null) return undefined;
+  const frames = isObject(raw['frames']) ? raw['frames'] : {};
+  const squares = (Array.isArray(raw['squares']) ? raw['squares'] : []).flatMap((s) => {
+    const sx = isObject(s) ? finite(s['x']) : null;
+    const sy = isObject(s) ? finite(s['y']) : null;
+    return sx !== null && sy !== null ? [{ x: sx, y: sy }] : [];
+  });
+  return { sprite: name, x, y, closedFrame: finite(frames['closed']) ?? 0, openFrame: finite(frames['open']) ?? 0, squares };
+}
+
 function zone(id: string, raw: unknown, sprites: Record<string, MapSprite>): MapZone | null {
   if (!isObject(raw)) return null;
   const points = (Array.isArray(raw['points']) ? raw['points'] : [])
@@ -130,6 +145,7 @@ function zone(id: string, raw: unknown, sprites: Record<string, MapSprite>): Map
     scene: text(raw['scene']),
     points,
     ambient: ambients,
+    gate: gate(raw['gate']),
   };
 }
 

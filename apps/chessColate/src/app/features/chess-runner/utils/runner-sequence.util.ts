@@ -140,6 +140,8 @@ const RUN_TAIL_SECONDS = 2.4;
 const WALL_SECONDS = 1;
 /** Tope de piezas en una carrera, para que una posición con pocas piezas no se haga eterna. */
 const MAX_RUN_PIECES = 26;
+/** Las piezas de la antesala de un nivel: con más, la puerta con desfile pasa de los 20 s de carrera y se tarda en llegar al ejercicio. */
+const MAX_ANTECHAMBER_PIECES = 9;
 
 /**
  * Cuántos segundos va a durar una carrera, más o menos (con el suelo a la velocidad media del nivel). La usa
@@ -241,6 +243,36 @@ export function buildRunnerSequence(fen: string, seed: string, level = 1): Runne
     sequence[index] = { ...sequence[index], wall: WALL_COUNT };
   }
   return sequence;
+}
+
+/**
+ * La antesala de una puerta (`levels/`): las piezas del ejercicio que se saltan justo antes de abrirla, sin respiros ni falanges
+ * (la estrella y los vacíos los pone el tramo del nivel, no la antesala). `parade` añade, tras la presentación, todas las piezas
+ * mezcladas; `calm` deja un hueco holgado tras cada una (para los primeros niveles). Determinista: la misma `seed` da lo mismo.
+ */
+export function buildAntechamber(fen: string, seed: string, options: { level: number; parade: boolean; calm: boolean }): RunnerPiece[] {
+  const base = chooseObstacles(piecesOfFen(fen));
+  if (base.length === 0) {
+    return [];
+  }
+  const random = seededRandom(hashString(seed));
+  const beat = (piece: RunnerPiece): RunnerPiece => ({
+    kind: piece.kind,
+    color: piece.color,
+    beat: options.calm ? 0.45 + random() * 0.45 : beatFor(options.level, random),
+  });
+  const ordered = [...base].sort((a, b) => sizeOf(a) - sizeOf(b));
+  const presentation = ordered.filter((piece, i) => ordered.findIndex((p) => p.kind === piece.kind) === i);
+  const sequence = presentation.map(beat);
+  if (options.parade) {
+    const shuffled = [...base];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    sequence.push(...shuffled.map(beat));
+  }
+  return sequence.slice(0, MAX_ANTECHAMBER_PIECES);
 }
 
 const LETTER_OF_KIND: Record<RunnerPieceKind, string> = {

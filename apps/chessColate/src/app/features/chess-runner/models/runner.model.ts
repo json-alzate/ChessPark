@@ -10,6 +10,20 @@ import { RunnerDifficulty } from '../config/runner.config';
 export type RunnerPieceKind = 'pawn' | 'rook' | 'bishop' | 'knight' | 'queen' | 'king';
 export type RunnerPieceColor = 'w' | 'b';
 
+/**
+ * Un tramo del camino que no es una pieza: lo que llena el espacio entre la salida y la antesala de un nivel
+ * (`levels/`). Una entrada de la cola con `span` no es un obstáculo: `kind` y `color` no cuentan.
+ * - `hole`: un vacío en el suelo de `width` píxeles, con un arco de galletas encima que marca el salto;
+ * - `cookies`: una cinta de galletas de `seconds` segundos, a ras de suelo; `star` pone la estrella en medio;
+ * - `platform`: una plataforma a `height` px con galletas encima, con suelo debajo; `gap` son los píxeles hasta lo siguiente;
+ * - `thrower`: una pieza traviesa que llega, avisa, tira una cosa y se va; el tramo dura `seconds` segundos.
+ */
+export type RunnerSpan =
+  | { kind: 'hole'; width: number }
+  | { kind: 'cookies'; seconds: number; star?: boolean; shape?: number }
+  | { kind: 'platform'; width: number; height: number; gap?: number }
+  | { kind: 'thrower'; seconds: number };
+
 export interface RunnerPiece {
   kind: RunnerPieceKind;
   color: RunnerPieceColor;
@@ -22,6 +36,52 @@ export interface RunnerPiece {
   wall?: number;
   /** Segundos de calma tras ella, con una cinta de galletas por el camino: el respiro entre una oleada y la siguiente. */
   rest?: number;
+  /** Si lo lleva, la entrada es un tramo del camino (un vacío, una cinta de galletas) y no una pieza. */
+  span?: RunnerSpan;
+}
+
+/** La puerta que espera al final de un tramo de nivel: el perrito corre hasta ella y se para; el ejercicio es su llave. */
+export interface RunnerDoor {
+  /** Borde izquierdo y ancho, en píxeles lógicos de pantalla. */
+  x: number;
+  width: number;
+}
+
+/** Un vacío en el suelo: si el perrito pisa dentro, cae. Se salta con un salto normal. */
+export interface RunnerHole {
+  id: number;
+  /** Borde izquierdo y ancho, en píxeles lógicos de pantalla. */
+  x: number;
+  width: number;
+  /** El perrito cayó aquí: cuesta un corazón y el suelo se recompone con unas tablas. */
+  fell: boolean;
+}
+
+/** Una plataforma: se aterriza encima al caer sobre ella y se la atraviesa por debajo. */
+export interface RunnerPlatform {
+  id: number;
+  /** Borde izquierdo y ancho, en píxeles lógicos de pantalla. */
+  x: number;
+  width: number;
+  /** Altura de su superficie sobre el suelo. */
+  height: number;
+}
+
+/** La pieza traviesa de un tramo: no choca; llega, avisa (`wind`), tira una cosa (`toss`) y se va. */
+export interface RunnerThrower {
+  id: number;
+  x: number;
+  phase: 'enter' | 'wind' | 'toss' | 'leave';
+  /** Segundos que lleva en la fase. */
+  timer: number;
+}
+
+/** Lo que tira una pieza: vuela en arco, rueda por el suelo y se salta. Tocarla es un choque. */
+export interface RunnerShot {
+  id: number;
+  x: number;
+  y: number;
+  vy: number;
 }
 
 export interface RunnerObstacle {
@@ -73,6 +133,8 @@ export interface RunnerDog {
   /** Altura de los pies sobre el suelo. */
   y: number;
   vy: number;
+  /** Altura de la plataforma sobre la que está; sin valor o 0, el suelo. */
+  floor?: number;
   /** Segundos que le quedan tropezado: no puede volver a chocar mientras tanto. */
   stumble: number;
   /** Saltos dados desde que despegó: 0 en el suelo, 1 tras el salto y 2 tras el doble. */
@@ -82,6 +144,9 @@ export interface RunnerDog {
 }
 
 export type RunnerPhase = 'running' | 'finishing' | 'done';
+
+/** Cómo acaba la carrera: el perrito sale corriendo de la pantalla (`exit`) o llega a una puerta y se para (`door`). */
+export type RunnerGoal = 'exit' | 'door';
 
 export interface RunnerState {
   phase: RunnerPhase;
@@ -102,6 +167,15 @@ export interface RunnerState {
   obstacles: RunnerObstacle[];
   /** Lo que falta por salir, en orden. */
   queue: RunnerPiece[];
+  /** Los vacíos que hay en el suelo. */
+  holes: RunnerHole[];
+  /** Las plataformas, las piezas traviesas y lo que han tirado. */
+  platforms: RunnerPlatform[];
+  throwers: RunnerThrower[];
+  shots: RunnerShot[];
+  goal: RunnerGoal;
+  /** La puerta del final (con `goal: 'door'`): sale tras la última pieza y, ya en pantalla, se acerca con el suelo. */
+  door: RunnerDoor | null;
   /** Las galletas que hay por el camino. */
   pickups: RunnerCookie[];
   /** Galletas cogidas en esta carrera (también las de los saltos perfectos y las piezas arrolladas). */
@@ -139,8 +213,12 @@ export interface RunnerEvents {
   landed: boolean;
   cleared: RunnerObstacle[];
   stumbled: RunnerObstacle | null;
-  /** El escudo aguantó un choque con este obstáculo. */
-  shielded: RunnerObstacle | null;
+  /** El escudo aguantó un choque con este obstáculo (o la caída a este vacío). */
+  shielded: RunnerObstacle | RunnerHole | RunnerShot | null;
+  /** El perrito cayó a este vacío: cuenta como un choque. */
+  fell: RunnerHole | null;
+  /** Le dio lo que tiró una pieza: cuenta como un choque. */
+  struck: RunnerShot | null;
   /** Piezas que se acaban de pasar en lo más alto del salto. */
   perfect: RunnerObstacle[];
   /** El perrito cogió la estrella. */

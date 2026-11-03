@@ -6,6 +6,8 @@ import { checkmarkCircle, ellipseOutline, flame, play, refreshOutline, skullOutl
 
 import { CampaignStep, RunnerCampaign } from '../../campaign/runner-campaign.model';
 import { StartReview } from '../../campaign/runner-start.util';
+import { MapFace, RouteView } from '../../utils/runner-world.util';
+import { PackBarMember, RunnerPackBarComponent } from '../runner-pack-bar/runner-pack-bar.component';
 import { RunnerLeaderComponent } from '../runner-leader/runner-leader.component';
 import { RunnerLockerComponent, RunnerWardrobeItem } from '../runner-locker/runner-locker.component';
 import { RunnerWorldMapComponent } from '../runner-world-map/runner-world-map.component';
@@ -17,25 +19,29 @@ export interface RunnerStartReview extends StartReview {
 
 /**
  * La pantalla inicial del Chess Runner (para quien ya jugó; la primera vez se va directo al prólogo). Arriba, sin hacer scroll:
- * dónde va el perrito (la zona del mapa, compacta), el siguiente tema táctico presentado por el monstruo líder, **un solo botón
+ * dónde va el perrito (la zona del mapa, compacta, con flechas para ver las demás y niveles que se tocan para volver a jugarlos), el siguiente tema táctico presentado por el monstruo líder, **un solo botón
  * para jugar**, uno o dos temas que conviene repasar (tocarlos abre su lección; no cambian lo que se juega) y la racha con la
  * meta de hoy. Debajo, los poderes y el armario. Solo enseña: jugar, repasar, comprar y ponerse un pelaje lo decide la página.
  */
 @Component({
   selector: 'app-runner-start',
   standalone: true,
-  imports: [IonIcon, TranslocoPipe, RunnerWorldMapComponent, RunnerLeaderComponent, RunnerLockerComponent],
+  imports: [IonIcon, TranslocoPipe, RunnerWorldMapComponent, RunnerLeaderComponent, RunnerLockerComponent, RunnerPackBarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block w-full' },
   template: `
 <div class="mx-auto flex w-full max-w-md flex-col gap-3 px-4 pb-8 pt-3" data-testid="start">
   <!-- Dónde va: la zona del mapa del perrito, en una ventana compacta -->
-  <app-runner-world-map [compact]="true" [compactHeight]="mapHeight" [chapter]="campaign.chapter" [chapterCount]="chapterCount"
-    [stars]="campaign.stars" [powers]="campaign.powers" [urls]="urls" [names]="names" [mastery]="campaign.mastery"></app-runner-world-map>
+  <app-runner-pack-bar [members]="members" [active]="activeId" [gateOpen]="gateOpen" (selected)="member.emit($event)"></app-runner-pack-bar>
+  <app-runner-world-map [compact]="true" [route]="route" [faces]="faces" [gateOpen]="gateOpen" [compactHeight]="mapHeight" [chapter]="campaign.chapter" [chapterCount]="chapterCount"
+    [stars]="campaign.stars" [powers]="campaign.powers" [urls]="urls" [names]="names" [mastery]="campaign.mastery"
+    [playable]="playable" (levelSelected)="level.emit($event)"></app-runner-world-map>
 
   <!-- Lo que sigue: el monstruo líder presenta el siguiente tema táctico -->
   <section class="flex items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3" data-testid="start-next">
-    <app-runner-leader [fallback]="leaderFallback"></app-runner-leader>
+    @for (id of [activeId]; track id) {
+    <app-runner-leader [characterId]="id + '_monstruo'" [fallback]="leaderFallback"></app-runner-leader>
+    }
     <div class="min-w-0 flex-1">
       <p class="text-[11px] font-bold uppercase tracking-wide text-base-content/70" data-testid="start-next-label">
         @if (step.kind === 'review') {
@@ -46,7 +52,7 @@ export interface RunnerStartReview extends StartReview {
       </p>
       <h2 class="text-lg font-extrabold leading-tight" data-testid="start-next-theme">{{ patternName }}</h2>
       <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs font-semibold text-base-content/70">
-        <span data-testid="start-chapter">{{ 'CHESS_RUNNER.start.chapter' | transloco: { n: campaign.chapter + 1, total: chapterCount } }}</span>
+        <span data-testid="start-chapter">{{ 'CHESS_RUNNER.start.point' | transloco: { n: routeIndex + 1, total: routeTotal } }}</span>
         @if (campaign.round > 0) {
         <span class="badge badge-warning badge-sm font-bold" data-testid="start-round">{{ 'CHESS_RUNNER.round' | transloco: { count: campaign.round + 1 } }}</span>
         }
@@ -67,7 +73,7 @@ export interface RunnerStartReview extends StartReview {
   <!-- Un solo toque para jugar -->
   <button type="button" class="btn btn-primary btn-lg w-full font-extrabold" (click)="play.emit()" data-testid="start-play">
     <ion-icon name="play" class="h-6 w-6"></ion-icon>
-    <span>{{ 'CHESS_RUNNER.start.play' | transloco }}</span>
+    <span>{{ (rescue ? 'CHESS_RUNNER.pack.rescuePlay' : 'CHESS_RUNNER.start.play') | transloco }}</span>
   </button>
 
   <!-- Temas que conviene repasar: tocar uno abre su lección (lo que se juega lo sigue decidiendo la campaña) -->
@@ -130,6 +136,16 @@ export class RunnerStartComponent {
   @Input({ required: true }) step!: CampaignStep;
   @Input() patternName = '';
   @Input() chapterCount = 0;
+  /** La ruta del personaje que se juega, la manada y el puesto de su punto en el camino. */
+  @Input() route: RouteView | null = null;
+  @Input() faces: readonly MapFace[] = [];
+  @Input() gateOpen = false;
+  @Input() members: readonly PackBarMember[] = [];
+  @Input() activeId = 'choco';
+  @Input() routeIndex = 0;
+  @Input() routeTotal = 0;
+  /** Lo que le toca es abrir una jaula. */
+  @Input() rescue = false;
   /** Para el respaldo del mapa (el camino de guardianes): las piezas del set y los nombres de los temas. */
   @Input() urls: ReadonlyMap<string, string> = new Map();
   @Input() names: readonly string[] = [];
@@ -143,7 +159,14 @@ export class RunnerStartComponent {
   /** Lo que se ve en lugar del monstruo si no carga (el perrito con su pelaje). */
   @Input() leaderFallback: string | null = null;
 
+  /** Los niveles (`zona:orden`) que se pueden jugar tocándolos en el mapa. */
+  @Input() playable: readonly string[] = [];
+
   @Output() play = new EventEmitter<void>();
+  /** Se tocó a un personaje de la manada para jugar con él. */
+  @Output() member = new EventEmitter<string>();
+  /** Se tocó un nivel del mapa para (volver a) jugarlo. */
+  @Output() level = new EventEmitter<string>();
   @Output() review = new EventEmitter<string>();
   @Output() buy = new EventEmitter<string>();
   @Output() wear = new EventEmitter<string>();

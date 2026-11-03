@@ -9,7 +9,12 @@ export interface RunnerSprite {
   frameH: number;
   frames: number;
   fps: number;
+  /** A qué escala se dibuja; sin ella, a su tamaño. */
+  scale?: number;
 }
+
+/** Las piezas de nivel de una zona, por nombre (`platform`, `void`, `thrower`…). */
+export type RunnerLevelKit = ReadonlyMap<string, RunnerSprite>;
 
 interface RunnerManifest {
   sprites: Record<string, { file: string; frameW: number; frameH: number; frames: number; fps: number }>;
@@ -78,6 +83,62 @@ export class RunnerSpritesService {
   private cache: Promise<Map<string, RunnerSprite>> | null = null;
   private zoneListCache: Promise<ZoneEntry[]> | null = null;
   private zoneCache = new Map<string, Promise<RunnerZoneBackdrop | null>>();
+  /** Las piezas de nivel por bioma (`tools/stream-assets/export_levels.py`). */
+  private readonly LEVELS_BASE = 'assets/images/runner-levels/';
+  private levelKitCache = new Map<number, Promise<RunnerLevelKit | null>>();
+
+  /** Hasta qué alto de celda corre un personaje tal cual; los más grandes se reducen para no tapar la carrera (su caja de choque es la misma). */
+  private readonly MAX_RUNNER_CELL_H = 47;
+  /** Los personajes de la manada (`pack.json`), por id. */
+  private readonly PACK_BASE = 'assets/images/pack/';
+  private characterCache = new Map<string, Promise<ReadonlyMap<string, RunnerSprite> | null>>();
+
+  /**
+   * Las tiras de un personaje de la manada con los nombres del perrito (`dog-run`…), para que corra él. **Nunca falla**: si algo no
+   * carga, `null`, y corre el perrito de siempre. Lo que falla no se queda guardado.
+   */
+  loadCharacter(id: string): Promise<ReadonlyMap<string, RunnerSprite> | null> {
+    const cached = this.characterCache.get(id);
+    if (cached) {
+      return cached;
+    }
+    const promise = this.fetchCharacter(id).catch((error) => {
+      console.warn('Chess Runner: no se cargó el personaje', id, error);
+      this.characterCache.delete(id);
+      return null;
+    });
+    this.characterCache.set(id, promise);
+    return promise;
+  }
+
+  private async fetchCharacter(id: string): Promise<ReadonlyMap<string, RunnerSprite>> {
+    const response = await fetch(`${this.PACK_BASE}pack.json`);
+    if (!response.ok) {
+      throw new Error(`No se pudo cargar pack.json (${response.status})`);
+    }
+    const manifest = (await response.json()) as {
+      characters: Record<string, { cellW: number; cellH: number; animations: Record<string, { file: string; frames: number; fps: number }> }>;
+    };
+    const character = manifest.characters[id];
+    if (!character) {
+      throw new Error(`pack.json no trae a ${id}`);
+    }
+    const entries = await Promise.all(
+      ['run', 'jump', 'hurt', 'happy', 'idle'].map(async (name) => {
+        const animation = character.animations[name];
+        const sprite: RunnerSprite = {
+          image: await this.loadImage(`${this.PACK_BASE}${animation.file}`),
+          frameW: character.cellW,
+          frameH: character.cellH,
+          frames: animation.frames,
+          fps: animation.fps,
+          scale: Math.min(1, this.MAX_RUNNER_CELL_H / character.cellH),
+        };
+        return [`dog-${name}`, sprite] as const;
+      })
+    );
+    return new Map(entries);
+  }
 
   load(): Promise<Map<string, RunnerSprite>> {
     if (!this.cache) {
@@ -124,6 +185,42 @@ export class RunnerSpritesService {
       const zone = zones[zoneIndexForChapter(zones.map((entry) => entry.points), chapter, chapterCount)];
       return zone ? this.loadZone(zone) : null;
     });
+  }
+
+  /**
+   * Las piezas de nivel de una zona (`levels.json`): vacíos, plataformas, piezas que tiran y lo que tiran. **Nunca falla**: sin ellas,
+   * `null`, y quien dibuja usa unas formas sencillas. Lo que falla no se queda guardado.
+   */
+  loadLevelKit(zone: number): Promise<RunnerLevelKit | null> {
+    let cached = this.levelKitCache.get(zone);
+    if (!cached) {
+      cached = this.fetchLevelKit(zone).then((kit) => {
+        if (!kit) this.levelKitCache.delete(zone);
+        return kit;
+      });
+      this.levelKitCache.set(zone, cached);
+    }
+    return cached;
+  }
+
+  private async fetchLevelKit(zone: number): Promise<RunnerLevelKit | null> {
+    try {
+      const response = await fetch(`${this.LEVELS_BASE}levels.json`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const manifest = (await response.json()) as { zones?: Record<string, { sprites?: Record<string, RunnerManifest['sprites'][string]> }> };
+      const sprites = Object.entries(manifest.zones?.[zone]?.sprites ?? {});
+      if (sprites.length === 0) return null;
+      const entries = await Promise.all(
+        sprites.map(async ([name, sprite]) => {
+          const image = await this.loadImage(`${this.LEVELS_BASE}${sprite.file}`);
+          return [name, { image, frameW: sprite.frameW, frameH: sprite.frameH, frames: sprite.frames, fps: sprite.fps }] as const;
+        }),
+      );
+      return new Map(entries);
+    } catch (error) {
+      console.warn(`Chess Runner: sin piezas de nivel para la zona ${zone}`, error);
+      return null;
+    }
   }
 
   private zoneList(): Promise<ZoneEntry[]> {

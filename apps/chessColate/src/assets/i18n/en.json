@@ -1317,6 +1317,39 @@
     }
   },
   "CHESS_RUNNER": {
+    "pack": {
+      "chooseStory": "They took the baker and left the pack in cages. Only one escaped, and can break open the cages of whoever you pick.",
+      "rescueDescMany": "Now it's their turn to walk the road from the start, with their own puzzles.",
+      "bossBeaten": {"ardilla": "The Squirrel lets you through!", "conejo": "The Rabbit lets you through!", "mono": "The Monkey lets you through!", "caballo": "The Horse lets you through!", "elefante": "The Elephant lets you through!", "tortuga": "The Turtle lets you through!"},
+      "bakerTitle": "The baker is free!",
+      "bakerDesc": "All eight made it and the board fills with cookies again. You can replay any point with puzzles at your current rating.",
+      "examTitle": "{{solved}} of {{needed}}: not this time",
+      "examDesc": "You lose nothing. Review at the camp, tap it on the map, and come back whenever you like.",
+      "kind": {"rescue": "Open the cage", "boss": "Zone boss", "camp": "Camp", "door": "Portal", "king": "The Shadow King"},
+      "chooseTitle": "Who do you start with?",
+      "chooseHint": "Pick one or several. The others wait in their cages along the way, and each one walks the whole map.",
+      "chooseStart": "Start with {{count}}",
+      "barLabel": "The pack: tap one to play with them",
+      "state": {
+        "caged": "in their cage",
+        "freed": "freed",
+        "road": "on the road",
+        "castle": "at the castle gate",
+        "gone": "gone"
+      },
+      "rescuePlay": "Open the cage",
+      "rescueBadge": "Free!",
+      "rescueDesc": "Now it's their turn to walk the road from the start, with their own puzzles.",
+      "farewellTitle": "Farewell, {{name}}",
+      "farewell": {
+        "luna": "Luna was very old. She fell asleep peacefully beside the pack, who howled for her. Her road stays on the map.",
+        "gatita": "One day NG didn't come back. The pack searched for her, waited for her and howled for her. She was never afraid of anything."
+      },
+      "castleTitle": "{{name}} reached the castle",
+      "castleCount": "{{count}} of 8 at the gate: it opens when all eight are there.",
+      "castleOpen": "All eight at the gate: it's opening!",
+      "castleNext": "Now it's {{name}}'s turn."
+    },
     "title": "Chess Runner",
     "openLab": "Pack lab",
     "canvasLabel": "The puppy runs and jumps over the exercise's pieces",
@@ -1325,27 +1358,30 @@
     "exit": "Exit",
     "skip": "Skip the run",
     "runClean": "A run without stumbles.",
+    "runStumble": "A run with 1 stumble.",
     "runStumbles": "A run with {{count}} stumbles.",
-    "combo": "Streak {{count}}",
-    "lessonLabel": "A small board shows the pattern",
+    "combo": "Combo {{count}}",
+    "lessonLabel": "A small board shows the tactical theme",
     "lessonContinue": "Start",
-    "lessonShow": "See the pattern",
+    "lessonShow": "See the tactical theme",
     "lessonClose": "Close the lesson",
     "storySkip": "Skip the scene",
     "map": {
       "label": "Your path: {{done}} of {{total}} guardians defeated"
     },
     "story": {
-      "prologue": "The puppy sleeps and the Shadow King steals the cookie jar",
+      "prologue": "The puppy sleeps and the Shadow King steals the cookie jar; the pack ends up in cages and only the puppy stays free",
       "intro": "The puppy reaches a new world and a guardian blocks the way",
       "victory": "The puppy defeats the guardian and wins a power",
-      "epilogue": "The puppy gets the jar back and dawn breaks"
+      "epilogue": "The puppy gets the jar back and dawn breaks",
+      "door": "The door is locked: it opens by solving an exercise"
     },
     "levelHint": {
       "first": "Jump the exercise's pieces",
       "doubleJump": "New: two taps in a row, double jump",
       "review": "Review",
-      "boss": "Guardian · rating {{rating}}"
+      "boss": "Guardian · rating {{rating}}",
+      "holes": "Jump the gaps in the ground"
     },
     "heartsLabel": "{{count}} hearts",
     "cookiesHint": "Every {{count}} cookies you win back a heart",
@@ -1356,7 +1392,7 @@
     },
     "result": {
       "solved": "Well solved.",
-      "chapterDone": "Pattern mastered",
+      "chapterDone": "Theme mastered",
       "stars": "{{count}} of 3 stars",
       "lastStrike": "You missed three exercises: the game is over.",
       "finish": "See result",
@@ -1370,7 +1406,7 @@
       "hits": "You ran out of hearts.",
       "strikes": "You missed three exercises.",
       "quit": "You left the game: your progress is saved.",
-      "level": "Chapter",
+      "level": "Point",
       "solved": "Solved",
       "cookies": "Cookies",
       "again": "Play again"
@@ -1539,6 +1575,76 @@
         "play": "The rook checks from f8, protected by the knight.",
         "why": "The king can't capture the rook or step to h7 or f7: hook mate!",
         "tip": "The pawn protects the knight and the knight protects the rook: a chain that shuts every exit."
+      },
+      "advancedPawn": {
+        "idea": "A far-advanced pawn is worth almost as much as a queen",
+        "see": "The white pawn is one square from promoting. Check whether anyone can stop it.",
+        "play": "The pawn steps to b8 and becomes a queen.",
+        "why": "The black king is too far away to prevent it: a new queen!",
+        "tip": "Look at far-advanced pawns first: yours and your opponent's."
+      },
+      "attackingF2F7": {
+        "idea": "f7 is the weakest square at the start: only the king defends it",
+        "see": "The queen and the bishop both aim at f7.",
+        "play": "The queen takes the f7 pawn, backed by the bishop.",
+        "why": "The king can't capture her and has nowhere to go: mate!",
+        "tip": "If two of your pieces eye f7 (or f2), check whether the break-in already works."
+      },
+      "sacrifice": {
+        "idea": "Giving up a piece can pay off if what comes next wins more",
+        "see": "The black rook is the only guard of the back rank.",
+        "play": "The queen is given up on b8. The rook must take her and the other rook recaptures with check.",
+        "why": "Nobody defends the back rank now and the pawns block the king's way out: mate!",
+        "tip": "Before you reject a move for losing material, see what happens right after it."
+      },
+      "clearance": {
+        "idea": "Sometimes your own piece is in the way: move it without losing time",
+        "see": "The bishop stands on the file, between the rook and the black queen.",
+        "play": "The bishop moves off with check on h7. Once it's taken, the rook lands on e8.",
+        "why": "The check left no time to save the queen: a bishop for a queen.",
+        "tip": "When one of your pieces blocks a good line, look for a threatening square to send it to."
+      },
+      "interference": {
+        "idea": "A piece that steps in between cuts your opponent's line of defence",
+        "see": "Without the rook on a7, the queen would mate on g7. Look at the rank that links it to g7.",
+        "play": "The pawn steps to e7 and cuts that rank.",
+        "why": "The rook can't reach g7 any more: it must take the pawn, and then the queen takes it.",
+        "tip": "If a single piece guards what matters, look for a square in the middle of its line."
+      },
+      "dovetailMate": {
+        "idea": "The queen mates right next to the king, protected, while its own pieces block the way out",
+        "see": "The black rook and pawn stand behind the king: those two exits are already shut.",
+        "play": "The queen lands on e6, diagonally next to the king, protected by the knight.",
+        "why": "The queen covers every other square and can't be captured: Cozio mate!",
+        "tip": "When your opponent's pieces surround their king, you only need to shut what's left."
+      },
+      "quietMove": {
+        "idea": "The strongest move may be neither a check nor a capture",
+        "see": "If the queen reached g7 with support, it would be mate. Right now it can't.",
+        "play": "The bishop quietly settles on f6. Then the queen goes to h6 and on to g7.",
+        "why": "With no direct threat to answer, your opponent can't stop the plan: mate!",
+        "tip": "If no check works, ask which piece the attack is missing and bring it in."
+      },
+      "mateIn3": {
+        "idea": "Two rooks taking turns push the king to the edge",
+        "see": "One rook guards the rank below: the black king can't step down.",
+        "play": "One checks and the other shuts the next rank. They take turns, moving up.",
+        "why": "Three checks and the king runs out of ranks: mate in 3!",
+        "tip": "Count the ranks the king has left: it tells you how many checks you need."
+      },
+      "mateIn4": {
+        "idea": "When every move is a check, calculating far ahead gets easier",
+        "see": "The black king sits in the corner behind its pawns, and the queen is looking at g8.",
+        "play": "The knight checks again and again, then the queen gives herself up on g8: the rook has to take.",
+        "why": "The rook blocks its own king's escape and the knight gives the last check. Mate in 4!",
+        "tip": "Start by calculating checks: they leave few replies and the line stays clear."
+      },
+      "mateIn5": {
+        "idea": "A long mate is many simple steps in a row",
+        "see": "The g6 pawn takes squares from the black king, and the h-file is about to open.",
+        "play": "Both rooks give themselves up on h8, one after the other, to clear the way for the queen.",
+        "why": "Every check forces the reply, so there are no branches to calculate: mate in 5!",
+        "tip": "Don't try to see it all at once: check one forced move after another."
       }
     },
     "popup": {
@@ -1592,14 +1698,18 @@
     "world": {
       "chooseZone": "Choose a zone",
       "zone": "Zone {{n}}",
+      "zoneNames": { "1": "Forest", "2": "Meadows", "3": "Jungle", "4": "Canyon", "5": "Savanna", "6": "Swamp", "7": "Lair" },
       "locked": "Locked",
       "level": "Level {{id}}",
       "label": "{{zone}}: {{done}} of {{total}} points done",
-      "zoneOf": "zone {{n}} of {{total}}"
+      "zoneOf": "zone {{n}} of {{total}}",
+      "prevZone": "Previous zone",
+      "nextZone": "Next zone",
+      "tapHint": "Tap a level to play it again"
     },
     "continue": "Continue",
     "wardrobe": {
-      "title": "Wardrobe",
+      "title": "Choco's wardrobe",
       "wear": "Wear",
       "aria": "{{name}}: {{state}}",
       "state": {
@@ -1621,6 +1731,7 @@
     "start": {
       "next": "Next tactical theme",
       "nextReview": "Tactical theme review",
+      "point": "Point {{n}}/{{total}}",
       "chapter": "Chapter {{n}}/{{total}}",
       "blockLabel": "{{done}} of {{total}} solved",
       "boss": "Guardian's turn",
@@ -1637,14 +1748,23 @@
     "missions": {
       "perfects": "Perfect {{current}}/{{target}}",
       "cookies": "Cookies {{current}}/{{target}}",
-      "combo": "Streak {{current}}/{{target}}",
+      "combo": "Combo {{current}}/{{target}}",
       "star": "Grab the star",
       "clean": "No hits",
       "done": "Mission! +{{seconds}} s"
     },
     "lessonTry": "Try it yourself",
     "lessonTryHint": "Your turn: make the move. Tap the piece, then its square.",
-    "lessonTryWrong": "Not that one. Look at what is highlighted and try again."
+    "lessonTryWrong": "Not that one. Look at what is highlighted and try again.",
+    "openLevel": "Play level {{id}} (dev)",
+    "level": {
+      "done": "Level {{id}} cleared",
+      "medal": "{{count}} of 3 stars",
+      "desc": "The door opens and the path goes on. +{{cookies}} cookies.",
+      "descReplay": "Nice review. +{{cookies}} cookies.",
+      "descCastle": "The path ends at the castle. +{{cookies}} cookies.",
+      "descLast": "This is as far as their path goes. +{{cookies}} cookies."
+    }
   },
   "KNIGHT_TOUR": {
     "title": "Knight tour",
@@ -1686,7 +1806,8 @@
       "count": "{{count}} of {{total}}",
       "all": "All",
       "empty": "There are no characters in pack.json yet.",
-      "none": "Pick at least one character to see it."
+      "none": "Pick at least one character to see it.",
+      "howl": "Pack howl ({{count}})"
     },
     "play": {
       "title": "Animation",

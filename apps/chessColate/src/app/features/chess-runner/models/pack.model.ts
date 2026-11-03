@@ -53,6 +53,18 @@ export interface MapAmbient extends MapSprite {
   fps: number;
 }
 
+/** La puerta del castillo de una zona: su tira y una casilla por personaje (`zones.7.gate` de `map.json`). */
+export interface MapGate {
+  sprite: string;
+  /** Esquina superior izquierda, en px lógicos de la escena. */
+  x: number;
+  y: number;
+  closedFrame: number;
+  openFrame: number;
+  /** Centro de cada casilla. */
+  squares: { x: number; y: number }[];
+}
+
 export interface MapZone {
   id: string;
   name: string;
@@ -62,6 +74,8 @@ export interface MapZone {
   scene: string | null;
   points: MapPoint[];
   ambient: MapAmbient[];
+  /** La puerta del castillo, en la zona que la tiene. */
+  gate?: MapGate;
 }
 
 export interface PaperStop {

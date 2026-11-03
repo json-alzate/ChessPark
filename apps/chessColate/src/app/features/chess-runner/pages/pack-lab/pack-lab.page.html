@@ -73,6 +73,11 @@
           </button>
           }
         </div>
+        @if (howlers.length) {
+        <button type="button" class="btn btn-sm btn-soft btn-info mt-2" data-testid="lab-howl" (click)="howlTogether()">
+          {{ 'PACK_LAB.characters.howl' | transloco: { count: howlers.length } }}
+        </button>
+        }
         }
       </section>
 

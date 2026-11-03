@@ -22,6 +22,7 @@ import {
   STAR_EMPTY_PALETTE,
   STAR_PALETTE,
 } from './pixel-art';
+import { drawDoor, DOOR_WIDTH } from './door';
 import { POWER_ICONS } from './power-icons';
 import { RunnerZoneBackdrop } from '../services/runner-sprites.service';
 import { drawGround, drawScenery, FEET_Y, RUNNER_HEIGHT, Sprites } from './scenery';
@@ -52,6 +53,10 @@ export type StageProp =
   | { kind: 'alert'; x: number; y: number }
   | { kind: 'star'; x: number; y: number; scale: number; filled: boolean }
   | { kind: 'power'; id: RunnerPowerId; x: number; y: number; scale: number; alpha?: number }
+  /** La puerta de un nivel: `x` es su centro, `open` de 0 (cerrada) a 1 (abierta) y `glow` hace latir la cerradura. */
+  | { kind: 'door'; x: number; open: number; glow?: number }
+  /** Una jaula con alguien dentro (solo se le ven los ojos): `x` es su centro, `y` lo que le falta para caer al suelo y `blink`, si parpadea. */
+  | { kind: 'cage'; x: number; y: number; blink?: boolean }
   /** Un globo con dibujitos (la historia no lleva palabras): `x` e `y` son el centro de abajo del globo; `tail` es hacia dónde apunta su colita. */
   | { kind: 'bubble'; x: number; y: number; icons: readonly BubbleIcon[]; tail?: number; alpha?: number };
 
@@ -73,11 +78,16 @@ export interface StageAssets {
   pieces: ReadonlyMap<string, CanvasImageSource>;
   /** El fondo de la zona del mapa de la escena (la del capítulo); sin él, el escenario de siempre. */
   backdrop?: RunnerZoneBackdrop | null;
+  /** La escena la protagoniza otro personaje de la manada (sus tiras ya van en `sprites`): el equipo del perrito no le va. */
+  character?: boolean;
 }
 
 /** Lado del cuadro con que se dibuja una pieza a escala 1: el mismo que en la carrera. */
 const PIECE_SIZE = 30;
 const STRIDE_PX = 11;
+/** Lo que mide la jaula de las escenas. */
+const CAGE_W = 24;
+const CAGE_H = 30;
 
 /** Una copia oscurecida (y violeta) de una pieza, para el rey de las sombras y los guardianes. Se guarda para no rehacerla. */
 const shadowCache = new WeakMap<object, Map<number, CanvasImageSource>>();
@@ -175,17 +185,16 @@ function drawStageDog(ctx: CanvasRenderingContext2D, assets: StageAssets, dog: S
   if (!sprite) {
     return;
   }
-  const scale = dog.scale ?? 1;
+  // Los personajes muy grandes vienen reducidos, como en la carrera
+  const scale = (dog.scale ?? 1) * (sprite.scale ?? 1);
   let frame = 0;
   switch (dog.pose) {
     case 'run':
       frame = Math.floor(scroll / STRIDE_PX) % sprite.frames;
       break;
     case 'jump':
-      frame = 1;
-      break;
     case 'sleep':
-      frame = 1;
+      frame = Math.min(1, sprite.frames - 1);
       break;
     default:
       frame = Math.floor(time * sprite.fps) % sprite.frames;
@@ -204,7 +213,7 @@ function drawStageDog(ctx: CanvasRenderingContext2D, assets: StageAssets, dog: S
     ctx.scale(-1, 1);
   }
   ctx.drawImage(sprite.image, frame * sprite.frameW, 0, sprite.frameW, sprite.frameH, left, top, w, h);
-  if (dog.gear && dog.gear.length > 0 && (dog.pose === 'run' || dog.pose === 'jump') && scale === 1) {
+  if (!assets.character && dog.gear && dog.gear.length > 0 && (dog.pose === 'run' || dog.pose === 'jump') && scale === 1) {
     drawDogGear(ctx, dog.gear, left, top, { time, airborne: dog.y > 0 });
   }
   ctx.restore();
@@ -278,8 +287,34 @@ function drawBubble(ctx: CanvasRenderingContext2D, prop: Extract<StageProp, { ki
   ctx.restore();
 }
 
+/** Una jaula de madera, por código, con los colores de `map-cage`: fondo oscuro, ojos, barrotes y dos travesaños. */
+function drawCage(ctx: CanvasRenderingContext2D, x: number, y: number, blink: boolean): void {
+  const left = Math.round(x - CAGE_W / 2);
+  const top = Math.round(FEET_Y - y - CAGE_H);
+  ctx.fillStyle = 'rgba(20, 14, 10, 0.82)';
+  ctx.fillRect(left, top, CAGE_W, CAGE_H);
+  if (!blink) {
+    ctx.fillStyle = '#fff4d6';
+    ctx.fillRect(left + 7, top + 14, 3, 3);
+    ctx.fillRect(left + 13, top + 14, 3, 3);
+    ctx.fillStyle = '#1a1208';
+    ctx.fillRect(left + 8, top + 15, 1, 2);
+    ctx.fillRect(left + 14, top + 15, 1, 2);
+  }
+  ctx.fillStyle = '#8a5a2b';
+  for (let bar = 0; bar <= CAGE_W - 2; bar += 5.5) {
+    ctx.fillRect(Math.round(left + bar), top, 2, CAGE_H);
+  }
+  ctx.fillStyle = '#b07a3e';
+  ctx.fillRect(left - 1, top, CAGE_W + 2, 3);
+  ctx.fillRect(left - 1, top + CAGE_H - 3, CAGE_W + 2, 3);
+}
+
 function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: StageProp): void {
   switch (prop.kind) {
+    case 'cage':
+      drawCage(ctx, prop.x, prop.y, prop.blink ?? false);
+      break;
     case 'pedestal': {
       const { width, height } = artSize(PEDESTAL_ART);
       drawPixelArt(ctx, PEDESTAL_ART, PEDESTAL_PALETTE, Math.round(prop.x - width / 2), FEET_Y + 4 - height);
@@ -364,6 +399,10 @@ function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: Stag
       drawBubble(ctx, prop);
       break;
     }
+    case 'door': {
+      drawDoor(ctx, prop.x - DOOR_WIDTH / 2, prop.open, prop.glow ?? 0);
+      break;
+    }
     case 'power': {
       const icon = POWER_ICONS[prop.id];
       const { width, height } = { width: Math.max(...icon.art.map((r) => r.length)), height: icon.art.length };
@@ -385,8 +424,9 @@ export function drawStage(ctx: CanvasRenderingContext2D, assets: StageAssets, wi
   drawScenery(ctx, assets.sprites, { width, distance: frame.scroll, time, world: frame.world, backdrop: assets.backdrop });
   drawGround(ctx, assets.sprites, width, frame.scroll);
   // Los objetos van de más lejos a más cerca: primero los de atrás (peldaño, frasco), luego el perrito y delante lo demás
-  const behind = frame.props.filter((p) => p.kind === 'pedestal');
-  const rest = frame.props.filter((p) => p.kind !== 'pedestal');
+  const isBehind = (p: StageProp) => p.kind === 'pedestal' || p.kind === 'door' || p.kind === 'cage';
+  const behind = frame.props.filter(isBehind);
+  const rest = frame.props.filter((p) => !isBehind(p));
   for (const prop of behind) {
     drawProp(ctx, assets, prop);
   }

@@ -10,9 +10,9 @@
 
 import { CHAPTERS, RunnerPowerId, RunnerWorld } from '../campaign/runner-curriculum';
 import { BubbleIcon } from '../rendering/pixel-art';
-import { StageFrame, StageProp } from '../rendering/stage';
+import { StageFrame, StagePose, StageProp } from '../rendering/stage';
 
-export type StorySceneId = 'prologue' | 'intro' | 'victory' | 'epilogue';
+export type StorySceneId = 'prologue' | 'intro' | 'victory' | 'epilogue' | 'door';
 
 export interface StoryScene {
   /** Qué escena es y, si es de un capítulo, cuál. */
@@ -109,6 +109,15 @@ export const prologue: StoryScene = {
       props.push({ kind: 'jar', x: jarX, y: jarY, glow: t < 4.2 ? glow : 0.3 });
     }
 
+    // Al irse, deja a la manada en jaulas, que caen una tras otra; solo el que dormía se queda fuera
+    [0.52, 0.66, 0.38].forEach((share, i) => {
+      const dropAt = 4.6 + i * 0.35;
+      if (t >= dropAt) {
+        const fall = span(t, dropAt, dropAt + 0.3);
+        props.push({ kind: 'cage', x: Math.round(w * share), y: (1 - fall * fall) * 90, blink: Math.sin(t * 2.3 + i * 2) > 0.94 });
+      }
+    });
+
     // Va soltando galletas por el camino
     [4.8, 5.3, 5.8].forEach((dropAt, i) => {
       if (t >= dropAt) {
@@ -198,6 +207,76 @@ export function introScene(chapter: number): StoryScene {
         props,
         fade: fadeAround(t, INTRO_SECONDS, 0.4, 0.45),
         flash: 0,
+      };
+    },
+  };
+}
+
+// ------------------------------------------------------------- la puerta de un nivel (se explica una vez)
+
+const DOOR_SECONDS = 7.4;
+
+/**
+ * El perrito llega a una puerta cerrada y la empuja sin éxito; sobre la puerta, un globo cuenta cómo se abre: el tablero de un
+ * ejercicio, una flecha y una llave. Tras resolverlo, la cerradura brilla, la puerta se abre y salen galletas. Se ve la primera vez
+ * que se llega a una puerta (`seenKeys.doorIntro`); después, el ejercicio sale directo.
+ */
+export function doorScene(chapter: number): StoryScene {
+  return {
+    id: 'door',
+    chapter,
+    duration: DOOR_SECONDS,
+    frame(t, w) {
+      const props: StageProp[] = [];
+      const doorX = Math.round(w * 0.74);
+      const stopX = w * 0.44;
+
+      // Llega corriendo, se frena ante la puerta, la empuja dos veces y, abierta, se alegra
+      const arriving = t < 1.6;
+      let dogX = arriving ? lerp(-10, stopX, ease(span(t, 0, 1.6))) : stopX;
+      if (t >= 2.5 && t < 3.5) {
+        const push = Math.abs(Math.sin(((t - 2.5) / 1.0) * Math.PI * 2));
+        dogX += push * 9;
+      }
+      const pose: StagePose = arriving ? 'run' : t >= 6.2 ? 'happy' : 'idle';
+
+      // La puerta tiembla con cada empujón; la cerradura late hasta que se abre
+      const shake = t >= 2.5 && t < 3.5 ? Math.sin((t - 2.5) * 50) * 1.2 : 0;
+      const open = ease(span(t, 5.5, 6.4));
+      props.push({ kind: 'door', x: doorX + shake, open, glow: open > 0 ? 0 : 0.5 + 0.5 * Math.sin(t * 6) });
+      if (t >= 1.7 && t < 2.5) {
+        props.push({ kind: 'alert', x: dogX + 6, y: 40 });
+      }
+
+      // Los globos: primero la duda; luego, sobre la puerta, cómo se abre (el ejercicio, una flecha y la llave); al final, la alegría
+      props.push(...bubble(t, 2.6, 3.9, dogX + 4, 52, ['question'], dogX));
+      props.push(...bubble(t, 3.9, 5.5, doorX, 70, ['board', 'arrow', 'key'], doorX));
+      props.push(...bubble(t, 6.5, 7.2, dogX + 4, 52, ['cookie', 'heart'], dogX));
+
+      // La cerradura brilla un instante y, al abrirse, salen galletas
+      if (t >= 5.3 && t < 6.0) {
+        props.push({ kind: 'spark', x: doorX + 4, y: 20, phase: t });
+      }
+      if (t >= 5.9) {
+        const since = t - 5.9;
+        for (let i = 0; i < 6; i++) {
+          const spread = (i / 5 - 0.5) * 2;
+          props.push({
+            kind: 'cookie',
+            x: doorX - 18 + spread * 26 * Math.min(1, since * 1.6),
+            y: Math.max(0, 22 + 40 * since - 110 * since * since),
+            alpha: 1 - span(t, 6.8, 7.2),
+          });
+        }
+      }
+
+      return {
+        world: worldOf(chapter),
+        scroll: arriving ? t * 130 : 1.6 * 130,
+        dog: { x: dogX, y: 0, pose },
+        props,
+        fade: fadeAround(t, DOOR_SECONDS, 0.4, 0.5),
+        flash: Math.max(0.5 * (1 - span(t, 5.45, 5.75)) * span(t, 5.4, 5.45), 0),
       };
     },
   };

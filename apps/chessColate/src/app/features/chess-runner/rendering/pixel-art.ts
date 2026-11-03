@@ -123,7 +123,7 @@ export const POWER_STAR_PALETTE: Palette = { X: '#b86a00', Y: '#ffd24a', h: '#ff
 // ---------------------------------------------------------------------------------- globos con dibujitos
 // La historia se cuenta sin palabras: sobre los personajes salen globos con dibujitos (el frasco, el rey, una flecha…).
 
-export type BubbleIcon = 'jar' | 'king' | 'dog' | 'arrow' | 'question' | 'tear' | 'fire' | 'zzz' | 'heart' | 'cookie' | 'crown' | 'bone';
+export type BubbleIcon = 'jar' | 'king' | 'dog' | 'arrow' | 'question' | 'tear' | 'fire' | 'zzz' | 'heart' | 'cookie' | 'crown' | 'bone' | 'board' | 'key';
 
 export interface BubbleArt {
   art: PixelArt;
@@ -175,5 +175,15 @@ export const BUBBLE_ICONS: Record<BubbleIcon, BubbleArt> = {
   bone: {
     art: ['WW...WW', 'WWWWWWW', 'WW...WW'],
     palette: { W: '#f4ecd8' },
+  },
+  /** Un tablero de ajedrez con una pieza: el ejercicio. */
+  board: {
+    art: ['LDLDLDLD', 'DLDLDLDL', 'LDLPLDLD', 'DLDPDLDL', 'LDPPPDLD', 'DLDLDLDL', 'LDLDLDLD', 'DLDLDLDL'],
+    palette: { L: '#f0d9b5', D: '#b58863', P: '#2b2b2b' },
+  },
+  /** La llave dorada que abre la puerta. */
+  key: {
+    art: ['.YYY.....', 'Y...Y....', 'Y...YYYYY', 'Y...Y.Y.Y', '.YYY.....'],
+    palette: { Y: '#e0a31c' },
   },
 };

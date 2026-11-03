@@ -3,25 +3,27 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
+  EventEmitter,
   inject,
   Input,
   NgZone,
   OnChanges,
   OnDestroy,
   OnInit,
+  Output,
   SimpleChanges,
 } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { lockClosed } from 'ionicons/icons';
+import { chevronBack, chevronForward, lockClosed } from 'ionicons/icons';
 
 import { PatternStat } from '../../campaign/runner-campaign.model';
 import { RunnerPowerId } from '../../campaign/runner-curriculum';
 import { MapNodeState, MapPoint, MapSprite, MapZone, PackMap } from '../../models/pack.model';
 import { PackAssetsService } from '../../services/pack-assets.service';
 import { frameAt, nodeSpriteName, pathDots } from '../../utils/pack-lab.util';
-import { currentZoneId, isZoneReached, zoneNodeStates } from '../../utils/runner-world.util';
+import { currentZoneId, faceSpots, isZoneReached, MapFace, RouteView, routeNodeStates, zoneNodeStates } from '../../utils/runner-world.util';
 import { PackSpriteComponent } from '../pack-sprite/pack-sprite.component';
 import { RunnerMapComponent } from '../runner-map/runner-map.component';
 
@@ -30,7 +32,7 @@ interface ShownNode {
   point: MapPoint;
   /** Identificador del nivel (`zona:orden`), el mismo que usarán los niveles cuando se conecten. */
   level: string;
-  /** Se puede tocar todo punto desbloqueado (el actual y los ya hechos); los cerrados no. */
+  /** Se puede tocar un punto desbloqueado (el actual o ya hecho) que tiene nivel jugable; los cerrados y los que aún no tienen nivel, no. */
   active: boolean;
   state: MapNodeState;
   sprite: MapSprite | null;
@@ -56,6 +58,12 @@ const TICK_MS = 125;
   imports: [IonIcon, TranslocoPipe, PackSpriteComponent, RunnerMapComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block w-full' },
+  // Un borde de 1 px lógico: la carita del que se juega se distingue de las demás sin tapar nada
+  styles: `
+    .face-active {
+      filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
+    }
+  `,
   template: `
     @if (loading) {
     <div class="mx-auto w-full animate-pulse rounded-box bg-base-200" data-testid="world-loading" aria-hidden="true"
@@ -79,7 +87,7 @@ const TICK_MS = 125;
       @if (zone; as z) {
       @if (!compact) {
       <p class="text-sm font-bold" data-testid="world-zone-name">
-        {{ z.name || ('CHESS_RUNNER.world.zone' | transloco: { n: z.id }) }}
+        {{ z.name ? ('CHESS_RUNNER.world.zoneNames.' + z.id | transloco) : ('CHESS_RUNNER.world.zone' | transloco: { n: z.id }) }}
         @if (!reached(z.id)) {<span class="font-semibold text-base-content/60"> · {{ 'CHESS_RUNNER.world.locked' | transloco }}</span>}
       </p>
       }
@@ -89,14 +97,30 @@ const TICK_MS = 125;
         @if (compact) {
         <!-- En la ventana compacta, el nombre de la zona va encima del mapa -->
         <span class="absolute left-2 top-2 z-10 rounded-lg bg-base-100/85 px-2 py-1 text-xs font-extrabold" data-testid="world-zone-name">
-          {{ z.name || ('CHESS_RUNNER.world.zone' | transloco: { n: z.id }) }}
+          {{ z.name ? ('CHESS_RUNNER.world.zoneNames.' + z.id | transloco) : ('CHESS_RUNNER.world.zone' | transloco: { n: z.id }) }}
           <span class="font-semibold text-base-content/70"> · {{ 'CHESS_RUNNER.world.zoneOf' | transloco: { n: zoneNumber, total: map.zones.length } }}</span>
+          @if (!reached(z.id)) {<ion-icon name="lock-closed" class="ml-1 align-[-2px]" aria-hidden="true"></ion-icon>}
         </span>
+        <!-- Para mirar las demás zonas (y volver a un nivel de una anterior) -->
+        <div class="absolute right-2 top-2 z-10 flex gap-1" data-testid="world-zone-nav">
+          <button type="button" class="btn btn-circle btn-xs bg-base-100/85" data-testid="world-zone-prev" [disabled]="zoneNumber <= 1"
+            [attr.aria-label]="'CHESS_RUNNER.world.prevZone' | transloco" (click)="stepZone(-1)">
+            <ion-icon name="chevron-back" aria-hidden="true"></ion-icon>
+          </button>
+          <button type="button" class="btn btn-circle btn-xs bg-base-100/85" data-testid="world-zone-next" [disabled]="zoneNumber >= map.zones.length"
+            [attr.aria-label]="'CHESS_RUNNER.world.nextZone' | transloco" (click)="stepZone(1)">
+            <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
         }
+        <!-- En la ventana compacta la zona se desplaza con el dedo (empieza centrada en el punto actual); si no, cabe entera -->
+        <div class="absolute inset-0 overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-testid="world-scroll"
+          [class.overflow-y-auto]="compact" [class.overflow-hidden]="!compact">
+        <div [style.width.px]="map.logical.zoneW * scale" [style.height.px]="map.logical.zoneH * scale">
         <div class="relative origin-top-left" data-testid="world-stage" role="img"
-          [attr.aria-label]="'CHESS_RUNNER.world.label' | transloco: { zone: z.name || z.id, done: doneCount, total: totalCount }"
+          [attr.aria-label]="'CHESS_RUNNER.world.label' | transloco: { zone: z.name ? ('CHESS_RUNNER.world.zoneNames.' + z.id | transloco) : z.id, done: doneCount, total: totalCount }"
           [style.width.px]="map.logical.zoneW" [style.height.px]="map.logical.zoneH"
-          [style.transform]="'scale(' + scale + ') translateY(' + -offsetY + 'px)'"
+          [style.transform]="'scale(' + scale + ')'"
           [style.filter]="reached(z.id) ? null : 'grayscale(1) brightness(0.55)'">
           @if (sceneOf(z); as scene) {
           <app-pack-sprite class="absolute left-0 top-0" [src]="url(scene.file)" [frameW]="scene.frameW" [frameH]="scene.frameH"
@@ -136,8 +160,33 @@ const TICK_MS = 125;
           </div>
           }
           }
+          @if (route && map.sprites['map-cage']; as c) {
+          @for (n of nodes; track $index) {
+          @if (n.point.kind === 'rescue') {
+          <app-pack-sprite class="pointer-events-none absolute" data-testid="world-cage" [attr.data-level]="n.level" [attr.data-closed]="isCaged(n.level)"
+            [style.left.px]="(n.point.x - c.frameW / 2)" [style.top.px]="(n.point.y - c.frameH / 2)"
+            [src]="url(c.file)" [frameW]="c.frameW" [frameH]="c.frameH" [frames]="c.frames" [frame]="isCaged(n.level) ? 0 : 1" [zoom]="1" />
+          }
+          }
+          }
+          @if (z.gate; as g) {
+          @if (map.sprites[g.sprite]; as s) {
+          <app-pack-sprite class="pointer-events-none absolute" data-testid="world-gate" [attr.data-open]="gateOpen" [style.left.px]="g.x" [style.top.px]="g.y"
+            [src]="url(s.file)" [frameW]="s.frameW" [frameH]="s.frameH" [frames]="s.frames" [frame]="gateOpen ? g.openFrame : g.closedFrame" [zoom]="1" />
+          }
+          }
+          @for (f of shownFaces; track f.id) {
+          <img class="pointer-events-none absolute [image-rendering:pixelated]" alt="" width="12" height="12" data-testid="world-face"
+            [attr.data-member]="f.id" [attr.data-point]="f.point" [attr.data-active]="f.active" [class.face-active]="f.active"
+            [style.left.px]="f.x" [style.top.px]="f.y" [src]="faceUrl(f.id)" />
+          }
+        </div>
+        </div>
         </div>
       </div>
+      @if (hasPlayable) {
+      <p class="text-[11px] font-semibold text-base-content/70" data-testid="world-tap-hint">{{ 'CHESS_RUNNER.world.tapHint' | transloco }}</p>
+      }
       }
     </section>
     }
@@ -157,6 +206,11 @@ export class RunnerWorldMapComponent implements OnChanges, OnInit, OnDestroy {
   /** Reloj de las animaciones (ms). */
   private clock = 0;
 
+  /** La ruta del personaje que se juega: si la hay, manda sobre el avance por capítulos. */
+  @Input() route: RouteView | null = null;
+  /** Las caritas de la manada y si la puerta del castillo está abierta. */
+  @Input() faces: readonly MapFace[] = [];
+  @Input() gateOpen = false;
   /** Capítulo en que va la campaña, cuántos hay en total y las estrellas de los vencidos. */
   @Input() chapter = 0;
   @Input() chapterCount = 20;
@@ -167,11 +221,16 @@ export class RunnerWorldMapComponent implements OnChanges, OnInit, OnDestroy {
   @Input() names: readonly string[] = [];
   @Input() mastery: Readonly<Record<string, PatternStat>> = {};
   /**
-   * Versión compacta (la pantalla inicial): solo la zona del perrito, en una ventana de `compactHeight` px de alto centrada en
-   * su punto, con el nombre de la zona encima; sin selector de zonas y sin puntos que se toquen.
+   * Versión compacta (la pantalla inicial): la zona del perrito, en una ventana de `compactHeight` px de alto centrada en
+   * su punto, con el nombre de la zona encima y dos flechas para pasar a las demás zonas.
    */
   @Input() compact = false;
   @Input() compactHeight = 220;
+  /** Los niveles (`zona:orden`) que ya se pueden jugar: solo esos puntos se tocan, y solo si no están cerrados. */
+  @Input() playable: readonly string[] = [];
+
+  /** Se tocó un punto con nivel jugable (`zona:orden`). */
+  @Output() levelSelected = new EventEmitter<string>();
 
   loading = true;
   map: PackMap | null = null;
@@ -181,7 +240,7 @@ export class RunnerWorldMapComponent implements OnChanges, OnInit, OnDestroy {
   private states: Record<string, MapNodeState[]> = {};
 
   constructor() {
-    addIcons({ lockClosed });
+    addIcons({ chevronBack, chevronForward, lockClosed });
   }
 
   ngOnInit(): void {
@@ -203,7 +262,10 @@ export class RunnerWorldMapComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['chapter'] || changes['chapterCount'] || changes['stars']) this.refresh(true);
+    if (changes['route'] || changes['chapter'] || changes['chapterCount'] || changes['stars']) {
+      this.refresh(true);
+      this.focusWindow();
+    }
   }
 
   ngOnDestroy(): void {
@@ -225,12 +287,29 @@ export class RunnerWorldMapComponent implements OnChanges, OnInit, OnDestroy {
     this.loading = false;
     this.refresh(true);
     this.cdr.markForCheck();
+    this.focusWindow();
+  }
+
+  /** Lleva la ventana compacta al punto actual de la zona que se ve (cuando ya está pintada). */
+  private focusWindow(): void {
+    if (!this.compact || typeof requestAnimationFrame === 'undefined') return;
+    this.ngZone.runOutsideAngular(() =>
+      requestAnimationFrame(() => {
+        const scroller = this.host.nativeElement.querySelector<HTMLElement>('[data-testid=world-scroll]');
+        if (scroller) scroller.scrollTop = Math.round(this.offsetY * this.scale);
+      }),
+    );
+  }
+
+  /** En esa jaula aún hay alguien: se dibuja cerrada. */
+  isCaged(level: string): boolean {
+    return this.route?.cages?.includes(level) ?? false;
   }
 
   /** Recalcula los estados de los puntos y, si hace falta, vuelve a la zona del perrito. */
   private refresh(resetZone: boolean): void {
     if (!this.map) return;
-    this.states = zoneNodeStates(this.map.zones, this.chapter, this.chapterCount, this.stars);
+    this.states = this.route ? routeNodeStates(this.map.zones, this.route) : zoneNodeStates(this.map.zones, this.chapter, this.chapterCount, this.stars);
     if (resetZone || !this.map.zones.some((z) => z.id === this.zoneId)) this.zoneId = currentZoneId(this.map.zones, this.states);
   }
 
@@ -251,6 +330,7 @@ export class RunnerWorldMapComponent implements OnChanges, OnInit, OnDestroy {
     if (width === this.availableW) return;
     this.availableW = width;
     this.cdr.markForCheck();
+    this.focusWindow();
   }
 
   /** Cuánto se amplía el mapa: lo que quepa a lo ancho (no tiene por qué ser un entero), entre 1 y `MAX_ZOOM`. */
@@ -261,8 +341,8 @@ export class RunnerWorldMapComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   /**
-   * En la versión compacta, cuánto se sube la escena (px lógicos) para que el punto en que va el perrito (o, si no hay, el
-   * último hecho) quede en medio de la ventana, sin salirse de la escena. Fuera de ella, 0.
+   * En la versión compacta, cuánto se desplaza la ventana (px lógicos) para que el punto en que va el perrito (o, si no hay, el
+   * último hecho) quede en medio, sin salirse de la escena. Es donde empieza; después se puede desplazar con el dedo. Fuera de ella, 0.
    */
   get offsetY(): number {
     const zone = this.zone;
@@ -311,13 +391,39 @@ export class RunnerWorldMapComponent implements OnChanges, OnInit, OnDestroy {
       const name = nodeSpriteName(point.kind, state, sprites);
       const sprite = name ? sprites[name] : null;
       const pulses = state === 'open' || state === 'current';
-      return { point, level: `${zone.id}:${point.order}`, active: !this.compact && state !== 'locked', state, sprite, frame: sprite && pulses && !this.reduceMotion ? this.frame(PULSE_FPS, sprite.frames) : 0 };
+      return { point, level: `${zone.id}:${point.order}`, active: state !== 'locked' && this.playable.includes(`${zone.id}:${point.order}`), state, sprite, frame: sprite && pulses && !this.reduceMotion ? this.frame(PULSE_FPS, sprite.frames) : 0 };
     });
   }
 
-  /** Se tocó un punto desbloqueado. Provisional: enseña el identificador del nivel hasta que los niveles estén conectados. */
+  get shownFaces(): (MapFace & { x: number; y: number })[] {
+    const zone = this.zone;
+    return zone ? faceSpots(zone.id, zone.points, zone.gate, this.faces) : [];
+  }
+
+  faceUrl(id: string): string {
+    return PackAssetsService.url(PackAssetsService.PACK_BASE, `pack-${id}-marker.png`);
+  }
+
+  /** Se tocó un punto jugable: la pantalla decide qué hace (empezar el nivel). */
   openLevel(level: string): void {
-    alert(level);
+    this.levelSelected.emit(level);
+  }
+
+  /** Hay en la zona que se ve algún punto que se pueda jugar (para enseñar la pista de «toca un nivel»). */
+  get hasPlayable(): boolean {
+    return this.nodes.some((node) => node.active);
+  }
+
+  /** Pasa a la zona anterior (-1) o siguiente (1), sin salirse de las que hay. */
+  stepZone(delta: number): void {
+    const zones = this.map?.zones ?? [];
+    const next = zones[this.zoneNumber - 1 + delta];
+    if (next) {
+      this.zoneId = next.id;
+      this.cdr.markForCheck();
+      this.cdr.detectChanges();
+      this.focusWindow();
+    }
   }
 
   get pathDot(): MapSprite | null {
