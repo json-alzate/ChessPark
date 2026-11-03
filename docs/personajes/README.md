@@ -14,7 +14,7 @@ su poder y sus habilidades. Este espacio es la **fuente de verdad** de quiénes 
 |---|---|---|---|---|---|
 | **Chocolate** («Choco» en el juego) | Perro marrón oscuro, el más divertido; persigue gatos (hoy el único del juego) | verde con franja naranja (el del juego) | M (referencia) | [chocolate-monstruo.md](./chocolate-monstruo.md) | ficha en curso; ✅ en el juego como perrito |
 | **Nannukk** | Alaskan malamute | rosa cálido (Jheison) | XL | [nannukk.md](./nannukk.md) | 🧪 prueba |
-| Kiana | Husky cobriza y blanca; serenísima y dormilona | rosado (distinto del de Nannukk, Jheison) | L | [kiana-monstruo.md](./kiana-monstruo.md) | ficha en curso |
+| Kiana | Husky cobriza y blanca; serenísima y dormilona | rosado (distinto del de Nannukk, Jheison) | L | [kiana-monstruo.md](./kiana-monstruo.md) | ✅ versión minimalista (2026-11-03) |
 | Romeo | Perrito canela de pelo áspero, orejitas torcidas; muy valiente, adora a Nannukk | rojo (Jheison) | S–M | [romeo-monstruo.md](./romeo-monstruo.md) | ficha en curso |
 | Luna | Chihuahua beige, una «piraña» feroz; se rescata y **en un punto de la historia se va** (murió de vejez) | rosado suave (Jheison) | S | [luna-monstruo.md](./luna-monstruo.md) | ficha en curso |
 | Maryluna | Perrita crema de pelo hirsuto; destaca por sus orejas y la asustan los truenos | rosado fucsia (Jheison) | S | [maryluna-monstruo.md](./maryluna-monstruo.md) | ficha en curso |

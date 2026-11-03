@@ -33,7 +33,7 @@ Chocolate conserva además los **poderes de campaña** que ya existen y se ganan
 ## Verlos en el Laboratorio
 
 En el Laboratorio de la manada (`/chess-runner/laboratorio`, sección **«Poderes de estrella»**) se pueden **reproducir** las demos de los poderes de los personajes que ya están en el estilo nuevo: **Nannukk**
-(rompe tres torres y gana +5 galletas por cada una) y **Zack** (congela las bellotas que tira una pieza violeta y las recoge como copos, +2 cada uno). Es solo una muestra para ver cómo quedan: el juego aún no los usa.
+(rompe tres torres y gana +5 galletas por cada una), **Zack** (congela las bellotas que tira una pieza violeta y las recoge como copos, +2 cada uno) y **Kiana** (husmea brillos en el suelo, desentierra galletas con `dig`, +1 cada una, y atrae las del camino). Es solo una muestra para ver cómo quedan: el juego aún no los usa.
 Los demás se añaden cuando su personaje esté rehecho.
 
 ## Qué piden al arte y al código

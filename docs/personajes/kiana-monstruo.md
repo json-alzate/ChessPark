@@ -48,7 +48,14 @@
 ## Estado de los sprites
 
 - **Husky original:** 🧪 hecho y sin conectar (`tools/stream-assets/pack_char_kiana.py`, familia `husky`), con collar azul de prueba.
-- **Versión monstruo:** 🧪 prototipo hecho (noche 2, M3), solo en el Laboratorio de la manada (`kiana_monstruo` en `pack.json`; el juego no
+- **Versión minimalista (2026-11-03, la que sigue adelante):** 🧪 hecha con la receta de Nannukk y Zack y **ya exportada al pack**. Código en `tools/stream-assets/monster_kiana_min.py`
+  (vista previa: `preview_monster_kiana_min.py`, con la comparación con la anterior en silueta y a 1× y 2×); `pack_char_kiana_monstruo.py` ahora la usa. **Qué es:** una **almohada viva**
+  de una sola masa, **compacta (36×26, casi cuadrada: la primera salió demasiado ancha)**, con el **lomo hundido** (su única exageración: se lee distinta del bolón de Nannukk y del huevo de Zack); manto cobrizo en el lomo y los lados, gorro con un piquito
+  entre los ojos y la **cara blanca y abierta**, cejas blancas, **ojos ámbar entrecerrados** (el párpado es pelaje cobrizo que se funde con el gorro y **son los mismos en todos los cuadros de la carrera**: en la primera alternaban y parpadeaban raro) y sonrisa suave; **dos orejitas dobladas crema** (los cuernitos romos, caídos hacia fuera desde las esquinas de arriba; con la forma anterior parecían tallos de calabaza), brazos cobrizos con manopla blanca y piecitos blancos; **collar fino rosa antiguo `#c98a9c`** con tres tachuelas. Sin cola ni hocico. **Celda 58×47** (`pack.json` no cambia).
+  **Animaciones:** `run` 4 (rebota en cada paso: se aplasta al apoyar y se estira en el aire), `jump` 3 (rebota: se aplasta, sale estirada y cae redondita), `hurt` 2, `idle` 2 (con su galleta), `happy` 2,
+  `howl` 3, **`dig` 2** (su poder: la cara al suelo, tierra volando y una galleta que asoma de un montoncito con su brillo) y **`sleep` 2** (aplastada como una almohada, ojos cerrados y la «z»).
+  Retrato 32×32; la carita del mapa de 12×12 se queda como estaba. ❓ La cola enroscada de la ficha no está (ninguno del estilo nuevo lleva); ✅ **Tiene su demo de poder en el Laboratorio** («Poderes de estrella»): con la estrella, los brillos del suelo delatan galletas enterradas, las desentierra con `dig` (+1 cada una) y las del camino se le juntan solas.
+- **Versión monstruo anterior (la criatura-cojín de capas):** ya no se exporta (sigue en `monster_kiana.py` y en git). Estaba así: 🧪 prototipo hecho (noche 2, M3), solo en el Laboratorio de la manada (`kiana_monstruo` en `pack.json`; el juego no
   la usa). Dibujo en `tools/stream-assets/monster_kiana.py`, adaptador `pack_char_kiana_monstruo.py`, pruebas `test_monster_kiana.py`.
   - **Qué es:** una criatura-cojín cobriza, ancha y baja (su única exageración: el cuerpo de almohada, con las dos esquinas de arriba
     pellizcadas y un botón de capitoné en el costado), sobre dos piecitos blancos. Cara blanca y abierta con el gorro cobrizo redondo, una
