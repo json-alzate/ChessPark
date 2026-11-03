@@ -73,11 +73,18 @@
           </button>
           }
         </div>
-        @if (howlers.length) {
-        <button type="button" class="btn btn-sm btn-soft btn-info mt-2" data-testid="lab-howl" (click)="howlTogether()">
-          {{ 'PACK_LAB.characters.howl' | transloco: { count: howlers.length } }}
-        </button>
-        }
+        <div class="mt-2 flex flex-wrap gap-2">
+          @if (minimal.length) {
+          <button type="button" class="btn btn-sm btn-soft btn-primary" data-testid="lab-minimal" (click)="selectMinimal()">
+            {{ 'PACK_LAB.characters.minimal' | transloco: { count: minimal.length } }}
+          </button>
+          }
+          @if (howlers.length) {
+          <button type="button" class="btn btn-sm btn-soft btn-info" data-testid="lab-howl" (click)="howlTogether()">
+            {{ 'PACK_LAB.characters.howl' | transloco: { count: howlers.length } }}
+          </button>
+          }
+        </div>
         }
       </section>
 
@@ -267,6 +274,9 @@
       </section>
       }
       }
+
+      <!-- Poderes de estrella: la demo de cada uno -->
+      <app-pack-lab-power [characters]="assets.characters" [urlOf]="packUrlOf" />
 
       <!-- Mapa: zonas y papel -->
       <app-pack-lab-map [map]="assets.map" [clock]="mapMs" [zoom]="zoom" [urlOf]="mapUrl" />

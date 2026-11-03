@@ -7,6 +7,7 @@ import { arrowBackOutline, pause, play, playSkipForward, refreshOutline } from '
 
 import { PackLabBossesComponent } from '../../components/pack-lab-bosses/pack-lab-bosses.component';
 import { PackLabMapComponent } from '../../components/pack-lab-map/pack-lab-map.component';
+import { PackLabPowerComponent } from '../../components/pack-lab-power/pack-lab-power.component';
 import { PackSpriteComponent } from '../../components/pack-sprite/pack-sprite.component';
 import { PackBoss, PackCharacter, RunnerBackdropSprite } from '../../models/pack.model';
 import { PackAssets, PackAssetsService } from '../../services/pack-assets.service';
@@ -51,7 +52,7 @@ const RENDER_EVERY_MS = 33;
 @Component({
   selector: 'app-pack-lab',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, PackSpriteComponent, PackLabMapComponent, PackLabBossesComponent],
+  imports: [IonContent, IonIcon, TranslocoPipe, PackSpriteComponent, PackLabMapComponent, PackLabBossesComponent, PackLabPowerComponent],
   templateUrl: './pack-lab.page.html',
   styleUrls: ['./pack-lab.page.scss'],
 })
@@ -216,6 +217,16 @@ export class PackLabPage implements OnInit, OnDestroy, ViewWillEnter, ViewWillLe
     this.anim = 'howl';
     this.animMs = 0;
     this.paused = false;
+  }
+
+  /** Los que ya están en el estilo nuevo (`style: 'minimalista'` en `pack.json`). */
+  get minimal(): PackCharacter[] {
+    return this.characters.filter((c) => c.style === 'minimalista');
+  }
+
+  /** «Estilo nuevo»: elige solo a los del estilo nuevo, para verlos sin los demás. */
+  selectMinimal(): void {
+    this.selected = new Set(this.minimal.map((c) => c.id));
   }
 
   portraitUrl(character: PackCharacter): string | null {
@@ -415,6 +426,8 @@ export class PackLabPage implements OnInit, OnDestroy, ViewWillEnter, ViewWillLe
   packUrl(file: string): string {
     return PackAssetsService.url(PackAssetsService.PACK_BASE, file, this.version);
   }
+
+  readonly packUrlOf = (file: string): string => this.packUrl(file);
 
   readonly mapUrl = (file: string): string => PackAssetsService.url(PackAssetsService.MAP_BASE, file, this.version);
 

@@ -1801,10 +1801,26 @@
     "reload": "Recargar los manifiestos",
     "missing": "No se pudo leer: {{files}}.",
     "broken": "No cargan estas imágenes: {{files}}.",
+    "power": {
+      "title": "Poderes de estrella",
+      "hint": "Cada uno coge la estrella y usa su poder sobre el nivel. Es solo una muestra: el juego aún no los usa.",
+      "empty": "Aún no hay demos de poderes para los personajes del manifiesto.",
+      "choose": "Elige un personaje",
+      "stage": "Demo del poder de estrella",
+      "play": "Reproducir",
+      "pause": "Pausa",
+      "resume": "Seguir",
+      "loop": "En bucle",
+      "demos": {
+        "nannukk_monstruo": { "name": "Rompe-torres", "desc": "Con la estrella atraviesa y rompe las torres: +5 galletas por cada una." },
+        "zack_monstruo": { "name": "Escarcha serena", "desc": "Con la estrella congela los proyectiles de las piezas y los vuelve copos que recoge: +2 galletas por cada uno." }
+      }
+    },
     "characters": {
       "title": "Personajes",
       "count": "{{count}} de {{total}}",
       "all": "Todos",
+      "minimal": "Estilo nuevo ({{count}})",
       "empty": "Aún no hay personajes en pack.json.",
       "none": "Elige al menos un personaje para verlo.",
       "howl": "Aullido de la manada ({{count}})"

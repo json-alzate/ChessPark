@@ -1801,10 +1801,26 @@
     "reload": "Reload the manifests",
     "missing": "Could not read: {{files}}.",
     "broken": "These images do not load: {{files}}.",
+    "power": {
+      "title": "Star powers",
+      "hint": "Each one grabs the star and uses its power on the level. It is only a preview: the game does not use them yet.",
+      "empty": "There are no power demos for the characters in the manifest yet.",
+      "choose": "Choose a character",
+      "stage": "Star power demo",
+      "play": "Play",
+      "pause": "Pause",
+      "resume": "Resume",
+      "loop": "Loop",
+      "demos": {
+        "nannukk_monstruo": { "name": "Tower breaker", "desc": "With the star it runs through and breaks towers: +5 cookies each." },
+        "zack_monstruo": { "name": "Calm frost", "desc": "With the star it freezes the pieces' projectiles into flakes and collects them: +2 cookies each." }
+      }
+    },
     "characters": {
       "title": "Characters",
       "count": "{{count}} of {{total}}",
       "all": "All",
+      "minimal": "New style ({{count}})",
       "empty": "There are no characters in pack.json yet.",
       "none": "Pick at least one character to see it.",
       "howl": "Pack howl ({{count}})"

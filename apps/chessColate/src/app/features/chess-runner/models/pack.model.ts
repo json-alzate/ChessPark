@@ -27,6 +27,8 @@ export interface PackCharacter {
   animationNames: string[];
   /** Retrato de 32×32 (archivo) o `null` si aún no hay. */
   portrait: string | null;
+  /** `minimalista` si ya está en el estilo nuevo (el de Nannukk); sin valor, el estilo anterior. Opcional en `pack.json`. */
+  style?: string | null;
 }
 
 /** Una tira del mapa (escena, nodo, galleta…): `sprites` de `map.json`. */

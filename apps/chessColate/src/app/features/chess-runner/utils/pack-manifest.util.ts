@@ -72,6 +72,7 @@ function character(id: string, raw: unknown): PackCharacter | null {
     animations,
     animationNames,
     portrait: text(raw['portrait']),
+    style: text(raw['style']),
   };
 }
 
