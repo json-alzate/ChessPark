@@ -35,7 +35,8 @@
      "fps": 3
     }
    },
-   "portrait": "pack-choco-portrait.png"
+   "portrait": "pack-choco-portrait.png",
+   "marker": "pack-choco-marker.png"
   },
   "choco_monstruo": {
    "name": "Chocolate (monstruo)",
@@ -122,7 +123,8 @@
      "fps": 6
     }
    },
-   "portrait": "pack-gatita-portrait.png"
+   "portrait": "pack-gatita-portrait.png",
+   "marker": "pack-gatita-marker.png"
   },
   "gatita_monstruo": {
    "name": "NG (monstruo)",
@@ -209,7 +211,8 @@
      "fps": 6
     }
    },
-   "portrait": "pack-kiana-portrait.png"
+   "portrait": "pack-kiana-portrait.png",
+   "marker": "pack-kiana-marker.png"
   },
   "kiana_monstruo": {
    "name": "Kiana (monstruo)",
@@ -296,7 +299,8 @@
      "fps": 6
     }
    },
-   "portrait": "pack-luna-portrait.png"
+   "portrait": "pack-luna-portrait.png",
+   "marker": "pack-luna-marker.png"
   },
   "luna_monstruo": {
    "name": "Luna (monstruo)",
@@ -378,7 +382,8 @@
      "fps": 6
     }
    },
-   "portrait": "pack-maryluna-portrait.png"
+   "portrait": "pack-maryluna-portrait.png",
+   "marker": "pack-maryluna-marker.png"
   },
   "maryluna_monstruo": {
    "name": "Maryluna (monstruo)",
@@ -465,7 +470,8 @@
      "fps": 6
     }
    },
-   "portrait": "pack-nannukk-portrait.png"
+   "portrait": "pack-nannukk-portrait.png",
+   "marker": "pack-nannukk-marker.png"
   },
   "nannukk_monstruo": {
    "name": "Nannukk (monstruo)",
@@ -505,15 +511,15 @@
      "frames": 3,
      "fps": 4
     },
-    "smash": {
-     "file": "pack-nannukk_monstruo-smash.png",
-     "frames": 3,
-     "fps": 1
-    },
     "land": {
      "file": "pack-nannukk_monstruo-land.png",
      "frames": 2,
      "fps": 6
+    },
+    "eat": {
+     "file": "pack-nannukk_monstruo-eat.png",
+     "frames": 4,
+     "fps": 4
     }
    },
    "portrait": "pack-nannukk_monstruo-portrait.png"
@@ -552,7 +558,8 @@
      "fps": 6
     }
    },
-   "portrait": "pack-romeo-portrait.png"
+   "portrait": "pack-romeo-portrait.png",
+   "marker": "pack-romeo-marker.png"
   },
   "romeo_monstruo": {
    "name": "Romeo (monstruo)",
@@ -639,7 +646,8 @@
      "fps": 6
     }
    },
-   "portrait": "pack-tony-portrait.png"
+   "portrait": "pack-tony-portrait.png",
+   "marker": "pack-tony-marker.png"
   },
   "tony_monstruo": {
    "name": "Tony (monstruo)",
@@ -726,7 +734,8 @@
      "fps": 6
     }
    },
-   "portrait": "pack-tormenta-portrait.png"
+   "portrait": "pack-tormenta-portrait.png",
+   "marker": "pack-tormenta-marker.png"
   },
   "tormenta_monstruo": {
    "name": "Tormenta (monstruo)",
@@ -813,7 +822,8 @@
      "fps": 6
     }
    },
-   "portrait": "pack-zack-portrait.png"
+   "portrait": "pack-zack-portrait.png",
+   "marker": "pack-zack-marker.png"
   },
   "zack_monstruo": {
    "name": "Zack (monstruo)",

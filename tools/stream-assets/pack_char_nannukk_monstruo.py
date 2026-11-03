@@ -1,13 +1,10 @@
 """
-Nannukk como monstruo, en el Laboratorio de la manada (PROTOTIPO: solo para verlo y probarlo; el juego no lo usa).
+Nannukk como monstruo, en el Laboratorio de la manada: la versión minimalista (`monster_nannukk_min.py`). La primera versión, de capas, sigue
+en `monster_nannukk.py` (y en git) pero ya no se exporta. Ficha: `docs/personajes/nannukk-monstruo.md`.
 
-Es un personaje más del pack (`nannukk_monstruo`, talla XL) junto al Nannukk perro, para compararlos. Para quitarlo del Laboratorio basta con borrar este archivo
-y volver a correr `export_pack.py` (borra a mano los `pack-nannukk_monstruo-*.png` que queden). Todo el dibujo está en `monster_nannukk.py`;
-ficha: `docs/personajes/nannukk-monstruo.md`.
-
-Además de las cinco animaciones del contrato trae `howl`, `smash` y `land`, que el Laboratorio muestra como las demás.
+Además de las cinco animaciones del contrato trae `howl`, `land` y `eat`, que el Laboratorio muestra como las demás.
 """
-import monster_nannukk as monster
+import monster_nannukk_min as monster
 
 META = {'id': 'nannukk_monstruo', 'name': 'Nannukk (monstruo)', 'family': 'monstruo', 'size': 'XL',
         'collar': monster.COLLAR, 'notes': monster.META['notes']}

@@ -11,13 +11,14 @@ Descubre solo los módulos `pack_char_*.py` (cada uno con `META`, `animations()`
   - ancho = el lienzo más ancho de sus cuadros + 2 (1 px de holgura a cada lado);
   - alto  = lo más alto que llega un cuadro con los pies en el suelo (o el lienzo del salto) + 1 px de holgura arriba.
 Los pies van en la última fila de la celda en todas las animaciones menos `jump`, que apoya su lienzo en la base y
-deja los pies donde el módulo los levantó.
+deja los pies donde el módulo los levantó. Las caritas del mapa (`marker`, 12×12) salen de `pack_markers.py`.
 """
 import argparse
 import sys
 from pathlib import Path
 
 from pack_common import APP_IMAGES, check, content_bottom, discover, strip, write_json
+from pack_markers import add_markers
 
 DEFAULT_OUT = APP_IMAGES / 'pack'
 REQUIRED = {'run': 4, 'jump': 3, 'hurt': 2, 'idle': 2, 'happy': 2}  # animación -> cuadros
@@ -74,6 +75,7 @@ def build(out: Path):
             entry['animations'][name] = {'file': file, 'frames': len(frames), 'fps': fps}
         portrait.save(out / entry['portrait'])
         manifest['characters'][cid] = entry
+    add_markers(manifest, out)
     write_json(out / 'pack.json', manifest)
     return manifest
 
