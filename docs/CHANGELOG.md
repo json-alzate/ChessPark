@@ -18,6 +18,11 @@ y el versionado sigue [SemVer](https://semver.org/lang/es/) para `versionName`.
 ## [Sin publicar]
 
 ### Añadido
+- **Chess Runner: base de los niveles y primer nivel (`1:1`, Bosque, pieza colgada)**: cada punto del mapa pasa a ser un nivel de tres puertas (tramo con
+  galletas y vacíos → piezas del ejercicio → ejercicio como llave). Nuevos vacíos en el suelo que se saltan con un salto normal (caer cuesta un corazón),
+  la estrella en el segundo tramo y una bandera final con medalla de 1 a 3 estrellas y galletas. Se abre con `?nivel=1:1` o con el atajo de desarrollo
+  de la barra y, sobre todo, **tocando el punto en el mapa de la pantalla inicial**, que ahora se desplaza y tiene flechas para ver las demás zonas y volver a jugar un nivel ya superado; la campaña de capítulos sigue igual. Al final de cada tramo el perrito llega a una **puerta** y se para ante ella; la primera vez, una cinemática explica que las puertas se abren resolviendo
+  ejercicios. Los ejercicios de las puertas se piden **antes** (al ver el mapa y mientras se corre la puerta anterior), sin pantalla de «Buscando ejercicio». Los niveles son datos (`features/chess-runner/levels/`): un nivel nuevo es una definición nueva.
 - **Catálogo de Partidas completo**: ya están los 22 campeones del mundo (de Steinitz a Gukesh, con los de FIDE 1999–2006), en orden
   cronológico de reinado. Antes solo había tres (Alekhine, Anand y Petrosian). No requiere versión nueva: el catálogo se descarga.
 - **Ejercicios propios con PGN en el Pájaro Carpintero**: en la configuración del set, la pestaña «Mi PGN» deja elegir un archivo `.pgn`

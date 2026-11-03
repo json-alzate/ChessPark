@@ -9,6 +9,10 @@
 >
 > En este documento se dice **«tema táctico»** (en el código, `theme` o `pattern`: es lo mismo).
 
+> **Estado (2026-10-28):** ya hay una **base en código** y el primer nivel, `1:1` (Bosque · pieza colgada): vacíos, cintas de galletas, estrella, tres puertas,
+> bandera con medalla y ELO de la partida (ver [`ARQUITECTURA.md`](../ARQUITECTURA.md) §5.2c «Niveles»). Lo demás de este documento sigue siendo diseño: ELO por tema, repasos,
+> campamentos, jefes, piezas que tiran cosas, poderes de estrella, generación por procedimiento y que el mapa lea las medallas.
+
 ## La vara de medir
 
 ✅ **El juego es una capa divertida sobre el entrenamiento táctico**: reduce su **fricción** y ayuda a crear el **hábito** de
@@ -348,9 +352,9 @@ dominado, con 3 estrellas o un 80 % de acierto, el que hace más tiempo que no s
 ### La medalla del punto
 
 - 💡 La **medalla** de un punto es su estado `done1/2/3` del mapa: la **mejor** vez que se jugó (sin fallos, 3; con uno, 2; con más, 1).
-- 💡 **Repasar un punto puede mejorar su medalla** y da **galletas** (por ejemplo +3 por puerta abierta y +10 si la medalla sube).
+- 💡 **Repasar un punto puede mejorar su medalla** y da **galletas**: +3 por puerta abierta y +10 si la medalla sube (así en el código, `ChessRunnerPage.flagCookies`; supuesto por confirmar).
 - 💡 **Fallar un repaso no quita nada**: ni medalla, ni galletas, ni avance en el mapa, ni corazones de la partida. El ELO sí se mueve,
-  como en cualquier ejercicio (❓ confirmar).
+  como en cualquier ejercicio (❓ confirmar). Así en el código (`ChessRunnerPage.underPressure`): en un repaso y en el campamento, ni los choques quitan corazones ni los fallos cuentan para el límite de 3.
 
 ### Ejemplo con números
 
@@ -477,6 +481,8 @@ Todo dentro de `features/chess-runner/` y `tools/stream-assets/`, en piezas pequ
 
 ## Preguntas abiertas para Jheison
 
+> **Estado (noche del 2026-10-30):** el juego ya aplica como **supuestos**, sin que estén confirmados, los puntos 1 a 7 y 10 de esta lista: 3 y 5 ejercicios; examen de 4 de 5; campamento sugerido; límite de 3 fallos (salvo en el campamento); «ELO de ahora»; fallar un repaso mueve el ELO; estrella de 6 s para quien corre; Luna y NG se liberan en `2:4` y `3:4` y se despiden en `5:6` y `6:6`. El rescate es gratis (punto 9). **No está hecho:** la puerta de repaso dentro del recorrido (punto 8), el mini-nivel «Repasar» de la pantalla inicial, las galletas de repaso (+3 y +10: hoy cada bandera da 10) ni la invitación al plan real (punto 11). El poder de estrella propio de cada personaje tampoco.
+
 1. ❓ ¿**3 ejercicios por punto y 5 en los jefes**? (💡 sí)
 2. ❓ ¿El jefe es un **examen** (mezcla de la zona, se pasa con 4 de 5) o un tema más? Y por tanto, ¿**30 o 36 temas** (opciones B o A)?
 3. ❓ Tras fallar al jefe, ¿el campamento se **sugiere** (💡) o hay que pasar por él?
@@ -488,3 +494,7 @@ Todo dentro de `features/chess-runner/` y `tools/stream-assets/`, en piezas pequ
 9. ❓ ¿El rescate cuesta **galletas**, o es gratis al llegar?
 10. ❓ ¿En qué punto se van **Luna y NG**, y qué pasa con su poder?
 11. ❓ ¿Al vencer a un jefe se **invita** a probar el plan real de su animal en ChessColate?
+12. ✅ **Repaso con la manada (Jheison, 2026-10-29):** cada personaje recorre el mapa y el nuevo que se libera lo **recorre otra vez entero** (sin acortar; no importa la cantidad de ejercicios). Cada uno tiene su punto en el mapa,
+    con su **carita minimalista**, y **la puerta del castillo tiene 8 casillas** (como los ocho peones): solo se abre cuando los 8 (Luna y NG se quedan en el camino) están parados en ellas. Detalle y preguntas abiertas en
+    [HISTORIA.md](./HISTORIA.md#la-manada-recorre-el-mapa-idea-de-jheison-2026-10-29). Para los niveles significa: ✅ el progreso (`done1/2/3`, medallas, puertas abiertas) pasa a ser **por personaje y por `zona:orden`**, y 💡 lo que lleva
+    el mapa es el punto de cada personaje, no un único avance de campaña.

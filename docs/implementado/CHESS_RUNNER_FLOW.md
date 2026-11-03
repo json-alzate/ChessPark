@@ -15,6 +15,19 @@ los mismos patrones, más difíciles. **La historia no usa letreros**: se cuenta
 
 ---
 
+## El recorrido de la manada (2026-10-30)
+
+> **Manda sobre lo que este documento cuenta de capítulos**: la pantalla ya no entra en el flujo por capítulos, aunque su código sigue ahí. El detalle técnico, en [`ARQUITECTURA.md`](../ARQUITECTURA.md) §5.2c.
+
+- **La primera vez:** prólogo → **¿con quién empiezas?** (uno o varios de los ocho, con Choco ya marcado; Luna y NG solo se rescatan) → primer punto.
+- **Después:** la pantalla inicial enseña a la manada arriba (carita y estado de cada uno; se toca para jugar con él), el mapa con la **ruta del personaje activo** y un solo botón: **Jugar** abre lo que le toca.
+- **Cada uno recorre los 55 puntos** con sus propias medallas y corre con su propio dibujo. Volver a un punto ya pasado es un repaso: no mueve la ruta y sus ejercicios son del ELO de ahora.
+- **Rescates:** al llegar a una jaula con alguien dentro, se abre y quien sale empieza desde `1:1`. Las vacías se pasan de largo.
+- **Luna y NG** se despiden al llegar a `5:6` y `6:6`, con una tarjeta que se queda hasta que se toque.
+- **Castillo:** quien acaba `7:8` se para en su casilla; con los ocho se abre la puerta y `7:9`, el Rey. Al vencerlo, el panadero queda libre.
+- **Examen (jefes y Rey):** se pasa con 4 de 5. Con 2 fallos, una tarjeta que sugiere el campamento; con 3, antes acaba la partida por el límite de 3 fallos. El **campamento** no cuenta fallos para ese límite.
+- **ELO:** cada ejercicio mueve el general y el de su tema, con el K de las rutinas. El panel de resultado enseña los dos.
+
 ## Qué hace el usuario
 
 Pantalla `/chess-runner` (menú → Práctica → Chess Runner). El control es **uno**: tocar para saltar (Espacio, ↑ o W con
@@ -353,7 +366,7 @@ flowchart TD
 
 `chess_runner_started` (`obstacles`, `level`), `chess_runner_finished` (`obstacles`, `stumbles`, `clean`, `duration_ms`,
 `meters`, `cookies`, `hearts`, `best_combo`, `level`, `skipped`), `chess_runner_game_over` (`reason`: `hits` o `strikes`,
-`meters`, `level`, `solved`, `cookies`, `new_record`) y `chess_runner_skin` (`skin`, `action`). El ejercicio emite
+`meters`, `level`, `solved`, `cookies`, `new_record`) `chess_runner_skin` (`skin`, `action`), `chess_runner_level_started` (`level_id`) y `chess_runner_level_done` (`level_id`, `medal`, `solved`). El ejercicio emite
 `puzzle_started` y `puzzle_completed` con `routine_kind: 'runner'`.
 
 ## Ideas tomadas de otros juegos (solo mecánicas, sin copiar arte ni marcas)

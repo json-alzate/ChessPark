@@ -54,39 +54,18 @@ fuerza que cambia cómo se pasa un nivel; la de Nannukk es romper.
 
 ## Estado de los sprites
 
-🧪 **Prototipo hecho y repasado (noche del 2026-10-27), en el pack del Laboratorio pero no en el juego.** Código en `tools/stream-assets/monster_nannukk.py`
-(dibujado por código, determinista), con `preview_monster_nannukk.py` y `test_monster_nannukk.py` (15 pruebas: celda 70×56 como el perro, pies en el suelo,
-lengua, collar y **chapita** en todas las poses, **sin agujeros** dentro del cuerpo, salto pesado, determinismo; retrato sin cortes abajo, cuernitos
-romos y lengua separada del collar; brazo corto sin hombro en «rosquilla»; lengua del aullido sobre el crema).
+✅ **Versión minimalista, en el Laboratorio** como «Nannukk (monstruo)» (`tools/stream-assets/monster_nannukk_min.py`, adaptador `pack_char_nannukk_monstruo.py`). Aprobada por Jheison
+la dirección (el 28 de octubre); **sustituye a la primera versión, de capas** (`monster_nannukk.py`, que sigue en git pero ya no se exporta).
 
-- **Animaciones:** las 5 del contrato (`run` 4, `jump` 3, `hurt` 2, `idle` 2, `happy` 2) + `howl` (3), `smash` (3) y `land` (2), y el retrato de 32×32.
-- **Aplicado de la ficha:** lengua siempre afuera, collar rosa fino al cuello con chapita dorada, brazos gruesos con **puños crema** (como guantes),
-  ojos grandes y brillantes con cejitas caídas y mejillas rosadas, salto pesado (sube poco y aplasta al aterrizar), cola en rollo de canela, cuernitos romos.
-- **Para verlo:** `./.venv/bin/python preview_monster_nannukk.py` escribe en `docs/local/`: `nannukk-monstruo-poses.png`, `-tallas.png` (con Chocolate y el
-  perro) y `-silueta.png` (en negro y a 1× y 2×).
-- **Repasada (2026-10-27, 3 rondas de auditoría):** lengua **coral** (`#ff8f78`) para que no se confunda con el collar rosa; puño lejano con borde,
-  luz y dedos (ya no es una mancha); brazo cercano en gris claro con borde, hombro redondo y **puño-manopla con pulgar**; **`howl` con la cabeza echada
-  atrás** (hocico arriba con la «O», antifaz en diagonal, cuernitos hacia la nuca, ondas azuladas); **`run` más pesado** (aplasta en los apoyos, pie que
-  pasa más alto, polvo detrás); collar por encima de la lengua y que sube si el zapato taparía la chapita; ojos de choque `> <` (no X); cola más arriba
-  (lóbulo propio); barriga tostada; retrato nuevo (pelo gris alrededor, cuernitos en la frente, sonrisa, lengua y collar). Informes en
-  `docs/local/noche2/informes/M0b-r1..r3.md`; notas finales: parecido 7, no es perro 8, amable 9, legibilidad 8, silueta 7, talla 8, animación 8,
-  coherencia 8, collar 8, retrato 7.
-- **Pulida (2026-10-28):** en el **retrato**, los cuernitos son ahora bultos bajos y rectos con un anillo tostado y la punta plana de 2 px (los
-  triángulos con un píxel claro arriba se leían como orejas de gato o de husky); la cabeza sube y el collar con la chapita cabe entero en el lienzo
-  (la última fila queda libre); la lengua sale de la comisura abierta y queda rodeada de crema, sin tocar el collar. Con el **brazo cercano corto**
-  (menos de 10 px del hombro al puño: `run` 0/1/3, `jump` 2, `hurt`, `idle`, `happy` 1, `howl`, `land`) la manga sale de detrás de la mejilla y el
-  disco del hombro ya no se ve (era la «rosquilla»); con el brazo largo sigue el hombro redondo. En el **aullido** la lengua cuelga del labio de la «O»,
-  sobre el crema (antes caía encima del antifaz). Antes/después en `docs/local/noche2/informes/pulir-nannukk-antes-despues.png`.
-- **Por pulir (honesto):** la silueta cambia poco entre `run`, `idle`, `hurt` y `land`; con el brazo corto la manopla queda pegada a la mejilla sin
-  manga a la vista (se lee como «la mano junto a la cara», no como brazo); la parte de arriba de la cabeza del retrato queda algo plana entre los
-  cuernitos; el antifaz es más oscuro y continuo que el del malamute real (se eligió así para que se lean los ojos); el diente grande de `smash`
-  parece de conejo.
-- **En el Laboratorio de la manada:** ✅ ya está como un personaje más, **«Nannukk (monstruo)»** (`tools/stream-assets/pack_char_nannukk_monstruo.py`, id
-  `nannukk_monstruo`), junto al Nannukk perro, con todas sus animaciones (también `howl`, `land` y `smash`). Se llega con el matraz de la barra del Chess Runner
-  (solo en desarrollo) o en `/chess-runner/laboratorio`; el pack pasa de 10 a 11 personajes. **Para quitarlo:** borrar ese archivo, volver a correr
-  `export_pack.py` y borrar a mano los `pack-nannukk_monstruo-*.png` que queden.
-- **Ajustes al pack para que cupiera:** (1) la prueba de collares únicos compara ahora entre personajes **distintos** (un personaje y su versión `_monstruo`
-  comparten collar a propósito); (2) la prueba de las cinco animaciones exige las cinco **y admite las extra** (el README ya las permitía).
+- **Forma:** un bolón de una sola masa con cuernitos curvos, dos ojos grandes, boca enorme con un diente, brazos y pies cortitos, **sin cola** (ninguna de las probadas le gustó) y **sin galleta en la mano**.
+- **Peluda:** pelitos pequeños en el borde, trazos claros en el lomo y mechones crema en el hocico.
+- **Lengua siempre afuera:** ancha, con surco y brillo, borde oscuro (para no confundirse con el collar) y se curva y se mueve distinta en cada pose.
+- **Collar rosa** con su chapita dorada.
+- **Come galletas del juego** (la galleta del tablero, de 10×10): `eat` la lleva a la boca, la muerde y deja migas. Corre con la boca abierta.
+- **Su salto es el de la líder fuerte y pesada** (ver [SALTOS.md](./SALTOS.md)): se agacha mucho, sube poco, cae con los brazos arriba y aplasta el suelo con polvo (`land`).
+- **Animaciones:** `run` 4, `jump` 3, `hurt` 2, `idle` 2, `happy` 2, `howl` 3, `land` 2, `eat` 4 y el retrato de 32×32. Celda de 70×56.
+- **Para verlo:** `./.venv/bin/python preview_monster_nannukk_min.py` (en `docs/local/`: `nannukk-min-poses.png` y `nannukk-min-vs-anterior.png`) o el Laboratorio.
+- **Por pulir:** `howl` (la cara se sube pero el cuerpo casi no cambia) y el retrato, que es sencillo.
 
 ## Reglas de diseño de los monstruos (para toda la manada)
 

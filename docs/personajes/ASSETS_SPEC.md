@@ -61,6 +61,9 @@ personaje (`META`) para cambiarlos con una línea. Cada collar tiene que **verse
 | `happy` | 2 | 6 | contento: salta o mueve la cola, lengua afuera |
 | `portrait` | 1 | — | **32×32**, cara/busto para botones y selector |
 
+**`marker`:** la **carita minimalista** con que cada personaje aparece en el mapa, en el punto en que va. Un cuadro de **12×12**, `pack-<id>-marker.png`, los 10 (Luna y NG también), con clave `marker` en `pack.json`. Las dibuja
+`pack_markers.py` fila a fila y `export_pack.py` las genera. El collar sale del `META` del monstruo, salvo `MARKER_COLLAR` (Tormenta y Kiana: a 12×12 se fundían con el contorno y con Luna).
+
 Cada animación se escribe como **una tira horizontal** `pack-<id>-<animación>.png` (`portrait` es `pack-<id>-portrait.png`).
 Las animaciones deben ser **legibles tal cual** a 1× y a 2× (que es como se ven en el móvil), y entre cuadros el cuerpo no «salta» sin
 motivo (la cabeza y el torso no cambian de sitio un píxel de más).
@@ -172,6 +175,21 @@ pack. **Forma fijada en P0** (detalle en la cabecera de `export_map.py`):
 Comandos, igual que el pack: escribe, `--check`, `preview_map.py` (que también produce una **tira animada por zona** para verla en movimiento) y
 `test_map_assets.py` (tamaños exactos, transparencia donde toca, nodos dentro del lienzo, conteo de puntos por zona, **al menos 4
 animaciones de ambiente por zona dentro del lienzo**, determinismo).
+
+### Puerta del castillo, jaulas e insignias
+
+Las dibujan `map_castle.py` y `map_rescue.py` (descubiertos por `export_map.py`; cada uno, con `python <módulo>.py`, escribe solo lo suyo, y con `--preview` deja su hoja en `docs/local/preview/`).
+
+- `map-gate`: tira de 5 cuadros de 128×40 (0 cerrada · 1–3 abriéndose · 4 abierta) con **8 casillas** en fila; `map-gate-lit`: 14×14, 2 cuadros, la casilla ocupada. `zones.7.gate` de `map.json` da `x`, `y`, `frames` y `squares` (esquina de cada casilla en px de la escena; la carita va 1 px dentro).
+- `map-cage`: 18×18, cerrada y abierta; va encima de la carita, en el punto `rescue` (`nodes.cage`). `map-cage-big`: 84×72, 4 cuadros, cabe hasta Nannukk (`nodes.cageBig`).
+- `map-status-<estado>`: 9×9, `caged`, `freed`, `road`, `castle`, `gone` (`nodes.statuses`).
+
+## Piezas de nivel por bioma
+
+Carpeta de salida: `apps/chessColate/src/assets/images/runner-levels/` · manifiesto: `levels.json` (`zones.<z>.sprites.<pieza>` con `file`, `frameW`, `frameH`, `frames`, `fps`). Las dibuja `level_kit.py` y las escribe `export_levels.py` (`--preview`: `docs/local/preview/noche3-levels.png`).
+
+- Por zona (1 a 7): `platform` (3 × 16×10: izquierda, centro que se repite, derecha) · `void` (2 × 16×24) · `void-edge` (4×24, mira a la derecha) · `thrower` (3 × 20×28: quieta, avisa, tira; ⚠️ sostener `wind` dos pasos a 4 fps para llegar al medio segundo de `NIVELES.md`) · `projectile` (2 × 8×8) · `star` (4 × 14×14) · `flag` (3 × 24×50, ancla en el pie del mástil).
+- Cada zona es más oscura que la anterior, salvo a propósito la superficie de la Guarida (separa la plataforma del fondo) y las banderas (son la meta). La estrella es igual en todas.
 
 ## Fondos de la carrera por zona
 

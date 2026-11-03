@@ -248,6 +248,52 @@ llevarían los perros siguiendo el rastro, para que se vea **en qué punto del v
 - ❓ Tamaño del cuadro de cada zona: los lienzos del runner usan una escala entera (`round(ancho / 220)`), así que cada zona
   se dibujaría de unos **220 px lógicos de ancho** y el alto que haga falta, con scroll vertical si es larga.
 
+## La manada recorre el mapa (idea de Jheison, 2026-10-29)
+
+✅ **Cada personaje tiene su propio recorrido por el mapa**, y eso es también el repaso:
+
+- Se empieza con **un personaje** que recorre el mapa y, **en un punto de rescate**, libera a otro. **El nuevo recorre el mapa otra vez desde el principio**, con
+  los mismos niveles pero con ejercicios **del ELO de ahora** (ver [Temas, ELO y repaso](#temas-elo-y-repaso)). Así cada rescate obliga a repasar lo anterior.
+- ✅ **No importa que sean muchos ejercicios**: no se acorta el recorrido ni se omiten zonas. (Es la respuesta a «¿recorrido corto o el mapa entero?»: el mapa entero.)
+- ✅ **Cada personaje está en un punto del mapa**, y el mapa lo enseña con **su carita puesta en ese punto**: se ve de un vistazo dónde va cada uno.
+- ✅ **Las caritas son minimalistas** (el mismo camino de los monstruos minimalistas, `monster_nannukk_min.py`): tienen que leerse en un mapa pequeño
+  (los nodos miden 20×20 y el marcador del mapa de papel, 12×12), no son los retratos de 32×32 de `pack-<id>-portrait.png`.
+- ✅ **El castillo solo se abre cuando llegan los 8.** La puerta del castillo tiene **ocho casillas, como la fila de ocho peones del tablero**: cada personaje
+  tiene que estar parado en una casilla para que la puerta se abra, y solo entonces se puede rescatar al panadero. Son 8 porque de los 10 (Choco y los 9 rescatados) **Luna y NG
+  se quedan en el camino** (ver [Luna y NG](#luna-y-ng-se-rescatan-y-en-un-punto-de-la-historia-se-van)).
+
+💡 Cómo lo plantearía (por confirmar):
+
+- **Estado por personaje:** `liberado` (en una jaula, aún no rescatado) · `en el camino` (con su punto `zona:orden`, el más lejano al que ha llegado) · `en el castillo` (parado en su casilla) ·
+  `se fue` (Luna y NG, tras su despedida). El mapa dibuja la carita de cada uno en su punto; si dos coinciden, se escalonan unos píxeles para que no se tapen (hasta 8 caritas).
+- **En la zona 7 la puerta del castillo** se dibuja con sus 8 casillas (una fila del tablero): cada personaje que llega **sube a su casilla**; con 8 de 8, la puerta se abre.
+- **Cada personaje conserva su propia medalla por nivel** (el mismo punto lo recorre ocho veces, a ELOs distintos), y el avance del mapa que enseña el juego pasa a ser **el del personaje activo**.
+
+❓ Por decidir, porque cambia la jugabilidad:
+
+1. **Cuando el nuevo alcanza al que lo liberó, ¿siguen juntos como una sola manada** (💡 mi propuesta: el que llega a un punto donde ya hay otros **se les une** y desde ahí avanzan los dos; el siguiente rescate lo libera quien
+   lidera), **o cada uno sigue su camino por separado hasta el castillo**? Con la primera el coste crece suave (unos 140 puntos en total entre todos los recorridos); con la segunda, cada personaje recorre los 55.
+2. **Quién corre cada nivel** cuando hay varios en el mismo punto: ¿el jugador elige o corre siempre el líder? (Cada uno tiene su poder de estrella y su salto.)
+3. **Un rescate libera a uno o a dos** (hay 9 por rescatar y 6 puntos de rescate): si son dos, ¿empiezan los dos a la vez desde el principio?
+4. **Dónde se liberan Luna y NG** y en qué punto se van: tienen que poder llegar a recorrer algo antes de irse, o no habría repaso con ellas.
+
+### Decisiones del 2026-10-30
+
+Responden las ❓ de arriba:
+
+1. ✅ **Cada uno va por su ruta, separados**: no se unen al alcanzarse. Si se unieran no habría repaso. Cada personaje recorre los ~55 puntos.
+2. ✅ **Los rescates están bien como se planteaban.** ✅ **Al empezar se pueden elegir varios personajes** (no solo uno), **menos Luna y NG**, que solo se rescatan.
+3. ✅ **En la historia**: a todos los dejaron **atrapados** y **solo uno quedó libre**; ese va liberando a los demás. Por eso a todos les toca recorrer el camino.
+   💡 Para encajarlo con «elegir varios al empezar»: el líder se escapó y libera de entrada a los que el jugador elija; los demás siguen en jaulas hasta sus puntos de rescate (por confirmar).
+4. ✅ **ELO**: el K es el mismo que usan las rutinas, y el ELO se distribuye a lo largo del recorrido de forma parecida a las sesiones.
+
+### Cómo quedó en el juego (noche del 2026-10-30, supuestos por confirmar)
+
+- **«Varios al empezar» y «solo uno quedó libre»:** el texto de la pantalla de elegir dice que se llevaron al panadero, dejaron a la manada en jaulas y solo uno se escapó, y alcanza a abrir de un golpe las de quienes elijas.
+- **Reparto de jaulas:** Luna en `2:4`, NG en `3:4`; los demás, en orden (Nannukk, Kiana, Romeo, Maryluna, Tony, Tormenta, Zack, Choco, sin los elegidos), uno por rescate libre y los que sobran dobles al final.
+- **Despedidas:** al llegar cada una a su campamento (`5:6` y `6:6`), por su propia ruta, así que siempre corre algo antes. Si el jugador no la juega, no se despide. Es una **tarjeta con texto**, no una escena animada con el aullido.
+- El **prólogo animado sigue siendo el del frasco** y el Rey, sin durar más: al irse él, caen tres jaulas con ojos dentro y solo el perrito queda fuera. El panadero se cuenta en el texto de la pantalla de elegir. Los rescates y despedidas siguen siendo **tarjetas**, no escenas: se decide así para no alargar la espera hasta el ejercicio (por confirmar).
+
 ## Temas, ELO y repaso
 
 Lo que el juego ya hace (`features/chess-runner/campaign/`): el perrito tiene **su propio ELO** (parte del del usuario y sube o baja con cada

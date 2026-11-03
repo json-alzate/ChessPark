@@ -31,6 +31,7 @@ un personaje más de la manada**: su ficha se escribe como las demás.
 - ✅ **Todos aúllan**: cuando están juntos y cuando uno se separa; **Nannukk y Zack** suelen iniciar los aullidos y **Romeo** reacciona a Nannukk
   (ver [El aullido de la manada](./HISTORIA.md#el-aullido-de-la-manada)). Cada uno necesita un sprite `howl` (cabeza arriba, boca en «O»); ❓ cuándo se oye en el juego (ideas: al empezar una partida, al rescatar a otro, al ganar).
 - **Adorno del color de su collar**, al cuello y visible en todas las poses (ver la tabla de abajo). Solo el color, sin marcas.
+- ✅ **El salto de cada uno se ve según su personalidad y todos son diferentes** (solo animación): ver [SALTOS.md](./SALTOS.md).
 - **Una sola exageración** por personaje y **silueta distinta** de los demás (los de la misma talla se distinguen por ella).
 - **Un poder de estrella** (solo cuando coge la estrella, sin tocar las mecánicas y dando extras como galletas): ver [PODERES.md](./PODERES.md).
 - **Miedos por ruido** (Maryluna con los truenos, Tony con los cohetes) solo de personalidad y de escenas, sin cambiar reglas.
