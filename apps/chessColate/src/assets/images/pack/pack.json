@@ -263,7 +263,8 @@
      "fps": 2
     }
    },
-   "portrait": "pack-kiana_monstruo-portrait.png"
+   "portrait": "pack-kiana_monstruo-portrait.png",
+   "style": "minimalista"
   },
   "luna": {
    "name": "Luna",
