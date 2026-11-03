@@ -20,7 +20,7 @@ su poder y sus habilidades. Este espacio es la **fuente de verdad** de quiénes 
 | Maryluna | Perrita crema de pelo hirsuto; destaca por sus orejas y la asustan los truenos | rosado fucsia (Jheison) | S | [maryluna-monstruo.md](./maryluna-monstruo.md) | ficha en curso |
 | Tony | Perro negro de pecho blanco; valiente, cazador y escapista; lo asustan los fuegos artificiales | azul (Jheison) | M | [tony-monstruo.md](./tony-monstruo.md) | ficha en curso |
 | Tormenta | Perrita canela, «una locura», como el diablo de Tasmania | negro (Jheison) | M | [tormenta-monstruo.md](./tormenta-monstruo.md) | ficha en curso |
-| Zack | Husky negro y blanco con un ojo azul; el señor sereno de la manada | amarillo (Jheison) | L | [zack-monstruo.md](./zack-monstruo.md) | ficha en curso |
+| Zack | Husky negro y blanco con un ojo azul; el señor sereno de la manada | amarillo (Jheison) | L | [zack-monstruo.md](./zack-monstruo.md) | ✅ versión minimalista (2026-11-03) |
 | La gatita (**NG**) | Gatita calicó, muy curiosa, saltarina y ágil; se rescata y **en un punto de la historia se va** (la atropelló un carro) | morado (Jheison) | S | [gatita-monstruo.md](./gatita-monstruo.md) | ficha en curso |
 
 Los nombres de Kiana a Zack son los de los zips de fotos; se corrigen aquí si alguno no corresponde. **Chocolate pasa a ser

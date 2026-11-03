@@ -30,6 +30,12 @@
 
 Chocolate conserva además los **poderes de campaña** que ya existen y se ganan al dominar cada tema táctico (`nose`, `spring`, `shield`…, en `config/runner-powers.ts`): son otra cosa (pasivos del perrito).
 
+## Verlos en el Laboratorio
+
+En el Laboratorio de la manada (`/chess-runner/laboratorio`, sección **«Poderes de estrella»**) se pueden **reproducir** las demos de los poderes de los personajes que ya están en el estilo nuevo: **Nannukk**
+(rompe tres torres y gana +5 galletas por cada una) y **Zack** (congela las bellotas que tira una pieza violeta y las recoge como copos, +2 cada uno). Es solo una muestra para ver cómo quedan: el juego aún no los usa.
+Los demás se añaden cuando su personaje esté rehecho.
+
 ## Qué piden al arte y al código
 
 - Cada monstruo trae una pose de **«poder»** (la acción con la que usa su poder: `smash`, `freeze`, `dig`, `pounce`, `bark`, `listen`, `spin`, `dash`, `bite`, `flip`) y la **estrella** como objeto del nivel (una sola, común a todos).

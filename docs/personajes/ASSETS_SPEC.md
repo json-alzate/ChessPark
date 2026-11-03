@@ -80,6 +80,8 @@ def animations() -> dict:   # nombre -> (lista de cuadros PIL RGBA, fps); obliga
 def portrait():             # PIL RGBA de 32×32
 ```
 
+💡 `META` admite además `style: 'minimalista'` (opcional): marca a los personajes que ya están en el estilo nuevo (el de `monster_nannukk_min.py`); `export_pack.py` lo copia a `pack.json` y el Laboratorio lo usa para el botón «Estilo nuevo».
+
 Los cuerpos compartidos por una familia viven en `pack_body_<familia>.py`. **`export_pack.py` descubre solo** los módulos
 `pack_char_*.py` (nadie edita un registro común), pega las tiras con la regla de celda de arriba y escribe `pack.json`:
 

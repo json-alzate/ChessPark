@@ -53,7 +53,17 @@ al que se acude). ❓ **Quién marca el salto cuando corre la manada** (`HISTORI
 ## Estado de los sprites
 
 - **Husky original:** 🧪 hecho y sin conectar al juego (`tools/stream-assets/pack_char_zack.py`, familia `husky`), con collar violeta de prueba.
-- **Versión monstruo:** 🧪 **prototipo hecho (noche 2, 2026-10-27), en el Laboratorio de la manada pero no en el juego.** Código en
+- **Versión minimalista (2026-11-03, la que sigue adelante):** 🧪 hecha con la receta de Nannukk y **ya exportada al pack** (se ve en el Laboratorio y corre en el juego cuando es el
+  personaje activo). Código en `tools/stream-assets/monster_zack_min.py` (vista previa: `preview_monster_zack_min.py`, que también compara con la anterior en silueta y a 1× y 2×);
+  `pack_char_zack_monstruo.py` ahora la usa. **Qué es:** un **huevo alto y esponjoso de una sola masa** (silueta vertical, distinta del bolón ancho de Nannukk) con el gorro casi negro que baja en
+  pico al entrecejo y las cejas blancas, cara y pecho blancos, lomo gris plomo y barriga clara; **dos cuernos largos en media luna** (el de atrás un tono más oscuro) a cada lado de la cabeza;
+  **su única exageración, el ojo azul** (✅ el **derecho** de Zack: el más cercano a quien mira, a la izquierda del dibujo; grande, delineado, iris hielo, dos brillos) frente al castaño pequeño y medio cerrado (sereno); sonrisa tranquila; brazos grises con manopla
+  blanca y pies blancos cortitos; **collar amarillo `#ffd447`** con chapita de hielo; sin cola ni hocico. **Celda 58×47** (la misma de antes: `pack.json` no cambia).
+  **Animaciones:** `run` 4 (de puntillas), `jump` 3 (ligero: casi no se agacha, sube recto y cae despacio con los brazos abiertos, sin polvo), `hurt` 2, `idle` 2 (con una galleta en la mano:
+  el guiño al panadero), `happy` 2 (el **guiño**: azul abierto, castaño cerrado), `howl` 3 (aullido sereno con ondas) y `freeze` 2 (su poder: exhala vaho helado con copitos). Retrato 32×32
+  y carita de 12×12 para el mapa con los cuernos (`pack_markers.py`). ❓ Los cuernos se abren hacia fuera (de frente no se puede enseñar «hacia atrás»); ❓ el vaho es un bloque simple: se afina
+  si gusta el resto.
+- **Versión monstruo anterior (el yeti):** ya no se exporta (sigue en `monster_zack.py` y en git). Estaba así: 🧪 **prototipo hecho (noche 2, 2026-10-27), en el Laboratorio de la manada pero no en el juego.** Código en
   `tools/stream-assets/monster_zack.py` (por código, determinista, con `monster_kit.py`), adaptador `pack_char_zack_monstruo.py` (id `zack_monstruo`,
   «Zack (monstruo)», talla L), vista previa `preview_monster_zack.py` y pruebas `test_monster_zack.py` (19: celda, pies en el suelo, salto ligero,
   alto y vertical, ojo azul mayor que el castaño, collar y chapita en todas las poses, aullido con la cabeza echada atrás (la «O» arriba a
