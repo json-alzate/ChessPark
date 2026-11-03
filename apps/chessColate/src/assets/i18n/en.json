@@ -1813,7 +1813,8 @@
       "loop": "Loop",
       "demos": {
         "nannukk_monstruo": { "name": "Tower breaker", "desc": "With the star it runs through and breaks towers: +5 cookies each." },
-        "zack_monstruo": { "name": "Calm frost", "desc": "With the star it freezes the pieces' projectiles into flakes and collects them: +2 cookies each." }
+        "zack_monstruo": { "name": "Calm frost", "desc": "With the star it freezes the pieces' projectiles into flakes and collects them: +2 cookies each." },
+        "kiana_monstruo": { "name": "Cookie digger", "desc": "With the star it sniffs the path and digs up cookies hidden under the ground: +1 each, and the cookies on the path come to it on their own." }
       }
     },
     "characters": {

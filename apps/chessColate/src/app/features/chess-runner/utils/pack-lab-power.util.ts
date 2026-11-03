@@ -28,6 +28,8 @@ export type PowerProp =
   | { kind: 'tower'; x: number }
   | { kind: 'debris'; x: number; y: number; turn: number }
   | { kind: 'thrower'; x: number; wind: number }
+  /** Un brillo en el suelo: una galleta enterrada que Kiana husmea con la estrella. */
+  | { kind: 'glint'; x: number }
   | { kind: 'acorn'; x: number; y: number }
   | { kind: 'flake'; x: number; y: number }
   | { kind: 'vapor'; x: number; y: number; size: number }
@@ -230,10 +232,71 @@ function zackFrame(t: number): PowerFrame {
   return { scroll: t * ZACK_SPEED, hero: { x: POWER_HERO_X, y: 0, anim, frame }, props, cookies, aura: star.aura };
 }
 
+// ----------------------------------------------------------------- Kiana: desentierra galletas
+
+const KIANA_SPEED = 60;
+const KIANA_STAR_AT = 1.0;
+const KIANA_REWARD = 1;
+/** Cuándo llega cada galleta enterrada al hocico de Kiana (donde cava), y las galletas del camino que se le juntan solas. */
+const KIANA_DIGS = [2.8, 4.1, 5.4, 6.7];
+const KIANA_PATH = [215, 245, 275, 305];
+/** Desde dónde (x) empieza a atraerlas y lo que tardan en llegar. */
+const KIANA_PULL_FROM = 150;
+const KIANA_PULL_SECONDS = 0.6;
+/** El hocico de Kiana, donde está el montoncito de su pose `dig`. */
+const KIANA_MUZZLE = POWER_HERO_X + 16;
+
+function kianaFrame(t: number): PowerFrame {
+  const props: PowerProp[] = [];
+  const star = starState(t, KIANA_SPEED, KIANA_STAR_AT);
+  if (star.prop) props.push(star.prop);
+
+  let cookies = 0;
+  let anim = 'run';
+  let frame: number | undefined;
+  KIANA_DIGS.forEach((hitAt) => {
+    const x = KIANA_MUZZLE + (hitAt - t) * KIANA_SPEED;
+    // Con la estrella husmea: los brillos del suelo solo se ven mientras dura el poder
+    if (t >= KIANA_STAR_AT && t < hitAt - 0.15 && x < POWER_STAGE_W + 10) props.push({ kind: 'glint', x });
+    const since = t - (hitAt - 0.15);
+    if (since >= 0 && since < 0.75) {
+      anim = 'dig';
+      frame = since < 0.35 ? 0 : 1;
+    }
+    // Al terminar de cavar, la galleta sale del montoncito y vuela al contador
+    if (t >= hitAt + 0.35) {
+      const burst = cookieBurst(t, hitAt + 0.35, KIANA_MUZZLE, 8, KIANA_REWARD);
+      props.push(...burst.flying);
+      cookies += burst.arrived;
+      const gone = t - (hitAt + 0.35);
+      if (gone < 1.0) {
+        props.push({ kind: 'popup', x: KIANA_MUZZLE, y: 30 + gone * 18, text: `+${KIANA_REWARD}`, alpha: 1 - clamp01((gone - 0.5) / 0.5) });
+      }
+    }
+  });
+
+  // Las galletas del camino se le juntan solas con la estrella
+  KIANA_PATH.forEach((x0) => {
+    const worldX = x0 - t * KIANA_SPEED;
+    const pullAt = Math.max(KIANA_STAR_AT, (x0 - KIANA_PULL_FROM) / KIANA_SPEED);
+    const p = t >= pullAt ? clamp01((t - pullAt) / KIANA_PULL_SECONDS) : 0;
+    if (p >= 1) {
+      cookies += KIANA_REWARD;
+      return;
+    }
+    if (worldX < POWER_STAGE_W + 10) {
+      props.push({ kind: 'cookie', x: lerp(worldX, POWER_HERO_X + 6, ease(p)), y: POWER_GROUND_Y - 22 });
+    }
+  });
+
+  return { scroll: t * KIANA_SPEED, hero: { x: POWER_HERO_X, y: 0, anim, frame }, props, cookies, aura: star.aura };
+}
+
 /** Las demos que existen, por id de personaje. Los demás poderes se añaden cuando su personaje esté en el estilo nuevo. */
 export const POWER_DEMOS: Readonly<Record<string, PowerDemo>> = {
   nannukk_monstruo: { id: 'nannukk_monstruo', duration: 8.6, reward: NANNUKK_REWARD, frame: nannukkFrame },
   zack_monstruo: { id: 'zack_monstruo', duration: 9.0, reward: ZACK_REWARD, frame: zackFrame },
+  kiana_monstruo: { id: 'kiana_monstruo', duration: 8.6, reward: KIANA_REWARD, frame: kianaFrame },
 };
 
 export function demoFor(id: string): PowerDemo | null {

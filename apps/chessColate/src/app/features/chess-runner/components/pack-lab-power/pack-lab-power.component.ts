@@ -208,7 +208,7 @@ export class PackLabPowerComponent implements AfterViewInit, OnChanges, OnDestro
     ctx.imageSmoothingEnabled = false;
     this.drawWorld(ctx, f.scroll);
     // Lo de atrás primero (torres, lanzador, estrella), luego el personaje y delante lo que vuela
-    const order: Record<PowerProp['kind'], number> = { tower: 0, thrower: 0, star: 1, dust: 1, acorn: 3, flake: 3, vapor: 3, debris: 3, cookie: 4, popup: 5 };
+    const order: Record<PowerProp['kind'], number> = { tower: 0, thrower: 0, glint: 1, star: 1, dust: 1, acorn: 3, flake: 3, vapor: 3, debris: 3, cookie: 4, popup: 5 };
     const sorted = [...f.props].sort((a, b) => order[a.kind] - order[b.kind]);
     sorted.filter((p) => order[p.kind] < 2).forEach((p) => this.drawProp(ctx, p));
     if (f.aura > 0) this.drawAura(ctx, f);
@@ -311,6 +311,18 @@ export class PackLabPowerComponent implements AfterViewInit, OnChanges, OnDestro
         ctx.fillStyle = BRICK;
         ctx.fillRect(-size / 2, -size / 2, size, size);
         ctx.restore();
+        break;
+      }
+      case 'glint': {
+        // Una galleta enterrada: un brillo que late sobre un parche de tierra removida
+        const x = Math.round(p.x);
+        const pulse = 0.6 + 0.4 * Math.sin(this.time * 8 + p.x);
+        ctx.fillStyle = '#6b4620';
+        ctx.fillRect(x - 4, g, 9, 2);
+        ctx.fillStyle = `rgba(255, 243, 176, ${pulse})`;
+        ctx.fillRect(x - 2, g - 6, 5, 1);
+        ctx.fillRect(x, g - 8, 1, 5);
+        ctx.fillRect(x - 1, g - 7, 3, 3);
         break;
       }
       case 'dust': {
