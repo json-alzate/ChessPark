@@ -1,0 +1,383 @@
+{
+ "version": 1,
+ "zones": {
+  "1": {
+   "name": "Bosque",
+   "sprites": {
+    "platform": {
+     "file": "level-1-platform.png",
+     "frameW": 16,
+     "frameH": 10,
+     "frames": 3,
+     "fps": 1
+    },
+    "void": {
+     "file": "level-1-void.png",
+     "frameW": 16,
+     "frameH": 24,
+     "frames": 2,
+     "fps": 2
+    },
+    "void-edge": {
+     "file": "level-1-void-edge.png",
+     "frameW": 4,
+     "frameH": 24,
+     "frames": 1,
+     "fps": 1
+    },
+    "thrower": {
+     "file": "level-1-thrower.png",
+     "frameW": 20,
+     "frameH": 28,
+     "frames": 3,
+     "fps": 4
+    },
+    "projectile": {
+     "file": "level-1-projectile.png",
+     "frameW": 8,
+     "frameH": 8,
+     "frames": 2,
+     "fps": 8
+    },
+    "star": {
+     "file": "level-1-star.png",
+     "frameW": 14,
+     "frameH": 14,
+     "frames": 4,
+     "fps": 8
+    },
+    "flag": {
+     "file": "level-1-flag.png",
+     "frameW": 24,
+     "frameH": 50,
+     "frames": 3,
+     "fps": 6
+    }
+   }
+  },
+  "2": {
+   "name": "Praderas",
+   "sprites": {
+    "platform": {
+     "file": "level-2-platform.png",
+     "frameW": 16,
+     "frameH": 10,
+     "frames": 3,
+     "fps": 1
+    },
+    "void": {
+     "file": "level-2-void.png",
+     "frameW": 16,
+     "frameH": 24,
+     "frames": 2,
+     "fps": 2
+    },
+    "void-edge": {
+     "file": "level-2-void-edge.png",
+     "frameW": 4,
+     "frameH": 24,
+     "frames": 1,
+     "fps": 1
+    },
+    "thrower": {
+     "file": "level-2-thrower.png",
+     "frameW": 20,
+     "frameH": 28,
+     "frames": 3,
+     "fps": 4
+    },
+    "projectile": {
+     "file": "level-2-projectile.png",
+     "frameW": 8,
+     "frameH": 8,
+     "frames": 2,
+     "fps": 8
+    },
+    "star": {
+     "file": "level-2-star.png",
+     "frameW": 14,
+     "frameH": 14,
+     "frames": 4,
+     "fps": 8
+    },
+    "flag": {
+     "file": "level-2-flag.png",
+     "frameW": 24,
+     "frameH": 50,
+     "frames": 3,
+     "fps": 6
+    }
+   }
+  },
+  "3": {
+   "name": "Selva",
+   "sprites": {
+    "platform": {
+     "file": "level-3-platform.png",
+     "frameW": 16,
+     "frameH": 10,
+     "frames": 3,
+     "fps": 1
+    },
+    "void": {
+     "file": "level-3-void.png",
+     "frameW": 16,
+     "frameH": 24,
+     "frames": 2,
+     "fps": 2
+    },
+    "void-edge": {
+     "file": "level-3-void-edge.png",
+     "frameW": 4,
+     "frameH": 24,
+     "frames": 1,
+     "fps": 1
+    },
+    "thrower": {
+     "file": "level-3-thrower.png",
+     "frameW": 20,
+     "frameH": 28,
+     "frames": 3,
+     "fps": 4
+    },
+    "projectile": {
+     "file": "level-3-projectile.png",
+     "frameW": 8,
+     "frameH": 8,
+     "frames": 2,
+     "fps": 8
+    },
+    "star": {
+     "file": "level-3-star.png",
+     "frameW": 14,
+     "frameH": 14,
+     "frames": 4,
+     "fps": 8
+    },
+    "flag": {
+     "file": "level-3-flag.png",
+     "frameW": 24,
+     "frameH": 50,
+     "frames": 3,
+     "fps": 6
+    }
+   }
+  },
+  "4": {
+   "name": "Cañón",
+   "sprites": {
+    "platform": {
+     "file": "level-4-platform.png",
+     "frameW": 16,
+     "frameH": 10,
+     "frames": 3,
+     "fps": 1
+    },
+    "void": {
+     "file": "level-4-void.png",
+     "frameW": 16,
+     "frameH": 24,
+     "frames": 2,
+     "fps": 2
+    },
+    "void-edge": {
+     "file": "level-4-void-edge.png",
+     "frameW": 4,
+     "frameH": 24,
+     "frames": 1,
+     "fps": 1
+    },
+    "thrower": {
+     "file": "level-4-thrower.png",
+     "frameW": 20,
+     "frameH": 28,
+     "frames": 3,
+     "fps": 4
+    },
+    "projectile": {
+     "file": "level-4-projectile.png",
+     "frameW": 8,
+     "frameH": 8,
+     "frames": 2,
+     "fps": 8
+    },
+    "star": {
+     "file": "level-4-star.png",
+     "frameW": 14,
+     "frameH": 14,
+     "frames": 4,
+     "fps": 8
+    },
+    "flag": {
+     "file": "level-4-flag.png",
+     "frameW": 24,
+     "frameH": 50,
+     "frames": 3,
+     "fps": 6
+    }
+   }
+  },
+  "5": {
+   "name": "Sabana",
+   "sprites": {
+    "platform": {
+     "file": "level-5-platform.png",
+     "frameW": 16,
+     "frameH": 10,
+     "frames": 3,
+     "fps": 1
+    },
+    "void": {
+     "file": "level-5-void.png",
+     "frameW": 16,
+     "frameH": 24,
+     "frames": 2,
+     "fps": 2
+    },
+    "void-edge": {
+     "file": "level-5-void-edge.png",
+     "frameW": 4,
+     "frameH": 24,
+     "frames": 1,
+     "fps": 1
+    },
+    "thrower": {
+     "file": "level-5-thrower.png",
+     "frameW": 20,
+     "frameH": 28,
+     "frames": 3,
+     "fps": 4
+    },
+    "projectile": {
+     "file": "level-5-projectile.png",
+     "frameW": 8,
+     "frameH": 8,
+     "frames": 2,
+     "fps": 8
+    },
+    "star": {
+     "file": "level-5-star.png",
+     "frameW": 14,
+     "frameH": 14,
+     "frames": 4,
+     "fps": 8
+    },
+    "flag": {
+     "file": "level-5-flag.png",
+     "frameW": 24,
+     "frameH": 50,
+     "frames": 3,
+     "fps": 6
+    }
+   }
+  },
+  "6": {
+   "name": "Pantano",
+   "sprites": {
+    "platform": {
+     "file": "level-6-platform.png",
+     "frameW": 16,
+     "frameH": 10,
+     "frames": 3,
+     "fps": 1
+    },
+    "void": {
+     "file": "level-6-void.png",
+     "frameW": 16,
+     "frameH": 24,
+     "frames": 2,
+     "fps": 2
+    },
+    "void-edge": {
+     "file": "level-6-void-edge.png",
+     "frameW": 4,
+     "frameH": 24,
+     "frames": 1,
+     "fps": 1
+    },
+    "thrower": {
+     "file": "level-6-thrower.png",
+     "frameW": 20,
+     "frameH": 28,
+     "frames": 3,
+     "fps": 4
+    },
+    "projectile": {
+     "file": "level-6-projectile.png",
+     "frameW": 8,
+     "frameH": 8,
+     "frames": 2,
+     "fps": 8
+    },
+    "star": {
+     "file": "level-6-star.png",
+     "frameW": 14,
+     "frameH": 14,
+     "frames": 4,
+     "fps": 8
+    },
+    "flag": {
+     "file": "level-6-flag.png",
+     "frameW": 24,
+     "frameH": 50,
+     "frames": 3,
+     "fps": 6
+    }
+   }
+  },
+  "7": {
+   "name": "Guarida",
+   "sprites": {
+    "platform": {
+     "file": "level-7-platform.png",
+     "frameW": 16,
+     "frameH": 10,
+     "frames": 3,
+     "fps": 1
+    },
+    "void": {
+     "file": "level-7-void.png",
+     "frameW": 16,
+     "frameH": 24,
+     "frames": 2,
+     "fps": 2
+    },
+    "void-edge": {
+     "file": "level-7-void-edge.png",
+     "frameW": 4,
+     "frameH": 24,
+     "frames": 1,
+     "fps": 1
+    },
+    "thrower": {
+     "file": "level-7-thrower.png",
+     "frameW": 20,
+     "frameH": 28,
+     "frames": 3,
+     "fps": 4
+    },
+    "projectile": {
+     "file": "level-7-projectile.png",
+     "frameW": 8,
+     "frameH": 8,
+     "frames": 2,
+     "fps": 8
+    },
+    "star": {
+     "file": "level-7-star.png",
+     "frameW": 14,
+     "frameH": 14,
+     "frames": 4,
+     "fps": 8
+    },
+    "flag": {
+     "file": "level-7-flag.png",
+     "frameW": 24,
+     "frameH": 50,
+     "frames": 3,
+     "fps": 6
+    }
+   }
+  }
+ }
+}

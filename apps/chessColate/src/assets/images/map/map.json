@@ -755,7 +755,56 @@
      "frameW": 94,
      "frameH": 62
     }
-   ]
+   ],
+   "gate": {
+    "sprite": "map-gate",
+    "x": 46,
+    "y": 57,
+    "frames": {
+     "closed": 0,
+     "opening": [
+      1,
+      2,
+      3
+     ],
+     "open": 4
+    },
+    "lit": "map-gate-lit",
+    "squares": [
+     {
+      "x": 54,
+      "y": 83
+     },
+     {
+      "x": 68,
+      "y": 83
+     },
+     {
+      "x": 82,
+      "y": 83
+     },
+     {
+      "x": 96,
+      "y": 83
+     },
+     {
+      "x": 110,
+      "y": 83
+     },
+     {
+      "x": 124,
+      "y": 83
+     },
+     {
+      "x": 138,
+      "y": 83
+     },
+     {
+      "x": 152,
+      "y": 83
+     }
+    ]
+   }
   }
  },
  "nodes": {
@@ -813,6 +862,27 @@
   "pulse": [
    "open",
    "current"
+  ],
+  "cage": {
+   "sprite": "map-cage",
+   "closed": 0,
+   "open": 1
+  },
+  "cageBig": {
+   "sprite": "map-cage-big",
+   "closed": 0,
+   "opening": [
+    1,
+    2
+   ],
+   "open": 3
+  },
+  "statuses": [
+   "caged",
+   "freed",
+   "road",
+   "castle",
+   "gone"
   ]
  },
  "paper": {
@@ -1090,6 +1160,18 @@
    "frameH": 10,
    "frames": 1
   },
+  "map-cage": {
+   "file": "map-cage.png",
+   "frameW": 18,
+   "frameH": 18,
+   "frames": 2
+  },
+  "map-cage-big": {
+   "file": "map-cage-big.png",
+   "frameW": 84,
+   "frameH": 72,
+   "frames": 4
+  },
   "map-fx-1-ardilla": {
    "file": "map-fx-1-ardilla.png",
    "frameW": 30,
@@ -1300,6 +1382,18 @@
    "frameH": 42,
    "frames": 8
   },
+  "map-gate": {
+   "file": "map-gate.png",
+   "frameW": 128,
+   "frameH": 40,
+   "frames": 5
+  },
+  "map-gate-lit": {
+   "file": "map-gate-lit.png",
+   "frameW": 14,
+   "frameH": 14,
+   "frames": 2
+  },
   "map-lock": {
    "file": "map-lock.png",
    "frameW": 12,
@@ -1479,6 +1573,36 @@
    "frameW": 4,
    "frameH": 4,
    "frames": 2
+  },
+  "map-status-caged": {
+   "file": "map-status-caged.png",
+   "frameW": 9,
+   "frameH": 9,
+   "frames": 1
+  },
+  "map-status-castle": {
+   "file": "map-status-castle.png",
+   "frameW": 9,
+   "frameH": 9,
+   "frames": 1
+  },
+  "map-status-freed": {
+   "file": "map-status-freed.png",
+   "frameW": 9,
+   "frameH": 9,
+   "frames": 1
+  },
+  "map-status-gone": {
+   "file": "map-status-gone.png",
+   "frameW": 9,
+   "frameH": 9,
+   "frames": 1
+  },
+  "map-status-road": {
+   "file": "map-status-road.png",
+   "frameW": 9,
+   "frameH": 9,
+   "frames": 1
   },
   "map-zone-1": {
    "file": "map-zone-1.png",
