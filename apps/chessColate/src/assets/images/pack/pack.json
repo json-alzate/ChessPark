@@ -522,7 +522,8 @@
      "fps": 4
     }
    },
-   "portrait": "pack-nannukk_monstruo-portrait.png"
+   "portrait": "pack-nannukk_monstruo-portrait.png",
+   "style": "minimalista"
   },
   "romeo": {
    "name": "Romeo",
@@ -869,7 +870,8 @@
      "fps": 4
     }
    },
-   "portrait": "pack-zack_monstruo-portrait.png"
+   "portrait": "pack-zack_monstruo-portrait.png",
+   "style": "minimalista"
   }
  }
 }

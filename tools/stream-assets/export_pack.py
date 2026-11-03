@@ -69,6 +69,8 @@ def build(out: Path):
         cw, ch = cell_of(anims)
         entry = {'name': meta['name'], 'family': meta['family'], 'size': meta['size'], 'collar': meta['collar'],
                  'cellW': cw, 'cellH': ch, 'animations': {}, 'portrait': f'pack-{cid}-portrait.png'}
+        if meta.get('style'):
+            entry['style'] = meta['style']  # opcional: `minimalista` marca a los que ya están en el estilo nuevo (el Laboratorio los filtra)
         for name, (frames, fps) in anims.items():
             file = f'pack-{cid}-{name}.png'
             strip(frames, cw, ch, feet_on_ground=name not in AIRBORNE).save(out / file)

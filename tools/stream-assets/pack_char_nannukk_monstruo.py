@@ -7,7 +7,7 @@ Además de las cinco animaciones del contrato trae `howl`, `land` y `eat`, que e
 import monster_nannukk_min as monster
 
 META = {'id': 'nannukk_monstruo', 'name': 'Nannukk (monstruo)', 'family': 'monstruo', 'size': 'XL',
-        'collar': monster.COLLAR, 'notes': monster.META['notes']}
+        'collar': monster.COLLAR, 'notes': monster.META['notes'], 'style': monster.META['style']}
 
 
 def animations():

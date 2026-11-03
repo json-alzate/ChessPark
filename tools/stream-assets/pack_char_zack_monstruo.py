@@ -1,16 +1,13 @@
 """
-Zack como monstruo, en el Laboratorio de la manada (PROTOTIPO: solo para verlo y probarlo; el juego no lo usa).
-
-Es un personaje más del pack (`zack_monstruo`, talla L) junto al Zack perro, para compararlos. Para quitarlo del Laboratorio basta con borrar
-este archivo y volver a correr `export_pack.py` (borra a mano los `pack-zack_monstruo-*.png` que queden). Todo el dibujo está en
-`monster_zack.py`; ficha: `docs/personajes/zack-monstruo.md`.
+Zack como monstruo: la versión minimalista (`monster_zack_min.py`, la receta de Nannukk). La primera versión, un yeti de capas, sigue en
+`monster_zack.py` (y en git) pero ya no se exporta. Ficha: `docs/personajes/zack-monstruo.md`.
 
 Además de las cinco animaciones del contrato trae `howl` y `freeze` (su pose de poder), que el Laboratorio muestra como las demás.
 """
-import monster_zack as monster
+import monster_zack_min as monster
 
 META = {'id': 'zack_monstruo', 'name': 'Zack (monstruo)', 'family': 'monstruo', 'size': 'L',
-        'collar': monster.COLLAR, 'notes': monster.META['notes']}
+        'collar': monster.COLLAR, 'notes': monster.META['notes'], 'style': monster.META['style']}
 
 
 def animations():

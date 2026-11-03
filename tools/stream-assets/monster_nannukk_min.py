@@ -21,7 +21,7 @@ W, H = 68, 54
 GROUND = H - 1
 COLLAR = '#ee6f86'
 
-META = {'id': 'nannukk_monstruo', 'name': 'Nannukk (monstruo)', 'size': 'XL', 'cell': (70, 56), 'collar': COLLAR,
+META = {'id': 'nannukk_monstruo', 'name': 'Nannukk (monstruo)', 'size': 'XL', 'cell': (70, 56), 'collar': COLLAR, 'style': 'minimalista',
        'notes': 'bolón peludo gris y crema, cuernitos, boca enorme, lengua siempre afuera, collar rosa; come las galletas del juego'}
 
 P = dict(
