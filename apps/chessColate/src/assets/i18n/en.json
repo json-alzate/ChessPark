@@ -167,7 +167,7 @@
     "loadingPuzzles": "Loading exercises…",
     "starting": "Starting training…",
     "menu": {
-      "customTrainingSlideTitle": "Your custom plans",
+      "customTrainingSlideTitle": "Your custom sessions",
       "warmup": "Warmup",
       "backToCalm": "Back to calm"
     },
@@ -175,10 +175,9 @@
       "downloadApp": "Download the app",
       "exercisesFree": "Exercises free",
       "loginToStart": "Log in to register your progress",
-      "countPlansEnded": "plans completed in the last year",
+      "countPlansEnded": "sessions completed in the last year",
       "loadingPuzzles": "Loading exercises…"
     },
-    "subtitle": "Choose a mode and start solving.",
     "elo": "ELO",
     "allBlocks": "All blocks",
     "plans": {
@@ -392,8 +391,8 @@
     "deleteConfirm": {"title": "Delete session", "message": "Are you sure you want to delete this session from your history?"},
     "title": "History",
     "more": "All history",
-    "empty": "No saved plans",
-    "emptyDescription": "Plans you complete will be automatically saved here",
+    "empty": "No saved sessions",
+    "emptyDescription": "Sessions you complete will be automatically saved here",
     "viewDetails": "View details",
     "delete": "Delete",
     "puzzlesPlayed": "Exercises played",
@@ -405,8 +404,8 @@
     "day": "day",
     "today": "Today",
     "yesterday": "Yesterday",
-    "planSaved": "{{ count }} saved plan",
-    "plansSaved": "{{ count }} saved plans",
+    "planSaved": "{{ count }} saved session",
+    "plansSaved": "{{ count }} saved sessions",
     "correct": "{{ percent }}% correct",
     "types": {
       "warmup": "Warm-up",
@@ -1082,15 +1081,14 @@
       "mobileOnly": "Donations are only available on mobile devices"
     }
   },
+  "HOME": {
+    "challenges": "Challenges"
+  },
   "DOWNLOAD": {
-    "homeCard": {
-      "title": "Coming soon on mobile",
-      "description": "ChessColate will be available on Google Play and App Store very soon.",
-      "comingSoon": "Coming soon"
-    },
     "stores": {
       "googlePlay": "Google Play",
-      "appStore": "App Store"
+      "appStore": "App Store",
+      "comingSoon": "Coming soon"
     }
   },
   "RETO_333": {
@@ -1317,21 +1315,74 @@
     }
   },
   "CHESS_RUNNER": {
+    "devReset": {
+      "button": "Erase all progress (test)",
+      "confirm": "Erase all Chess Runner progress and start as a new player? (Testing only)"
+    },
+    "fell": {
+      "title": "You fell!",
+      "desc": "Back to the start of the stretch. Every fall costs the cookies at stake and a bite of your bag.",
+      "byBoss": {
+        "ardilla": "The Squirrel knocked you down!",
+        "conejo": "The Rabbit knocked you down!",
+        "mono": "The Monkey knocked you down!",
+        "caballo": "The Horse knocked you down!",
+        "elefante": "The Elephant knocked you down!",
+        "tortuga": "The Turtle knocked you down!",
+        "rey": "The Shadow King knocked you down!"
+      },
+      "breakdown": "{{lost}} you had at stake and {{cost}} from your bag",
+      "stakeLabel": "At stake",
+      "purseLabel": "From your bag",
+      "descBoss": "Jump to dodge what {{name}} throws! Back to the start of the round."
+    },
+    "shop": {
+      "open": "Monster shop",
+      "openAria": "Monster shop: you have {{count}} cookies and {{forSale}} monsters to free",
+      "openAriaCanBuy": "Monster shop: you have {{count}} cookies, enough to free one",
+      "title": "Shop",
+      "subtitle": "Free the pack with your cookies.",
+      "back": "Back",
+      "owned": "In the pack",
+      "hint": "Each monster has its price. New levels give more cookies. Luna and NG are freed in the story.",
+      "walletAria": "You have {{count}} cookies"
+    },
     "pack": {
-      "chooseStory": "They took the baker and left the pack in cages. Only one escaped, and can break open the cages of whoever you pick.",
-      "rescueDescMany": "Now it's their turn to walk the road from the start, with their own puzzles.",
+      "chooseStory": "The Shadow King took the baker and locked the pack in cages. The last cage is falling on Luna and NG: only one can escape. The other will be carried further down the road.",
+      "waitingTitle": "The rest of the pack",
+      "inStory": "In the story",
+      "unlockDesc": "Open their cage with cookies and they join the adventure. All eight are needed at the castle gate.",
+      "unlockBuy": "Free for",
+      "unlockHave": "You have {{count}} cookies.",
+      "unlockMissing": "You have {{count}}: {{missing}} to go. Win them by playing levels!",
+      "unlockCage": "Waiting in a cage in zone {{zone}} of the road. Freed in the story, when you get there.",
+      "unlockClose": "Close",
+      "who": {
+        "choco": "The funniest one; chases cats.",
+        "nannukk": "The leader of the pack.",
+        "kiana": "Ever so calm and sleepy.",
+        "romeo": "Small and brave; adores Nannukk.",
+        "maryluna": "The biggest ears; scared of thunder.",
+        "tony": "Hunter and escape artist.",
+        "tormenta": "Pure chaos, a whirlwind.",
+        "zack": "The calm gentleman with a blue eye.",
+        "luna": "Tiny and fierce as a piranha.",
+        "gatita": "Curious, bouncy and nimble."
+      },
+      "rescueDescMany": "They join the adventure!",
       "bossBeaten": {"ardilla": "The Squirrel lets you through!", "conejo": "The Rabbit lets you through!", "mono": "The Monkey lets you through!", "caballo": "The Horse lets you through!", "elefante": "The Elephant lets you through!", "tortuga": "The Turtle lets you through!"},
       "bakerTitle": "The baker is free!",
-      "bakerDesc": "All eight made it and the board fills with cookies again. You can replay any point with puzzles at your current rating.",
-      "examTitle": "{{solved}} of {{needed}}: not this time",
-      "examDesc": "You lose nothing. Review at the camp, tap it on the map, and come back whenever you like.",
+      "bakerDesc": "All eight made it and the board fills with cookies again. You can replay any level with puzzles at today's rating.",
+      "examTitle": "So close! You landed {{solved}} of {{needed}} hits",
+      "examDesc": "You lose nothing. Train at the camp and come back for a rematch whenever you like.",
       "kind": {"rescue": "Open the cage", "boss": "Zone boss", "camp": "Camp", "door": "Portal", "king": "The Shadow King"},
-      "chooseTitle": "Who do you start with?",
-      "chooseHint": "Pick one or several. The others wait in their cages along the way, and each one walks the whole map.",
-      "chooseStart": "Start with {{count}}",
+      "chooseTitle": "Who jumps in time?",
+      "chooseHint": "With the cookies along the road you'll free the others in the shop.",
+      "chooseStart": "Jump, {{name}}!",
       "barLabel": "The pack: tap one to play with them",
       "state": {
         "caged": "in their cage",
+        "locked": "to free with cookies",
         "freed": "freed",
         "road": "on the road",
         "castle": "at the castle gate",
@@ -1339,7 +1390,7 @@
       },
       "rescuePlay": "Open the cage",
       "rescueBadge": "Free!",
-      "rescueDesc": "Now it's their turn to walk the road from the start, with their own puzzles.",
+      "rescueDesc": "They join the adventure!",
       "farewellTitle": "Farewell, {{name}}",
       "farewell": {
         "luna": "Luna was very old. She fell asleep peacefully beside the pack, who howled for her. Her road stays on the map.",
@@ -1352,67 +1403,136 @@
     },
     "title": "Chess Runner",
     "openLab": "Pack lab",
-    "canvasLabel": "The puppy runs and jumps over the exercise's pieces",
-    "loading": "Finding an exercise…",
+    "music": { "on": "Turn game sound on", "off": "Turn game sound off" },
+    "canvasLabel": "The puppy runs and jumps over the puzzle's pieces",
+    "loading": "Getting your puzzle ready…",
     "session": "Solved: {{count}}",
     "exit": "Exit",
     "skip": "Skip the run",
-    "runClean": "A run without stumbles.",
+    "runClean": "Perfect run!",
     "runStumble": "A run with 1 stumble.",
     "runStumbles": "A run with {{count}} stumbles.",
     "combo": "Combo {{count}}",
     "lessonLabel": "A small board shows the tactical theme",
-    "lessonContinue": "Start",
+    "lessonContinue": "Let's run!",
     "lessonShow": "See the tactical theme",
-    "lessonClose": "Close the lesson",
+    "lessonClose": "Close the tactical theme",
     "storySkip": "Skip the scene",
     "map": {
-      "label": "Your path: {{done}} of {{total}} guardians defeated"
+      "label": "Your path: {{done}} of {{total}} bosses defeated"
+    },
+    "bossFight": {
+      "name": {
+        "ardilla": "The Squirrel",
+        "conejo": "The Rabbit",
+        "mono": "The Monkey",
+        "caballo": "The Horse",
+        "elefante": "The Elephant",
+        "tortuga": "The Turtle",
+        "rey": "The Shadow King"
+      },
+      "won": {
+        "ardilla": "You beat the Squirrel!",
+        "conejo": "You beat the Rabbit!",
+        "mono": "You beat the Monkey!",
+        "caballo": "You beat the Horse!",
+        "elefante": "You beat the Elephant!",
+        "tortuga": "You beat the Turtle!",
+        "rey": "You beat the Shadow King!"
+      },
+      "tool": {
+        "ardilla": "Its colour comes back and it returns the baker's oven mitt.",
+        "conejo": "Its colour comes back and it returns the baker's apron.",
+        "mono": "Its colour comes back and it returns the baker's rolling pin.",
+        "caballo": "Its colour comes back and it returns the baker's scarf.",
+        "elefante": "Its colour comes back and it returns the baker's sourdough.",
+        "tortuga": "Its colour comes back and it returns the baker's cookie mould.",
+        "rey": "The baker is free."
+      },
+      "hp": "{{left}} of {{total}} hits left",
+      "clock": "{{seconds}} s",
+      "start": "{{name}} challenges you! Dodge what it throws. Every solved puzzle is a hit: you have {{seconds}} s for each.",
+      "hitTitle": "Hit!",
+      "hitLeft": "{{who}} has {{left}} hits left.",
+      "hitLast": "{{name}} is about to fall!",
+      "who": {
+        "ardilla": "The Squirrel",
+        "conejo": "The Rabbit",
+        "mono": "The Monkey",
+        "caballo": "The Horse",
+        "elefante": "The Elephant",
+        "tortuga": "The Turtle",
+        "rey": "The Shadow King"
+      },
+      "hitLeftOne": "{{who}} has 1 hit left."
+    },
+    "replay": {
+      "title": "Play level {{n}} of {{zone}} again?",
+      "body": "Puzzles at today's level, no hearts lost and fewer cookies.",
+      "theme": "Tactical theme",
+      "point": "Special level",
+      "accept": "Let's play!",
+      "cancel": "Cancel"
+    },
+    "journey": {
+      "title": "The baker's trail",
+      "zone": "Zone {{n}} · {{name}}",
+      "goal": "The Shadow King is holding the baker in his castle, at the end of the trail.",
+      "how": "Cross the 7 zones: every solved puzzle opens a door and each zone's boss waits at the end. At the castle you will need the whole pack.",
+      "go": "On the trail!"
     },
     "story": {
-      "prologue": "The puppy sleeps and the Shadow King steals the cookie jar; the pack ends up in cages and only the puppy stays free",
-      "intro": "The puppy reaches a new world and a guardian blocks the way",
-      "victory": "The puppy defeats the guardian and wins a power",
+      "prologue": "The baker solves a puzzle and cookies pop out; the Shadow King, a huge owl, swoops down through the lightning, hushes everyone, takes the baker and the jar, and locks the pack in shadow cages; the last one falls on Luna and NG",
+      "prologueHold": "The last shadow cage falls on Luna and NG",
+      "prologueEscape": "One jumps in time; two shadow pawns carry the other away in the cage, and the one who escaped follows the baker's cookie trail",
+      "intro": "The puppy reaches a new world and a boss blocks the way",
+      "victory": "The puppy defeats the boss and wins a power",
       "epilogue": "The puppy gets the jar back and dawn breaks",
-      "door": "The door is locked: it opens by solving an exercise"
+      "door": "The door is locked: it opens by solving a puzzle"
     },
     "levelHint": {
-      "first": "Jump the exercise's pieces",
+      "first": "Jump the puzzle's pieces",
       "doubleJump": "New: two taps in a row, double jump",
-      "review": "Review",
-      "boss": "Guardian · rating {{rating}}",
+      "review": "One more lap",
+      "boss": "Boss · rating {{rating}}",
       "holes": "Jump the gaps in the ground"
     },
     "heartsLabel": "{{count}} hearts",
     "cookiesHint": "Every {{count}} cookies you win back a heart",
     "strikes": "Misses: {{count}} of {{max}}",
     "legend": {
-      "touch": "Tap to jump. Two taps in a row, double jump.",
-      "keyboard": "Space or ↑ to jump; twice for a double jump"
+      "touch": "Tap to jump.",
+      "keyboard": "Space or ↑ to jump"
     },
     "result": {
-      "solved": "Well solved.",
-      "chapterDone": "Theme mastered",
+      "solved": "That was the move.",
+      "chapterDone": "Tactical theme mastered!",
       "stars": "{{count}} of 3 stars",
-      "lastStrike": "You missed three exercises: the game is over.",
+      "lastStrike": "Three misses: game over!",
       "finish": "See result",
-      "wrong": "That's not the best move.",
-      "timeout": "Time's up.",
-      "solution": "See solution",
-      "next": "Another exercise"
+      "wrong": "There was a better move.",
+      "timeout": "The clock hit zero.",
+      "title": { "solved": "Solved!", "wrong": "Oops, not that one!", "timeout": "Time's up!" },
+      "retry": "Try it again",
+      "retryHint": "With a hint and the solution at hand",
+      "cookies": "Cookies",
+      "strikesLabel": "Misses",
+      "next": "Next run"
     },
     "gameOver": {
-      "title": "Game over",
+      "toStart": "Back to start",
+      "point": "Level",
+      "title": "Game over!",
       "hits": "You ran out of hearts.",
-      "strikes": "You missed three exercises.",
-      "quit": "You left the game: your progress is saved.",
-      "level": "Point",
+      "strikes": "Three puzzles missed.",
+      "quit": "Your progress is safe. Come back anytime!",
+      "level": "Level",
       "solved": "Solved",
       "cookies": "Cookies",
-      "again": "Play again"
+      "again": "Play again!"
     },
     "error": {
-      "title": "We couldn't fetch the exercise",
+      "title": "We couldn't fetch the puzzle",
       "message": "Check your connection and try again.",
       "retry": "Try again",
       "back": "Back to home"
@@ -1648,7 +1768,7 @@
       }
     },
     "popup": {
-      "perfect": "Perfect!",
+      "perfect": "Perfect jump! +{{count}}",
       "star": "Unstoppable!"
     },
     "powers": {
@@ -1701,11 +1821,10 @@
       "zoneNames": { "1": "Forest", "2": "Meadows", "3": "Jungle", "4": "Canyon", "5": "Savanna", "6": "Swamp", "7": "Lair" },
       "locked": "Locked",
       "level": "Level {{id}}",
-      "label": "{{zone}}: {{done}} of {{total}} points done",
+      "label": "{{zone}}: {{done}} of {{total}} levels cleared",
       "zoneOf": "zone {{n}} of {{total}}",
       "prevZone": "Previous zone",
-      "nextZone": "Next zone",
-      "tapHint": "Tap a level to play it again"
+      "nextZone": "Next zone"
     },
     "continue": "Continue",
     "wardrobe": {
@@ -1729,21 +1848,22 @@
     },
     "dayStreak": "{{count}} days in a row",
     "start": {
+      "needRunner": "Free another",
       "next": "Next tactical theme",
-      "nextReview": "Tactical theme review",
-      "point": "Point {{n}}/{{total}}",
+      "nextReview": "Tactical theme to train",
+      "point": "Level {{n}}/{{total}}",
       "chapter": "Chapter {{n}}/{{total}}",
       "blockLabel": "{{done}} of {{total}} solved",
-      "boss": "Guardian's turn",
+      "boss": "The boss awaits!",
       "play": "Play",
-      "reviewTitle": "Worth reviewing",
-      "reviewAria": "See the {{theme}} lesson ({{why}})",
+      "reviewTitle": "To train",
+      "reviewAria": "See the {{theme}} tactical theme ({{why}})",
       "weak": "needs work",
       "mastered": "keep it fresh",
       "streakMany": "{{count}} days in a row",
       "goalDone": "Today's goal done",
       "goalKeep": "Solve 1 today to keep your streak",
-      "goalStart": "Today's goal: solve 1 exercise"
+      "goalStart": "Today's goal: solve 1 puzzle"
     },
     "missions": {
       "perfects": "Perfect {{current}}/{{target}}",
@@ -1757,13 +1877,41 @@
     "lessonTryHint": "Your turn: make the move. Tap the piece, then its square.",
     "lessonTryWrong": "Not that one. Look at what is highlighted and try again.",
     "openLevel": "Play level {{id}} (dev)",
+    "quotes": {
+      "0": "Think before you move; win after.",
+      "1": "A pawn can become a queen too.",
+      "2": "Look for checks, captures and threats.",
+      "3": "Every mistake is a lesson on the board.",
+      "4": "Patience gives checkmate too.",
+      "5": "A good plan beats a thousand moves.",
+      "6": "Grandmasters started just like this.",
+      "7": "A loose piece is a piece in danger.",
+      "8": "Today a level, tomorrow a tournament.",
+      "9": "Control the center and the game is yours.",
+      "10": "A safe king lets you attack in peace.",
+      "11": "Pieces work better together.",
+      "12": "Found a good move? Look for a better one.",
+      "13": "Every game makes you stronger."
+    },
     "level": {
       "done": "Level {{id}} cleared",
       "medal": "{{count}} of 3 stars",
-      "desc": "The door opens and the path goes on. +{{cookies}} cookies.",
-      "descReplay": "Nice review. +{{cookies}} cookies.",
-      "descCastle": "The path ends at the castle. +{{cookies}} cookies.",
-      "descLast": "This is as far as their path goes. +{{cookies}} cookies."
+      "desc": "The door opens and the path goes on.",
+      "descReplay": "Another lap cleared!",
+      "descCastle": "The path ends at the castle.",
+      "descLast": "This is as far as their path goes.",
+      "purse": "You kept {{cookies}} of the {{max}} cookies this level gives."
+    },
+    "stake": {
+      "label": "at stake",
+      "banked": "+{{count}} cookies to your bag",
+      "lost": "You lost the {{count}} cookies you had at stake",
+      "bannedHint": "Solve the puzzle to keep this run's cookies"
+    },
+    "hud": {
+      "place": "{{zone}} · Level {{n}}",
+      "solved": "{{count}} solved",
+      "stakeAria": "{{count}} cookies at stake"
     }
   },
   "KNIGHT_TOUR": {
@@ -1814,14 +1962,17 @@
       "demos": {
         "nannukk_monstruo": { "name": "Tower breaker", "desc": "With the star it runs through and breaks towers: +5 cookies each." },
         "zack_monstruo": { "name": "Calm frost", "desc": "With the star it freezes the pieces' projectiles into flakes and collects them: +2 cookies each." },
-        "kiana_monstruo": { "name": "Cookie digger", "desc": "With the star it sniffs the path and digs up cookies hidden under the ground: +1 each, and the cookies on the path come to it on their own." }
+        "kiana_monstruo": { "name": "Cookie digger", "desc": "With the star it sniffs the path and digs up cookies hidden under the ground: +1 each, and the cookies on the path come to it on their own." },
+        "choco_monstruo": {
+          "name": "Cat chase",
+          "desc": "With the star a bonus cat shows up and crosses the level, and Chocolate chases it like crazy: +10 cookies if he catches it."
+        }
       }
     },
     "characters": {
       "title": "Characters",
       "count": "{{count}} of {{total}}",
       "all": "All",
-      "minimal": "New style ({{count}})",
       "empty": "There are no characters in pack.json yet.",
       "none": "Pick at least one character to see it.",
       "howl": "Pack howl ({{count}})"
@@ -1864,7 +2015,7 @@
       "title": "Bosses and coats of arms",
       "empty": "There are no bosses in bosses.json yet.",
       "emptyHint": "Run export_bosses.py to generate them.",
-      "hint": "The six zone bosses, one per ChessColate plan, with the crest for the Home cards. Next to it, the plan’s current icon.",
+      "hint": "The six zone bosses, one per ChessColate plan, and the final boss, the Shadow King (with his story animations: fly, shush and happy). Each with its crest for the Home cards and, next to it, the current plan icon.",
       "animation": "Boss animation",
       "zone": "Zone {{n}}",
       "plan": "Plan {{plan}} ({{minutes}} min)",
@@ -1905,6 +2056,99 @@
       "stopHint": "Tap a stop to open or close its zone.",
       "stop": "{{boss}} stop",
       "goldHint": "The gold cookie at the end of each zone is just a lab convention to show it: the game may use it elsewhere."
+    },
+    "underground": {
+      "title": "Underground",
+      "hint": "What can show up buried under the run, now and then (weighted: the rarest show up less).",
+      "names": {
+        "dino": "T-rex skeleton",
+        "brachio": "Long-neck dinosaur skeleton",
+        "lazy-skeleton": "Resting skeleton",
+        "dog-bone": "Dog bone",
+        "skull-worm": "Skull with a worm",
+        "pirate-chest": "Pirate chest",
+        "amphora": "Amphora",
+        "knight-armor": "Helmet and sword",
+        "king-statue": "King statue",
+        "bottle": "Message in a bottle",
+        "anchor": "Anchor"
+      }
+    }
+  },
+  "TOPO": {
+    "title": "Topo",
+    "subtitle": "Blindfold chess",
+    "homeCard": "Blindfold: I read you the position",
+    "loading": "Finding an exercise with up to {{pieces}} pieces…",
+    "pieces": "{{count}} pieces",
+    "youPlayWhite": "You play White",
+    "youPlayBlack": "You play Black",
+    "exerciseElo": "Exercise {{elo}}",
+    "boardLabel": "Empty board: tap a square to ask what is on it",
+    "whatAtSquare": "What is on {{square}}?",
+    "placeholder": "Ask or say your move (Nf3, what is on c5?)",
+    "send": "Send",
+    "yes": "Yes",
+    "no": "No",
+    "next": "Next",
+    "quick": {
+      "repeat": "Repeat",
+      "lastMove": "Last move",
+      "help": "Help",
+      "giveUp": "Give up"
+    },
+    "result": {
+      "solved": "Solved blindfold!",
+      "failed": "That wasn't the move",
+      "gaveUp": "You gave up",
+      "questions": "{{count}} questions"
+    },
+    "error": {
+      "title": "No exercise",
+      "message": "I couldn't download exercises. Check your connection and try again.",
+      "retry": "Retry"
+    },
+    "mic": {
+      "hold": "Hold to talk",
+      "listening": "Listening…",
+      "unsupported": "This device can't recognize speech: type your move.",
+      "denied": "No microphone permission: type your move.",
+      "failed": "I couldn't hear you. Try again or type.",
+      "stopVoice": "Stop voice",
+      "hear": "Tap to listen (the browser blocked the voice)"
+    },
+    "chat": {
+      "show": "Show chat (dev aid)",
+      "hide": "Hide chat"
+    },
+    "settings": {
+      "title": "Topo settings",
+      "voice": "Read aloud",
+      "voiceHint": "The AI reads the position and the answers",
+      "confirm": "Confirm spoken moves",
+      "confirmHint": "Asks \"Knight to f3?\" before playing what it heard",
+      "voiceChoice": "Voice",
+      "voiceAuto": "Recommended",
+      "voiceCount": "{{ count }} voices on this device",
+      "testVoice": "Test voice",
+      "noVoice": "This device has no English voice: Topo continues in text.",
+      "rate": "Speed"
+    },
+    "stats": {
+      "solved": "Solved",
+      "streak": "Streak",
+      "bestStreak": "Best streak"
+    },
+    "llm": {
+      "title": "Local AI",
+      "hint": "A small model on your device understands free-form phrases and answers more naturally. Always checked against the board.",
+      "enable": "Enable local AI",
+      "downloading": "Downloading model… {{progress}} %",
+      "loading": "Loading model…",
+      "ready": "Local AI ready",
+      "error": "Couldn't load the local AI; using the rules instead.",
+      "remove": "Delete model",
+      "size": "One-time download of about {{size}} MB"
     }
   }
 }

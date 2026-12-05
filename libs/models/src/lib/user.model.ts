@@ -108,6 +108,14 @@ export interface User {
         backToCalmMax?: {
             [key: string]: number;
         };
+        topoTotal?: number;
+        topo?: {
+            [key: string]: number;
+        };
+        topoMaxTotal?: number;
+        topoMax?: {
+            [key: string]: number;
+        };
         infinityTotal?: number;
         infinity?: {
             [key: string]: number;

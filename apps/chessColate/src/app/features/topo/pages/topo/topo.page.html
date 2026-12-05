@@ -1,0 +1,299 @@
+<ion-content [fullscreen]="true">
+  <div class="main-container">
+
+    <!-- Barra superior: Topo, ELO y acciones -->
+    <div class="navbar min-h-0 shrink-0 bg-base-100 px-3 py-2 shadow-sm">
+      <div class="flex-1">
+        <div class="flex items-center gap-3">
+          <img src="assets/images/plan-icons/topo.png" alt="" class="h-10 w-10 rounded-xl bg-base-200 object-contain p-0.5" />
+          <div class="flex flex-col leading-none">
+            <span class="text-lg font-extrabold">{{ 'TOPO.title' | transloco }}</span>
+            <span class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-base-content/60">{{ 'TOPO.subtitle' | transloco }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-none items-center gap-1">
+        <div class="mr-1 flex flex-col items-end leading-none">
+          <span class="text-base font-bold text-[var(--cc-elo)]" data-testid="topo-elo">{{ elo }}</span>
+          <span class="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-base-content/60">ELO</span>
+        </div>
+        <!-- Chat: ayuda de desarrollo para ver la conversación; el producto final no lleva chat -->
+        <button class="btn btn-square btn-sm" [class.btn-ghost]="!showChat" [class.btn-primary]="showChat" (click)="toggleChat()"
+          [attr.aria-pressed]="showChat" [attr.aria-label]="(showChat ? 'TOPO.chat.hide' : 'TOPO.chat.show') | transloco"
+          [title]="(showChat ? 'TOPO.chat.hide' : 'TOPO.chat.show') | transloco" data-testid="topo-chat-toggle">
+          <ion-icon name="chatbubbles-outline" class="h-5 w-5"></ion-icon>
+        </button>
+        <button class="btn btn-square btn-ghost btn-sm" (click)="showSettings = !showSettings" [attr.aria-expanded]="showSettings"
+          [attr.aria-label]="'TOPO.settings.title' | transloco">
+          <ion-icon name="settings-outline" class="h-5 w-5"></ion-icon>
+        </button>
+        <button class="btn btn-square btn-ghost btn-error btn-sm" (click)="onExit()" [attr.aria-label]="'APP.components.exit' | transloco">
+          <ion-icon name="close-outline" class="h-5 w-5"></ion-icon>
+        </button>
+      </div>
+    </div>
+
+    @if (showSettings) {
+    <!-- Ajustes: voz y confirmación de jugadas dichas -->
+    <div class="shrink-0 border-b border-base-content/10 bg-base-100 px-4 py-3" data-testid="topo-settings">
+      <label class="flex cursor-pointer items-center justify-between gap-3 py-1">
+        <span class="text-sm">
+          <span class="font-semibold">{{ 'TOPO.settings.voice' | transloco }}</span>
+          <span class="block text-xs text-base-content/60">{{ 'TOPO.settings.voiceHint' | transloco }}</span>
+        </span>
+        <input type="checkbox" class="toggle toggle-primary toggle-sm" [checked]="voiceEnabled" (change)="toggleVoice()" />
+      </label>
+      @if (voiceEnabled) {
+      <!-- Voz y velocidad: por idioma de la app, las locales (sin red) primero -->
+      <div class="mb-1 ml-1 border-l-2 border-base-content/10 pl-3" data-testid="topo-voice-options">
+        @if (voiceOptions.length) {
+        <label class="flex items-center justify-between gap-3 py-1 text-sm">
+          <span class="font-semibold">{{ 'TOPO.settings.voiceChoice' | transloco }}</span>
+          <select class="select select-bordered select-sm max-w-[60%]" [ngModel]="voiceURI ?? ''" (ngModelChange)="setVoice($event)"
+            data-testid="topo-voice-select">
+            <option value="">{{ 'TOPO.settings.voiceAuto' | transloco }}</option>
+            @for (voice of voiceOptions; track voice.voiceURI) {
+            <option [value]="voice.voiceURI">{{ voice.name }} · {{ voice.lang }}{{ voice.localService ? '' : ' ☁' }}</option>
+            }
+          </select>
+        </label>
+        } @else {
+        <p class="py-1 text-xs text-warning" data-testid="topo-no-voice">{{ 'TOPO.settings.noVoice' | transloco }}</p>
+        }
+        <div class="flex items-center justify-between gap-3 py-1 text-xs text-base-content/60">
+          <span data-testid="topo-voice-count">{{ 'TOPO.settings.voiceCount' | transloco: { count: voiceOptions.length } }}</span>
+          <button type="button" class="btn btn-xs btn-outline" (click)="testVoice()" data-testid="topo-voice-test">
+            <ion-icon name="volume-high-outline"></ion-icon>{{ 'TOPO.settings.testVoice' | transloco }}
+          </button>
+        </div>
+        <label class="flex items-center justify-between gap-3 py-1 text-sm">
+          <span class="font-semibold">{{ 'TOPO.settings.rate' | transloco }} · {{ speechRate | number: '1.1-1' }}×</span>
+          <input type="range" class="range range-primary range-xs max-w-[50%]" [min]="rateMin" [max]="rateMax" step="0.1"
+            [ngModel]="speechRate" (ngModelChange)="setRate($event)" data-testid="topo-rate" />
+        </label>
+      </div>
+      }
+      <label class="flex cursor-pointer items-center justify-between gap-3 py-1">
+        <span class="text-sm">
+          <span class="font-semibold">{{ 'TOPO.settings.confirm' | transloco }}</span>
+          <span class="block text-xs text-base-content/60">{{ 'TOPO.settings.confirmHint' | transloco }}</span>
+        </span>
+        <input type="checkbox" class="toggle toggle-primary toggle-sm" [checked]="confirmVoiceMoves" (change)="toggleConfirm()" />
+      </label>
+      <!-- IA local: opcional, se descarga solo si se activa y queda en la caché del navegador -->
+      <div class="mt-2 rounded-xl bg-base-200/40 p-3" data-testid="topo-llm">
+        <label class="flex cursor-pointer items-center justify-between gap-3">
+          <span class="text-sm">
+            <span class="font-semibold">{{ 'TOPO.llm.enable' | transloco }}</span>
+            <span class="block text-xs text-base-content/60">{{ 'TOPO.llm.hint' | transloco }}</span>
+          </span>
+          <input type="checkbox" class="toggle toggle-primary toggle-sm" [checked]="llmEnabled" (change)="toggleLlm()"
+            [disabled]="llm.state() === 'downloading' || llm.state() === 'loading'" data-testid="topo-llm-toggle" />
+        </label>
+        @switch (llm.state()) {
+        @case ('downloading') {
+        <div class="mt-2">
+          <div class="mb-1 text-xs text-base-content/70">{{ 'TOPO.llm.downloading' | transloco: { progress: llm.progress() } }}</div>
+          <progress class="progress progress-primary w-full" [value]="llm.progress()" max="100"></progress>
+        </div>
+        }
+        @case ('loading') {
+        <div class="mt-2 flex items-center gap-2 text-xs text-base-content/70">
+          <span class="loading loading-spinner loading-xs"></span>{{ 'TOPO.llm.loading' | transloco }}
+        </div>
+        }
+        @case ('ready') {
+        <div class="mt-2 flex items-center justify-between gap-2 text-xs">
+          <span class="text-success">{{ 'TOPO.llm.ready' | transloco }}</span>
+          <button class="btn btn-xs btn-ghost text-error" (click)="removeLlm()">{{ 'TOPO.llm.remove' | transloco }}</button>
+        </div>
+        }
+        @case ('error') {
+        <div class="mt-2 text-xs text-error">{{ 'TOPO.llm.error' | transloco }}</div>
+        }
+        @default {
+        @if (!llmEnabled) {
+        <div class="mt-1 text-xs text-base-content/60">{{ 'TOPO.llm.size' | transloco: { size: '500–800' } }}</div>
+        }
+        }
+        }
+      </div>
+      <div class="mt-2 grid grid-cols-3 gap-2 text-center text-xs text-base-content/60">
+        <div><span class="block text-base font-bold text-base-content">{{ stats.solved }}</span>{{ 'TOPO.stats.solved' | transloco }}</div>
+        <div><span class="block text-base font-bold text-base-content">{{ stats.currentStreak }}</span>{{ 'TOPO.stats.streak' | transloco }}</div>
+        <div><span class="block text-base font-bold text-base-content">{{ stats.bestStreak }}</span>{{ 'TOPO.stats.bestStreak' | transloco }}</div>
+      </div>
+    </div>
+    }
+
+    @if (status === 'loading') {
+    <div class="flex flex-col items-center justify-center gap-3 px-6 py-24 text-center" data-testid="topo-loading">
+      <span class="loading loading-spinner loading-md text-primary"></span>
+      <p class="text-sm text-base-content/70">{{ 'TOPO.loading' | transloco: { pieces: currentLimit } }}</p>
+    </div>
+    } @else if (status === 'error') {
+    <div class="container mx-auto flex max-w-md flex-col items-center justify-center gap-4 px-4 py-16 text-center">
+      <h2 class="text-xl font-bold">{{ 'TOPO.error.title' | transloco }}</h2>
+      <p class="text-sm text-base-content/60">{{ 'TOPO.error.message' | transloco }}</p>
+      <button class="btn btn-primary font-bold" (click)="loadNext()">
+        <ion-icon name="refresh-outline"></ion-icon>
+        <span>{{ 'TOPO.error.retry' | transloco }}</span>
+      </button>
+    </div>
+    } @else {
+
+    <!-- Cuerpo: 1 columna en móvil y 2 en escritorio, como Entrenamiento y Racha -->
+    <div class="lg:flex lg:items-start lg:justify-center lg:gap-8 lg:px-6 lg:pt-4">
+
+      <!-- COLUMNA IZQUIERDA: el tablero de la app (mismo tamaño y asa de tamaño que en las demás pantallas, con el
+           color y las piezas del usuario). Vacío mientras se juega; tocar una casilla pregunta qué hay; se revela al terminar. -->
+      <div class="cc-board-column relative lg:flex-shrink-0" [attr.aria-label]="'TOPO.boardLabel' | transloco" data-testid="topo-board">
+        <lib-fen-board [fen]="boardFen" [orientation]="playerColor" [squareSelectable]="status === 'playing'"
+          (squareSelect)="tapSquare($event)"></lib-fen-board>
+        <app-board-resize-handle></app-board-resize-handle>
+      </div>
+
+      <!-- COLUMNA DERECHA: datos, (chat), resultado o entrada -->
+      <div class="flex flex-col gap-3 p-4 lg:w-[360px] lg:flex-shrink-0 lg:p-0 lg:pt-2">
+
+        <!-- Datos del ejercicio -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="badge badge-sm badge-neutral" data-testid="topo-pieces">{{ 'TOPO.pieces' | transloco: { count: round?.pieceCount } }}</span>
+          <span class="badge badge-sm" [class.badge-ghost]="playerColor === 'w'" [class.badge-neutral]="playerColor === 'b'">
+            {{ (playerColor === 'w' ? 'TOPO.youPlayWhite' : 'TOPO.youPlayBlack') | transloco }}
+          </span>
+          @if (puzzle) {
+          <span class="badge badge-sm badge-outline">{{ 'TOPO.exerciseElo' | transloco: { elo: puzzle.rating } }}</span>
+          }
+        </div>
+
+        @if (voiceEnabled && speech.blocked()) {
+        <!-- El navegador (iOS) no dejó hablar sin un toque: este botón la desbloquea y repite el dictado -->
+        <button type="button" class="btn btn-warning btn-sm w-full" (click)="hearAgain()" data-testid="topo-voice-blocked">
+          <ion-icon name="volume-high-outline" class="h-5 w-5"></ion-icon>{{ 'TOPO.mic.hear' | transloco }}
+        </button>
+        }
+
+        @if (hiddenChatPrompt; as prompt) {
+        <!-- Con el chat oculto: lo que pide respuesta (elegir jugada, «¿sí o no?») se enseña aquí -->
+        <div class="rounded-2xl border border-primary/40 bg-base-100 px-3 py-2 text-sm leading-snug" data-testid="topo-prompt">
+          <ng-container *ngTemplateOutlet="bubble; context: { $implicit: prompt }"></ng-container>
+        </div>
+        }
+
+        @if (showChat) {
+        <!-- Conversación (ayuda de desarrollo) -->
+        <div #log class="topo-log max-h-[30vh] overflow-y-auto rounded-2xl border border-base-content/10 bg-base-100/40 px-3 py-1 lg:max-h-[46vh]" aria-live="polite" data-testid="topo-log">
+          @for (m of messages; track $index) {
+          <div class="my-1.5 flex" [class.justify-end]="m.from === 'user'">
+            <div class="max-w-[88%] rounded-2xl px-3 py-2 text-sm leading-snug"
+              [class.bg-base-100]="m.from === 'ai'" [class.border]="m.from === 'ai'" [class.border-base-content/10]="m.from === 'ai'"
+              [class.bg-primary]="m.from === 'user'" [class.text-primary-content]="m.from === 'user'"
+              [attr.data-from]="m.from">
+              <ng-container *ngTemplateOutlet="bubble; context: { $implicit: m }"></ng-container>
+            </div>
+          </div>
+          }
+          @if (thinking) {
+          <div class="my-1.5 flex"><div class="rounded-2xl border border-base-content/10 bg-base-100 px-3 py-2"><span class="loading loading-dots loading-sm"></span></div></div>
+          }
+        </div>
+        }
+
+        @if (status === 'finished' && round) {
+        <!-- Resultado y siguiente (sin fin: uno tras otro) -->
+        <div class="rounded-2xl border border-base-300 bg-base-100 p-3" data-testid="topo-result">
+          <div class="flex items-center gap-3">
+            @if (round.state === 'solved') {
+            <ion-icon name="checkmark-circle" class="shrink-0 text-3xl text-success" aria-hidden="true"></ion-icon>
+            } @else {
+            <ion-icon name="close-circle" class="shrink-0 text-3xl text-error" aria-hidden="true"></ion-icon>
+            }
+            <div class="min-w-0 flex-1">
+              <div class="font-bold leading-tight">
+                {{ (round.state === 'solved' ? 'TOPO.result.solved' : round.state === 'gaveUp' ? 'TOPO.result.gaveUp' : 'TOPO.result.failed') | transloco }}
+              </div>
+              @if (result) {
+              <div class="text-xs text-base-content/60">
+                ELO <span class="font-bold text-[var(--cc-elo)]">{{ result.eloAfter | number: '1.0-0' }}</span>
+                ({{ result.change >= 0 ? '+' : '' }}{{ result.change | number: '1.0-0' }})
+                · {{ 'TOPO.result.questions' | transloco: { count: round.questions } }}
+              </div>
+              }
+            </div>
+            <button class="btn btn-primary font-bold" (click)="loadNext()" data-testid="topo-next">
+              {{ 'TOPO.next' | transloco }}
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
+        } @else {
+        <!-- Entrada: atajos, campo de texto (siempre) y pulsar para hablar -->
+        <div class="topo-footer">
+          <div class="mb-2 flex gap-1.5 overflow-x-auto">
+            <button class="btn btn-xs btn-ghost border border-base-content/10" (click)="quick('repeat')">
+              <ion-icon name="refresh-outline"></ion-icon>{{ 'TOPO.quick.repeat' | transloco }}
+            </button>
+            <button class="btn btn-xs btn-ghost border border-base-content/10" (click)="quick('lastMove')">
+              <ion-icon name="time-outline"></ion-icon>{{ 'TOPO.quick.lastMove' | transloco }}
+            </button>
+            <button class="btn btn-xs btn-ghost border border-base-content/10" (click)="quick('help')">
+              <ion-icon name="help-circle-outline"></ion-icon>{{ 'TOPO.quick.help' | transloco }}
+            </button>
+            <button class="btn btn-xs btn-ghost border border-base-content/10 text-error" (click)="quick('giveUp')">
+              <ion-icon name="flag-outline"></ion-icon>{{ 'TOPO.quick.giveUp' | transloco }}
+            </button>
+          </div>
+          @if (speech.speaking()) {
+          <button type="button" class="btn btn-error btn-sm mb-2 w-full" (click)="stopVoice()" data-testid="topo-stop-voice">
+            <ion-icon name="stop-circle-outline" class="h-5 w-5"></ion-icon>{{ 'TOPO.mic.stopVoice' | transloco }}
+          </button>
+          }
+          @if (speech.listening()) {
+          <p class="mb-1 truncate text-xs text-primary" aria-live="polite">{{ speech.partial() || ('TOPO.mic.listening' | transloco) }}</p>
+          }
+          @if (micError) {
+          <p class="mb-1 text-xs text-error">{{ micError }}</p>
+          }
+          <form class="flex items-center gap-2" (ngSubmit)="submit('text')">
+            <input type="text" name="topoInput" class="input input-bordered min-w-0 flex-1" [(ngModel)]="input" (keydown.enter)="$event.preventDefault(); submit('text')" autocomplete="off" autocapitalize="off" enterkeyhint="send"
+              [placeholder]="'TOPO.placeholder' | transloco" [attr.aria-label]="'TOPO.placeholder' | transloco" data-testid="topo-input" />
+            <button type="submit" class="btn btn-square btn-primary" [disabled]="!input.trim()" [attr.aria-label]="'TOPO.send' | transloco" data-testid="topo-send">
+              <ion-icon name="send-outline" class="h-5 w-5"></ion-icon>
+            </button>
+            @if (canListen) {
+            <button type="button" class="btn btn-square" [class.btn-error]="speech.listening()" [class.btn-outline]="!speech.listening()"
+              (pointerdown)="micDown($event)" (pointerup)="micUp()" (pointerleave)="micUp()" (pointercancel)="micUp()"
+              [attr.aria-label]="'TOPO.mic.hold' | transloco" [attr.aria-pressed]="speech.listening()">
+              <ion-icon name="mic-outline" class="h-5 w-5"></ion-icon>
+            </button>
+            }
+          </form>
+        </div>
+        }
+      </div>
+    </div>
+    }
+  </div>
+
+  <!-- Contenido de un mensaje: texto con las piezas dibujadas, marca de la IA, jugadas a elegir y «sí / no» -->
+  <ng-template #bubble let-m>
+    @if (m.from === 'ai') {<app-topo-message-text [text]="m.text"></app-topo-message-text>} @else {{{ m.text }}}
+    @if (m.llm) {
+    <span class="ml-1 align-middle text-[10px] font-bold uppercase tracking-wide text-base-content/60" [title]="'TOPO.llm.title' | transloco">· IA</span>
+    }
+    @if (m.options?.length) {
+    <div class="mt-2 flex flex-wrap gap-1.5">
+      @for (opt of m.options; track opt.uci) {
+      <button class="btn btn-xs btn-soft btn-primary" (click)="choose(opt)">{{ opt.san }}</button>
+      }
+    </div>
+    }
+    @if (m.confirm) {
+    <div class="mt-2 flex gap-1.5">
+      <button class="btn btn-xs btn-primary" (click)="confirm(true)">{{ 'TOPO.yes' | transloco }}</button>
+      <button class="btn btn-xs btn-ghost" (click)="confirm(false)">{{ 'TOPO.no' | transloco }}</button>
+    </div>
+    }
+  </ng-template>
+</ion-content>

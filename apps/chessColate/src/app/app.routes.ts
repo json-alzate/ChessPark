@@ -108,6 +108,11 @@ export const routes: Routes = [
       import('./features/streak/pages/streak.page').then((m) => m.StreakPage),
   },
   {
+    path: 'topo',
+    loadComponent: () =>
+      import('./features/topo/pages/topo/topo.page').then((m) => m.TopoPage),
+  },
+  {
     path: 'woodpecker',
     loadComponent: () =>
       import('./features/woodpecker/pages/woodpecker/woodpecker.page').then(

@@ -222,6 +222,8 @@ export class ProfileService implements IProfileService {
   /**
    * Calcula y actualiza los elos de un plan por defecto (warmup, plan1, plan3, etc.)
    * Este método actualiza los elos dentro del objeto Profile.elos
+   *
+   * @param defaultElo elo de partida de un plan sin elo todavía (1500; Topo empieza más bajo)
    */
   calculateEloPuzzlePlan(
     puzzleElo: number,
@@ -229,10 +231,11 @@ export class ProfileService implements IProfileService {
     planType: PlanTypes,
     themes: string[],
     openingFamily: string,
+    defaultElo = 1500,
   ): DefaultPlanRecordInfo {
     // Usar Record para permitir acceso dinámico a propiedades
     const elos: Record<string, any> = this.profile?.elos ? { ...this.profile.elos } : {};
-    let eloOpening = 1500;
+    let eloOpening = defaultElo;
 
     const recordInfo: DefaultPlanRecordInfo = {
       isNewTotalRecord: false,
@@ -252,12 +255,12 @@ export class ProfileService implements IProfileService {
         const openingsKey = `${planType}Openings` as keyof typeof this.profile.elos;
         const openings = this.profile.elos[openingsKey] as { [key: string]: number } | undefined;
         if (openings) {
-          const currentElo = openings[openingFamily] || 1500;
+          const currentElo = openings[openingFamily] || defaultElo;
           eloOpening = this.eloCalculator.calculateElo(currentElo, puzzleElo, result).newElo;
         }
       }
     } else {
-      eloOpening = this.eloCalculator.calculateElo(1500, puzzleElo, result).newElo;
+      eloOpening = this.eloCalculator.calculateElo(defaultElo, puzzleElo, result).newElo;
     }
 
     // Inicializar máximos si no existen
@@ -268,7 +271,7 @@ export class ProfileService implements IProfileService {
     if (!elos[maxTotalKey]) {
       const currentTotal = this.profile?.elos && (this.profile.elos as Record<string, any>)[`${planType}Total`]
         ? ((this.profile.elos as Record<string, any>)[`${planType}Total`] as number)
-        : 1500;
+        : defaultElo;
       elos[maxTotalKey] = currentTotal;
     }
     if (!elos[maxThemesKey]) {
@@ -282,7 +285,7 @@ export class ProfileService implements IProfileService {
       if (!elos[planType]) {
         elos[planType] = {}; // Crea planType si no existe
       }
-      const currentThemeElo = (elos[planType] && elos[planType][theme]) || 1500;
+      const currentThemeElo = (elos[planType] && elos[planType][theme]) || defaultElo;
       const newThemeElo = this.eloCalculator.calculateElo(currentThemeElo, puzzleElo, result).newElo;
       elos[planType][theme] = newThemeElo;
 
@@ -299,7 +302,7 @@ export class ProfileService implements IProfileService {
     const totalKey = `${planType}Total`;
     const currentTotalElo = this.profile?.elos && (this.profile.elos as Record<string, any>)[totalKey]
       ? ((this.profile.elos as Record<string, any>)[totalKey] as number)
-      : 1500;
+      : defaultElo;
     const newTotalElo = this.eloCalculator.calculateElo(currentTotalElo, puzzleElo, result).newElo;
     recordInfo.newTotalElo = newTotalElo;
     recordInfo.totalEloChange = newTotalElo - currentTotalElo;
