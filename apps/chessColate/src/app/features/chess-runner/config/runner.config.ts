@@ -205,6 +205,12 @@ export const MAX_PER_KIND = 2;
 /** El menor hueco posible entre piezas (s): el vuelo de un salto (0,78 s) y un respiro para volver a tocar. */
 export const MIN_GAP_FLOOR = 0.95;
 
+/**
+ * **Temporal, para probar:** con `true` todos los puntos del mapa se pueden tocar y jugar aunque estén bloqueados, sin preguntar antes de
+ * entrar (el mapa los sigue dibujando con su estado real). Hay que volver a ponerlo en `false` antes de publicar.
+ */
+export const UNLOCK_ALL_LEVELS = true;
+
 /** Nivel a partir del cual el juego ya no se acelera más (el capítulo 20 de la primera ronda; después, solo cambian el ELO y las falanges). */
 export const MAX_LEVEL = 20;
 /** Hasta este nivel la dificultad sube a ritmo completo; de ahí al máximo, a la mitad (no se vuelve injugable). */

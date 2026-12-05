@@ -24,6 +24,7 @@ import { MapNodeState, MapPoint, MapSprite, MapZone, PackMap } from '../../model
 import { PackAssetsService } from '../../services/pack-assets.service';
 import { frameAt, nodeSpriteName, pathDots } from '../../utils/pack-lab.util';
 import { currentZoneId, faceSpots, isZoneReached, MapFace, RouteView, routeNodeStates, zoneNodeStates } from '../../utils/runner-world.util';
+import { UNLOCK_ALL_LEVELS } from '../../config/runner.config';
 import { PackSpriteComponent } from '../pack-sprite/pack-sprite.component';
 import { RunnerMapComponent } from '../runner-map/runner-map.component';
 
@@ -580,7 +581,7 @@ export class RunnerWorldMapComponent implements OnChanges, OnInit, OnDestroy {
       const name = nodeSpriteName(point.kind, state, sprites);
       const sprite = name ? sprites[name] : null;
       const pulses = state === 'open' || state === 'current';
-      return { point, level: `${zone.id}:${point.order}`, active: state !== 'locked' && this.playable.includes(`${zone.id}:${point.order}`), state, sprite, frame: sprite && pulses && !this.reduceMotion ? this.frame(PULSE_FPS, sprite.frames) : 0 };
+      return { point, level: `${zone.id}:${point.order}`, active: (UNLOCK_ALL_LEVELS || state !== 'locked') && this.playable.includes(`${zone.id}:${point.order}`), state, sprite, frame: sprite && pulses && !this.reduceMotion ? this.frame(PULSE_FPS, sprite.frames) : 0 };
     });
   }
 
@@ -699,7 +700,7 @@ export class RunnerWorldMapComponent implements OnChanges, OnInit, OnDestroy {
         const sprite = name ? sprites[name] : null;
         const level = `${zone.id}:${point.order}`;
         const hidden = !!this.route && point.kind === 'rescue' && state !== 'current' && !this.hasCage(level);
-        return { point, level, x: point.x, y: point.y + top, active: !hidden && state !== 'locked' && this.playable.includes(level), state, sprite, spriteName: sprite ? name : null, hidden, frame: 0 };
+        return { point, level, x: point.x, y: point.y + top, active: !hidden && (UNLOCK_ALL_LEVELS || state !== 'locked') && this.playable.includes(level), state, sprite, spriteName: sprite ? name : null, hidden, frame: 0 };
       });
     });
   }

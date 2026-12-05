@@ -92,6 +92,7 @@ import {
   difficultyForLevel,
   MAX_STRIKES,
   RunnerDifficulty,
+  UNLOCK_ALL_LEVELS,
 } from '../../config/runner.config';
 import { RunnerModifiers } from '../../config/runner-powers';
 import { RunnerGame } from '../../game/runner-game';
@@ -1052,7 +1053,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   openLevel(id: string, confirmed = false): void {
     const def = levelById(id);
     // Un nivel que no es el que le toca (uno ya pasado): se pregunta antes de entrar
-    if (!confirmed && def && isPlayable(def) && this.game.activeMember && this.game.activeMember.point !== id) {
+    if (!confirmed && !UNLOCK_ALL_LEVELS && def && isPlayable(def) && this.game.activeMember && this.game.activeMember.point !== id) {
       this.confirmReplay = def;
       return;
     }
