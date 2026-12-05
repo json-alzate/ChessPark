@@ -1404,6 +1404,8 @@
     "title": "Chess Runner",
     "openLab": "Laboratorio de la manada",
     "music": { "on": "Encender el sonido del juego", "off": "Apagar el sonido del juego" },
+    "pause": { "button": "Pausar", "title": "Pausa", "resume": "Seguir", "volume": "Volumen", "quit": "Salir" },
+    "volume": { "open": "Volumen", "title": "Volumen", "sound": "Sonido", "music": "Música", "sfx": "Efectos", "up": "Subir {{name}}", "down": "Bajar {{name}}", "done": "Listo" },
     "canvasLabel": "El perrito corre y salta las piezas del reto",
     "loading": "Preparando tu reto…",
     "session": "Resueltos: {{count}}",

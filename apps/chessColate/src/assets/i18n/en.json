@@ -1404,6 +1404,8 @@
     "title": "Chess Runner",
     "openLab": "Pack lab",
     "music": { "on": "Turn game sound on", "off": "Turn game sound off" },
+    "pause": { "button": "Pause", "title": "Paused", "resume": "Resume", "volume": "Volume", "quit": "Quit" },
+    "volume": { "open": "Volume", "title": "Volume", "sound": "Sound", "music": "Music", "sfx": "Effects", "up": "Turn {{name}} up", "down": "Turn {{name}} down", "done": "Done" },
     "canvasLabel": "The puppy runs and jumps over the puzzle's pieces",
     "loading": "Getting your puzzle ready…",
     "session": "Solved: {{count}}",

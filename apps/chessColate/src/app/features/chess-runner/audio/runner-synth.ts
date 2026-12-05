@@ -504,11 +504,22 @@ function playLayer(kit: AudioKit, out: AudioNode, layer: SfxLayer, time: number,
   source.onended = () => gain.disconnect();
 }
 
+function clamp01(value: number): number {
+  return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
+}
+
 /** El contexto de audio del Chess Runner y sus canales. */
 export class RunnerAudio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private sfxBus: GainNode | null = null;
+  /** Los dos grupos que regula el jugador: la música (y el fondo de las cinemáticas) y los efectos (también los de las escenas). */
+  private musicGroup: GainNode | null = null;
+  private sfxGroup: GainNode | null = null;
+  /** Los volúmenes pedidos (0–1); se guardan aunque el audio aún no exista y se aplican al crearlo. */
+  private volumes = { music: 1, sfx: 1 };
+  /** La música baja (en pausa) a esta parte de su volumen. */
+  private duck = 1;
   private noise: AudioBuffer | null = null;
   private waves = new Map<RunnerWave, PeriodicWave>();
   private unlockListener: (() => void) | null = null;
@@ -519,12 +530,12 @@ export class RunnerAudio {
   private bedPlayer: SongPlayer | null = null;
 
   get music(): SongPlayer | null {
-    if (!this.musicPlayer && this.context() && this.master) this.musicPlayer = new SongPlayer(this.kitFn, this.channel(1));
+    if (!this.musicPlayer && this.context() && this.master) this.musicPlayer = new SongPlayer(this.kitFn, this.channel(1, this.musicGroup));
     return this.musicPlayer;
   }
 
   get bed(): SongPlayer | null {
-    if (!this.bedPlayer && this.context() && this.master) this.bedPlayer = new SongPlayer(this.kitFn, this.channel(0.8));
+    if (!this.bedPlayer && this.context() && this.master) this.bedPlayer = new SongPlayer(this.kitFn, this.channel(0.8, this.musicGroup));
     return this.bedPlayer;
   }
 
@@ -585,7 +596,7 @@ export class RunnerAudio {
   scratchBus(): GainNode | null {
     if (!this.context() || !this.ctx || !this.master) return null;
     const bus = this.ctx.createGain();
-    bus.connect(this.master);
+    bus.connect(this.sfxGroup ?? this.master);
     return bus;
   }
 
@@ -597,6 +608,33 @@ export class RunnerAudio {
     bus.gain.setValueAtTime(bus.gain.value, now);
     bus.gain.linearRampToValueAtTime(0, now + seconds);
     setTimeout(() => bus.disconnect(), (seconds + 0.1) * 1000);
+  }
+
+  /** El volumen de la música y el de los efectos (0–1), con un fundido corto para que no chasquee. */
+  setVolumes(music: number, sfx: number): void {
+    this.volumes = { music: clamp01(music), sfx: clamp01(sfx) };
+    this.applyVolumes();
+  }
+
+  /** Baja la música (la pausa) a `level` de su volumen; `1`, la deja como estaba. */
+  duckMusic(level: number): void {
+    this.duck = clamp01(level);
+    this.applyVolumes();
+  }
+
+  private applyVolumes(): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const set = (node: GainNode | null, value: number) => {
+      if (!node) return;
+      node.gain.cancelScheduledValues(now);
+      node.gain.setValueAtTime(node.gain.value, now);
+      // El oído escucha en logaritmo: el cuadrado hace que la mitad del control suene a la mitad
+      node.gain.linearRampToValueAtTime(value * value, now + 0.08);
+    };
+    set(this.musicGroup, this.volumes.music * this.duck);
+    set(this.sfxGroup, this.volumes.sfx);
   }
 
   /** Congela el audio (la app se va a segundo plano). */
@@ -627,11 +665,11 @@ export class RunnerAudio {
     return { ctx, noise: this.noise, wave: (osc, wave) => this.setWave(osc, wave) };
   }
 
-  private channel(level: number): GainNode {
+  private channel(level: number, to: GainNode | null = null): GainNode {
     const ctx = this.ctx as AudioContext;
     const gain = ctx.createGain();
     gain.gain.value = level;
-    gain.connect(this.master as GainNode);
+    gain.connect(to ?? (this.master as GainNode));
     return gain;
   }
 
@@ -656,7 +694,9 @@ export class RunnerAudio {
       this.ctx = ctx;
       this.master = master;
       this.noise = noise;
-      this.sfxBus = this.channel(1);
+      this.musicGroup = this.channel((this.volumes.music * this.duck) ** 2);
+      this.sfxGroup = this.channel(this.volumes.sfx ** 2);
+      this.sfxBus = this.channel(1, this.sfxGroup);
       return ctx;
     } catch {
       return null;

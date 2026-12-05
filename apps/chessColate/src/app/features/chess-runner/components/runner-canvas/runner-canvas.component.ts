@@ -147,6 +147,25 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
   @Input() fitIn: HTMLElement | null = null;
   @Input() fitBelow = 0;
 
+  /** La pausa de la carrera: se congela en el fotograma en que está y, al seguir, sigue justo desde ahí (sin un salto de tiempo). */
+  @Input()
+  set paused(value: boolean) {
+    if (value === this.pausedNow) return;
+    this.pausedNow = value;
+    if (value) {
+      cancelAnimationFrame(this.frameRequest);
+      this.frameRequest = 0;
+    } else if (this.renderer && this.state && this.state.phase !== 'done' && !this.destroyed) {
+      this.zone.runOutsideAngular(() => {
+        this.lastTime = performance.now();
+        this.frameRequest = requestAnimationFrame((now) => this.frame(now));
+      });
+    }
+  }
+  get paused(): boolean {
+    return this.pausedNow;
+  }
+
   @Output() runnerEvent = new EventEmitter<RunnerEventName>();
   @Output() progress = new EventEmitter<RunnerProgress>();
   @Output() finished = new EventEmitter<RunnerStats>();
@@ -170,6 +189,8 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
   private lastTime = 0;
   private accumulator = 0;
   private destroyed = false;
+  /** En pausa el bucle se para (el último dibujo se queda) y los toques no hacen saltar. */
+  private pausedNow = false;
   private resizeObserver?: ResizeObserver;
   private zoneElement: HTMLElement | null = null;
 
@@ -239,6 +260,9 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
           this.resizeObserver.observe(this.fitIn);
         }
       }
+      // Si se pausó mientras cargaba, el bucle arranca al seguir
+      this.renderer?.draw(this.state);
+      if (this.pausedNow) return;
       this.lastTime = performance.now();
       this.frameRequest = requestAnimationFrame((now) => this.frame(now));
     });
@@ -327,7 +351,7 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
   // ------------------------------------------------------------------- bucle
 
   private frame(now: number): void {
-    if (this.destroyed) {
+    if (this.destroyed || this.pausedNow) {
       return;
     }
     this.accumulator += Math.min((now - this.lastTime) / 1000, MAX_FRAME);
@@ -484,7 +508,7 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
 
   /** Un toque: el perrito salta (y suena, si despegó). */
   private jump(): void {
-    if (!this.state) {
+    if (!this.state || this.pausedNow) {
       return;
     }
     const result = jump(this.state);

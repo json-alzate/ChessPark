@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, isDevMode, ViewChild } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, isDevMode, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -38,6 +38,10 @@ import {
   walletOutline,
   volumeHighOutline,
   volumeMuteOutline,
+  pause,
+  play,
+  exitOutline,
+  optionsOutline,
 } from 'ionicons/icons';
 
 import { Puzzle } from '@chesspark/models';
@@ -58,6 +62,7 @@ import { RunnerPackChooseComponent } from '../../components/runner-pack-choose/r
 import { RunnerJourneyComponent } from '../../components/runner-journey/runner-journey.component';
 import { RunnerUndergroundComponent } from '../../components/runner-underground/runner-underground.component';
 import { RunnerShopComponent } from '../../components/runner-shop/runner-shop.component';
+import { RunnerVolumeComponent } from '../../components/runner-volume/runner-volume.component';
 import { NavbarComponent } from '@shared/components/navbar/navbar.component';
 import { PackBarMember } from '../../components/runner-pack-bar/runner-pack-bar.component';
 import { cageOf, CASTLE_IDS, MEMBER_PRICES, needsNewRunner, castleCount, isBehindGate, isForSale, isGateOpen, PACK_IDS, PACK_NAMES, RESCUE_ONLY_IDS, ROUTE, RouteAdvance } from '../../campaign/runner-pack.util';
@@ -248,6 +253,7 @@ const ZONE_POINTS = ZONE_PLANS.map((plan) => LEVELS.filter((level) => level.zone
     BoardResizeHandleComponent,
     KingImagePipe,
     RunnerCanvasComponent,
+    RunnerVolumeComponent,
     RunnerLessonComponent,
     RunnerStoryComponent,
     RunnerCardComponent,
@@ -294,7 +300,11 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     }
     const before = this.screen;
     this.screen = next;
-    if (next !== before) this.syncMusic(before);
+    if (next !== before) {
+      // Al cambiar de pantalla (salir con la equis, acabar la carrera) no se queda abierta la pausa ni el volumen
+      if (this.paused || this.volumeOpen) this.clearPause();
+      this.syncMusic(before);
+    }
   }
 
   /** La música de ambiente está encendida (el altavoz de la barra). */
@@ -302,11 +312,87 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   /** El lienzo ya corre: arranca la música de la carrera, desde el principio. */
   onRunnerStarted(): void {
-    if (this.status === 'running') this.music.raceStart(this.raceCue());
+    if (this.status !== 'running') return;
+    this.music.raceStart(this.raceCue());
+    // Si se pausó mientras cargaba (la app se fue a segundo plano), la música empieza baja
+    if (this.paused) this.music.setPaused(true);
   }
 
-  toggleMusic(): void {
-    this.music.toggle();
+  // ------------------------------------------------------------------ pausa y volumen
+
+  /** La carrera está en pausa: el lienzo congelado, la música baja y encima el menú de pausa. */
+  paused = false;
+  /** El panel de volumen está abierto (dentro del menú de pausa o, fuera de la carrera, solo). */
+  volumeOpen = false;
+  /** La carrera ya llegó a la puerta (o se cayó): ya no se puede pausar. */
+  private raceDone = false;
+
+  /** Se puede pausar: corriendo de verdad, sin estar cayendo ni parado ante la puerta. */
+  get canPause(): boolean {
+    return this.status === 'running' && !this.dying && !this.raceDone;
+  }
+
+  pauseRace(): void {
+    if (!this.canPause || this.paused) return;
+    this.paused = true;
+    this.music.setPaused(true);
+    this.music.sfx('pause');
+  }
+
+  resumeRace(): void {
+    if (!this.paused) return;
+    this.paused = false;
+    this.volumeOpen = false;
+    this.music.setPaused(false);
+  }
+
+  /** El botón del altavoz: en la carrera la pausa y abre el volumen; fuera de ella, abre el volumen sin más. */
+  openVolume(): void {
+    this.pauseRace();
+    this.volumeOpen = true;
+  }
+
+  closeVolume(): void {
+    this.volumeOpen = false;
+  }
+
+  /** Salir desde la pausa: como la equis de la barra. */
+  quitFromPause(): void {
+    this.clearPause();
+    this.exit();
+  }
+
+  /** Sin pausa ni panel (al empezar una carrera o salir de ella). */
+  private clearPause(): void {
+    if (this.paused) this.music.setPaused(false);
+    this.paused = false;
+    this.volumeOpen = false;
+  }
+
+  /** Escape o P: pausar o seguir; Escape cierra también el panel de volumen. */
+  @HostListener('document:keydown', ['$event'])
+  onPauseKey(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'escape' && key !== 'p') return;
+    if (this.paused) {
+      if (key === 'escape' && this.volumeOpen) this.closeVolume();
+      else this.resumeRace();
+    } else if (this.canPause) {
+      this.pauseRace();
+    } else if (key === 'escape' && this.volumeOpen) {
+      this.closeVolume();
+    } else {
+      return;
+    }
+    event.preventDefault();
+  }
+
+  /** Si la app se va a segundo plano en mitad de la carrera, al volver está en pausa (no se pierde una puerta por una llamada). */
+  @HostListener('document:visibilitychange')
+  onHidden(): void {
+    if (document.hidden) this.pauseRace();
   }
 
   /** Pone la música de la pantalla nueva (`SCREEN_MUSIC`); al acabar la partida, su jingle. */
@@ -467,6 +553,10 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   constructor() {
     addIcons({
+      pause,
+      play,
+      exitOutline,
+      optionsOutline,
       walletOutline,
       checkmark,
       checkmarkCircle,
@@ -1090,6 +1180,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   }
 
   private stopEverything(): void {
+    this.clearPause();
     this.stopRatingAnimation();
     this.music.stop();
     if (this.fallTimeout) {
@@ -1458,6 +1549,8 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
       this.game.see(seenKeys.holeHint);
     }
     // El aviso del doble salto («toca dos veces») ya no sale
+    this.clearPause();
+    this.raceDone = false;
     this.status = 'running';
     this.runStartedAt = Date.now();
     if (!this.sessionStarted) {
@@ -1598,6 +1691,8 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     if (this.status !== 'running') {
       return;
     }
+    this.raceDone = true;
+    this.clearPause();
     this.runStats = stats;
     this.checkMission(stats);
     this.closeRun();

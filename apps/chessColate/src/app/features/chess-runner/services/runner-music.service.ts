@@ -13,6 +13,16 @@ export type RunnerMusicCue = { kind: 'map' } | { kind: 'zone'; zone: number } | 
 const STAR_TEMPO = STAR_SPEEDUP;
 /** El tramo final de la carrera también aprieta un poco. */
 const FINAL_TEMPO = 1.05;
+/** En la pausa, la música baja a esta parte de su volumen. */
+const PAUSE_DUCK = 0.4;
+
+/** El volumen de la música y el de los efectos, de 0 a 1. */
+export interface RunnerVolumes {
+  music: number;
+  sfx: number;
+}
+
+const DEFAULT_VOLUMES: RunnerVolumes = { music: 1, sfx: 1 };
 
 /** Una cinemática sonando: su reloj, sus señales y lo que ya se programó. */
 interface PlayingScene {
@@ -36,12 +46,15 @@ interface PlayingScene {
  * - **Cinemáticas** (`playScene`): cada escena trae su `SceneSound` (fondo y efectos por segundo) y se toca con el reloj de la escena;
  *   cambiar de escena o salir la corta.
  *
- * Lo único que guarda es si el jugador apagó el sonido (`localStorage` `chessColate_runner_music`, `'off'`); por defecto suena.
- * Al irse la app a segundo plano se congela y al volver sigue.
+ * Guarda si el jugador apagó el sonido (`localStorage` `chessColate_runner_music`, `'off'`; por defecto suena) y el volumen de la
+ * música y el de los efectos (`chessColate_runner_volume`, `{ music, sfx }` de 0 a 1; por defecto, al máximo).
+ * Al irse la app a segundo plano se congela y al volver sigue. En la pausa de la carrera (`setPaused`) la música baja y sigue sonando,
+ * para que se oiga el cambio de volumen.
  */
 @Injectable({ providedIn: 'root' })
 export class RunnerMusicService implements OnDestroy {
   private readonly STORAGE_KEY = 'chessColate_runner_music';
+  private readonly VOLUME_KEY = 'chessColate_runner_volume';
   private audio = new RunnerAudio();
   /** La canción que pide la pantalla (`null`, ninguna). */
   private wanted: RunnerSong | null = null;
@@ -54,6 +67,10 @@ export class RunnerMusicService implements OnDestroy {
 
   /** Si el sonido está encendido (el botón del altavoz). */
   readonly enabled = signal(this.readEnabled());
+  /** El volumen de la música y el de los efectos (el panel de volumen). */
+  readonly volumes = signal<RunnerVolumes>(this.readVolumes());
+  /** Último efecto de prueba del control de efectos (para no ametrallar al arrastrarlo). */
+  private lastPreview = 0;
 
   private onVisibility = (): void => {
     if (document.hidden) this.audio.suspend();
@@ -62,6 +79,8 @@ export class RunnerMusicService implements OnDestroy {
 
   constructor() {
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onVisibility);
+    const { music, sfx } = this.volumes();
+    this.audio.setVolumes(music, sfx);
   }
 
   ngOnDestroy(): void {
@@ -74,6 +93,7 @@ export class RunnerMusicService implements OnDestroy {
   /** La música que pide la pantalla. La misma canción no se corta; `none` la apaga con un fundido. */
   cue(cue: RunnerMusicCue): void {
     this.racing = false;
+    this.audio.duckMusic(1);
     this.wanted = cue.kind === 'map' ? MAP_SONG : cue.kind === 'zone' ? zoneSong(cue.zone) : cue.kind === 'boss' ? BOSS_SONG : null;
     this.applyMusic(false);
   }
@@ -103,12 +123,40 @@ export class RunnerMusicService implements OnDestroy {
     }
   }
 
+  /** Cambia el volumen de la música o el de los efectos (0–1) y lo recuerda. Subir uno con el sonido apagado lo enciende. */
+  setVolume(kind: keyof RunnerVolumes, value: number): void {
+    const next = { ...this.volumes(), [kind]: Math.min(1, Math.max(0, value)) };
+    this.volumes.set(next);
+    this.audio.setVolumes(next.music, next.sfx);
+    try {
+      localStorage.setItem(this.VOLUME_KEY, JSON.stringify(next));
+    } catch {
+      // sin almacenamiento, vale solo para esta sesión
+    }
+    if (next[kind] > 0 && !this.enabled()) this.toggle();
+    // Al mover el de efectos suena uno, para oír cómo queda
+    if (kind === 'sfx' && this.enabled()) {
+      const now = Date.now();
+      if (now - this.lastPreview > 140) {
+        this.lastPreview = now;
+        this.audio.resume();
+        this.audio.sfx('coin');
+      }
+    }
+  }
+
+  /** La pausa de la carrera: la música baja (y sigue) mientras dura; al seguir, vuelve a su volumen. */
+  setPaused(paused: boolean): void {
+    this.audio.duckMusic(paused ? PAUSE_DUCK : 1);
+  }
+
   // ------------------------------------------------------------------ la carrera
 
   /** Empieza la carrera (el lienzo ya corre): su canción desde el principio, suave, y crece con el avance. */
   raceStart(cue: RunnerMusicCue): void {
     this.wanted = cue.kind === 'zone' ? zoneSong(cue.zone) : cue.kind === 'boss' ? BOSS_SONG : null;
     this.racing = true;
+    this.audio.duckMusic(1);
     this.star = false;
     this.finalStretch = false;
     this.applyMusic(true);
@@ -266,6 +314,16 @@ export class RunnerMusicService implements OnDestroy {
       music?.setIntensity(1);
     }
     music?.play(this.wanted, { restart, fadeIn: restart ? 0 : 0.4 });
+  }
+
+  private readVolumes(): RunnerVolumes {
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.VOLUME_KEY) ?? 'null') as Partial<RunnerVolumes> | null;
+      const read = (value: unknown, fallback: number) => (typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback);
+      return { music: read(raw?.music, DEFAULT_VOLUMES.music), sfx: read(raw?.sfx, DEFAULT_VOLUMES.sfx) };
+    } catch {
+      return { ...DEFAULT_VOLUMES };
+    }
   }
 
   private readEnabled(): boolean {

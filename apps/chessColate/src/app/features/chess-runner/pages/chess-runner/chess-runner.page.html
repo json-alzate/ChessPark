@@ -28,11 +28,18 @@
         </span>
         }
       </div>
-      <!-- La música de ambiente de la zona: encenderla o apagarla (se recuerda) -->
-      <button class="btn btn-circle btn-ghost btn-sm h-10 w-10 shrink-0" (click)="toggleMusic()" [attr.aria-pressed]="musicOn()"
-        [attr.aria-label]="(musicOn() ? 'CHESS_RUNNER.music.off' : 'CHESS_RUNNER.music.on') | transloco" data-testid="music-toggle">
+      <!-- El volumen (música y efectos, se recuerda): en la carrera la pausa y abre el panel -->
+      <button class="btn btn-circle btn-ghost btn-sm h-10 w-10 shrink-0" (click)="openVolume()"
+        [attr.aria-label]="'CHESS_RUNNER.volume.open' | transloco" data-testid="volume-button">
         <ion-icon [name]="musicOn() ? 'volume-high-outline' : 'volume-mute-outline'" class="h-5 w-5"></ion-icon>
       </button>
+      <!-- Pausar la carrera (también con P o Esc); solo mientras se corre de verdad -->
+      @if (status === 'running') {
+      <button class="pause-button btn btn-circle btn-sm h-10 w-10 shrink-0 border-2 border-primary/60 bg-primary/15 text-primary hover:bg-primary hover:text-primary-content"
+        (click)="pauseRace()" [disabled]="!canPause" [attr.aria-label]="'CHESS_RUNNER.pause.button' | transloco" data-testid="pause-button">
+        <ion-icon name="pause" class="h-5 w-5"></ion-icon>
+      </button>
+      }
       <!-- El ELO del perrito: sube al resolver y baja al fallar; el resto del tiempo se queda fijo a la vista -->
       <span class="badge badge-ghost h-8 shrink-0 gap-1 px-3 font-bold tabular-nums" data-testid="rating"
         [class.!badge-success]="status === 'result' && ratingChange && ratingChange.to > ratingChange.from"
@@ -85,7 +92,7 @@
     <app-runner-start [campaign]="campaign" [step]="startStep" [patternName]="startName" [chapterCount]="chapterCount" [urls]="pieceImages"
       [route]="routeView" [faces]="mapFaces" [gateOpen]="gateOpen" [members]="packMembers" [activeId]="activeId" [routeIndex]="routeIndex" [routeTotal]="routeTotal" [rescue]="startLevel?.kind === 'rescue'" (member)="selectMember($event)"
       [names]="chapterNames" [reviews]="startReviews" [wallet]="wallet" [canBuy]="canBuy" [leaderFallback]="leaderFallback" [playable]="playableLevels"
-      [rating]="shownRating" [devTools]="devTools" [needsRunner]="needsRunner" [music]="musicOn()" (toggleMusic)="toggleMusic()" (lab)="openLab()" (resetAll)="resetProgress()"
+      [rating]="shownRating" [devTools]="devTools" [needsRunner]="needsRunner" [music]="musicOn()" (volume)="openVolume()" (lab)="openLab()" (resetAll)="resetProgress()"
       (play)="playRoute()" (level)="openLevel($event)" (review)="openReview($event)" (shop)="openShop($event)"></app-runner-start>
     }
 
@@ -198,7 +205,7 @@
       <div class="relative">
         <app-runner-canvas #runnerCanvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [chapter]="levelDef ? levelDef.backdropChapter : campaign.chapter" [door]="levelDef !== null" [levelZone]="levelDef ? levelDef.zone : null" [levelBoss]="bossFight?.id ?? null" [gear]="runnerCharacter ? [] : campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="stake" [skin]="skin" [character]="runnerCharacter" [tapZone]="zone" [fitIn]="zone" [fitBelow]="40"
           (runnerEvent)="onRunnerEvent($event)" (progress)="onRunnerProgress($event)"
-          (finished)="onRunnerFinished($event)" (failed)="onRunnerFailed()" (started)="onRunnerStarted()"></app-runner-canvas>
+          (finished)="onRunnerFinished($event)" (failed)="onRunnerFailed()" (started)="onRunnerStarted()" [paused]="paused"></app-runner-canvas>
         <!-- Se anuncia el nivel un instante al empezar cada carrera; no recoge toques -->
         <div class="level-banner pointer-events-none absolute inset-x-0 top-6 flex flex-col items-center gap-1" aria-hidden="true"
           data-testid="level-banner">
@@ -225,6 +232,65 @@
     </div>
     }
 
+    }
+
+    @if (paused || volumeOpen) {
+    <!-- La pausa de la carrera (el lienzo congelado detrás, la música baja) o, fuera de la carrera, solo el volumen -->
+    <div class="modal modal-open" role="dialog" aria-modal="true"
+      [attr.aria-label]="(paused ? 'CHESS_RUNNER.pause.title' : 'CHESS_RUNNER.volume.title') | transloco"
+      [attr.data-testid]="paused ? 'pause-menu' : 'volume-menu'">
+      <div class="pause-box modal-box relative w-[92%] max-w-sm overflow-hidden border-2 border-primary/50 p-0">
+        <div class="pause-header flex flex-col items-center gap-1 px-5 pb-4 pt-6">
+          @if (paused) {
+          <h2 class="pause-title text-5xl font-black uppercase tracking-[0.22em] text-primary">{{ 'CHESS_RUNNER.pause.title' | transloco }}</h2>
+          <span class="max-w-full truncate text-xs font-bold uppercase tracking-widest text-base-content/60">{{ patternName }}</span>
+          <!-- Cómo va la carrera: lo recorrido, lo que está en juego y los corazones -->
+          <div class="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm font-extrabold tabular-nums" data-testid="pause-stats">
+            <span class="flex items-center gap-1 rounded-full bg-base-200 px-3 py-1">
+              <ion-icon name="flag-outline" class="h-4 w-4 text-primary"></ion-icon>{{ progressPercent }}%
+            </span>
+            <span class="flex items-center gap-1 rounded-full bg-base-200 px-3 py-1">
+              <span class="cookie-icon" aria-hidden="true"></span>{{ stake | cookies }}
+            </span>
+            <span class="flex items-center gap-1 rounded-full bg-base-200 px-3 py-1">
+              <ion-icon name="heart" class="h-4 w-4 text-error"></ion-icon>{{ hearts }}
+            </span>
+          </div>
+          } @else {
+          <h2 class="pause-title text-3xl font-black uppercase tracking-[0.2em] text-primary">{{ 'CHESS_RUNNER.volume.title' | transloco }}</h2>
+          }
+        </div>
+        <div class="flex flex-col gap-3 px-5 pb-5">
+          @if (volumeOpen) {
+          <app-runner-volume></app-runner-volume>
+          }
+          @if (paused) {
+          <button type="button" class="btn btn-primary btn-lg w-full font-black uppercase tracking-wider" (click)="resumeRace()" data-testid="pause-resume">
+            <ion-icon name="play" class="h-6 w-6"></ion-icon>
+            <span>{{ 'CHESS_RUNNER.pause.resume' | transloco }}</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="btn font-extrabold" [class.btn-active]="volumeOpen" (click)="volumeOpen ? closeVolume() : openVolume()"
+              [attr.aria-expanded]="volumeOpen" data-testid="pause-volume">
+              <ion-icon name="options-outline" class="h-5 w-5"></ion-icon>
+              <span>{{ 'CHESS_RUNNER.pause.volume' | transloco }}</span>
+            </button>
+            <button type="button" class="btn btn-ghost font-extrabold text-error" (click)="quitFromPause()" data-testid="pause-quit">
+              <ion-icon name="exit-outline" class="h-5 w-5"></ion-icon>
+              <span>{{ 'CHESS_RUNNER.pause.quit' | transloco }}</span>
+            </button>
+          </div>
+          } @else {
+          <button type="button" class="btn btn-primary w-full font-extrabold" (click)="closeVolume()" data-testid="volume-done">
+            {{ 'CHESS_RUNNER.volume.done' | transloco }}
+          </button>
+          }
+        </div>
+      </div>
+      @if (!paused) {
+      <button type="button" class="modal-backdrop" (click)="closeVolume()" [attr.aria-label]="'CHESS_RUNNER.volume.done' | transloco"></button>
+      }
+    </div>
     }
 
     @if (confirmReplay; as replay) {

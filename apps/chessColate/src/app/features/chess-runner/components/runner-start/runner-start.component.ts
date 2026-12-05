@@ -102,9 +102,9 @@ export interface RunnerStartReview extends StartReview {
     <!-- El ELO del juego (la barra de arriba es la de la app) y, solo en desarrollo, los atajos al laboratorio, al primer nivel y a empezar de cero -->
     <div class="flex shrink-0 flex-col items-end gap-1">
       <span class="flex items-center gap-1">
-        <!-- La música de ambiente de la zona: encenderla o apagarla (se recuerda) -->
-        <button type="button" class="btn btn-square btn-ghost btn-xs" (click)="toggleMusic.emit()" [attr.aria-pressed]="music"
-          [attr.aria-label]="(music ? 'CHESS_RUNNER.music.off' : 'CHESS_RUNNER.music.on') | transloco" data-testid="music-toggle">
+        <!-- El volumen de la música y de los efectos (se recuerda): abre el panel de volumen -->
+        <button type="button" class="btn btn-square btn-ghost btn-xs" (click)="volume.emit()"
+          [attr.aria-label]="'CHESS_RUNNER.volume.open' | transloco" data-testid="volume-button">
           <ion-icon [name]="music ? 'volume-high-outline' : 'volume-mute-outline'" class="h-4 w-4"></ion-icon>
         </button>
         <span class="badge badge-ghost gap-1 font-bold tabular-nums" data-testid="rating">
@@ -208,7 +208,7 @@ export class RunnerStartComponent implements OnInit, OnChanges, AfterViewInit {
   /** Abrir el laboratorio de la manada (solo en desarrollo). */
   @Output() lab = new EventEmitter<void>();
   /** Encender o apagar la música de ambiente. */
-  @Output() toggleMusic = new EventEmitter<void>();
+  @Output() volume = new EventEmitter<void>();
   /** Ir a la tienda; con un personaje, para abrir directamente su hoja. */
   @Output() shop = new EventEmitter<string | null>();
 

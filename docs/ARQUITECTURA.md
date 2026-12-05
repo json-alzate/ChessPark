@@ -392,7 +392,9 @@ guarida. En las zonas oscuras (pantano y guarida, `darkness >= 5`) el perrito y 
   amanecer, curiosa). `audio/runner-sfx.ts`: los efectos (`SFX`, capas de tono o ruido) y los jingles (`JINGLES`).
 - `audio/runner-synth.ts`: `compileSong` (puro) pasa una canción a pasos; `SongPlayer` la toca en bucle con un planificador con
   margen, una mezcla por capas (**intensidad** 0–2) y un factor de **tempo**; `RunnerAudio` es el único contexto, con el canal de la
-  música, el del fondo de escena y el de efectos.
+  música, el del fondo de escena y el de efectos, colgados de dos grupos con el volumen del jugador (`setVolumes`: música y fondo, y
+  efectos con los de las escenas; la curva es cuadrática para que la mitad del control suene a la mitad) y un atenuado de la música
+  para la pausa (`duckMusic`).
 - `RunnerMusicService` (raíz) decide qué suena. **Por pantalla** (`ChessRunnerPage.syncMusic`, `SCREEN_MUSIC`): la del mapa en la
   inicial, el viaje y la tienda; **nada** en el ejercicio, la lección, el resultado, las tarjetas (cada una toca su jingle,
   `CARD_JINGLE`) y las cinemáticas. **La carrera** arranca su canción cuando el lienzo empieza a correr (`RunnerCanvasComponent
@@ -402,7 +404,13 @@ guarida. En las zonas oscuras (pantano y guarida, `darkness >= 5`) el perrito y 
   (`StoryScene.sound`: fondo y efectos por segundo, con los mismos tiempos que el dibujo; las jaulas del prólogo salen de `dropTime`)
   y `RunnerStoryComponent` la arranca con el mismo reloj que la animación (`playScene`) y la corta al cambiar de escena o
   destruirse. Se congela con la app en segundo plano y espera al primer toque si el navegador aún no deja sonar. El altavoz de la
-  barra de la partida y el de la pantalla inicial encienden o apagan todo ese sonido (los sonidos del tablero del ejercicio no).
+  barra de la partida y el de la pantalla inicial abren el **panel de volumen** (`RunnerVolumeComponent`): encender o apagar todo ese
+  sonido y, aparte, el volumen de la música y el de los efectos en barras de 10 escalones (`RunnerMusicService.setVolume`; al mover
+  el de efectos suena una galleta). Los sonidos del tablero del ejercicio no dependen de él.
+- **Pausa de la carrera** (`ChessRunnerPage.pauseRace`/`resumeRace`): el botón de pausa de la barra, P o Esc, y sola si la app se va
+  a segundo plano en mitad de la carrera. `RunnerCanvasComponent [paused]` para el bucle en el fotograma en que está (al seguir,
+  reinicia su reloj para no dar un salto) e ignora los toques; la música baja (`setPaused`) y sigue sonando, y encima sale el menú
+  de pausa (seguir, volumen y salir). No se puede pausar cayendo ni ante la puerta (`canPause`); cambiar de pantalla la cierra.
 
 **Niveles** (`levels/`, lógica pura; diseño en [`personajes/NIVELES.md`](./personajes/NIVELES.md)): un punto del mapa `zona:orden` es un nivel de varias **puertas**.
 `runner-level.model.ts` define un nivel como datos (`RunnerLevelDef`: tema, dificultad, y por puerta un ELO relativo, un **tramo** de `RunnerSpan` y el tipo de
@@ -571,6 +579,7 @@ una facade). Las pantallas leen el store; los guards (`custom-plans.guard` y
 | **Set del Pájaro Carpintero** (ejercicios congelados) y **su progreso** | **`localStorage`** (`chessColate_woodpecker_set` y `chessColate_woodpecker_progress`), solo local | `WoodpeckerStorageService` |
 | **Récord de distancia y campaña del Chess Runner** (ronda y capítulo, ELO general y por tema, dominio de cada patrón, la manada con la ruta y las medallas de cada uno y quién sigue en cada jaula, poderes, estrellas, galletas y pelajes, días seguidos, lo visto de la historia) | **`localStorage`** (`chessColate_runner_best_m` y `chessColate_runner_campaign`), solo local | `RunnerRecordService` |
 | **Sonido del Chess Runner encendido o apagado** (música, efectos y cinemáticas) | **`localStorage`** (`chessColate_runner_music`: `'off'` si se apagó; por defecto suena), solo local | `RunnerMusicService` |
+| **Volumen del Chess Runner** (música y efectos, 0–1) | **`localStorage`** (`chessColate_runner_volume`: `{ music, sfx }`; por defecto, al máximo), solo local | `RunnerMusicService` |
 | **Progreso y preferencias de Topo** (ELO local, resueltos, rachas, últimos 300 ejercicios, voz, confirmar jugadas, IA local) | **`localStorage`** (`chessColate_topo_progress`); con sesión el ELO también en el perfil (`elos.topo*`) | `TopoStorageService` |
 | **Modelo local de Topo** (~0,5–0,8 GB) | Cache API del navegador (`transformers-cache`) + variante que funcionó (`chessColate_topo_llm_variant`) | `TopoLlmService` |
 | Recordatorios | Dispositivo | `TrainingReminderStorageService` |

@@ -54,6 +54,8 @@ export type SfxId =
   | 'hurt'
   | 'fall'
   | 'knocked'
+  /** El menú de pausa se abre: el «bip-bop» de las consolas. */
+  | 'pause'
   // las cinemáticas
   | 'whoosh'
   | 'swoop'
@@ -114,6 +116,7 @@ export const SFX: Readonly<Record<SfxId, readonly SfxLayer[]>> = {
     { kind: 'tone', wave: 'square', from: 420, to: 110, dur: 0.24, vol: 0.28 },
     { kind: 'noise', filter: 'bandpass', from: 1200, to: 400, dur: 0.1, vol: 0.3 },
   ],
+  pause: arp([88, 81, 88, 81], 0.06, 'pulse25', 0.06, 0.18),
   fall: [{ kind: 'tone', wave: 'square', from: 900, to: 100, dur: 0.95, vol: 0.22, vibrato: [9, 40] }],
   knocked: [
     { kind: 'noise', filter: 'lowpass', from: 3000, to: 200, dur: 0.25, vol: 0.6 },
