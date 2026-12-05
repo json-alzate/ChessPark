@@ -101,6 +101,7 @@ import { LevelEvent, LevelRun, RunnerLevelDef } from '../../levels/runner-level.
 import { applyDoorResult, buildLevelRun, currentDoor, doorDifficulty, doorElo, doorTheme, isPlayable, levelEnd, startLevelRun, withCampThemes } from '../../levels/runner-level.util';
 import { ZONE_PLANS, zoneBoss } from '../../levels/runner-level-points';
 import { levelById, LEVELS } from '../../levels/runner-levels';
+import { DISCOVERIES } from '../../levels/runner-levels-discoveries';
 import { buildRunnerSequence, pieceKey } from '../../utils/runner-sequence.util';
 import { withTimeout } from '../../utils/runner-timeout.util';
 
@@ -135,7 +136,7 @@ interface RunnerChapterDone {
 }
 
 /** Qué dice el cartel de cada carrera bajo el nombre del patrón: nada, cómo se juega, lo nuevo o que es un repaso. */
-export type RunnerBannerHint = 'none' | 'first' | 'review' | 'boss' | 'holes';
+export type RunnerBannerHint = 'none' | 'first' | 'review' | 'boss' | 'holes' | 'discovery';
 
 /** Cuánto se queda el perrito ante la puerta, ya parado, antes de que salga el ejercicio. */
 const DOOR_HOLD_MS = 900;
@@ -692,6 +693,12 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   }
 
   /** El retrato del jefe de la zona, si este nivel es su examen. */
+  /** Lo que estrena el nivel que se juega (su nombre corto), para el anuncio de la primera puerta. */
+  get discoveryName(): string {
+    const id = this.levelDef?.id;
+    return id && DISCOVERIES[id] ? this.transloco.translate(`CHESS_RUNNER.discoveries.d${id.replace(':', '_')}`) : '';
+  }
+
   get levelBossPortrait(): string | null {
     const boss = this.levelDef?.kind === 'boss' ? zoneBoss(this.levelDef.zone) : null;
     return boss ? PackAssetsService.url(PackAssetsService.BOSSES_BASE, `boss-${boss}-portrait.png`) : null;
@@ -1403,6 +1410,10 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     }
     if (this.bossKey) {
       return 'boss';
+    }
+    // La primera puerta de un nivel anuncia lo que estrena (como el título de un mundo): da ganas de ver qué es
+    if (this.levelDef && DISCOVERIES[this.levelDef.id] && this.levelRun?.door === 0 && this.levelRun.failsInDoor === 0) {
+      return 'discovery';
     }
     if (this.levelDef && this.sequence.some((piece) => piece.span?.kind === 'hole') && !this.game.hasSeen(seenKeys.holeHint)) {
       return 'holes';

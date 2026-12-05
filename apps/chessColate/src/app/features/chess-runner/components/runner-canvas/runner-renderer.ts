@@ -6,7 +6,7 @@ import { RunnerPowerId, RunnerWorld } from '../../campaign/runner-curriculum';
 import { drawDogGear } from '../../rendering/dog-gear';
 import { drawDoor } from '../../rendering/door';
 import { drawPiece, drawRim, RIM_DARKNESS, rimSilhouette } from '../../rendering/stage';
-import { RunnerCookie, RunnerObstacle, RunnerShot, RunnerState, RunnerThrower } from '../../models/runner.model';
+import { RunnerCookie, RunnerObstacle, RunnerShot, RunnerSpring, RunnerState, RunnerThrower } from '../../models/runner.model';
 import { RunnerPieceSet } from '../../services/runner-pieces.service';
 import { RunnerLevelKit, RunnerSprite, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
 import { pieceKey } from '../../utils/runner-sequence.util';
@@ -98,6 +98,9 @@ export class RunnerRenderer {
   }
 
   /** Suelta un efecto en (x, y): `y` es la altura sobre el suelo. */
+  /** La última sombra que hubo (la cueva o la niebla), para fundirla al despejarse. */
+  private lastShade: 'dark' | 'fog' = 'dark';
+
   /** Cuándo cayó a un vacío por última vez (para hundirlo en él un momento). */
   private fellAt = -Infinity;
 
@@ -147,6 +150,7 @@ export class RunnerRenderer {
       this.drawArena();
     }
     this.drawHoles(state);
+    this.drawSlopes(state);
     this.drawPlatforms(state);
     this.drawSprings(state);
     if (state.door && state.door.x < this.width) {
@@ -174,6 +178,7 @@ export class RunnerRenderer {
     }
     this.drawDog(state);
     this.drawParticles(state);
+    this.drawShade(state);
     this.drawPopups(state);
     if (state.mods.tapCue) {
       this.drawTapCue(state);
@@ -240,6 +245,91 @@ export class RunnerRenderer {
     }
   }
 
+  /**
+   * Las bajadas: el suelo se tiñe de tierra suelta y unas flechas corren hacia la izquierda más deprisa que él; se ve que ahí todo
+   * se embala sin leer nada.
+   */
+  private drawSlopes(state: RunnerState): void {
+    const { ctx } = this;
+    for (const slope of state.slopes ?? []) {
+      const x0 = Math.max(0, Math.round(slope.x));
+      const x1 = Math.min(this.width, Math.round(slope.x + slope.width));
+      if (x1 <= x0) {
+        continue;
+      }
+      ctx.fillStyle = 'rgba(255, 214, 120, 0.22)';
+      ctx.fillRect(x0, GROUND_Y, x1 - x0, 8);
+      ctx.fillStyle = 'rgba(255, 236, 170, 0.75)';
+      const shift = Math.floor(state.time * 90) % 18;
+      for (let x = Math.round(slope.x) + 18 - shift; x < slope.x + slope.width - 4; x += 18) {
+        if (x < x0 || x > x1 - 4) continue;
+        // Un chevrón «<<» pequeño: la tierra va hacia atrás
+        ctx.fillRect(x + 2, GROUND_Y + 2, 1, 1);
+        ctx.fillRect(x + 1, GROUND_Y + 3, 1, 1);
+        ctx.fillRect(x, GROUND_Y + 4, 1, 1);
+        ctx.fillRect(x + 1, GROUND_Y + 5, 1, 1);
+        ctx.fillRect(x + 2, GROUND_Y + 6, 1, 1);
+      }
+    }
+  }
+
+  /**
+   * La cueva oscura y la niebla. En la cueva solo se ve lo que alumbra el personaje (un poco por delante) y, en la niebla, lo de más allá
+   * se borra. En las dos, las galletas y lo que tiran las piezas brillan por encima: marcan el camino y nada pilla por sorpresa.
+   */
+  private drawShade(state: RunnerState): void {
+    const shade = state.shade ?? 'clear';
+    const since = state.time - (state.shadeSince ?? -10);
+    let amount: number;
+    if (shade === 'clear') {
+      amount = Math.max(0, 1 - since / 0.8);
+    } else {
+      this.lastShade = shade;
+      amount = Math.min(1, since / 0.8);
+    }
+    if (amount <= 0) {
+      return;
+    }
+    const { ctx } = this;
+    const { dog } = state;
+    const cx = dog.x + 34;
+    const cy = FEET_Y - dog.y - 20;
+    ctx.save();
+    if (this.lastShade === 'dark') {
+      const light = ctx.createRadialGradient(cx, cy, 34, cx, cy, 118);
+      light.addColorStop(0, 'rgba(6, 6, 20, 0)');
+      light.addColorStop(1, `rgba(6, 6, 20, ${(0.9 * amount).toFixed(2)})`);
+      ctx.fillStyle = light;
+    } else {
+      const mist = ctx.createLinearGradient(dog.x + 60, 0, dog.x + 170, 0);
+      mist.addColorStop(0, 'rgba(226, 232, 238, 0)');
+      mist.addColorStop(1, `rgba(226, 232, 238, ${(0.88 * amount).toFixed(2)})`);
+      ctx.fillStyle = mist;
+    }
+    ctx.fillRect(0, 0, this.width, RUNNER_HEIGHT);
+    // Lo que guía y lo que hace daño, siempre a la vista
+    ctx.globalAlpha = 0.55 + 0.45 * (1 - amount) + (this.lastShade === 'dark' ? 0.25 * amount : 0);
+    for (const cookie of state.pickups) {
+      if (cookie.x > dog.x + 30) {
+        if (this.lastShade === 'dark') {
+          ctx.fillStyle = 'rgba(255, 220, 120, 0.25)';
+          ctx.beginPath();
+          ctx.arc(cookie.x + COOKIE_SIZE / 2, FEET_Y - cookie.y - COOKIE_SIZE / 2, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (cookie.kind === 'star') {
+          this.drawPowerStar(cookie, state.time);
+        } else {
+          this.drawCookie(cookie, state.time);
+        }
+      }
+    }
+    for (const shot of state.shots) {
+      this.drawShot(shot, state.time);
+    }
+    ctx.restore();
+  }
+
   /** Las plataformas: un canto a cada lado y el centro repetido; sin piezas de nivel, una tabla sencilla. */
   private drawPlatforms(state: RunnerState): void {
     const { ctx } = this;
@@ -248,20 +338,56 @@ export class RunnerRenderer {
       if (platform.x > this.width || platform.x + platform.width < 0) {
         continue;
       }
-      const x = Math.round(platform.x);
-      const y = Math.round(FEET_Y - platform.height);
+      // La que se desmorona tiembla al pisarla y luego cae (y se desvanece); la que se mece ya trae su altura de ahora
+      const dropped = platform.droppedAt != null ? state.time - platform.droppedAt : -1;
+      if (dropped > 0.9) {
+        continue;
+      }
+      const shaking = platform.crumble && platform.steppedAt != null && dropped < 0;
+      const shake = shaking ? (Math.floor(state.time * 30) % 2 === 0 ? 1 : -1) : 0;
+      const fall = dropped > 0 ? Math.round(0.5 * 820 * dropped * dropped) : 0;
+      const x = Math.round(platform.x) + shake;
+      const y = Math.round(FEET_Y - platform.height) + fall;
+      ctx.save();
+      if (dropped > 0) {
+        ctx.globalAlpha = Math.max(0, 1 - dropped / 0.9);
+      }
       if (!sprite) {
         ctx.fillStyle = '#8a5a2b';
         ctx.fillRect(x, y, platform.width, 6);
-        continue;
+      } else {
+        const w = sprite.frameW;
+        for (let at = 0; at < platform.width; at += w) {
+          const part = Math.min(w, platform.width - at);
+          const frame = at === 0 ? 0 : at + w >= platform.width ? 2 : 1;
+          ctx.drawImage(sprite.image, frame * w, 0, part, sprite.frameH, x + at, y, part, sprite.frameH);
+        }
       }
-      const w = sprite.frameW;
-      for (let at = 0; at < platform.width; at += w) {
-        const part = Math.min(w, platform.width - at);
-        const frame = at === 0 ? 0 : at + w >= platform.width ? 2 : 1;
-        ctx.drawImage(sprite.image, frame * w, 0, part, sprite.frameH, x + at, y, part, sprite.frameH);
+      if (platform.crumble) {
+        this.drawCracks(platform.width, x, y, platform.id);
       }
+      if (platform.move) {
+        // Una liana que la sostiene desde arriba: se entiende que se mece
+        ctx.fillStyle = 'rgba(46, 92, 38, 0.85)';
+        ctx.fillRect(x + Math.round(platform.width / 2) - 1, 0, 2, y);
+        ctx.fillStyle = 'rgba(120, 180, 80, 0.9)';
+        for (let ly = 6; ly < y - 4; ly += 14) ctx.fillRect(x + Math.round(platform.width / 2) + (ly % 28 === 6 ? 1 : -3), ly, 3, 2);
+      }
+      ctx.restore();
     }
+  }
+
+  /** Grietas sobre una plataforma que se desmorona: se ve venir que no aguanta. */
+  private drawCracks(width: number, x: number, y: number, id: number): void {
+    const { ctx } = this;
+    ctx.fillStyle = 'rgba(30, 18, 10, 0.85)';
+    for (let at = 8 + (id % 5); at < width - 6; at += 17) {
+      ctx.fillRect(x + at, y, 1, 3);
+      ctx.fillRect(x + at + 1, y + 2, 1, 3);
+      ctx.fillRect(x + at - 1, y + 4, 1, 2);
+    }
+    ctx.fillStyle = 'rgba(255, 236, 200, 0.35)';
+    ctx.fillRect(x + 2, y, width - 4, 1);
   }
 
   /**
@@ -277,24 +403,30 @@ export class RunnerRenderer {
         continue;
       }
       const since = spring.sprungAt === null ? Infinity : state.time - spring.sprungAt;
+      if (spring.bubble) {
+        this.drawBubble(spring, x, since, state.time);
+        continue;
+      }
       const squash = since < SPRING.squashSeconds ? Math.round(3 * (1 - since / SPRING.squashSeconds)) : 0;
+      // La de un tocón se dibuja sobre él: todo sube su altura
+      const feet = FEET_Y - Math.round(spring.height ?? 0);
       if (sprite) {
         const frame = squash > 0 ? Math.min(1, sprite.frames - 1) : 0;
-        ctx.drawImage(sprite.image, frame * sprite.frameW, 0, sprite.frameW, sprite.frameH, x + Math.round((SPRING.width - sprite.frameW) / 2), FEET_Y - sprite.frameH, sprite.frameW, sprite.frameH);
+        ctx.drawImage(sprite.image, frame * sprite.frameW, 0, sprite.frameW, sprite.frameH, x + Math.round((SPRING.width - sprite.frameW) / 2), feet - sprite.frameH, sprite.frameW, sprite.frameH);
         continue;
       }
       // Más grande que las setitas del decorado y de otro color (dorada con lunares), y respira: se ve venir que es para saltar
       const breathe = squash > 0 ? 0 : Math.round((Math.sin(state.time * 5 + spring.id) + 1) / 2);
       const w = 20;
       const left = x + Math.round((SPRING.width - w) / 2);
-      const top = FEET_Y - 15 + squash + breathe;
+      const top = feet - 15 + squash + breathe;
       // Pie, con su muelle
       ctx.fillStyle = '#3a2418';
-      ctx.fillRect(left + 6, top + 7, 8, FEET_Y - top - 7);
+      ctx.fillRect(left + 6, top + 7, 8, feet - top - 7);
       ctx.fillStyle = '#f3e6c8';
-      ctx.fillRect(left + 7, top + 7, 6, FEET_Y - top - 7);
+      ctx.fillRect(left + 7, top + 7, 6, feet - top - 7);
       ctx.fillStyle = '#c9b48c';
-      for (let y = top + 9; y < FEET_Y - 1; y += 2) ctx.fillRect(left + 7, y, 6, 1);
+      for (let y = top + 9; y < feet - 1; y += 2) ctx.fillRect(left + 7, y, 6, 1);
       // Sombrero dorado con lunares
       ctx.fillStyle = '#3a2418';
       ctx.fillRect(left, top + 2, w, 6);
@@ -310,6 +442,38 @@ export class RunnerRenderer {
       ctx.fillRect(left + 9, top + 2, 3, 2);
       ctx.fillRect(left + 15, top + 4, 2, 2);
     }
+  }
+
+  /**
+   * Una burbuja que flota: redonda, transparente y con brillo; al caerle encima lanza y revienta en gotitas. Sube y baja un pelín para
+   * que se vea que flota.
+   */
+  private drawBubble(spring: RunnerSpring, x: number, since: number, time: number): void {
+    const { ctx } = this;
+    const cx = x + SPRING.width / 2;
+    const cy = FEET_Y - (spring.height ?? 0) + 6 + Math.round(Math.sin(time * 3 + spring.id));
+    if (spring.popped) {
+      if (since > 0.35) return;
+      ctx.fillStyle = `rgba(200, 240, 255, ${(0.9 * (1 - since / 0.35)).toFixed(2)})`;
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const r = 6 + since * 40;
+        ctx.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), 2, 2);
+      }
+      return;
+    }
+    ctx.fillStyle = 'rgba(160, 220, 255, 0.28)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(220, 248, 255, 0.85)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.fillRect(Math.round(cx - 5), Math.round(cy - 6), 3, 2);
+    ctx.fillRect(Math.round(cx - 6), Math.round(cy - 4), 1, 2);
   }
 
   /**
@@ -608,13 +772,15 @@ export class RunnerRenderer {
   /** Rayitas que cruzan el aire cuando el suelo va rápido: se nota la velocidad sin leer ningún número. */
   private drawSpeedLines(state: RunnerState): void {
     const base = state.difficulty.startSpeed;
-    const boost = Math.min(1, Math.max(0, (state.speed - base) / 60 + (state.difficulty.level - 1) / 12));
+    const star = state.starTime > 0;
+    const boost = star ? 1 : Math.min(1, Math.max(0, (state.speed - base) / 60 + (state.difficulty.level - 1) / 12));
     if (boost <= 0.05) {
       return;
     }
     const { ctx } = this;
-    ctx.fillStyle = `rgba(255, 255, 255, ${(0.18 + 0.2 * boost).toFixed(2)})`;
-    const lines = 2 + Math.round(boost * 4);
+    // Con la estrella, rayas doradas y más: se nota que la carrera se ha embalado
+    ctx.fillStyle = star ? 'rgba(255, 226, 120, 0.55)' : `rgba(255, 255, 255, ${(0.18 + 0.2 * boost).toFixed(2)})`;
+    const lines = 2 + Math.round(boost * 4) + (star ? 4 : 0);
     for (let i = 0; i < lines; i++) {
       const lane = 24 + ((i * 37) % 80);
       const length = 8 + ((i * 11) % 10) + Math.round(boost * 10);

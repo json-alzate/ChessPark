@@ -212,8 +212,8 @@
           </span>
           } @else if (bannerHint !== 'none') {
           <span class="rounded-lg px-3 py-0.5 text-xs font-bold uppercase tracking-wide"
-            [ngClass]="bannerHint === 'boss' ? 'bg-error text-error-content' : 'bg-base-100/70 text-base-content/80'" data-testid="banner-hint">
-            {{ 'CHESS_RUNNER.levelHint.' + bannerHint | transloco: { rating: puzzleRating } }}
+            [ngClass]="bannerHint === 'boss' ? 'bg-error text-error-content' : bannerHint === 'discovery' ? 'bg-warning text-warning-content' : 'bg-base-100/70 text-base-content/80'" data-testid="banner-hint">
+            {{ 'CHESS_RUNNER.levelHint.' + bannerHint | transloco: { rating: puzzleRating, name: discoveryName } }}
           </span>
           }
         </div>

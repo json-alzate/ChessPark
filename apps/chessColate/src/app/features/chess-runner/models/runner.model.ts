@@ -23,7 +23,7 @@ export type RunnerSpan =
   | { kind: 'cookies'; seconds: number; star?: boolean; shape?: number }
   | { kind: 'platform'; width: number; height: number; gap?: number }
   /** Una pieza de ajedrez que tira algo propio de ella (ver `SHOTS`); sin `piece`, un peón. */
-  | { kind: 'thrower'; seconds: number; piece?: RunnerPieceKind; boss?: string; stay?: boolean; every?: number }
+  | { kind: 'thrower'; seconds: number; piece?: RunnerPieceKind; boss?: string; stay?: boolean; every?: number; limit?: number }
   /** Una seta saltarina en el suelo: al pasar por encima corriendo, lanza al perrito muy alto él solo (sin tocar nada). */
   | { kind: 'spring' }
   /**
@@ -31,12 +31,33 @@ export type RunnerSpan =
    * del tramo. Sirve para lo que una sola pieza no puede: un barranco largo con troncos encima, dos caminos (arriba con galletas, abajo con
    * vacíos), una seta que lanza a una plataforma alta…
    */
-  | { kind: 'set'; width: number; holes?: readonly SetHole[]; platforms?: readonly SetPlatform[]; springs?: readonly number[]; cookies?: readonly SetCookie[] };
+  /**
+   * La bajada: un trozo de suelo de `width` px cuesta abajo. Mientras el perrito corre por él, todo pasa más deprisa (`SLOPE_SPEEDUP`). No
+   * ocupa sitio: lo que venga detrás en la cola sale encima de ella.
+   */
+  | { kind: 'slope'; width: number }
+  /** Desde aquí (cuando llega al perrito) la carrera se oscurece (`dark`, una cueva), se llena de niebla (`fog`) o se despeja (`clear`). */
+  | { kind: 'shade'; shade: RunnerShade }
+  | { kind: 'set'; width: number; holes?: readonly SetHole[]; platforms?: readonly SetPlatform[]; springs?: readonly (number | SetSpring)[]; cookies?: readonly SetCookie[] };
 
-/** Un vacío de un tramo armado. */
+/**
+ * Una seta de un tramo armado fuera del suelo: sobre una plataforma de su misma altura (la seta del tocón) o flotando sola (`bubble`, una
+ * burbuja que, al caerle encima, lanza y revienta). Un número a secas es una seta en el suelo.
+ */
+export interface SetSpring {
+  at: number;
+  height: number;
+  bubble?: boolean;
+}
+
+/** Cómo se ve la carrera: normal, en una cueva oscura (solo la luz del personaje y las galletas que brillan) o con niebla delante. */
+export type RunnerShade = 'clear' | 'dark' | 'fog';
+
+/** Un vacío de un tramo armado. Con `double`, es un barranco pensado para el doble salto (más ancho que un salto normal y sin nada encima). */
 export interface SetHole {
   at: number;
   width: number;
+  double?: boolean;
 }
 
 /** Una plataforma de un tramo armado (lleva su fila de galletas encima, como todas). */
@@ -44,6 +65,14 @@ export interface SetPlatform {
   at: number;
   width: number;
   height: number;
+  /** Sube y baja esos píxeles alrededor de `height` (una rama que se mece); `period` en segundos y `phase` en vueltas (0–1). */
+  move?: number;
+  period?: number;
+  phase?: number;
+  /** Se desmorona: al pisarla tiembla un momento y cae, así que hay que saltar enseguida (`CRUMBLE`). */
+  crumble?: boolean;
+  /** Se hunde: al pisarla baja esos píxeles por segundo (un tronco en el pantano) y, al llegar al suelo, desaparece. */
+  sink?: number;
 }
 
 /** Una galleta suelta de un tramo armado, a su altura sobre el suelo: marcan el camino, como las monedas en el aire. */
@@ -91,15 +120,34 @@ export interface RunnerPlatform {
   /** Borde izquierdo y ancho, en píxeles lógicos de pantalla. */
   x: number;
   width: number;
-  /** Altura de su superficie sobre el suelo. */
+  /** Altura de su superficie sobre el suelo (en las que se mecen, la de ahora). */
   height: number;
+  /** Las que se mecen: su altura media, cuánto suben y bajan, el periodo (s), la fase (vueltas) y cuándo salieron. */
+  base?: number;
+  move?: number;
+  period?: number;
+  phase?: number;
+  born?: number;
+  /** Las que se desmoronan: cuándo se pisaron por primera vez y cuándo cedieron (ya no sostienen; se dibujan cayendo). */
+  crumble?: boolean;
+  steppedAt?: number | null;
+  droppedAt?: number | null;
+  /** Las que se hunden: lo que bajan por segundo desde que se pisan y la altura que tenían. */
+  sink?: number;
+  top?: number;
 }
 
-/** Una seta saltarina: `sprungAt` es cuándo lanzó por última vez (para dibujarla aplastada un momento). */
+/**
+ * Una seta saltarina: `sprungAt` es cuándo lanzó por última vez (para dibujarla aplastada un momento). Las que no están en el suelo
+ * llevan su altura (`height`: sobre un tocón) y las burbujas, además, revientan al usarse (`popped`).
+ */
 export interface RunnerSpring {
   id: number;
   x: number;
   sprungAt: number | null;
+  height?: number;
+  bubble?: boolean;
+  popped?: boolean;
 }
 
 /** La pieza traviesa de un tramo: no choca; llega, avisa (`wind`), tira una cosa (`toss`) y se va. */
@@ -115,6 +163,8 @@ export interface RunnerThrower {
    */
   stay?: boolean;
   every?: number;
+  /** Con `stay`, cuántas cosas tira antes de irse (sin valor, hasta que asoma la puerta): una ráfaga en mitad del tramo. */
+  limit?: number;
   throws?: number;
   x: number;
   phase: 'enter' | 'wind' | 'toss' | 'wait' | 'leave';
@@ -185,6 +235,8 @@ export interface RunnerDog {
   vy: number;
   /** Altura de la plataforma sobre la que está; sin valor o 0, el suelo. */
   floor?: number;
+  /** La plataforma sobre la que está (su `id`): la sigue si se mece y cae con ella si se desmorona. */
+  on?: number;
   /** Segundos que le quedan tropezado: no puede volver a chocar mientras tanto. */
   stumble: number;
   /** Saltos dados desde que despegó: 0 en el suelo, 1 tras el salto y 2 tras el doble. */
@@ -222,6 +274,12 @@ export interface RunnerState {
   /** Las plataformas, las piezas traviesas y lo que han tirado. */
   platforms: RunnerPlatform[];
   springs: RunnerSpring[];
+  /** Las bajadas del camino (ver `RunnerSpan` `slope`): con el perrito encima, el suelo corre más. */
+  slopes?: { id: number; x: number; width: number }[];
+  /** Cómo se ve la carrera ahora, desde cuándo (para fundirlo) y dónde cambia (marcas que aún no llegaron al perrito). */
+  shade?: RunnerShade;
+  shadeSince?: number;
+  shadeMarks?: { x: number; shade: RunnerShade }[];
   throwers: RunnerThrower[];
   shots: RunnerShot[];
   goal: RunnerGoal;

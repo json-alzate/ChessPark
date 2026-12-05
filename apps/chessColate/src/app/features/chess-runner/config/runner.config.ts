@@ -119,6 +119,23 @@ export const HOLE_COOKIE_ARC: readonly number[] = [16, 30, 16];
  * lienzo) y está ~0,96 s en el aire: cruza sola un barranco de hasta unos 90 px y deja subir a una plataforma alta. Lanza a quien pasa por encima corriendo o cae sobre ella; saltarla la evita.
  */
 export const SPRING = { width: 16, velocity: 395, squashSeconds: 0.25 } as const;
+/**
+ * Hasta dónde lanza una seta que no está en el suelo (la de un tocón, una burbuja): a esta altura sobre el suelo y, como poco, `SPRING_LIFT`
+ * por encima de ella. Así ninguna saca al personaje del lienzo.
+ */
+export const SPRING_PEAK = 108;
+export const SPRING_LIFT = 50;
+/** La velocidad con la que lanza una seta a esa altura: la del suelo, `SPRING.velocity`; las de arriba, lo justo para llegar a `SPRING_PEAK`. */
+export function springVelocity(height: number): number {
+  if (height <= 0) {
+    return SPRING.velocity;
+  }
+  return Math.sqrt(2 * RUNNER_PHYSICS.gravity * Math.max(SPRING_LIFT, SPRING_PEAK - height));
+}
+/** La bajada: cuánto más corre el suelo con el perrito encima de ella. */
+export const SLOPE_SPEEDUP = 1.35;
+/** Las plataformas que se desmoronan: segundos que aguantan pisadas (tiemblan) antes de caer. */
+export const CRUMBLE = { delay: 0.42 } as const;
 
 /** Una plataforma se pisa con este margen a cada lado del centro del perrito (indulgente: el borde cuenta). */
 export const PLATFORM_EDGE = 3;
@@ -242,6 +259,12 @@ export const PERFECT_RATIO = 0.95;
 export const PERFECT_COOKIES = 3;
 /** La estrella: segundos que dura, altura a la que flota y galletas que da cada pieza que arrolla. */
 export const STAR_SECONDS = 6;
+/**
+ * Con la estrella la carrera se acelera: el suelo corre esto más (y la música, el mismo factor, `RunnerMusicService`). En los últimos
+ * `STAR_SLOWDOWN` segundos vuelve poco a poco a su velocidad, para que al apagarse no se llegue a lo siguiente embalado y sin poder.
+ */
+export const STAR_SPEEDUP = 1.3;
+export const STAR_SLOWDOWN = 1.2;
 export const STAR_Y = 50;
 export const SMASH_COOKIES = 2;
 /**

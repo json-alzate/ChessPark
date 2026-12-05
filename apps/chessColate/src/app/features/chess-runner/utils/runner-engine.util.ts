@@ -11,6 +11,7 @@
 import { BASE_MODIFIERS, RunnerModifiers } from '../config/runner-powers';
 import {
   COOKIE_SIZE,
+  CRUMBLE,
   difficultyForLevel,
   DOG_BOX,
   DOOR_GAP,
@@ -31,9 +32,13 @@ import {
   RUNNER_PHYSICS as P,
   SHOTS,
   shotSize,
+  SLOPE_SPEEDUP,
   smashCookies,
   SPRING,
+  springVelocity,
   STAR_SECONDS,
+  STAR_SLOWDOWN,
+  STAR_SPEEDUP,
   THROWER,
   WALL_COUNT,
   WALL_MIN_SPACING,
@@ -50,6 +55,8 @@ import {
   RunnerPieceKind,
   RunnerPlatform,
   RunnerShot,
+  RunnerSpan,
+  RunnerSpring,
   RunnerState,
   RunnerStats,
 } from '../models/runner.model';
@@ -70,6 +77,8 @@ const WALL_MARGIN = 6;
 const WALL_RECOVERY = 0.35;
 /** Lo que dura la invulnerabilidad cuando el escudo aguanta un choque. */
 const SHIELD_GRACE = 0.6;
+/** Lo que se perdona a cada lado de una burbuja al caerle encima (px): se apunta en el aire y tiene que ser amable. */
+const BUBBLE_REACH = 16;
 /** Cómo vuela lo que tira el jefe, tiro a tiro: a ras de suelo (la bala de la torre), en arco (lo de la dama) y botando alto (la herradura). */
 const BOSS_SHOT_KINDS: readonly RunnerPieceKind[] = ['rook', 'queen', 'knight'];
 
@@ -94,6 +103,14 @@ export function gapTimeAfter(difficulty: RunnerDifficulty, beat: number | undefi
 function targetSpeed(difficulty: RunnerDifficulty, cleared: number, total: number): number {
   const progress = total > 0 ? Math.min(cleared / total, 1) : 1;
   return difficulty.startSpeed + (difficulty.endSpeed - difficulty.startSpeed) * progress;
+}
+
+/** Lo que multiplica la estrella la velocidad del suelo: entera mientras dura y bajando a 1 en sus últimos `STAR_SLOWDOWN` s. */
+export function starBoost(starTime: number): number {
+  if (starTime <= 0) {
+    return 1;
+  }
+  return 1 + (STAR_SPEEDUP - 1) * Math.min(1, starTime / STAR_SLOWDOWN);
 }
 
 /** Cuánto tiempo (s) pasa un salto sencillo por encima de algo de esa altura. */
@@ -195,6 +212,59 @@ function isOver(dog: RunnerDog, platform: RunnerPlatform): boolean {
   return dog.x > platform.x - PLATFORM_EDGE && dog.x < platform.x + platform.width + PLATFORM_EDGE;
 }
 
+/** ¿Está el centro del perrito sobre esta seta (con `margin` px de más a cada lado)? */
+function overSpring(dog: RunnerDog, spring: RunnerSpring, margin: number): boolean {
+  return dog.x > spring.x - margin && dog.x < spring.x + SPRING.width + margin;
+}
+
+/** Una plataforma recién salida, con lo suyo si se mece o se desmorona. */
+function newPlatform(
+  id: number,
+  x: number,
+  def: Pick<Extract<RunnerSpan, { kind: 'platform' }>, 'width' | 'height'> & { move?: number; period?: number; phase?: number; crumble?: boolean; sink?: number },
+  time: number
+): RunnerPlatform {
+  const platform: RunnerPlatform = { id, x, width: def.width, height: def.height };
+  if (def.move) {
+    Object.assign(platform, { base: def.height, move: def.move, period: def.period ?? 2, phase: def.phase ?? 0, born: time });
+  }
+  if (def.crumble || def.sink) {
+    Object.assign(platform, { ...(def.crumble ? { crumble: true } : { sink: def.sink }), steppedAt: null, droppedAt: null });
+  }
+  return movePlatform(platform, time, false);
+}
+
+/**
+ * Lo que hace una plataforma con el tiempo: la que se mece sube y baja (empieza en su altura media) y la que se desmorona, una vez pisada
+ * (`stepped`: el perrito está encima), aguanta `CRUMBLE.delay` y cede.
+ */
+function movePlatform(platform: RunnerPlatform, time: number, stepped: boolean): RunnerPlatform {
+  let p = platform;
+  if (p.move && p.base !== undefined) {
+    const turns = (time - (p.born ?? 0)) / (p.period ?? 2) + (p.phase ?? 0);
+    p = { ...p, height: Math.round((p.base + p.move * Math.sin(2 * Math.PI * turns)) * 10) / 10 };
+  }
+  const sink = p.sink;
+  if (sink) {
+    if (stepped && p.steppedAt == null) {
+      p = { ...p, steppedAt: time, top: p.height };
+    }
+    if (p.steppedAt != null && p.droppedAt == null) {
+      const height = Math.max(0, (p.top ?? p.height) - sink * (time - p.steppedAt));
+      p = height <= 2 ? { ...p, height, droppedAt: time } : { ...p, height };
+    }
+  }
+  if (p.crumble) {
+    if (stepped && p.steppedAt == null) {
+      p = { ...p, steppedAt: time };
+    }
+    if (p.steppedAt != null && p.droppedAt == null && time - p.steppedAt >= CRUMBLE.delay) {
+      p = { ...p, droppedAt: time };
+    }
+  }
+  return p;
+}
+
 /** ¿Está el perrito sobre este vacío, en el suelo y con el centro dentro? Entonces cae. */
 export function fallsInto(dog: Pick<RunnerDog, 'x' | 'y' | 'vy'>, hole: Pick<RunnerHole, 'x' | 'width' | 'fell'>): boolean {
   return !hole.fell && dog.y <= 0 && dog.vy <= 0 && dog.x > hole.x + HOLE_EDGE && dog.x < hole.x + hole.width - HOLE_EDGE;
@@ -265,7 +335,7 @@ export function jump(state: RunnerState): {
   const { dog } = state;
   if (onGround(dog)) {
     return {
-      state: { ...state, dog: { ...dog, vy: P.jumpVelocity, jumps: 1, floor: 0 }, jumpBuffer: 0 },
+      state: { ...state, dog: { ...dog, vy: P.jumpVelocity, jumps: 1, floor: 0, on: undefined }, jumpBuffer: 0 },
       jumped: true,
       double: false,
     };
@@ -299,6 +369,8 @@ export function stepRun(
   dog.stumble = Math.max(0, dog.stumble - dt);
 
   // --- Vertical ---------------------------------------------------------------------------------
+  /** La burbuja en la que rebotó en este paso: revienta. */
+  let poppedBubble: number | null = null;
   if (!onGround(dog)) {
     const before = dog.y;
     dog.vy -= P.gravity * dt;
@@ -311,11 +383,22 @@ export function stepRun(
       events.jumped = true;
       events.doubleJumped = true;
     }
-    // Cayendo sobre una plataforma se aterriza encima; por debajo se la atraviesa
-    const landedOn = dog.vy <= 0 ? state.platforms.find((p) => before >= p.height && dog.y <= p.height && isOver(dog, p)) : undefined;
-    if (landedOn) {
+    // Cayendo sobre una burbuja, rebota en ella y la revienta
+    const bubble = dog.vy <= 0 ? state.springs.find((sp) => sp.bubble && !sp.popped && before >= (sp.height ?? 0) && dog.y <= (sp.height ?? 0) && overSpring(dog, sp, BUBBLE_REACH)) : undefined;
+    // Cayendo sobre una plataforma se aterriza encima; por debajo se la atraviesa (las que se mecen pueden haber subido un poco)
+    const landedOn =
+      dog.vy <= 0 && !bubble ? state.platforms.find((p) => !p.droppedAt && before >= p.height - 2 && dog.y <= p.height && isOver(dog, p)) : undefined;
+    if (bubble) {
+      dog.y = bubble.height ?? 0;
+      dog.vy = springVelocity(bubble.height ?? 0);
+      dog.jumps = 2;
+      dog.doubleQueued = false;
+      poppedBubble = bubble.id;
+      events.sprung = bubble;
+    } else if (landedOn) {
       dog.y = landedOn.height;
       dog.floor = landedOn.height;
+      dog.on = landedOn.id;
       dog.vy = 0;
       dog.jumps = 0;
       dog.doubleQueued = false;
@@ -325,13 +408,15 @@ export function stepRun(
       dog.vy = 0;
       dog.jumps = 0;
       dog.doubleQueued = false;
+      dog.on = undefined;
       events.landed = true;
     }
   }
 
   // --- El suelo pasa (y cada vez más rápido) ------------------------------------------------------
   if (state.phase === 'running') {
-    const target = targetSpeed(state.difficulty, state.cleared, state.total);
+    const downhill = (state.slopes ?? []).some((sl) => dog.x >= sl.x && dog.x <= sl.x + sl.width);
+    const target = targetSpeed(state.difficulty, state.cleared, state.total) * starBoost(state.starTime) * (downhill ? SLOPE_SPEEDUP : 1);
     state.speed += (target - state.speed) * Math.min(1, SPEED_EASING * dt);
   }
   const scroll = state.speed * dt;
@@ -340,12 +425,36 @@ export function stepRun(
   );
   let pickups = state.pickups.map((c) => ({ ...c, x: c.x - scroll }));
   let holes = state.holes.map((h) => ({ ...h, x: h.x - scroll }));
-  let platforms = state.platforms.map((p) => ({ ...p, x: p.x - scroll })).filter((p) => p.x + p.width > DESPAWN_X);
-  let springs = state.springs.map((sp) => ({ ...sp, x: sp.x - scroll })).filter((sp) => sp.x + SPRING.width > DESPAWN_X);
-  // Se acabó la plataforma bajo los pies: cae, y aún le queda un salto en el aire para seguir
-  if ((dog.floor ?? 0) > 0 && !platforms.some((p) => p.height === dog.floor && isOver(dog, p))) {
-    dog.floor = 0;
-    dog.jumps = 1;
+  let platforms = state.platforms
+    .map((p) => movePlatform({ ...p, x: p.x - scroll }, state.time, dog.on === p.id && onGround(dog)))
+    .filter((p) => p.x + p.width > DESPAWN_X);
+  let slopes = (state.slopes ?? []).map((sl) => ({ ...sl, x: sl.x - scroll })).filter((sl) => sl.x + sl.width > DESPAWN_X);
+  // La oscuridad o la niebla cambian cuando su marca llega al perrito
+  let shade = state.shade ?? 'clear';
+  let shadeSince = state.shadeSince ?? -10;
+  let shadeMarks = (state.shadeMarks ?? []).map((m) => ({ ...m, x: m.x - scroll }));
+  for (const mark of shadeMarks.filter((m) => m.x <= dog.x)) {
+    if (mark.shade !== shade) {
+      shade = mark.shade;
+      shadeSince = state.time;
+    }
+  }
+  shadeMarks = shadeMarks.filter((m) => m.x > dog.x);
+  let springs = state.springs
+    .map((sp) => ({ ...sp, x: sp.x - scroll, ...(sp.id === poppedBubble ? { popped: true, sprungAt: state.time } : {}) }))
+    .filter((sp) => sp.x + SPRING.width > DESPAWN_X);
+  if ((dog.floor ?? 0) > 0) {
+    const under = platforms.find((p) => (dog.on === undefined ? p.height === dog.floor : p.id === dog.on) && !p.droppedAt && isOver(dog, p));
+    if (!under) {
+      // Se acabó la plataforma bajo los pies (o se desmoronó): cae, y aún le queda un salto en el aire para seguir
+      dog.floor = 0;
+      dog.on = undefined;
+      dog.jumps = 1;
+    } else if (onGround(dog)) {
+      // La que se mece lo lleva consigo
+      dog.y = under.height;
+      dog.floor = under.height;
+    }
   }
   let door = state.door ? { ...state.door, x: state.door.x - scroll } : null;
   /** Hasta dónde llega (borde derecho) lo último que ha salido en este paso: tras ello, y con la cola vacía, va la puerta. */
@@ -371,7 +480,7 @@ export function stepRun(
       // Tras el vacío, el hueco de siempre para aterrizar y prepararse
       untilSpawn = queue.length > 0 ? span.width + gapTimeAfter(state.difficulty, piece.beat) * state.speed : 0;
     } else if (span.kind === 'platform') {
-      platforms.push({ id: nextId++, x: plan, width: span.width, height: span.height });
+      platforms.push(newPlatform(nextId++, plan, span, state.time));
       // Una fila de galletas sobre ella: premia subir, sin obligar
       for (let x = plan + 6; x < plan + span.width - COOKIE_SIZE; x += COOKIE_SIZE + 5) {
         pickups = [...pickups, { id: nextId++, x, y: span.height + 3 }];
@@ -393,20 +502,33 @@ export function stepRun(
         }
       }
       for (const p of span.platforms ?? []) {
-        platforms.push({ id: nextId++, x: plan + p.at, width: p.width, height: p.height });
+        platforms.push(newPlatform(nextId++, plan + p.at, p, state.time));
+        // Sobre las que se mecen, las galletas van a su altura más alta (se cogen al pasar arriba); sobre las que se caen, también
         for (let x = plan + p.at + 6; x < plan + p.at + p.width - COOKIE_SIZE; x += COOKIE_SIZE + 5) {
-          pickups = [...pickups, { id: nextId++, x, y: p.height + 3 }];
+          pickups = [...pickups, { id: nextId++, x, y: p.height + (p.move ?? 0) + 3 }];
         }
       }
-      for (const at of span.springs ?? []) {
-        springs = [...springs, { id: nextId++, x: plan + at, sprungAt: null }];
+      for (const sp of span.springs ?? []) {
+        springs = [
+          ...springs,
+          typeof sp === 'number'
+            ? { id: nextId++, x: plan + sp, sprungAt: null }
+            : { id: nextId++, x: plan + sp.at, sprungAt: null, height: sp.height, ...(sp.bubble ? { bubble: true } : {}) },
+        ];
       }
       for (const c of span.cookies ?? []) {
         pickups = [...pickups, { id: nextId++, x: plan + c.at, y: c.y }];
       }
       untilSpawn = queue.length > 0 ? span.width + gapTimeAfter(state.difficulty, piece.beat) * state.speed : 0;
+    } else if (span.kind === 'slope') {
+      // No ocupa sitio: lo siguiente sale encima de ella
+      slopes = [...slopes, { id: nextId++, x: plan, width: span.width }];
+      untilSpawn = 0;
+    } else if (span.kind === 'shade') {
+      shadeMarks = [...shadeMarks, { x: plan, shade: span.shade }];
+      untilSpawn = 0;
     } else if (span.kind === 'thrower') {
-      throwers = [...throwers, { id: nextId++, piece: span.piece ?? 'pawn', boss: span.boss, stay: span.stay, every: span.every, throws: 0, x: plan, phase: 'enter', timer: 0 }];
+      throwers = [...throwers, { id: nextId++, piece: span.piece ?? 'pawn', boss: span.boss, stay: span.stay, every: span.every, limit: span.limit, throws: 0, x: plan, phase: 'enter', timer: 0 }];
       untilSpawn = queue.length > 0 ? span.seconds * state.speed : 0;
     } else {
       const length = span.seconds * state.speed;
@@ -417,7 +539,14 @@ export function stepRun(
       untilSpawn = queue.length > 0 ? length : 0;
     }
     spawnedUntil =
-      plan + (span.kind === 'hole' || span.kind === 'platform' || span.kind === 'set' ? span.width : span.kind === 'spring' ? SPRING.width : span.seconds * state.speed);
+      plan +
+      (span.kind === 'hole' || span.kind === 'platform' || span.kind === 'set'
+        ? span.width
+        : span.kind === 'spring'
+          ? SPRING.width
+          : span.kind === 'slope' || span.kind === 'shade'
+            ? 0
+            : span.seconds * state.speed);
   }
 
   // --- Salen los obstáculos ---------------------------------------------------------------------
@@ -535,11 +664,15 @@ export function stepRun(
   obstacles = obstacles.filter((o) => o.x + o.width > DESPAWN_X);
 
   // --- Las setas: quien pasa por encima corriendo (o cae sobre ella) sale lanzado, sin tocar nada ---------------------------------
-  if (state.phase === 'running' && onGround(dog) && (dog.floor ?? 0) === 0) {
-    const spring = springs.find((sp) => dog.x > sp.x - 2 && dog.x < sp.x + SPRING.width + 2);
+  if (state.phase === 'running' && onGround(dog)) {
+    // La del suelo se pisa en el suelo; la de un tocón, sobre él (a su misma altura)
+    const floor = dog.floor ?? 0;
+    const spring = springs.find((sp) => !sp.bubble && Math.abs((sp.height ?? 0) - floor) < 1 && overSpring(dog, sp, 2));
     if (spring) {
       // Ya va lanzado: no queda salto en el aire (con él se saldría del lienzo); un toque en el vuelo se guarda para el aterrizaje
-      dog.vy = SPRING.velocity;
+      dog.vy = springVelocity(floor);
+      dog.floor = 0;
+      dog.on = undefined;
       dog.jumps = 2;
       dog.doubleQueued = false;
       springs = springs.map((sp) => (sp.id === spring.id ? { ...sp, sprungAt: state.time } : sp));
@@ -580,7 +713,7 @@ export function stepRun(
             return { ...t, timer };
           }
           // El jefe varía cómo vuela lo que tira: rodando a ras de suelo, en arco o botando alto
-          const kind = t.stay ? BOSS_SHOT_KINDS[(t.throws ?? 0) % BOSS_SHOT_KINDS.length] : t.piece;
+          const kind = t.stay && t.boss ? BOSS_SHOT_KINDS[(t.throws ?? 0) % BOSS_SHOT_KINDS.length] : t.piece;
           shots = [...shots, { id: nextId++, kind, boss: t.boss, x: t.x, y: SHOTS[kind].launchY, vy: SHOTS[kind].launchVy }];
           return { ...t, phase: 'toss' as const, timer: 0, throws: (t.throws ?? 0) + 1 };
         }
@@ -589,7 +722,9 @@ export function stepRun(
             return { ...t, timer };
           }
           // El que se queda (el jefe) espera y vuelve a tirar; se va cuando asoma la puerta
-          return t.stay && !door ? { ...t, phase: 'wait' as const, timer: 0 } : { ...t, phase: 'leave' as const, timer: 0 };
+          return t.stay && !door && (t.limit === undefined || (t.throws ?? 0) < t.limit)
+            ? { ...t, phase: 'wait' as const, timer: 0 }
+            : { ...t, phase: 'leave' as const, timer: 0 };
         case 'wait':
           if (door) {
             return { ...t, phase: 'leave' as const, timer: 0 };
@@ -704,6 +839,10 @@ export function stepRun(
     holes,
     platforms,
     springs,
+    slopes,
+    shade,
+    shadeSince,
+    shadeMarks,
     throwers,
     shots,
     door,

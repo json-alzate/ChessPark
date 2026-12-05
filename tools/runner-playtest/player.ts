@@ -50,7 +50,7 @@ export function replay(start: RunnerState, taps: readonly number[]): Outcome {
 
 /** La llave de la poda: dónde está y cómo se mueve el perrito, y cuándo. */
 export const keyOf = (s: RunnerState) =>
-  `${Math.round(s.time / DECIDE)}|${Math.round(s.dog.y)}|${Math.round(s.dog.vy / 15)}|${s.dog.jumps}|${s.dog.floor ?? 0}|${s.dog.doubleQueued ? 1 : 0}`;
+  `${Math.round(s.time / DECIDE)}|${Math.round(s.dog.y)}|${Math.round(s.dog.vy / 15)}|${s.dog.jumps}|${Math.round(s.dog.floor ?? 0)}|${s.dog.doubleQueued ? 1 : 0}`;
 
 /**
  * El jugador perfecto: en cada decisión prueba primero no tocar y, si eso acaba en un choque, tocar. Devuelve los toques o `null`.

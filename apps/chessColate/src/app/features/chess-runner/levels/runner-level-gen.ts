@@ -112,6 +112,9 @@ function spanSeconds(span: RunnerSpan): number {
       return (span.width + 1.35 * PX_PER_SECOND) / PX_PER_SECOND;
     case 'spring':
       return 1.5;
+    case 'slope':
+    case 'shade':
+      return 0;
   }
 }
 

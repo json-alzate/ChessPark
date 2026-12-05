@@ -14,10 +14,8 @@ import { difficultyForLevel, HOLE_WIDTH, RunnerDifficulty } from '../config/runn
 import { RunnerPiece } from '../models/runner.model';
 import { buildAntechamber } from '../utils/runner-sequence.util';
 import { generateTrack } from './runner-level-gen';
-import { LevelDoor, LevelEvent, LevelRun, RunnerLevelDef } from './runner-level.model';
+import { DOOR_LEVEL_STEP, LevelDoor, LevelEvent, LevelRun, RunnerLevelDef } from './runner-level.model';
 
-/** Lo que sube la dificultad de la carrera con cada puerta del nivel (como los 0,18 por ejercicio de un capítulo). */
-const DOOR_LEVEL_STEP = 0.18;
 /** Hueco que sigue a un vacío, de 0 (el menor) a 1: aterrizar con calma. */
 const HOLE_LANDING_BEAT = 0.3;
 
@@ -150,6 +148,10 @@ export function medalFor(fails: number): 1 | 2 | 3 {
   return starsForFails(fails) as 1 | 2 | 3;
 }
 
+/** Lo que salva un vacío suelto con un salto normal, en segundos de suelo (el salto dura ~0,78 s; se deja margen), y el doble salto. */
+const SINGLE_HOLE_SECONDS = 0.5;
+const DOUBLE_HOLE_SECONDS = 1.05;
+
 /**
  * Lo que está mal en la definición de un nivel (vacío si está bien). Son las reglas de diseño de `NIVELES.md` que el motor da por
  * hechas: así un nivel nuevo con un vacío imposible o pegado a la antesala se detecta al escribirlo, no jugándolo.
@@ -165,6 +167,10 @@ export function levelProblems(def: RunnerLevelDef): string[] {
   def.doors.forEach((door, index) => {
     const label = `puerta ${index + 1}`;
     const track = door.track ?? [];
+    // Lo más ancho que salva un salto normal (con margen) y el doble, a la velocidad de esta puerta: en zonas rápidas se llega más lejos
+    const speed = difficultyForLevel(def.difficulty + index * DOOR_LEVEL_STEP).startSpeed;
+    const single = Math.max(HOLE_WIDTH.long, Math.round(SINGLE_HOLE_SECONDS * speed));
+    const double = Math.round(DOUBLE_HOLE_SECONDS * speed);
     const kinds = track.map((span) => span.kind);
     if (kinds[0] === 'hole') {
       problems.push(`${label}: empieza con un vacío (hay que ver el suelo antes)`);
@@ -174,11 +180,14 @@ export function levelProblems(def: RunnerLevelDef): string[] {
     }
     track.forEach((span, i) => {
       if (span.kind === 'set') {
-        // Un vacío más ancho que un salto normal solo vale con una plataforma encima o una seta justo antes
+        // Un vacío más ancho que un salto normal solo vale con una plataforma encima, una seta (o burbuja) justo antes o encima, o si es
+        // un barranco de doble salto (y entonces, que el doble llegue)
         for (const h of span.holes ?? []) {
           const covered = (span.platforms ?? []).some((p) => p.at < h.at + h.width && p.at + p.width > h.at);
-          const sprung = (span.springs ?? []).some((at) => at <= h.at && at >= h.at - 40);
-          if (h.width > HOLE_WIDTH.long && !covered && !sprung) {
+          const sprung = (span.springs ?? []).map((sp) => (typeof sp === 'number' ? sp : sp.at)).some((at) => at <= h.at + h.width && at >= h.at - 40);
+          if (h.double && h.width > double) {
+            problems.push(`${label}: un barranco de doble salto de ${h.width} px (el doble llega a ${double})`);
+          } else if (!h.double && h.width > single && !covered && !sprung) {
             problems.push(`${label}: un vacío de ${h.width} px sin plataforma encima ni seta antes`);
           }
           if (h.at < 0 || h.at + h.width > span.width) {
@@ -187,8 +196,8 @@ export function levelProblems(def: RunnerLevelDef): string[] {
         }
       }
       if (span.kind === 'hole') {
-        if (span.width > HOLE_WIDTH.long) {
-          problems.push(`${label}: un vacío de ${span.width} px no se salta con un salto normal (máximo ${HOLE_WIDTH.long})`);
+        if (span.width > single) {
+          problems.push(`${label}: un vacío de ${span.width} px no se salta con un salto normal (máximo ${single})`);
         }
         if (kinds[i + 1] === 'hole') {
           problems.push(`${label}: dos vacíos seguidos sin cinta de galletas entre ellos`);
@@ -196,9 +205,12 @@ export function levelProblems(def: RunnerLevelDef): string[] {
       }
     });
   });
-  const stars = def.doors.flatMap((door) => door.track ?? []).filter((span) => span.kind === 'cookies' && span.star).length;
-  if (stars > 1) {
-    problems.push(`hay ${stars} estrellas: debe haber una por nivel`);
-  }
+  // Una estrella por puerta como mucho (los niveles normales llevan una en total; la estampida y los campamentos, más)
+  def.doors.forEach((door, index) => {
+    const stars = (door.track ?? []).filter((span) => span.kind === 'cookies' && span.star).length;
+    if (stars > 1) {
+      problems.push(`puerta ${index + 1}: hay ${stars} estrellas (como mucho, una por puerta)`);
+    }
+  });
   return problems;
 }

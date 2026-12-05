@@ -4,12 +4,13 @@ import { expandCues, SceneCue, SceneSound } from '../audio/runner-scene-sound';
 import { JingleId, SfxId } from '../audio/runner-sfx';
 import { BOSS_SONG, MAP_SONG, RunnerSong, SCENE_BEDS, SceneBed, zoneSong } from '../audio/runner-songs';
 import { RunnerAudio } from '../audio/runner-synth';
+import { STAR_SPEEDUP } from '../config/runner.config';
 
 /** Qué música pide la pantalla: la del mapa, la de una zona, la del jefe o nada (el ejercicio, las cinemáticas). */
 export type RunnerMusicCue = { kind: 'map' } | { kind: 'zone'; zone: number } | { kind: 'boss' } | { kind: 'none' };
 
-/** Cuánto se adelanta la estrella: la canción corre más. */
-const STAR_TEMPO = 1.22;
+/** Cuánto se adelanta la estrella: la canción corre lo mismo que el suelo (`STAR_SPEEDUP`). */
+const STAR_TEMPO = STAR_SPEEDUP;
 /** El tramo final de la carrera también aprieta un poco. */
 const FINAL_TEMPO = 1.05;
 

@@ -9,6 +9,8 @@
 >
 > En este documento se dice **«tema táctico»** (en el código, `theme` o `pattern`: es lo mismo).
 
+> **Estado (2026-12-05):** las **zonas 2 a 7 también están escritas a mano**, con algo nuevo en cada punto (ver [Un descubrimiento por nivel](#un-descubrimiento-por-nivel-zonas-2-a-7)).
+>
 > **Estado (2026-11-21):** la **zona 1 (el Bosque) está hecha a mano** con setas, tocones, barrancos y dos caminos (ver [Zona 1](#zona-1-el-bosque-escrita-a-mano)).
 >
 > **Estado (2026-10-28):** ya hay una **base en código** y el primer nivel, `1:1` (Bosque · pieza colgada): vacíos, cintas de galletas, estrella, tres puertas,
@@ -411,6 +413,81 @@ jugador normal y con el despistado; capturas de cada momento (tocón, seta, barr
 
 ❓ Para Jheison: si `1:2` debería ser algo más exigente (hoy es tan amable como `1:1`), si las bellotas pueden salir ya en algún nivel del
 Bosque antes del jefe y si quiere que las setas tengan sonido propio.
+
+## Un descubrimiento por nivel (zonas 2 a 7)
+
+> **Estado (2026-12-05):** hecho en código (`levels/runner-levels-discoveries.ts`) y medido con el motor real. Lo que sigue es lo que hay.
+
+**La evaluación de antes.** Las zonas 2 a 7 salían del generador (`runner-level-gen.ts`): diez piezas de catálogo (llano, vacíos, huecos
+seguidos, escalones, la cornisa, el barranco grande, el pantano y la pieza que tira) con pesos por zona. Tres problemas de enganche:
+
+- **Nada nuevo que descubrir:** tras el Bosque, en 33 puntos solo se estrenaban cuatro cosas (la torre, el caballo, el alfil y la dama que
+  tiran). El generador no usaba setas, tramos armados ni secretos, así que las zonas 2 a 7 tenían **menos** variedad que el Bosque, y la
+  pieza propia de cada zona solo se garantizaba en su primer punto.
+- **El tramo no exigía nada:** con jugadores que reaccionan con error (σ 0,08 s y 0,12 s), los tramos generados se pasaban limpios el
+  **100 %** de las veces en todas las zonas (la dificultad venía solo de la antesala). Los vacíos tenían píxeles fijos, pero el suelo corre
+  de ~130 a ~180 px/s: en el Pantano un vacío largo se pasaba sin mirar.
+- **Todo se parecía:** dos puntos de la misma zona eran la misma mezcla con otra semilla.
+
+**Lo que se hizo.** Como en el Bosque, cada punto **estrena algo**: la primera puerta lo enseña donde no puede salir mal, la segunda lo pone
+a prueba (con la estrella) y la tercera lo mezcla con lo anterior. La primera puerta lo anuncia en la cabecera de la carrera («Nuevo: …»).
+Las medidas van **en tiempo** (los tramos son funciones de la velocidad de cada puerta). Nada pide un control nuevo; las piezas nuevas del
+motor son las ramas que se mecen, las rocas que se desmoronan, los troncos que se hunden, la seta del tocón, las burbujas, la bajada, la
+cueva oscura, la niebla y la ráfaga (ver [`ARQUITECTURA.md`](../ARQUITECTURA.md) §5.2c). Los jefes siguen siendo su batalla. Además, **la estrella
+acelera la carrera** (el suelo, al mismo factor que la música).
+
+**Cómo se midió.** Por puerta, con la primera posición de ejemplo: el jugador perfecto (¿se puede?) y jugadores que reaccionan (`aimFor` de
+`tools/runner-playtest/player.ts`), 30 intentos, contando solo los choques **del tramo** (hasta que sale de la pantalla), porque la antesala es
+la misma antes y después. «Limpio» es el jugador normal (σ 0,08 s); «la puerta más dura», el peor de sus tramos. Todas las puertas se pueden
+pasar, `levelProblems` no encuentra nada y el tramo dura de media 8,3 s (antes, ~10 s; las puertas de clímax llegan a 13–18 s).
+
+| Punto | Lo que estrena | Limpio antes | Limpio ahora | La puerta más dura |
+|---|---|---|---|---|
+| `2:1` | Madrigueras: huecos en ritmo que cambian de compás | 100% | 86% | 70% |
+| `2:2` | Setas en cadena: de seta en seta sin tocar el suelo | 100% | 100% | 100% |
+| `2:3` | La torre cañonera: una bala rasante y rápida | 100% | 97% | 90% |
+| `2:5` | El doble salto: barrancos que solo cruza el segundo toque | 100% | 86% | 73% |
+| `2:6` | La ráfaga: una pieza que se queda y tira varias veces | 100% | 82% | 70% |
+| `2:7` | Campamento: la estrella embala la carrera | 100% | 100% | 100% |
+| `3:1` | Ramas que se mecen: plataformas que suben y bajan | 100% | 93% | 83% |
+| `3:2` | La herradura del caballo: bota alto y a saltos | 100% | 88% | 77% |
+| `3:3` | La seta del tocón: lanza hasta las copas | 100% | 100% | 100% |
+| `3:5` | Burbujas: se rebota en el aire y revientan | 100% | 98% | 97% |
+| `3:6` | La copa de los árboles: ramas y burbujas sobre el vacío | 100% | 89% | 80% |
+| `3:7` | Campamento: un juego de burbujas y setas | 100% | 100% | 100% |
+| `4:1` | Rocas que se desmoronan: no te quedes encima | 100% | 99% | 97% |
+| `4:2` | El rayo del alfil: cae en diagonal | 100% | 93% | 80% |
+| `4:3` | La bajada: el suelo se embala | 100% | 93% | 80% |
+| `4:5` | El puente que se derrumba: rocas y ramas encadenadas | 100% | 97% | 97% |
+| `4:6` | La cueva oscura: solo se ve lo que alumbras | 100% | 97% | 93% |
+| `4:7` | Campamento: bajadas de galletas | 100% | 100% | 100% |
+| `5:1` | La joya de la dama: rápida y rasante | 100% | 98% | 93% |
+| `5:2` | La estampida: una estrella en cada puerta y todo para arrollar | 100% | 91% | 73% |
+| `5:4` | El gran vuelo: seta, burbujas y al otro lado | 100% | 96% | 90% |
+| `5:5` | El galope: bajadas, doble salto y la dama | 100% | 98% | 93% |
+| `5:6` | Campamento: vuelos tranquilos | 100% | 100% | 100% |
+| `6:1` | Troncos que se hunden: saltar antes de mojarse | 100% | 91% | 77% |
+| `6:2` | La niebla: lo de delante no se ve, las galletas sí | 100% | 98% | 93% |
+| `6:4` | Lluvia de rayos: una ráfaga de alfiles sobre el agua | 100% | 96% | 90% |
+| `6:5` | El pantano entero: niebla, troncos y burbujas | 100% | 87% | 77% |
+| `6:6` | Campamento: troncos de regalo | 100% | 100% | 100% |
+| `7:1` | Portal del Bosque: lo del Bosque, a oscuras | 100% | 92% | 83% |
+| `7:2` | Portal de la Pradera: setas, cañones y doble salto | 100% | 83% | 70% |
+| `7:3` | Sombras: ráfagas y rocas en la oscuridad | 100% | 91% | 73% |
+| `7:4` | Portal de la Selva: ramas, herraduras y burbujas | 100% | 84% | 80% |
+| `7:5` | Portal del Cañón: rocas, rayos y bajadas | 100% | 89% | 70% |
+| `7:6` | La escalera del castillo: subir hasta el cielo | 100% | 93% | 80% |
+| `7:7` | Portal de la Sabana: estampida y gran vuelo | 100% | 84% | 70% |
+| `7:8` | Portal del Pantano: troncos, niebla y rayos | 100% | 91% | 83% |
+| `7:9` | El Rey de las Sombras: todo lo aprendido | 100% | 79% | 70% |
+
+La curva queda como un mundo de Mario: la primera puerta de cada punto casi nunca castiga (90–100 %), los campamentos son un recreo
+(100 %) y lo más exigente son las terceras puertas y los portales de la Guarida (70–80 %). Se suavizó al medir: barrancos de doble salto
+más estrechos (0,84 s de suelo), burbujas que perdonan más al caerles encima (`BUBBLE_REACH`), el tocón de la seta más largo, las ráfagas
+antes de los huecos y no a la vez, y menos mezclas en las terceras puertas más cargadas.
+
+❓ Para Jheison: jugarlo en vivo (la medición no ve si se **entiende** cada cosa nueva sin explicarla), si la estampida (`5:2`, tres estrellas)
+debe dar algo más, y si el anuncio «Nuevo: …» también debería verse en el mapa, como adelanto del siguiente punto.
 
 ## Repasos y maestría
 

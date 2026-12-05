@@ -15,6 +15,9 @@ export type LevelAntechamber =
   | 'parade';
 
 /** Una puerta: un tramo hasta ella y la llave (el ejercicio). */
+/** Lo que sube la dificultad de la carrera con cada puerta del nivel (como los 0,18 por ejercicio de un capítulo). */
+export const DOOR_LEVEL_STEP = 0.18;
+
 export interface LevelDoor {
   /** ELO del ejercicio respecto al ELO del perrito (el de ahora del tema, cuando haya ELO por tema). */
   eloOffset: number;
