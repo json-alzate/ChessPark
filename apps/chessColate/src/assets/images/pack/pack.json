@@ -87,7 +87,8 @@
      "fps": 3
     }
    },
-   "portrait": "pack-choco_monstruo-portrait.png"
+   "portrait": "pack-choco_monstruo-portrait.png",
+   "style": "minimalista"
   },
   "gatita": {
    "name": "La gatita",
@@ -167,7 +168,7 @@
     "flip": {
      "file": "pack-gatita_monstruo-flip.png",
      "frames": 2,
-     "fps": 10
+     "fps": 8
     },
     "curious": {
      "file": "pack-gatita_monstruo-curious.png",
@@ -175,7 +176,8 @@
      "fps": 3
     }
    },
-   "portrait": "pack-gatita_monstruo-portrait.png"
+   "portrait": "pack-gatita_monstruo-portrait.png",
+   "style": "minimalista"
   },
   "kiana": {
    "name": "Kiana",
@@ -314,7 +316,7 @@
     "run": {
      "file": "pack-luna_monstruo-run.png",
      "frames": 4,
-     "fps": 12
+     "fps": 14
     },
     "jump": {
      "file": "pack-luna_monstruo-jump.png",
@@ -347,7 +349,8 @@
      "fps": 6
     }
    },
-   "portrait": "pack-luna_monstruo-portrait.png"
+   "portrait": "pack-luna_monstruo-portrait.png",
+   "style": "minimalista"
   },
   "maryluna": {
    "name": "Maryluna",
@@ -435,7 +438,8 @@
      "fps": 10
     }
    },
-   "portrait": "pack-maryluna_monstruo-portrait.png"
+   "portrait": "pack-maryluna_monstruo-portrait.png",
+   "style": "minimalista"
   },
   "nannukk": {
    "name": "Nannukk",
@@ -612,7 +616,8 @@
      "fps": 4
     }
    },
-   "portrait": "pack-romeo_monstruo-portrait.png"
+   "portrait": "pack-romeo_monstruo-portrait.png",
+   "style": "minimalista"
   },
   "tony": {
    "name": "Tony",
@@ -697,10 +702,11 @@
     "scared": {
      "file": "pack-tony_monstruo-scared.png",
      "frames": 2,
-     "fps": 8
+     "fps": 10
     }
    },
-   "portrait": "pack-tony_monstruo-portrait.png"
+   "portrait": "pack-tony_monstruo-portrait.png",
+   "style": "minimalista"
   },
   "tormenta": {
    "name": "Tormenta",
@@ -788,7 +794,8 @@
      "fps": 4
     }
    },
-   "portrait": "pack-tormenta_monstruo-portrait.png"
+   "portrait": "pack-tormenta_monstruo-portrait.png",
+   "style": "minimalista"
   },
   "zack": {
    "name": "Zack",

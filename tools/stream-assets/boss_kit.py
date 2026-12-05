@@ -243,6 +243,7 @@ FIELD = {
     4: C('#9a5040'),     # cañón: tierra roja a la sombra
     5: C('#5c4e2e'),     # sabana al anochecer: ocre apagado
     6: C('#1c3e50'),     # costa y pantano: azul de noche (la única fría de verdad)
+    7: C('#2a1f40'),     # la guarida del Rey de las Sombras: violeta casi negro
 }
 METAL = {
     1: (C('#ffe07a'), C('#f2c046'), C('#b8862a')),
@@ -251,6 +252,7 @@ METAL = {
     4: (C('#e8c890'), C('#c49a5c'), C('#8a6638')),
     5: (C('#d8d0b8'), C('#ada58a'), C('#7e7860')),
     6: (C('#e4ecf4'), C('#a8b4c2'), C('#64707e')),
+    7: (C('#e0d4f4'), C('#a090c4'), C('#5e5078')),    # peltre violeta, el metal de la guarida
 }
 # Reloj de arena (la «carga»): más grande cuanto más lento el plan. Alto en px del grande y del pequeño.
 HOURGLASS = {1: (6, 4), 3: (7, 4), 5: (8, 5), 10: (10, 5), 20: (11, 6), 30: (13, 7)}
@@ -360,6 +362,26 @@ def hourglass(height):
     return outlined(im, LINE)
 
 
+def crown_charge(height):
+    """La carga del escudo del Rey (que no tiene plan ni reloj): una coronita de `height` filas con su contorno: banda,
+    tres puntas con su bolita y una gema."""
+    h = max(5, height)
+    w = (h + 4) | 1
+    im = layer(w, h)
+    d = ImageDraw.Draw(im)
+    band = max(2, h // 3)
+    by = h - band
+    tip = 1
+    for x0, x1 in ((0, w // 2 - 1), (w // 4, w - 1 - w // 4), (w // 2 + 1, w - 1)):
+        mid = (x0 + x1) // 2
+        d.polygon([(x0, by), (mid, tip), (x1, by)], fill=SAND)
+        d.point([(mid, tip - 1)], fill=SAND)
+    d.rectangle([0, by, w - 1, h - 1], fill=SAND)
+    d.line([(0, h - 1), (w - 1, h - 1)], fill=C('#a8743e'))
+    d.point([(w // 2, by + band // 2 - (0 if band > 2 else 1))], fill=C('#ff6fe0'))
+    return outlined(im, LINE)
+
+
 def crest(zone, minutes, emblem, small=False):
     """Escudo de armas de un jefe: contorno, bordura de metal con remaches (el grande), campo del color de la zona con un
     damero sutil (el ajedrez), el emblema con un halo claro para que se despegue del campo y el reloj de arena abajo."""
@@ -429,8 +451,8 @@ def crest(zone, minutes, emblem, small=False):
                 cpx[X, Y] = epx[x, y]
     im.alpha_composite(clip)
 
-    # el reloj de arena, en la punta
-    hg = hourglass(HOURGLASS[minutes][1 if small else 0])
+    # el reloj de arena (o, para el Rey, que no tiene plan, una coronita), en la punta
+    hg = hourglass(HOURGLASS[minutes][1 if small else 0]) if minutes else crown_charge(5 if small else 9)
     gx = (w - hg.size[0]) // 2
     bottom = h - (4 if small else 7)
     im.alpha_composite(hg, (gx, bottom - hg.size[1]))

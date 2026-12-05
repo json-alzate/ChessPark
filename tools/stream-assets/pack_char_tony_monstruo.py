@@ -1,17 +1,13 @@
 """
-Tony como monstruo, en el Laboratorio de la manada (PROTOTIPO: solo para verlo y probarlo; el juego no lo usa).
+Tony como monstruo: la versión minimalista (`monster_tony_min.py`, la receta de Nannukk, Zack, Kiana y Chocolate). La primera versión, de capas, sigue en
+`monster_tony.py` (y en git) pero ya no se exporta. Ficha: `docs/personajes/tony-monstruo.md`.
 
-Es un personaje más del pack (`tony_monstruo`, talla M) junto al Tony perro, para compararlos. Para quitarlo del Laboratorio basta con
-borrar este archivo y volver a correr `export_pack.py` (borra a mano los `pack-tony_monstruo-*.png` que queden). Todo el dibujo está en
-`monster_tony.py`; ficha: `docs/personajes/tony-monstruo.md`.
-
-Además de las cinco animaciones del contrato trae `howl`, `pounce` (su pose de poder: la Cacería) y `scared` (los cohetes), que el
-Laboratorio muestra como las demás.
+Además de las cinco animaciones del contrato trae `howl`, `pounce` (su pose de poder: la cacería) y `scared` (los cohetes), que el Laboratorio muestra como las demás.
 """
-import monster_tony as monster
+import monster_tony_min as monster
 
 META = {'id': 'tony_monstruo', 'name': 'Tony (monstruo)', 'family': 'monstruo', 'size': 'M',
-        'collar': monster.COLLAR, 'notes': monster.META['notes']}
+        'collar': monster.COLLAR, 'notes': monster.META['notes'], 'style': monster.META['style']}
 
 
 def animations():

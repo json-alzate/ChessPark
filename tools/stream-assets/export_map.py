@@ -12,7 +12,8 @@ Descubre solo los módulos `map_*.py`. Cada uno declara (ver `docs/personajes/AS
   - `META`: lo que el módulo aporta a `map.json`, con estas claves (todas opcionales):
       `zones`: {'1': {'name', 'boss', 'darkness', 'scene', 'points': [{'x','y','kind','order'}],
                       'ambient': [{'sprite', 'x', 'y', 'fps'}]}}
-      `nodes`: {...} y `paper`: {'stops': [...], 'trail': [...]} (se copian tal cual).
+      `nodes`: {...} y `paper`: {'stops': [...], 'trail': [...]} (se copian tal cual). Cada zona con `CURVE` lleva además
+      `path`: su camino, un punto [x, y] cada 4 px de abajo a arriba.
     Los `META` de varios módulos se mezclan; una misma clave definida dos veces es un error.
 El exportador completa cada animación de ambiente con su `file`, `frames`, `frameW` y `frameH`.
 """
@@ -54,7 +55,28 @@ def load():
                 raise ValueError(f'{name}: todos sus cuadros deben medir lo mismo')
             assets[name] = [f.convert('RGBA') for f in frames]
         _merge(meta, getattr(mod, 'META', {}), mod.__name__)
+        if hasattr(mod, 'CURVE') and hasattr(mod, 'ZONE'):
+            _merge(meta, {'zones': {str(mod.ZONE): {'path': path_samples(mod.CURVE)}}}, mod.__name__)
     return assets, meta
+
+
+PATH_STEP = 4
+
+
+def path_samples(curve, step=PATH_STEP, h=420):
+    """El trazado del camino de una zona, de abajo (donde entra) a arriba (donde sale): un punto cada `step` px de curva,
+    recortado a la escena (los puntitos del mapa y el avance de las caritas van por él, no en línea recta entre puntos)."""
+    out = []
+    s = 0.0
+    while s <= curve.length:
+        x, y = curve.at(s)
+        if 0 <= y <= h:
+            out.append([round(x), round(y)])
+        s += step
+    x, y = curve.at(curve.length)
+    if 0 <= y <= h and out and out[-1] != [round(x), round(y)]:
+        out.append([round(x), round(y)])
+    return out
 
 
 def build(out: Path):
@@ -80,6 +102,8 @@ def build(out: Path):
     manifest = {'version': 1, 'logical': {'zoneW': 220, 'zoneH': 420, 'paperW': 220, 'paperH': 320},
                 'zones': dict(sorted(zones.items(), key=lambda kv: int(kv[0]))),
                 'nodes': meta.get('nodes', {}), 'paper': meta.get('paper', {}), 'sprites': sprites}
+    if meta.get('world'):
+        manifest['world'] = meta['world']
     write_json(out / 'map.json', manifest)
     return manifest
 

@@ -70,6 +70,10 @@ def _h(*vals):
 SHADOW_TINT = (58, 50, 88)
 
 
+#: Cuántos cuadros de más llevan las animaciones de ambiente del mapa (más fluidas, misma duración): ver `Scene.add_fx`.
+SMOOTH = 3
+
+
 def grade(img, level, origin=(0, 0)):
     """
     Oscuridad horneada del nivel `level` (0–6) sobre `img` (RGBA), que ocupa la escena desde `origin`.
@@ -88,14 +92,15 @@ def grade(img, level, origin=(0, 0)):
     cache = {}
     for y in range(h):
         ay = y + oy
-        dy = (ay + 0.5 - H / 2) / (H / 2)
         for x in range(w):
             r, g, b, a = px[x, y]
             if a == 0:
                 continue
             ax = x + ox
             dx = (ax + 0.5 - W / 2) / (W / 2)
-            v = max(0.0, min(1.0, (math.sqrt(dx * dx + dy * dy) - 0.75) / 0.6))
+            # Solo a los lados: arriba y abajo la zona se une con la vecina en el mapa continuo (`map_world.py`) y una viñeta
+            # por zona dejaba una banda oscura en cada junta
+            v = max(0.0, min(1.0, (abs(dx) - 0.75) / 0.6))
             step = min(4, int(v * 4 + dither(ax, ay)))
             key = (r, g, b, step)
             c = cache.get(key)
@@ -313,12 +318,17 @@ class Scene:
     def add_fx(self, name, box, frames, fps, fn, allow_path=False):
         """
         Capa de ambiente `name` en la caja `box` (x0, y0, x1, y1): `fn(t, i)` devuelve (variantes, overlay) para la fase
-        `t = i / frames`. Se guarda solo lo que cambia respecto a la escena base.
+        `t`. Se guarda solo lo que cambia respecto a la escena base.
+
+        Se exportan `SMOOTH` veces más cuadros que los `frames` que se piden (y a `SMOOTH` veces sus fps, `ambient_meta`): lo que se
+        mueve con `t` (nubes, humo, agua) va fluido, mientras que `i` sigue contando los `frames` de siempre (los cambios de dibujo de un
+        personaje van al mismo ritmo) y la animación dura lo mismo.
         """
         base = self.base().crop(box)
         out = []
-        for i in range(frames):
-            variants, overlay = fn(i / frames, i)
+        total = frames * SMOOTH
+        for i in range(total):
+            variants, overlay = fn(i / total, i // SMOOTH)
             g = grade(self.compose(box, variants, overlay), self.level, box[:2])
             diff = ImageChops.difference(g.convert('RGB'), base.convert('RGB'))
             r, gg, b = diff.split()
@@ -359,8 +369,8 @@ class Scene:
 
 
 def ambient_meta(fx_specs):
-    """[{sprite, x, y, fps}] desde [(nombre, (x0, y0, x1, y1), cuadros, fps)]."""
-    return [{'sprite': n, 'x': b[0], 'y': b[1], 'fps': fps} for n, b, _frames, fps in fx_specs]
+    """[{sprite, x, y, fps}] desde [(nombre, (x0, y0, x1, y1), cuadros, fps)] (los fps, a `SMOOTH` veces: ver `Scene.add_fx`)."""
+    return [{'sprite': n, 'x': b[0], 'y': b[1], 'fps': fps * SMOOTH} for n, b, _frames, fps in fx_specs]
 
 
 # ---------------------------------------------------------------- suelo y camino

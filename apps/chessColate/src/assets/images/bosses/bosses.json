@@ -274,6 +274,65 @@
     "large": "crest-tortuga.png",
     "small": "crest-tortuga-sm.png"
    }
+  },
+  "rey": {
+   "name": "Rey de las Sombras",
+   "animal": "buho",
+   "zone": 7,
+   "plan": "",
+   "minutes": null,
+   "throws": "peones de sombra",
+   "cellW": 120,
+   "cellH": 104,
+   "animations": {
+    "idle": {
+     "file": "boss-rey-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "throw": {
+     "file": "boss-rey-throw.png",
+     "frames": 3,
+     "fps": 8
+    },
+    "hurt": {
+     "file": "boss-rey-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "defeated": {
+     "file": "boss-rey-defeated.png",
+     "frames": 2,
+     "fps": 4
+    },
+    "fly": {
+     "file": "boss-rey-fly.png",
+     "frames": 4,
+     "fps": 8
+    },
+    "shush": {
+     "file": "boss-rey-shush.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "happy": {
+     "file": "boss-rey-happy.png",
+     "frames": 2,
+     "fps": 4
+    }
+   },
+   "portrait": "boss-rey-portrait.png",
+   "projectile": {
+    "file": "boss-rey-projectile.png",
+    "frames": 2,
+    "fps": 8,
+    "frameW": 15,
+    "frameH": 15
+   },
+   "crest": {
+    "large": "crest-rey.png",
+    "small": "crest-rey-sm.png"
+   }
   }
  }
 }

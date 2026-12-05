@@ -14,7 +14,7 @@ Mapa de papel del Chess Runner (el minimapa): el pergamino, el rastro de galleta
     `cookie-board-empty.png` (la misma, apagada en gris) y `cookie-gold.png` (dorada y crema, rara).
   - `paper-stop-<jefe>-open.png` / `-locked.png` (20×20): la cara de cada jefe, que se reconoce por su silueta (la cola en «?»
     por encima de la cabeza de la ardilla, orejas largas del conejo, orejas redondas y antifaz del mono, cara larga con crin del caballo,
-    orejazas y trompa del elefante, cabeza que asoma del caparazón de la tortuga, corona del rey); `locked` es esa misma
+    orejazas y trompa del elefante, cabeza que asoma del caparazón de la tortuga, el búho con corona del Rey); `locked` es esa misma
     silueta en tinta oscura con un «?».
   - `paper-marker.png` (12×12, 2 cuadros): la huella de la manada, que late (el 2.º cuadro, más clara y con anillo dorado).
 
@@ -29,7 +29,7 @@ import functools
 import math
 import random
 
-from map_nodes import COOKIE, GOLD, GOLD_DK, KING_LINE, LINE, edge, king, put
+from map_nodes import COOKIE, GOLD, GOLD_DK, KING_LINE, LINE, edge, put
 from pixel import C, layer
 
 W, H = 220, 320
@@ -641,8 +641,40 @@ def face_tortuga():
     return edge(img, LINE)
 
 
+def face_rey():
+    """El Rey de las Sombras, el búho (`boss_rey.py`): cabeza violeta ancha con penachos, la corona con su cruz encima, dos ojos
+    ámbar enormes en el disco lila, cejas fruncidas y el pico. Se lee «búho con corona» a 20 px."""
+    img = layer(STOP, STOP)
+    coat, coat_hi, disc, iris = C('#5a3e8a'), C('#7a5cae'), C('#cfc2e6'), C('#ffb43a')
+    brow, beak, crown, crown_dk, gem = C('#2a1a40'), C('#f2a846'), C('#ffd23a'), C('#c08a1a'), C('#ff6fe0')
+    for x, y in ((2, 4), (3, 4), (2, 5), (3, 5), (4, 6), (17, 4), (16, 4), (17, 5), (16, 5), (15, 6)):
+        put(img, x, y, coat)                                  # penachos
+    ell(img, 9.5, 12.0, 8.6, 7.2, coat)
+    for x in range(6, 13):
+        put(img, x, 5, coat_hi)                               # luz de la coronilla
+    for cx in (6.0, 13.0):
+        ell(img, cx, 12.0, 3.7, 3.7, disc)                    # disco facial
+        ell(img, cx, 12.0, 2.1, 2.1, iris)                    # ojos ámbar
+        put(img, int(cx), 12, C('#2a1a14'))
+        put(img, int(cx) + 1, 12, C('#2a1a14'))
+        put(img, int(cx), 11, C('#fffaf0'))
+    for x, y in ((2, 8), (3, 8), (4, 9), (5, 9), (6, 9), (7, 10), (17, 8), (16, 8), (15, 9), (14, 9), (13, 9), (12, 10)):
+        put(img, x, y, brow)                                  # cejas fruncidas
+    for x, y in ((9, 13), (10, 13), (9, 14), (10, 14), (9, 15)):
+        put(img, x, y, beak)                                  # pico
+    for x in range(6, 14):
+        put(img, x, 4, crown)                                 # corona: banda…
+        put(img, x, 5, crown_dk if x in (6, 13) else crown)
+    for x, y in ((6, 3), (6, 2), (13, 3), (13, 2), (9, 3), (10, 3), (9, 2), (10, 2), (9, 1), (10, 1), (8, 1), (11, 1),
+                 (9, 0), (10, 0)):
+        put(img, x, y, crown)                                 # …puntas y la cruz en medio
+    put(img, 9, 4, gem)
+    put(img, 10, 4, gem)
+    return edge(img, LINE)
+
+
 FACES = {'ardilla': face_ardilla, 'conejo': face_conejo, 'mono': face_mono, 'caballo': face_caballo,
-         'elefante': face_elefante, 'tortuga': face_tortuga, 'rey': king}
+         'elefante': face_elefante, 'tortuga': face_tortuga, 'rey': face_rey}
 
 QMARK = ['.###.',
          '#...#',

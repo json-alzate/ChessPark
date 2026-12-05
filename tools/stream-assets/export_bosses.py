@@ -6,9 +6,11 @@ Genera los assets de los seis jefes de zona (M11) y su `bosses.json`: sprites, r
     ./.venv/bin/python export_bosses.py --out DIR    # escribe en otra carpeta
     ./.venv/bin/python export_bosses.py --check      # no escribe: falla si lo versionado no coincide píxel a píxel
 
-Descubre solo los módulos `boss_*.py` que declaran `META` (`boss_kit.py` es el kit común). Por jefe escribe:
-  - `boss-<animal>-<animación>.png`: una tira horizontal por animación (`idle` 2, `throw` 3, `hurt` 2, `defeated` 2),
-    todas con la misma celda (`META['cell']`), mirando a la derecha y con los pies en la última fila;
+Descubre solo los módulos `boss_*.py` que declaran `META` (`boss_kit.py` es el kit común); los seis jefes de zona y el Rey
+de las Sombras (`boss_rey.py`, zona 7). Por jefe (con su `META['id']`) escribe:
+  - `boss-<id>-<animación>.png`: una tira horizontal por animación (`idle` 2, `throw` 3, `hurt` 2, `defeated` 2, y las que
+    traiga de más, como `fly`, `shush` y `happy` del Rey), todas con la misma celda (`META['cell']`), mirando a la derecha y
+    con los pies en la última fila;
   - `boss-<animal>-portrait.png` (48×48) y `boss-<animal>-projectile.png` (lo que tira, 2 cuadros que giran);
   - `crest-<animal>.png` (64×72) y `crest-<animal>-sm.png` (32×36): su escudo de armas.
 Los iconos de los planes (`plan-icons/`) no se tocan: el Home los sigue usando hasta que se decida integrar los escudos.
@@ -55,14 +57,14 @@ def build(out: Path):
                 'portrait': {'w': PORTRAIT[0], 'h': PORTRAIT[1]}, 'bosses': {}}
     for mod in bosses():
         m = mod.META
-        a = m['animal']
+        a = m['id']
         cw, ch = m['cell']
         anims = mod.animations()
-        if list(anims) != list(ORDER):
-            raise ValueError(f'{a}: las animaciones deben ser {ORDER}')
-        entry = {'name': m['name'], 'animal': a, 'zone': m['zone'], 'plan': m['plan'], 'minutes': m['minutes'],
+        if list(anims)[:len(ORDER)] != list(ORDER):
+            raise ValueError(f'{a}: las animaciones deben empezar por {ORDER}')
+        entry = {'name': m['name'], 'animal': m['animal'], 'zone': m['zone'], 'plan': m['plan'], 'minutes': m['minutes'],
                  'throws': m['throws'], 'cellW': cw, 'cellH': ch, 'animations': {}}
-        for name in ORDER:
+        for name in anims:
             frames, fps = anims[name]
             tira = Image.new('RGBA', (cw * len(frames), ch), (0, 0, 0, 0))
             for i, f in enumerate(frames):

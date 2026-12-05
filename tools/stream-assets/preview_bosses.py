@@ -40,15 +40,15 @@ def sheet(bosses):
     for mod in bosses:
         anims = mod.animations()
         cw, ch = mod.META['cell']
-        frames = [f for name in ('idle', 'throw', 'hurt', 'defeated') for f in anims[name][0]]
-        row_w = 4800       # se recorta al final, a lo usado
+        frames = [f for name in anims for f in anims[name][0]]
+        row_w = 8000       # se recorta al final, a lo usado
         row_h = max(ch * k, 72 * 4) + 40
         row = Image.new('RGB', (row_w, row_h), BG)
         d = ImageDraw.Draw(row)
         m = mod.META
         d.text((8, 8), f"{m['name']}\nzona {m['zone']}\n{m['plan']} {m['minutes']} min\ncelda {cw}x{ch}\ntira {m['throws']}", fill=TXT)
         x = 140
-        names = [n for n in ('idle', 'throw', 'hurt', 'defeated') for _ in anims[n][0]]
+        names = [n for n in anims for _ in anims[n][0]]
         for name, f in zip(names, frames):
             big = _big(f, k)
             row.paste(big, (x, row_h - 20 - big.size[1]), big)
@@ -71,8 +71,9 @@ def sheet(bosses):
             x += c.size[0] + 8
         # tarjeta del Home: el icono actual a la izquierda y los escudos al lado, sobre fondo claro
         card = Image.new('RGB', (64 + 8 + 64 + 8 + 64, 92), CARD)
-        icon = _plan_icon(m['minutes'])
-        card.paste(icon, (0, 14), icon)
+        if m['minutes']:
+            icon = _plan_icon(m['minutes'])
+            card.paste(icon, (0, 14), icon)
         c2 = _big(crest_sm, 2)
         card.paste(c2, (72, 10), c2)
         card.paste(crest, (144, 10), crest)
