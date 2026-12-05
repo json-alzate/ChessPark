@@ -1,12 +1,12 @@
-import { COOKIE_SIZE, PIECE_BEHAVIOR, PIECE_DRAW_SIZE, SHOT } from '../../config/runner.config';
+import { COOKIE_SIZE, PIECE_BEHAVIOR, PIECE_DRAW_SIZE, SHOT_SCALE, SHOTS, SPRING } from '../../config/runner.config';
 import { CONTACT_X } from '../../utils/runner-engine.util';
-import { COOKIE_ART, COOKIE_PALETTE, drawPixelArt, POWER_STAR_ART, POWER_STAR_PALETTE } from '../../rendering/pixel-art';
+import { COOKIE_DRAW_H, COOKIE_DRAW_W, drawCookieArt, drawPixelArt, POWER_STAR_ART, POWER_STAR_PALETTE } from '../../rendering/pixel-art';
 import { drawGround, drawScenery, FEET_Y, GROUND_Y, RUNNER_HEIGHT, Sprites } from '../../rendering/scenery';
 import { RunnerPowerId, RunnerWorld } from '../../campaign/runner-curriculum';
 import { drawDogGear } from '../../rendering/dog-gear';
 import { drawDoor } from '../../rendering/door';
 import { drawPiece, drawRim, RIM_DARKNESS, rimSilhouette } from '../../rendering/stage';
-import { RunnerCookie, RunnerObstacle, RunnerState } from '../../models/runner.model';
+import { RunnerCookie, RunnerObstacle, RunnerShot, RunnerState, RunnerThrower } from '../../models/runner.model';
 import { RunnerPieceSet } from '../../services/runner-pieces.service';
 import { RunnerLevelKit, RunnerSprite, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
 import { pieceKey } from '../../utils/runner-sequence.util';
@@ -15,6 +15,11 @@ export { FEET_Y, GROUND_Y, RUNNER_HEIGHT } from '../../rendering/scenery';
 
 /** Lo que baja el cuadro de la pieza bajo el suelo: las piezas dejan un margen vacío abajo. */
 const PIECE_FOOT_PADDING = 2;
+/** El jefe que sale a tirar cosas, a esta escala de su tira (las celdas miden 76–88 px de alto y la escena, 176). */
+const BOSS_THROWER_SCALE = 0.72;
+/** La caída a un vacío: cuánto dura y cuánto se hunde el personaje antes de volver a salir. */
+const FALL_SECONDS = 0.5;
+const FALL_DEPTH = 26;
 /** Lo que dura la sacudida tras un tropiezo, en segundos. */
 const SHAKE_TIME = 0.25;
 /** Cuántos píxeles de suelo recorre el perrito entre un fotograma de su carrera y el siguiente. */
@@ -69,6 +74,8 @@ export class RunnerRenderer {
   backdrop: RunnerZoneBackdrop | null = null;
   /** Las piezas de nivel de la zona; sin ellas, unas formas sencillas. */
   kit: RunnerLevelKit | null = null;
+  /** Las tiras del jefe del nivel (`boss-idle`, `boss-throw`, `boss-projectile`…), si es el nivel de un jefe. */
+  bossKit: ReadonlyMap<string, RunnerSprite> | null = null;
   /** La pieza del jefe del capítulo (`bn`, `bk`…), que asoma al fondo al acabar la carrera; sin jefe, `null`. */
   boss: string | null = null;
   /** Lo que lleva puesto el perrito: los poderes que ha ganado. */
@@ -91,6 +98,14 @@ export class RunnerRenderer {
   }
 
   /** Suelta un efecto en (x, y): `y` es la altura sobre el suelo. */
+  /** Cuándo cayó a un vacío por última vez (para hundirlo en él un momento). */
+  private fellAt = -Infinity;
+
+  /** Cayó a un vacío: se hunde y vuelve a salir. */
+  fall(time: number): void {
+    this.fellAt = time;
+  }
+
   addFx(kind: RunnerFxKind, x: number, y: number, time: number): void {
     this.fx.push({ kind, x, y, start: time });
   }
@@ -128,8 +143,12 @@ export class RunnerRenderer {
       backdrop: this.backdrop,
     });
     drawGround(ctx, this.sprites, this.width, state.distance);
+    if (state.throwers.some((t) => t.stay && t.boss)) {
+      this.drawArena();
+    }
     this.drawHoles(state);
     this.drawPlatforms(state);
+    this.drawSprings(state);
     if (state.door && state.door.x < this.width) {
       // La puerta del final del tramo: la cerradura late mientras espera
       drawDoor(this.ctx, state.door.x, 0, 0.5 + 0.5 * Math.sin(state.time * 6));
@@ -180,7 +199,8 @@ export class RunnerRenderer {
       }
       const x = Math.round(hole.x);
       const w = Math.round(hole.width);
-      if (hole.fell) {
+      // Mientras el personaje se hunde, el vacío sigue abierto; al volver a salir aparecen las tablas
+      if (hole.fell && state.time - this.fellAt >= FALL_SECONDS * 0.8) {
         ctx.fillStyle = '#8a5a2b';
         ctx.fillRect(x, GROUND_Y, w, 5);
         ctx.fillStyle = '#5c3a1a';
@@ -244,32 +264,253 @@ export class RunnerRenderer {
     }
   }
 
-  /** Las piezas traviesas y lo que tiran. Avisan balanceándose (`wind`) antes de tirar; lo que tiran gira en el aire. */
+  /**
+   * Las setas saltarinas: un sombrero rojo con lunares sobre un pie crema (o el de las piezas de nivel, si lo traen). Al lanzar se aplastan un
+   * momento y rebotan: así se ve que fue la seta y no un salto.
+   */
+  private drawSprings(state: RunnerState): void {
+    const { ctx } = this;
+    const sprite = this.kit?.get('spring');
+    for (const spring of state.springs) {
+      const x = Math.round(spring.x);
+      if (x > this.width || x + SPRING.width < 0) {
+        continue;
+      }
+      const since = spring.sprungAt === null ? Infinity : state.time - spring.sprungAt;
+      const squash = since < SPRING.squashSeconds ? Math.round(3 * (1 - since / SPRING.squashSeconds)) : 0;
+      if (sprite) {
+        const frame = squash > 0 ? Math.min(1, sprite.frames - 1) : 0;
+        ctx.drawImage(sprite.image, frame * sprite.frameW, 0, sprite.frameW, sprite.frameH, x + Math.round((SPRING.width - sprite.frameW) / 2), FEET_Y - sprite.frameH, sprite.frameW, sprite.frameH);
+        continue;
+      }
+      // Más grande que las setitas del decorado y de otro color (dorada con lunares), y respira: se ve venir que es para saltar
+      const breathe = squash > 0 ? 0 : Math.round((Math.sin(state.time * 5 + spring.id) + 1) / 2);
+      const w = 20;
+      const left = x + Math.round((SPRING.width - w) / 2);
+      const top = FEET_Y - 15 + squash + breathe;
+      // Pie, con su muelle
+      ctx.fillStyle = '#3a2418';
+      ctx.fillRect(left + 6, top + 7, 8, FEET_Y - top - 7);
+      ctx.fillStyle = '#f3e6c8';
+      ctx.fillRect(left + 7, top + 7, 6, FEET_Y - top - 7);
+      ctx.fillStyle = '#c9b48c';
+      for (let y = top + 9; y < FEET_Y - 1; y += 2) ctx.fillRect(left + 7, y, 6, 1);
+      // Sombrero dorado con lunares
+      ctx.fillStyle = '#3a2418';
+      ctx.fillRect(left, top + 2, w, 6);
+      ctx.fillRect(left + 2, top, w - 4, 2);
+      ctx.fillRect(left + 5, top - 1, w - 10, 1);
+      ctx.fillStyle = '#f2a93b';
+      ctx.fillRect(left + 1, top + 2, w - 2, 5);
+      ctx.fillRect(left + 3, top + 1, w - 6, 1);
+      ctx.fillStyle = '#ffd36b';
+      ctx.fillRect(left + 3, top + 2, w - 8, 1);
+      ctx.fillStyle = '#fff6e0';
+      ctx.fillRect(left + 3, top + 3, 3, 2);
+      ctx.fillRect(left + 9, top + 2, 3, 2);
+      ctx.fillRect(left + 15, top + 4, 2, 2);
+    }
+  }
+
+  /**
+   * Las piezas que tiran cosas: son piezas de ajedrez del set del usuario (negras, como las súbditas del Rey de las Sombras), no un
+   * personaje aparte. Avisan echándose hacia atrás (`wind`), se lanzan hacia delante al tirar (`toss`) y se van. Lo que tiran depende de
+   * la pieza (`SHOTS`): piedrita, bala de cañón, herradura, rayo, joya o corona.
+   */
   private drawThrowers(state: RunnerState): void {
     const { ctx } = this;
-    const thrower = this.kit?.get('thrower');
-    const shot = this.kit?.get('projectile');
-    for (const piece of state.throwers) {
-      const x = Math.round(piece.x);
-      if (!thrower) {
-        ctx.fillStyle = '#7a4aa8';
-        ctx.fillRect(x, FEET_Y - 24, 14, 24);
+    for (const thrower of state.throwers) {
+      if (thrower.boss && this.drawBossThrower(thrower, state.time)) {
         continue;
       }
-      const frame = piece.phase === 'wind' ? 1 : piece.phase === 'toss' ? 2 : 0;
-      ctx.drawImage(thrower.image, frame * thrower.frameW, 0, thrower.frameW, thrower.frameH, x, FEET_Y - thrower.frameH, thrower.frameW, thrower.frameH);
+      const image = this.pieces.get(pieceKey(thrower.piece, 'b'));
+      const centerX = Math.round(thrower.x + PIECE_DRAW_SIZE / 2);
+      const lean = thrower.phase === 'wind' ? -0.22 * Math.min(1, thrower.timer / 0.2) + Math.sin(state.time * 40) * 0.04 : thrower.phase === 'toss' ? 0.2 : 0;
+      this.drawShadow(centerX, PIECE_DRAW_SIZE * 0.5, 1);
+      if (!image) {
+        ctx.fillStyle = '#2b2236';
+        ctx.fillRect(Math.round(thrower.x), FEET_Y - 24, 14, 24);
+        continue;
+      }
+      const top = FEET_Y + PIECE_FOOT_PADDING - PIECE_DRAW_SIZE;
+      const rim = this.rimmed ? rimSilhouette(image, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE) : null;
+      ctx.save();
+      // Gira sobre su base: hacia atrás para coger impulso, hacia delante al lanzar
+      ctx.translate(centerX, FEET_Y + PIECE_FOOT_PADDING);
+      ctx.rotate(lean);
+      ctx.translate(-centerX, -(FEET_Y + PIECE_FOOT_PADDING));
+      ctx.imageSmoothingEnabled = true;
+      const left = Math.round(centerX - PIECE_DRAW_SIZE / 2);
+      if (rim) {
+        drawRim(ctx, rim, [0, 0, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE], left, top, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE);
+      }
+      ctx.drawImage(image, left, top, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE);
+      ctx.restore();
+      ctx.imageSmoothingEnabled = false;
+      // El aviso: unas rayitas sobre la pieza mientras coge impulso
+      if (thrower.phase === 'wind') {
+        ctx.fillStyle = '#ffe9a8';
+        ctx.fillRect(centerX - 1, top - 6, 2, 4);
+        ctx.fillRect(centerX - 6, top - 3, 2, 2);
+        ctx.fillRect(centerX + 4, top - 3, 2, 2);
+      }
     }
     for (const flying of state.shots) {
-      const x = Math.round(flying.x);
-      const y = Math.round(FEET_Y - flying.y - SHOT.size);
-      if (!shot) {
-        ctx.fillStyle = '#c9a0ff';
-        ctx.fillRect(x, y, SHOT.size, SHOT.size);
-        continue;
-      }
-      const frame = Math.floor(state.time * shot.fps) % shot.frames;
-      ctx.drawImage(shot.image, frame * shot.frameW, 0, shot.frameW, shot.frameH, x - 1, y - 1, shot.frameW, shot.frameH);
+      this.drawShot(flying, state.time);
     }
+  }
+
+  /** La batalla con el jefe: el cielo se tiñe de rojo oscuro por arriba y los bordes se oscurecen, como una arena. */
+  private drawArena(): void {
+    const { ctx } = this;
+    const sky = ctx.createLinearGradient(0, 0, 0, FEET_Y);
+    sky.addColorStop(0, 'rgba(110, 16, 28, 0.38)');
+    sky.addColorStop(1, 'rgba(110, 16, 28, 0)');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, this.width, FEET_Y);
+    for (const [x0, x1] of [[0, 26], [this.width, this.width - 26]]) {
+      const side = ctx.createLinearGradient(x0, 0, x1, 0);
+      side.addColorStop(0, 'rgba(20, 6, 10, 0.45)');
+      side.addColorStop(1, 'rgba(20, 6, 10, 0)');
+      ctx.fillStyle = side;
+      ctx.fillRect(Math.min(x0, x1), 0, 26, RUNNER_HEIGHT);
+    }
+  }
+
+  /**
+   * El jefe del nivel saliendo a tirar cosas: entra quieto (`idle`), coge impulso y lanza (`throw`) y se va. Mira hacia el personaje (a
+   * la izquierda) y se dibuja algo más pequeño que su tira para que quepa. Devuelve `false` si no hay tiras (sale una pieza en su lugar).
+   */
+  private drawBossThrower(thrower: RunnerThrower, time: number): boolean {
+    const kit = this.bossKit;
+    const throwing = thrower.phase === 'wind' || thrower.phase === 'toss';
+    const sprite = kit?.get(throwing ? 'boss-throw' : 'boss-idle');
+    if (!sprite) {
+      return false;
+    }
+    const { ctx } = this;
+    const scale = BOSS_THROWER_SCALE;
+    const w = Math.round(sprite.frameW * scale);
+    const h = Math.round(sprite.frameH * scale);
+    const centerX = Math.round(thrower.x + PIECE_DRAW_SIZE / 2);
+    let frame = Math.floor(time * sprite.fps) % sprite.frames;
+    if (thrower.phase === 'wind') frame = 0;
+    if (thrower.phase === 'toss') frame = Math.min(sprite.frames - 1, 1 + Math.floor(thrower.timer * 8));
+    this.drawShadow(centerX, w * 0.4, 1);
+    const left = centerX - Math.round(w / 2);
+    const top = FEET_Y + 2 - h;
+    ctx.save();
+    ctx.translate(centerX * 2, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(sprite.image, frame * sprite.frameW, 0, sprite.frameW, sprite.frameH, left, top, w, h);
+    ctx.restore();
+    return true;
+  }
+
+  /** Lo que tira cada pieza, en pixel art: se reconoce por la forma y gira mientras vuela. */
+  private drawShot(shot: RunnerShot, time: number): void {
+    const { ctx } = this;
+    const size = SHOTS[shot.kind].size;
+    const big = size * SHOT_SCALE;
+    const px = Math.round(shot.x);
+    const py = Math.round(FEET_Y - shot.y - big);
+    // Su sombra en el suelo (dice dónde caerá) y un halo claro detrás, para que se vea sobre cualquier fondo
+    const air = Math.min(1, shot.y / 60);
+    ctx.fillStyle = `rgba(0, 0, 0, ${(0.35 - air * 0.2).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.ellipse(px + big / 2, FEET_Y - 1, big * (0.55 - air * 0.2), 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 244, 214, 0.55)';
+    ctx.beginPath();
+    ctx.arc(px + big / 2, py + big / 2, big * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+    // Lo que tira un jefe: su propio proyectil (bellota, zanahoria…), girando
+    const bossShot = shot.boss ? this.bossKit?.get('boss-projectile') : undefined;
+    if (bossShot) {
+      const frame = Math.floor(time * bossShot.fps) % bossShot.frames;
+      const s = Math.max(big, bossShot.frameH * 1.5);
+      ctx.drawImage(bossShot.image, frame * bossShot.frameW, 0, bossShot.frameW, bossShot.frameH, px + big / 2 - s / 2, py + big / 2 - s / 2, s, s);
+      return;
+    }
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(SHOT_SCALE, SHOT_SCALE);
+    const x = 0;
+    const y = 0;
+    const spin = Math.floor(time * 12) % 2;
+    const dark = '#2a1d14';
+    ctx.fillStyle = dark;
+    switch (shot.kind) {
+      case 'rook': {
+        // Bala de cañón: negra con brillo
+        ctx.fillRect(x + 1, y, size - 2, size);
+        ctx.fillRect(x, y + 1, size, size - 2);
+        ctx.fillStyle = '#4a4a58';
+        ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
+        ctx.fillStyle = '#c9c9d6';
+        ctx.fillRect(x + 2, y + 2, 2, 1);
+        break;
+      }
+      case 'knight': {
+        // Herradura: una U gris (con su borde) que da vueltas: abierta arriba o de lado
+        const arms = spin === 0
+          ? [[0, 0, 3, size], [size - 3, 0, 3, size], [0, size - 3, size, 3]]
+          : [[0, 0, size, 3], [0, size - 3, size, 3], [0, 0, 3, size]];
+        for (const [ax, ay, aw, ah] of arms) ctx.fillRect(x + ax, y + ay, aw, ah);
+        ctx.fillStyle = '#b8bcc8';
+        for (const [ax, ay, aw, ah] of arms) ctx.fillRect(x + ax + 1, y + ay + 1, Math.max(1, aw - 2), Math.max(1, ah - 2));
+        break;
+      }
+      case 'bishop': {
+        // Rayo en diagonal: un rombo blanco con borde
+        const c = Math.floor(size / 2);
+        for (let i = 0; i < size; i++) {
+          const w = i <= c ? i : size - 1 - i;
+          ctx.fillStyle = dark;
+          ctx.fillRect(x + c - w - 1, y + i, 2 * w + 3, 1);
+          ctx.fillStyle = '#f4f1ff';
+          ctx.fillRect(x + c - w, y + i, 2 * w + 1, 1);
+        }
+        break;
+      }
+      case 'queen': {
+        // Joya: un rombo morado con destello
+        const c = Math.floor(size / 2);
+        for (let i = 0; i < size; i++) {
+          const w = i <= c ? i : size - 1 - i;
+          ctx.fillStyle = dark;
+          ctx.fillRect(x + c - w - 1, y + i, 2 * w + 3, 1);
+          ctx.fillStyle = i < c ? '#c57bff' : '#8a3fd1';
+          ctx.fillRect(x + c - w, y + i, 2 * w + 1, 1);
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + c - 1, y + 1 + spin, 1, 1);
+        break;
+      }
+      case 'king': {
+        // Corona dorada con tres puntas
+        ctx.fillRect(x, y + 2, size, size - 2);
+        ctx.fillRect(x, y, 2, 3);
+        ctx.fillRect(x + size / 2 - 1, y, 2, 3);
+        ctx.fillRect(x + size - 2, y, 2, 3);
+        ctx.fillStyle = '#ffd24a';
+        ctx.fillRect(x + 1, y + 3, size - 2, size - 4);
+        ctx.fillRect(x + size / 2 - 0.5, y + 1, 1, 2);
+        ctx.fillStyle = '#e0483c';
+        ctx.fillRect(x + size / 2 - 1, y + 4, 2, 1);
+        break;
+      }
+      default: {
+        // Peón: una piedrita gris
+        ctx.fillRect(x, y + 1, size, size - 1);
+        ctx.fillRect(x + 1, y, size - 2, size);
+        ctx.fillStyle = '#9a948a';
+        ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
+        ctx.fillStyle = '#c9c3b6';
+        ctx.fillRect(x + 1, y + 1, 1, 1);
+      }
+    }
+    ctx.restore();
   }
 
   /**
@@ -411,12 +652,11 @@ export class RunnerRenderer {
 
   private drawCookie(cookie: RunnerCookie, time: number): void {
     const bob = Math.round(Math.sin(time * 5 + cookie.id) * 1);
-    drawPixelArt(
+    // La galleta-logo, centrada sobre la caja que se coge (`COOKIE_SIZE`)
+    drawCookieArt(
       this.ctx,
-      COOKIE_ART,
-      COOKIE_PALETTE,
-      Math.round(cookie.x),
-      Math.round(FEET_Y - cookie.y - COOKIE_SIZE) + bob
+      Math.round(cookie.x + COOKIE_SIZE / 2 - COOKIE_DRAW_W / 2),
+      Math.round(FEET_Y - cookie.y - COOKIE_SIZE / 2 - COOKIE_DRAW_H / 2) + bob
     );
   }
 
@@ -482,7 +722,7 @@ export class RunnerRenderer {
       // Se lleva el suelo (que pasa a la velocidad de la carrera) y se apaga al final
       const x = p.x + p.vx * age - state.speed * age * 0.6;
       ctx.globalAlpha = age > PARTICLE_SECONDS * 0.7 ? Math.max(0, 1 - (age - PARTICLE_SECONDS * 0.7) / (PARTICLE_SECONDS * 0.3)) : 1;
-      drawPixelArt(ctx, COOKIE_ART, COOKIE_PALETTE, Math.round(x - COOKIE_SIZE / 2), Math.round(FEET_Y - y - COOKIE_SIZE));
+      drawCookieArt(ctx, Math.round(x - COOKIE_DRAW_W / 2), Math.round(FEET_Y - y - COOKIE_DRAW_H));
       ctx.globalAlpha = 1;
       return true;
     });
@@ -618,7 +858,16 @@ export class RunnerRenderer {
     const width = Math.round(sprite.frameW * (sprite.scale ?? 1));
     const height = Math.round(sprite.frameH * (sprite.scale ?? 1));
     const left = Math.round(dog.x - width / 2);
-    const top = Math.round(FEET_Y - dog.y - height);
+    // Al caer a un vacío se hunde en él (se ve que se cayó) y vuelve a salir sobre las tablas
+    const sinceFall = state.time - this.fellAt;
+    const sink = sinceFall >= 0 && sinceFall < FALL_SECONDS ? Math.round(FALL_DEPTH * Math.sin((Math.PI * sinceFall) / FALL_SECONDS)) : 0;
+    const top = Math.round(FEET_Y - dog.y - height) + sink;
+    if (sink > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, this.width, GROUND_Y + 1);
+      ctx.clip();
+    }
     const source = [frame * sprite.frameW, 0, sprite.frameW, sprite.frameH] as const;
     const rim = this.rimmed ? rimSilhouette(sprite.image, sprite.frameW * sprite.frames, sprite.frameH) : null;
     if (rim) {
@@ -631,6 +880,9 @@ export class RunnerRenderer {
         time: state.time,
         airborne: dog.y > 0,
       });
+    }
+    if (sink > 0) {
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
 

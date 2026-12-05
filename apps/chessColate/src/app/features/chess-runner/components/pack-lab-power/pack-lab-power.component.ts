@@ -5,7 +5,7 @@ import { addIcons } from 'ionicons';
 import { pause, play, refreshOutline } from 'ionicons/icons';
 
 import { PackCharacter } from '../../models/pack.model';
-import { COOKIE_ART, COOKIE_PALETTE, drawPixelArt, POWER_STAR_ART, POWER_STAR_PALETTE } from '../../rendering/pixel-art';
+import { drawCookieArt, drawPixelArt, POWER_STAR_ART, POWER_STAR_PALETTE } from '../../rendering/pixel-art';
 import { demoFor, POWER_COUNTER, POWER_GROUND_Y, POWER_STAGE_H, POWER_STAGE_W, PowerFrame, PowerProp } from '../../utils/pack-lab-power.util';
 import { frameAt } from '../../utils/pack-lab.util';
 
@@ -208,7 +208,7 @@ export class PackLabPowerComponent implements AfterViewInit, OnChanges, OnDestro
     ctx.imageSmoothingEnabled = false;
     this.drawWorld(ctx, f.scroll);
     // Lo de atrás primero (torres, lanzador, estrella), luego el personaje y delante lo que vuela
-    const order: Record<PowerProp['kind'], number> = { tower: 0, thrower: 0, glint: 1, star: 1, dust: 1, acorn: 3, flake: 3, vapor: 3, debris: 3, cookie: 4, popup: 5 };
+    const order: Record<PowerProp['kind'], number> = { tower: 0, thrower: 0, crate: 0, secret: 0, piece: 3, cat: 3, glint: 1, star: 1, dust: 1, swirl: 3, acorn: 3, flake: 3, vapor: 3, debris: 3, splinter: 3, cookie: 4, popup: 5 };
     const sorted = [...f.props].sort((a, b) => order[a.kind] - order[b.kind]);
     sorted.filter((p) => order[p.kind] < 2).forEach((p) => this.drawProp(ctx, p));
     if (f.aura > 0) this.drawAura(ctx, f);
@@ -264,7 +264,7 @@ export class PackLabPowerComponent implements AfterViewInit, OnChanges, OnDestro
   }
 
   private drawCounter(ctx: CanvasRenderingContext2D, count: number): void {
-    drawPixelArt(ctx, COOKIE_ART, COOKIE_PALETTE, POWER_COUNTER.x - 14, POWER_COUNTER.y - 5);
+    drawCookieArt(ctx, POWER_COUNTER.x - 17, POWER_COUNTER.y - 6);
     this.text(ctx, `×${count}`, POWER_COUNTER.x + 3, POWER_COUNTER.y + 4, '#ffffff', 1);
   }
 
@@ -311,6 +311,170 @@ export class PackLabPowerComponent implements AfterViewInit, OnChanges, OnDestro
         ctx.fillStyle = BRICK;
         ctx.fillRect(-size / 2, -size / 2, size, size);
         ctx.restore();
+        break;
+      }
+      case 'cat': {
+        // Un gato naranja corriendo (mira a la derecha): cuerpo, cabeza con orejas, cola en alto y las patas que alternan
+        const x = Math.round(p.x);
+        const step = Math.floor(p.phase * 14) % 2;
+        const dark = '#2b1a0c';
+        ctx.fillStyle = dark;
+        ctx.fillRect(x - 8, g - 12, 16, 8);
+        ctx.fillRect(x + 3, g - 16, 8, 8);
+        ctx.fillRect(x - 12, g - 18, 4, 12);
+        ctx.fillStyle = '#e8923c';
+        ctx.fillRect(x - 7, g - 11, 14, 6);
+        ctx.fillRect(x + 4, g - 15, 6, 6);
+        ctx.fillRect(x + 4, g - 17, 2, 2);
+        ctx.fillRect(x + 8, g - 17, 2, 2);
+        ctx.fillRect(x - 11, g - 17, 2, 10);
+        ctx.fillStyle = '#fff3dc';
+        ctx.fillRect(x - 2, g - 7, 6, 2);
+        ctx.fillRect(x + 8, g - 12, 2, 2);
+        ctx.fillStyle = dark;
+        ctx.fillRect(x + 8, g - 14, 1, 1);
+        ctx.fillRect(x - 7 + step * 2, g - 5, 3, 5);
+        ctx.fillRect(x + 4 - step * 2, g - 5, 3, 5);
+        break;
+      }
+      case 'piece': {
+        // Una pieza del Rey de las Sombras, en violeta, con su silueta de ajedrez (pocos píxeles: se lee por la forma)
+        const tall = p.type === 'queen' || p.type === 'king' ? 22 : p.type === 'pawn' ? 12 : 16;
+        ctx.save();
+        ctx.translate(Math.round(p.x), Math.round(g - p.y - tall / 2));
+        if (p.turn) ctx.rotate(p.turn);
+        if (p.flee) ctx.scale(-1, 1);
+        const top = -tall / 2;
+        const shape = (inset: number, color: string) => {
+          ctx.fillStyle = color;
+          const i = inset;
+          // Base y cuerpo
+          ctx.fillRect(-6 + i, tall / 2 - 3 + i, 12 - 2 * i, 3 - i);
+          ctx.fillRect(-4 + i, top + tall * 0.45 + i, 8 - 2 * i, tall * 0.55 - 3);
+          switch (p.type) {
+            case 'pawn':
+              ctx.beginPath();
+              ctx.arc(0, top + 3.5, 3.5 - i, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            case 'bishop':
+              ctx.beginPath();
+              ctx.ellipse(0, top + 5, 3.5 - i, 5 - i, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillRect(-1 + i, top - 1 + i, 2 - 2 * i || 1, 2);
+              break;
+            case 'knight':
+              ctx.fillRect(-4 + i, top + i, 6 - 2 * i, 8 - i);
+              ctx.fillRect(-4 + i, top + 3 + i, 9 - 2 * i, 4 - i);
+              ctx.fillRect(-3 + i, top - 2 + i, 2, 3);
+              break;
+            case 'queen':
+              // Corona de tres puntas con perlitas sobre una banda ancha: no se confunde con la torre (almenas cuadradas)
+              ctx.fillRect(-6 + i, top + 5 + i, 12 - 2 * i, 4 - i);
+              ctx.fillRect(-5 + i, top + 2 + i, 2 - i || 1, 4);
+              ctx.fillRect(-1 + i, top + i, 2 - i || 1, 6);
+              ctx.fillRect(3 + i, top + 2 + i, 2 - i || 1, 4);
+              if (!i) {
+                ctx.fillRect(-6, top, 3, 2);
+                ctx.fillRect(-1.5, top - 2, 3, 2);
+                ctx.fillRect(3, top, 3, 2);
+              }
+              break;
+            case 'king':
+              ctx.fillRect(-5 + i, top + 4 + i, 10 - 2 * i, 6 - i);
+              ctx.fillRect(-1 + i, top - 2 + i, 2 - i || 1, 6);
+              ctx.fillRect(-3 + i, top + i, 6 - 2 * i, 2 - i || 1);
+              break;
+          }
+        };
+        shape(0, '#2a1a4a');
+        shape(1, '#7a5cc8');
+        // Los ojitos: miran al frente, o se asustan (más abiertos) al huir
+        ctx.fillStyle = '#ffffff';
+        const ey = top + (p.type === 'pawn' ? 2 : 4);
+        ctx.fillRect(-2, ey, 1, p.flee ? 2 : 1);
+        ctx.fillRect(1, ey, 1, p.flee ? 2 : 1);
+        ctx.restore();
+        break;
+      }
+      case 'crate': {
+        // Una cajita de madera con su cruz
+        const x = Math.round(p.x - 6);
+        ctx.fillStyle = '#4a2a12';
+        ctx.fillRect(x, g - 12, 12, 12);
+        ctx.fillStyle = '#b97a3e';
+        ctx.fillRect(x + 1, g - 11, 10, 10);
+        ctx.fillStyle = '#7a4a22';
+        for (let k = 0; k < 10; k++) {
+          ctx.fillRect(x + 1 + k, g - 11 + k, 1, 1);
+          ctx.fillRect(x + 10 - k, g - 11 + k, 1, 1);
+        }
+        ctx.fillRect(x + 1, g - 7, 10, 1);
+        break;
+      }
+      case 'splinter': {
+        ctx.save();
+        ctx.translate(Math.round(p.x), Math.round(g - p.y));
+        ctx.rotate(p.turn);
+        ctx.fillStyle = '#4a2a12';
+        ctx.fillRect(-3, -1.5, 6, 3);
+        ctx.fillStyle = '#b97a3e';
+        ctx.fillRect(-2, -0.5, 4, 1);
+        ctx.restore();
+        break;
+      }
+      case 'secret': {
+        // Un bloque secreto: solo su contorno punteado mientras suena, y macizo (con su marca) cuando ya se oyó
+        if (p.shown <= 0) break;
+        const x = Math.round(p.x - 7);
+        const y = Math.round(g - p.y - 7);
+        ctx.save();
+        ctx.globalAlpha = p.open ? 1 : 0.35 + 0.65 * p.shown;
+        if (p.open) {
+          ctx.fillStyle = '#5a3a1a';
+          ctx.fillRect(x, y, 14, 14);
+          ctx.fillStyle = '#9c6a3a';
+          ctx.fillRect(x + 1, y + 1, 12, 12);
+          ctx.fillStyle = '#5a3a1a';
+          ctx.fillRect(x + 3, y + 3, 8, 8);
+        } else {
+          ctx.fillStyle = '#f2c14e';
+          for (let k = 0; k < 14; k += 2) {
+            ctx.fillRect(x + k, y, 1, 1);
+            ctx.fillRect(x + k, y + 13, 1, 1);
+            ctx.fillRect(x, y + k, 1, 1);
+            ctx.fillRect(x + 13, y + k, 1, 1);
+          }
+          ctx.fillStyle = `rgba(242, 193, 78, ${0.25 * p.shown})`;
+          ctx.fillRect(x + 1, y + 1, 12, 12);
+        }
+        ctx.restore();
+        // Las ondas de su sonido, que se abren hacia fuera
+        if (p.rings >= 0) {
+          const r = 8 + p.rings * 22;
+          ctx.strokeStyle = `rgba(255, 240, 200, ${1 - p.rings / 0.6})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(p.x, g - p.y, r, Math.PI * 0.6, Math.PI * 1.4);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(p.x, g - p.y, r, -Math.PI * 0.4, Math.PI * 0.4);
+          ctx.stroke();
+        }
+        break;
+      }
+      case 'swirl': {
+        // El remolino de Tormenta: anillos de viento que giran alrededor de ella
+        for (let k = 0; k < 3; k++) {
+          const y = g - 6 - k * 12;
+          const w = 22 - k * 3;
+          const a = p.phase * 10 + k;
+          ctx.fillStyle = 'rgba(235, 245, 255, 0.85)';
+          for (let j = 0; j < 6; j++) {
+            const ang = a + (j * Math.PI) / 3;
+            ctx.fillRect(Math.round(p.x + Math.cos(ang) * w), Math.round(y + Math.sin(ang) * 3), 3, 1);
+          }
+        }
         break;
       }
       case 'glint': {
@@ -402,7 +566,7 @@ export class PackLabPowerComponent implements AfterViewInit, OnChanges, OnDestro
         break;
       }
       case 'cookie':
-        drawPixelArt(ctx, COOKIE_ART, COOKIE_PALETTE, Math.round(p.x - 4), Math.round(p.y - 4));
+        drawCookieArt(ctx, Math.round(p.x - 7), Math.round(p.y - 5));
         break;
       case 'popup':
         this.text(ctx, p.text, Math.round(p.x - 8), Math.round(g - p.y), '#ffd24a', p.alpha);

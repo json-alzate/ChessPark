@@ -6,6 +6,7 @@ import { addIcons } from 'ionicons';
 import { arrowBackOutline, pause, play, playSkipForward, refreshOutline } from 'ionicons/icons';
 
 import { PackLabBossesComponent } from '../../components/pack-lab-bosses/pack-lab-bosses.component';
+import { PackLabUndergroundComponent } from '../../components/pack-lab-underground/pack-lab-underground.component';
 import { PackLabMapComponent } from '../../components/pack-lab-map/pack-lab-map.component';
 import { PackLabPowerComponent } from '../../components/pack-lab-power/pack-lab-power.component';
 import { PackSpriteComponent } from '../../components/pack-sprite/pack-sprite.component';
@@ -44,6 +45,12 @@ const AUTO_JUMP_EVERY_MS = 2200;
 /** Cada cuánto se repinta como mucho (ms): las tiras van a 12 fps como mucho. */
 const RENDER_EVERY_MS = 33;
 
+/** Los personajes del laboratorio: solo los monstruos (los perritos del estilo anterior siguen en `pack.json`, pero no se enseñan), con el nombre sin «(monstruo)». */
+function monstersOf(assets: PackAssets): PackCharacter[] {
+  // Todos son monstruos (los perritos se descartaron): el «(monstruo)» del nombre sobra
+  return assets.characters.filter((c) => c.family === 'monstruo').map((c) => ({ ...c, name: c.name.replace(/\s*\(monstruo\)\s*$/i, '') }));
+}
+
 /**
  * Laboratorio de la manada (`/chess-runner/laboratorio`, sin enlace en ningún menú): una pantalla de prueba para revisar los
  * assets de la manada (`pack.json`) y del mapa (`map.json`). No tiene listas fijas: pinta los personajes, animaciones y zonas
@@ -52,7 +59,7 @@ const RENDER_EVERY_MS = 33;
 @Component({
   selector: 'app-pack-lab',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, PackSpriteComponent, PackLabMapComponent, PackLabBossesComponent, PackLabPowerComponent],
+  imports: [IonContent, IonIcon, TranslocoPipe, PackSpriteComponent, PackLabMapComponent, PackLabBossesComponent, PackLabUndergroundComponent, PackLabPowerComponent],
   templateUrl: './pack-lab.page.html',
   styleUrls: ['./pack-lab.page.scss'],
 })
@@ -119,7 +126,7 @@ export class PackLabPage implements OnInit, OnDestroy, ViewWillEnter, ViewWillLe
     this.loading = true;
     const token = ++this.loadToken;
     const assets = await this.assetsService.load({ fresh });
-    const ids = assets.characters.map((c) => c.id);
+    const ids = monstersOf(assets).map((c) => c.id);
     // La primera vez (o si estaban todos) se eligen todos, también los que acaban de llegar; si no, se respeta la elección
     const kept = [...this.selected].filter((id) => ids.includes(id));
     this.selected = new Set(!this.assets || this.allSelected || !kept.length ? ids : kept);
@@ -136,14 +143,14 @@ export class PackLabPage implements OnInit, OnDestroy, ViewWillEnter, ViewWillLe
   /** Mide el alto visible del primer cuadro de `run` de cada personaje (sin frenar la pantalla; en jsdom no hay canvas). */
   private async measureVisible(assets: PackAssets, token: number): Promise<void> {
     const heights = await Promise.all(
-      assets.characters.map((c) => {
+      monstersOf(assets).map((c) => {
         const run = c.animations['run'];
         return run ? this.assetsService.visibleHeight(this.packUrl(run.file), c.cellW, c.cellH) : Promise.resolve(null);
       }),
     );
     if (token !== this.loadToken) return;
     const visible = new Map<string, number>();
-    assets.characters.forEach((c, i) => {
+    monstersOf(assets).forEach((c, i) => {
       const height = heights[i];
       if (height !== null) visible.set(c.id, height);
     });
@@ -153,7 +160,7 @@ export class PackLabPage implements OnInit, OnDestroy, ViewWillEnter, ViewWillLe
 
   /** Comprueba que carguen todos los PNG de los manifiestos y guarda los que no (sin frenar la pantalla). */
   private async checkImages(assets: PackAssets, token: number): Promise<void> {
-    const images = labImages(assets);
+    const images = labImages({ ...assets, characters: monstersOf(assets) });
     const urls = images.map((image) => this.imageUrl(image));
     const failed = new Set(await this.assetsService.brokenImages(urls));
     if (token !== this.loadToken) return;
@@ -178,8 +185,9 @@ export class PackLabPage implements OnInit, OnDestroy, ViewWillEnter, ViewWillLe
 
   // --- Personajes -------------------------------------------------------------------------------------------------------
 
+  /** Solo la manada de monstruos: los perritos de antes (`pack.json` sin `family: 'monstruo'`) ya no se enseñan aquí. */
   get characters(): PackCharacter[] {
-    return this.assets?.characters ?? [];
+    return this.assets ? monstersOf(this.assets) : [];
   }
 
   get chosen(): PackCharacter[] {
@@ -217,16 +225,6 @@ export class PackLabPage implements OnInit, OnDestroy, ViewWillEnter, ViewWillLe
     this.anim = 'howl';
     this.animMs = 0;
     this.paused = false;
-  }
-
-  /** Los que ya están en el estilo nuevo (`style: 'minimalista'` en `pack.json`). */
-  get minimal(): PackCharacter[] {
-    return this.characters.filter((c) => c.style === 'minimalista');
-  }
-
-  /** «Estilo nuevo»: elige solo a los del estilo nuevo, para verlos sin los demás. */
-  selectMinimal(): void {
-    this.selected = new Set(this.minimal.map((c) => c.id));
   }
 
   portraitUrl(character: PackCharacter): string | null {

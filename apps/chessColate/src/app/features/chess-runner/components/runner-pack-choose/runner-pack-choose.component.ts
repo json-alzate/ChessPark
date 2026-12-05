@@ -4,12 +4,12 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { play } from 'ionicons/icons';
 
-import { CASTLE_IDS, PACK_NAMES } from '../../campaign/runner-pack.util';
+import { PACK_NAMES, STARTER_IDS } from '../../campaign/runner-pack.util';
 import { RunnerLeaderComponent } from '../runner-leader/runner-leader.component';
 
 /**
- * Elegir con quién empezar: uno o varios de los ocho (Luna y NG solo se rescatan). Los demás se quedan en sus jaulas. Con Choco ya
- * marcado, un toque basta para empezar. Solo pinta: lo elegido lo recibe la página.
+ * Elegir con quién empezar: Luna o NG, las dos que no se compran. La otra espera en su jaula del camino y a los ocho del castillo se les
+ * libera con galletas en la tienda. Con Luna ya marcada, un toque basta para empezar. Solo pinta: lo elegido lo recibe la página.
  */
 @Component({
   selector: 'app-runner-pack-choose',
@@ -24,46 +24,35 @@ import { RunnerLeaderComponent } from '../runner-leader/runner-leader.component'
         <p class="mt-1 text-sm font-semibold text-base-content/80" data-testid="pack-story">{{ 'CHESS_RUNNER.pack.chooseStory' | transloco }}</p>
         <p class="mt-1 text-sm font-semibold text-base-content/70">{{ 'CHESS_RUNNER.pack.chooseHint' | transloco }}</p>
       </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2" role="radiogroup" [attr.aria-label]="'CHESS_RUNNER.pack.chooseTitle' | transloco">
         @for (id of ids; track id) {
-        <button type="button" class="flex flex-col items-center gap-1 rounded-2xl border-2 border-base-content/10 bg-base-100 p-2"
-          [class.!border-primary]="isChosen(id)" [attr.aria-pressed]="isChosen(id)" [attr.data-member]="id" (click)="toggle(id)">
-          <app-runner-leader [characterId]="id + '_monstruo'"></app-runner-leader>
+        <button type="button" role="radio" class="flex flex-col items-center gap-1 rounded-2xl border-2 border-base-content/10 bg-base-100 p-2"
+          [class.!border-primary]="isChosen(id)" [attr.aria-checked]="isChosen(id)" [attr.data-member]="id" (click)="chosen = id">
+          <app-runner-leader [characterId]="id + '_monstruo'" [zoom]="2"></app-runner-leader>
           <span class="text-sm font-extrabold" [class.text-primary]="isChosen(id)">{{ names[id] }}</span>
+          <span class="text-[11px] font-semibold leading-tight text-base-content/70">{{ 'CHESS_RUNNER.pack.who.' + id | transloco }}</span>
         </button>
         }
       </div>
-      <button type="button" class="btn btn-primary btn-lg w-full font-extrabold" [disabled]="chosen.size === 0" (click)="start.emit(selection)" data-testid="pack-start">
+      <button type="button" class="btn btn-primary btn-lg w-full font-extrabold" (click)="start.emit(chosen)" data-testid="pack-start">
         <ion-icon name="play" class="h-6 w-6"></ion-icon>
-        <span>{{ 'CHESS_RUNNER.pack.chooseStart' | transloco: { count: chosen.size } }}</span>
+        <span>{{ 'CHESS_RUNNER.pack.chooseStart' | transloco: { name: names[chosen] } }}</span>
       </button>
     </div>
   `,
 })
 export class RunnerPackChooseComponent {
-  readonly ids = CASTLE_IDS;
+  readonly ids = STARTER_IDS;
   readonly names = PACK_NAMES;
-  chosen = new Set<string>(['choco']);
+  chosen = STARTER_IDS[0];
 
-  @Output() start = new EventEmitter<readonly string[]>();
+  @Output() start = new EventEmitter<string>();
 
   constructor() {
     addIcons({ play });
   }
 
-  get selection(): string[] {
-    return this.ids.filter((id) => this.chosen.has(id));
-  }
-
   isChosen(id: string): boolean {
-    return this.chosen.has(id);
-  }
-
-  toggle(id: string): void {
-    const next = new Set(this.chosen);
-    if (!next.delete(id)) {
-      next.add(id);
-    }
-    this.chosen = next;
+    return this.chosen === id;
   }
 }

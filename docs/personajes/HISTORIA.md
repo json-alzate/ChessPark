@@ -17,6 +17,8 @@ Ver [CHESS_RUNNER_FLOW.md](../implementado/CHESS_RUNNER_FLOW.md).
 **Lo nuevo no parte de cero, evoluciona eso:** el robo del *frasco* pasa a ser el secuestro del *panadero* (el frasco puede seguir
 siendo lo que el panadero tenía al ser llevado), y el perrito solo pasa a ser una manada.
 
+> 💡 **La historia completa, acto por acto y escena por escena, está en [GUION.md](./GUION.md)** (propuesta del 2026-11-30).
+
 ## Premisa
 
 - ✅ Un **panadero** vive con los perros y les hace las galletas. Le encanta el ajedrez: **cada vez que resuelve un problema se
@@ -46,7 +48,9 @@ Otras ideas descartadas (un motor de ajedrez frío, un exjugador amargado) no ha
 
 ✅ **El mundo se va volviendo más tenebroso** a medida que se acerca al villano final (ver [Mapa](#mapa)).
 
-❓ Confirmar que el villano es el Rey de las Sombras.
+✅ (Jheison, 2026-11-30) El villano es el **Rey de las Sombras** y es un **búho con forma de rey de ajedrez** (corona con cruz, cuello de
+armiño, cejas enormes y monóculo), no la pieza negra teñida: ficha en [`jefes/rey.md`](./jefes/rey.md). Vuela, así que en el prólogo
+baja en picado y se lleva al panadero y el frasco con las patas. La cinemática inicial se rehace con él (la de ahora no gusta).
 
 ## La manada en la historia
 
@@ -294,6 +298,47 @@ Responden las ❓ de arriba:
 - **Despedidas:** al llegar cada una a su campamento (`5:6` y `6:6`), por su propia ruta, así que siempre corre algo antes. Si el jugador no la juega, no se despide. Es una **tarjeta con texto**, no una escena animada con el aullido.
 - El **prólogo animado sigue siendo el del frasco** y el Rey, sin durar más: al irse él, caen tres jaulas con ojos dentro y solo el perrito queda fuera. El panadero se cuenta en el texto de la pantalla de elegir. Los rescates y despedidas siguen siendo **tarjetas**, no escenas: se decide así para no alargar la espera hasta el ejercicio (por confirmar).
 
+### Decisiones del 2026-11-21: uno al empezar y los demás con galletas
+
+- ✅ **Al empezar se elige un solo personaje** de los ocho (ya no varios).
+- ✅ **Los otros siete se desbloquean con galletas** y, como hasta ahora, cada uno recorre el mapa entero desde `1:1`.
+- ✅ **Luna y NG solo se desbloquean en la historia**: siguen en sus jaulas (`2:4` y `3:4`) y se liberan al llegar a ellas; no se compran.
+- ✅ **El castillo sigue igual**: se abre con los ocho en sus casillas.
+- 💡 Supuestos míos, por confirmar: el precio sube con cada uno que ya corre (**150, 250, 350, 450, 600, 750 y 900**, 3450 en total, el mismo bolsillo que los pelajes); quien se libera pasa a ser el que se juega; los puntos de rescate de las demás zonas quedan vacíos (se pasan de largo y el mapa no les dibuja jaula). El texto de elegir dice que el que se escapó irá abriendo las jaulas de los demás con las galletas del camino.
+
+### Decisiones del 2026-11-22: la economía de galletas
+
+- ✅ **Cada monstruo tiene su propio precio** en la tienda (ya no sube con cada compra): Romeo 120, Maryluna 160, Tony 200, Tormenta 240,
+  Kiana 280, Choco 320, Zack 360 y Nannukk 420 (💡 supuestos míos: los pequeños primero, la líder la más cara; el que se elige al empezar no se paga).
+- ✅ **Cada nivel da una cantidad limitada de galletas**, para que comprar un monstruo cueste y enganche. En la carrera se cogen todas las que se
+  quiera (siguen curando corazones), pero a la cartera pasan **como mucho 25** de las carreras de un punto de tema (40 en el jefe, 15 en el
+  campamento) y, en la bandera, un premio por medalla (5/10/15; en el jefe, 10/20/30). Repasar un punto ya superado guarda como mucho 8 y, en la
+  bandera, solo lo que suba la medalla. La tarjeta de la bandera dice «Guardaste X de las Y galletas que da este nivel» (`campaign/runner-economy.ts`).
+  Con eso, el primer monstruo llega más o menos al acabar el Bosque.
+- 💡 **Para después (se planeará mejor):** que los **planes de ChessColate también den galletas**, y llevar este concepto a toda la app.
+
+### Decisiones del 2026-11-22 (2): se empieza con Luna o con NG
+
+- ✅ **Siempre se empieza con un único personaje, Luna o NG** (se elige una de las dos): son las que no se compran. La otra espera en su
+  jaula del camino (Luna en `2:4`, NG en `3:4`). **Los ocho del castillo, Choco incluido, se compran con galletas**: esa es la motivación.
+- ✅ **El prólogo cuenta la historia entera** (17 s, se salta tocando): el panadero resuelve un problema y le saltan galletas hacia el frasco
+  mientras Luna y NG juegan; se oscurece, relámpagos y crece el Rey de las Sombras; se lleva al panadero y el frasco; al irse caen jaulas sobre la
+  manada y solo Luna y NG, las pequeñas, saltan a tiempo; se miran y siguen el rastro de galletas.
+- ✅ **Caer a un hueco es morir:** el personaje se hunde, se cobran 5 galletas de la cartera (en el campamento, ninguna) y se repite el tramo
+  de esa puerta desde el principio. No quita corazones (la caída se paga en galletas, como las vidas de Mario).
+- ✅ **Las galletas son el logo de ChessColate** en pixel art (`tools/stream-assets/export_cookie.py`): el mismo tablero de 4×4 de `home_icon.png`, girado y visto desde arriba, con la casilla clara delante y atrás, las de chocolate a los lados y las columnas del canto; 28×21, dibujado a media escala en la carrera (14 px de ancho) y en la interfaz. Se probaron proporciones más planas (como el logo) pero a ese tamaño las casillas se vuelven rayas: se eligió la que conserva el tablero.
+- ❓ **Luna y NG se despiden** (en `5:6` y `6:6`, por su ruta): si la que empezó se va y no se ha liberado a nadie, «Jugar» lleva a la tienda
+  («Libera a otro»). Hay que decidir si se mantiene ese momento ahora que una de ellas es la protagonista del principio.
+
+### Decisiones del 2026-12-01: la batalla con el jefe y la apuesta de galletas
+
+- ✅ **El mundo del jefe es una batalla, no otro nivel:** el jefe está en la carrera todo el tiempo y tira lo suyo sin parar; **lo que tira
+  mata** (como caer a un vacío). Entre ronda y ronda sale un ejercicio de los temas de la zona; cada uno resuelto es un golpe (su barra de
+  vida). El tiempo de cada ejercicio sale del plan del jefe.
+- ✅ **Las galletas se acumulan del todo** (con formato corto: 1.2k) y **los monstruos cuestan mucho más** (💡 de 3000 a 20 000 tras la segunda subida del 2026-12-02, a ajustar).
+- ✅ **Perder galletas se siente como una apuesta:** 💡 lo que se coge en una carrera queda «en juego» y se guarda al resolver el ejercicio
+  de esa puerta; fallarlo lo pierde; chocar tira una cuarta parte; morir pierde lo que estaba en juego y un 5 % de la bolsa.
+
 ## Temas, ELO y repaso
 
 Lo que el juego ya hace (`features/chess-runner/campaign/`): el perrito tiene **su propio ELO** (parte del del usuario y sube o baja con cada
@@ -395,7 +440,7 @@ Primero se llenan las fichas de los personajes y luego se crean.
 
 ### Conseguir monstruos con galletas (idea de Jheison, por definir)
 
-- 💡 **Hacen falta cierta cantidad de galletas para obtener (rescatar) a un monstruo** (los nueve, incluidas Luna y NG).
+- ✅ **Hacen falta galletas para liberar a un monstruo**: los siete de los ocho que no se eligieron al empezar (Luna y NG no: se liberan en la historia). Ver [Decisiones del 2026-11-21](#decisiones-del-2026-11-21-uno-al-empezar-y-los-demás-con-galletas).
 - ✅ El objetivo es **incentivar que se jueguen los niveles** (las galletas se ganan jugando).
 - ❓ Cuántas galletas cuesta cada uno, si el precio sube con la talla o el orden, y cómo convive con las galletas que ya compran pelajes
   (hoy se gastan en el armario). Se define después, con la economía completa.

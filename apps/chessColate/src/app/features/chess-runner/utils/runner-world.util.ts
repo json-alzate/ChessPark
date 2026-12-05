@@ -54,6 +54,10 @@ export interface RouteView {
   gated: boolean;
   /** Los puntos cuya jaula aún tiene a alguien dentro: las demás se pintan abiertas. */
   cages?: readonly string[];
+  /** Los puntos de rescate que se dibujan con jaula (la pantalla pasa los que aún tienen a alguien dentro); sin la lista, todos. */
+  cageSpots?: readonly string[];
+  /** Quién espera en cada jaula cerrada (su carita se ve dentro), por punto. */
+  cageOwners?: Readonly<Record<string, string>>;
 }
 
 /** Cómo está cada punto para un personaje: los de antes de su punto, hechos con su medalla; el suyo, el actual; el resto, cerrados. */

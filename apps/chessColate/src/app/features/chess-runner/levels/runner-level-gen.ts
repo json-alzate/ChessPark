@@ -7,7 +7,7 @@
  */
 
 import { HOLE_WIDTH } from '../config/runner.config';
-import { RunnerSpan } from '../models/runner.model';
+import { RunnerPieceKind, RunnerSpan } from '../models/runner.model';
 import { hashString, seededRandom } from '../utils/runner-sequence.util';
 
 /** Lo que dura como mucho un tramo: el juego existe para llegar al ejercicio. */
@@ -62,6 +62,17 @@ const ZONE_WEIGHTS: Readonly<Record<number, Partial<Record<ChunkId, number>>>> =
   7: { flat: 1, steps: 2, hopChain: 2, doubleGap: 2, bigGap: 2, ledge: 3, marsh: 3, thrower: 3 },
 };
 
+/** Qué piezas tiran cosas en cada zona: primero las que tiran despacio (peón, rey), luego las rápidas o con trayectoria rara. */
+const THROWER_PIECES: Readonly<Record<number, readonly RunnerPieceKind[]>> = {
+  1: ['pawn', 'king'],
+  2: ['pawn', 'king', 'rook'],
+  3: ['pawn', 'rook', 'knight'],
+  4: ['rook', 'knight', 'bishop'],
+  5: ['knight', 'bishop', 'queen'],
+  6: ['rook', 'bishop', 'queen', 'king'],
+  7: ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'],
+};
+
 /** Lo que estrena cada zona en su primer punto, sin explicarlo. */
 const ZONE_SIGNATURE: Readonly<Record<number, ChunkId>> = { 1: 'hop', 2: 'hopChain', 3: 'steps', 4: 'ledge', 5: 'bigGap', 6: 'marsh', 7: 'ledge' };
 
@@ -97,6 +108,10 @@ function spanSeconds(span: RunnerSpan): number {
       return (span.width + 1.35 * PX_PER_SECOND) / PX_PER_SECOND;
     case 'platform':
       return (span.width + (span.gap ?? 1.35 * PX_PER_SECOND)) / PX_PER_SECOND;
+    case 'set':
+      return (span.width + 1.35 * PX_PER_SECOND) / PX_PER_SECOND;
+    case 'spring':
+      return 1.5;
   }
 }
 
@@ -155,8 +170,10 @@ export function generateTrack(request: TrackRequest): GeneratedTrack {
     chosen.push(next);
     seconds += chunkSeconds(next);
   }
+  // Las piezas que tiran cosas: cuáles salen depende de la zona (las grandes, más adelante)
+  const pool = THROWER_PIECES[Math.min(zone, 7)] ?? THROWER_PIECES[1];
   const spans = chosen.flatMap((id, index) => {
-    const spansOfChunk = CHUNKS[id]();
+    const spansOfChunk = CHUNKS[id]().map((span) => (span.kind === 'thrower' ? { ...span, piece: pool[Math.floor(random() * pool.length)] } : span));
     return star && index === 0 ? [...spansOfChunk, { kind: 'cookies', seconds: 2, star: true, shape: 1 } as RunnerSpan] : spansOfChunk;
   });
   return { spans, chunks: chosen };

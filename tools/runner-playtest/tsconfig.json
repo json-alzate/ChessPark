@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "target": "es2022", "module": "esnext", "moduleResolution": "bundler", "strict": true, "skipLibCheck": true, "experimentalDecorators": true }
+}

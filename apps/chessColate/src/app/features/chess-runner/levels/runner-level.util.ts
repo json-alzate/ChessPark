@@ -41,7 +41,7 @@ export function doorTheme(def: RunnerLevelDef, run: LevelRun): string {
   return currentDoor(def, run)?.theme ?? def.theme;
 }
 
-/** El nivel se juega: tiene al menos una puerta (un rescate, de momento, no). */
+/** El nivel se juega: tiene al menos una puerta (también el rescate: abrir la jaula es jugar su nivel). */
 export function isPlayable(def: RunnerLevelDef): boolean {
   return def.doors.length > 0;
 }
@@ -82,8 +82,10 @@ export function buildLevelRun(def: RunnerLevelDef, run: LevelRun, fen: string, u
   if (!door) {
     return [];
   }
+  // Tras fallar la puerta, la llave de repuesto llega por un tramo corto y tranquilo, también en los niveles escritos a mano
+  const handmade = run.failsInDoor > 0 ? null : door.track;
   const spans =
-    door.track ??
+    handmade ??
     generateTrack({
       zone: def.zone,
       order: def.order,
@@ -171,6 +173,19 @@ export function levelProblems(def: RunnerLevelDef): string[] {
       problems.push(`${label}: acaba con un vacío, pegado a la antesala`);
     }
     track.forEach((span, i) => {
+      if (span.kind === 'set') {
+        // Un vacío más ancho que un salto normal solo vale con una plataforma encima o una seta justo antes
+        for (const h of span.holes ?? []) {
+          const covered = (span.platforms ?? []).some((p) => p.at < h.at + h.width && p.at + p.width > h.at);
+          const sprung = (span.springs ?? []).some((at) => at <= h.at && at >= h.at - 40);
+          if (h.width > HOLE_WIDTH.long && !covered && !sprung) {
+            problems.push(`${label}: un vacío de ${h.width} px sin plataforma encima ni seta antes`);
+          }
+          if (h.at < 0 || h.at + h.width > span.width) {
+            problems.push(`${label}: un vacío se sale del tramo armado`);
+          }
+        }
+      }
       if (span.kind === 'hole') {
         if (span.width > HOLE_WIDTH.long) {
           problems.push(`${label}: un vacío de ${span.width} px no se salta con un salto normal (máximo ${HOLE_WIDTH.long})`);

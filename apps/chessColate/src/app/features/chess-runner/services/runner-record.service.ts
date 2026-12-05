@@ -34,6 +34,15 @@ export class RunnerRecordService {
     }
   }
 
+  /** Borra todo el progreso del runner (para probarlo como alguien nuevo: el botón de desarrollo de la pantalla inicial). */
+  clearCampaign(): void {
+    try {
+      localStorage.removeItem(this.CAMPAIGN_KEY);
+    } catch {
+      // Sin almacenamiento no hay nada que borrar
+    }
+  }
+
   saveCampaign(campaign: RunnerCampaign): void {
     try {
       localStorage.setItem(this.CAMPAIGN_KEY, JSON.stringify(campaign));

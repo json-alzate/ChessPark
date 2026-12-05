@@ -44,7 +44,18 @@
 ## Estado de los sprites
 
 - **Perrita original:** 🧪 hecha y sin conectar (`tools/stream-assets/pack_char_tormenta.py`, familia lab), con collar amarillo (ahora es negro).
-- **Versión monstruo:** 🧪 prototipo hecho (noche 2, M7), solo en el Laboratorio (`tormenta_monstruo`, familia monstruo, talla M; el juego no la usa).
+- **Versión minimalista (2026-11-21, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack, Kiana y Chocolate y conectada al pack (`pack_char_tormenta_monstruo.py` ahora la usa; se ve en
+  el Laboratorio cuando se vuelva a exportar `export_pack.py`). Código en `tools/stream-assets/monster_tormenta_min.py` (vista previa: `preview_monster_tormenta_min.py` →
+  `docs/local/tormenta-min-poses.png` y `tormenta-min-vs-anterior.png`). **Qué es:** una **gota canela claro inclinada hacia delante** (ancha abajo, la cabeza adelantada arriba, una
+  sola masa) con la cara y la barriga crema, sin hocico ni cola y sin cuernos. **Su única exageración, el pelo de punta:** una cresta de cinco mechones romos, cada uno hacia un
+  lado (con ella la silueta parece un remolino). **Cara de loca amable:** ojos desorbitados de distinto tamaño con las pupilas cada una por su lado y una sonrisa enorme con la
+  lengua al viento. La **oreja medio caída** detrás y el **collar negro torcido** `#2a2a31` con su brillo gris y la chapita plateada de lado. **Celda 54×43** (la de antes).
+  **Animaciones:** `run` 4 (zigzag: cada paso se mueve de lado e inclina distinto, la cresta se tuerce y una raya de viento la rodea), `jump` 3 (se agacha, sale disparada con la
+  cresta barrida atrás y aterriza torcida, un pie antes), `hurt` 2, `idle` 2 (vibra en el sitio), `happy` 2, `howl` 3, **`spin` 4** (su poder: un embudo que gira, con rayas que
+  pasan de un lado a otro, anillos de viento y polvo; arriba asoman la cresta, los ojos y la sonrisa) y **`dizzy` 2** (ojos en espiral, se tambalea, estrellitas que giran). Retrato 32×32.
+  ❓ Para Jheison: los ojos blancos saltones se parecen a los de Chocolate (los distinguen el tamaño distinto, las pupilas bizcas y que no tiene cejas); ¿le damos otro ojo? ·
+  el collar va a media altura (cruza la barriga como un cinturón torcido) · el `spin` a ratos parece un cucurucho con anillos. Aún no hay demo de poder en el Laboratorio.
+- **Versión monstruo anterior (de capas):** ya no se exporta (sigue en `monster_tormenta.py` y en git). Estaba así: 🧪 prototipo hecho (noche 2, M7), solo en el Laboratorio (`tormenta_monstruo`, familia monstruo, talla M; el juego no la usa).
   - **Qué es:** un monstruito-torbellino canela claro (el pelo de la perrita): cuerpo-huevo **inclinado hacia delante**, cabeza grande sin
     cuello, pelo de punta en mechones romos, dos cuernitos crema con anillo oscuro, la oreja de atrás doblada y un mechón de punta delante (r2), **ojos desorbitados de distinto
     tamaño**, sonrisa loca abierta (sin dientes, cara plana sin hocico), cola de resorte baja, manoplas y zapatillas crema. Su exageración,

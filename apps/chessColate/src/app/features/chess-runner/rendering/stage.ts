@@ -11,8 +11,10 @@ import {
   artSize,
   BUBBLE_ICONS,
   BubbleIcon,
-  COOKIE_ART,
-  COOKIE_PALETTE,
+  COOKIE_ART_SCALE,
+  COOKIE_DRAW_H,
+  COOKIE_DRAW_W,
+  drawCookieArt,
   drawPixelArt,
   JAR_ART,
   JAR_PALETTE,
@@ -41,6 +43,11 @@ export interface StageDog {
   alpha?: number;
   /** Lo que lleva puesto (solo se ve corriendo o saltando). */
   gear?: readonly RunnerPowerId[];
+  /**
+   * Una animación de personalidad de su tira (`sleep`, `scared`, `howl`, `bite`…, la de `pack.json` sin el prefijo): si la tiene, se
+   * dibuja esa (al ritmo de sus fps) en vez de la de `pose`.
+   */
+  anim?: string;
 }
 
 /** Lo que hay en una escena además del perrito. `x` es el centro; `y`, la altura de la base sobre el suelo. */
@@ -56,12 +63,27 @@ export type StageProp =
   /** La puerta de un nivel: `x` es su centro, `open` de 0 (cerrada) a 1 (abierta) y `glow` hace latir la cerradura. */
   | { kind: 'door'; x: number; open: number; glow?: number }
   /** Una jaula con alguien dentro (solo se le ven los ojos): `x` es su centro, `y` lo que le falta para caer al suelo y `blink`, si parpadea. */
-  | { kind: 'cage'; x: number; y: number; blink?: boolean }
+  | { kind: 'cage'; x: number; y: number; blink?: boolean; shadow?: boolean; empty?: boolean; scale?: number }
+  /** Un jefe con una de sus tiras (`StageAssets.bosses`): `x` es su centro, `y` la altura de sus pies; `scale` lo encoge (el Rey es muy grande). */
+  | { kind: 'boss'; id: string; anim: string; x: number; y: number; scale: number; time: number; flip?: boolean; alpha?: number }
+  /** La panadería: fachada con toldo, escaparate de galletas y chimenea; `x` es su centro y `lit` (0 a 1) lo encendido de la ventana. */
+  | { kind: 'bakery'; x: number; lit: number; time: number }
+  /** La mesa del panadero con su tablero de ajedrez; `x` es su centro. */
+  | { kind: 'table'; x: number }
   /** Un globo con dibujitos (la historia no lleva palabras): `x` e `y` son el centro de abajo del globo; `tail` es hacia dónde apunta su colita. */
-  | { kind: 'bubble'; x: number; y: number; icons: readonly BubbleIcon[]; tail?: number; alpha?: number };
+  | { kind: 'bubble'; x: number; y: number; icons: readonly BubbleIcon[]; tail?: number; alpha?: number }
+  /** El panadero: feliz (resuelve un problema y le saltan galletas), asustado o llevado por el Rey (`tilt` en radianes). */
+  | { kind: 'baker'; x: number; y: number; pose: 'happy' | 'scared' | 'carried'; time: number; tilt?: number };
+
+/** Un personaje de la manada en escena (sus tiras, en `StageAssets.cast` por id de `pack.json`), con la misma forma que el perrito. */
+export interface StageMember extends StageDog {
+  id: string;
+}
 
 export interface StageFrame {
   world: RunnerWorld;
+  /** Otros de la manada en escena (el prólogo: Luna y NG), además del perrito o en su lugar. */
+  members?: StageMember[];
   /** Lo que ha pasado el suelo (mueve el paralaje y las patas del perrito si corre). */
   scroll: number;
   dog: StageDog | null;
@@ -70,6 +92,8 @@ export interface StageFrame {
   fade: number;
   /** Un destello blanco (de 0 a 1). */
   flash: number;
+  /** La sombra del Rey sobre el mundo (de 0 a 1): oscurece y enfría el escenario, no a los personajes. */
+  gloom?: number;
 }
 
 export interface StageAssets {
@@ -80,6 +104,10 @@ export interface StageAssets {
   backdrop?: RunnerZoneBackdrop | null;
   /** La escena la protagoniza otro personaje de la manada (sus tiras ya van en `sprites`): el equipo del perrito no le va. */
   character?: boolean;
+  /** Las tiras de los personajes de la manada que salen en la escena (`StageFrame.members`), por id. */
+  cast?: ReadonlyMap<string, Sprites>;
+  /** Las tiras de los jefes que salen en la escena (`boss-<animación>`), por id de `bosses.json`. */
+  bosses?: ReadonlyMap<string, Sprites>;
 }
 
 /** Lado del cuadro con que se dibuja una pieza a escala 1: el mismo que en la carrera. */
@@ -180,15 +208,19 @@ export function drawRim(
 /** Dibuja el perrito en su pose. */
 function drawStageDog(ctx: CanvasRenderingContext2D, assets: StageAssets, dog: StageDog, time: number, scroll: number): void {
   const { sprites } = assets;
-  const name = dog.pose === 'sleep' ? 'dog-hurt' : `dog-${dog.pose}`;
-  const sprite = sprites.get(name);
+  const special = dog.anim ? sprites.get(`dog-${dog.anim}`) : undefined;
+  const name = dog.pose === 'sleep' ? (sprites.has('dog-sleep') ? 'dog-sleep' : 'dog-hurt') : `dog-${dog.pose}`;
+  const sprite = special ?? sprites.get(name);
   if (!sprite) {
     return;
   }
   // Los personajes muy grandes vienen reducidos, como en la carrera
   const scale = (dog.scale ?? 1) * (sprite.scale ?? 1);
   let frame = 0;
-  switch (dog.pose) {
+  switch (special ? (dog.anim === 'jump' ? 'jump' : 'anim') : dog.pose) {
+    case 'anim':
+      frame = Math.floor(time * sprite.fps) % sprite.frames;
+      break;
     case 'run':
       frame = Math.floor(scroll / STRIDE_PX) % sprite.frames;
       break;
@@ -199,8 +231,8 @@ function drawStageDog(ctx: CanvasRenderingContext2D, assets: StageAssets, dog: S
     default:
       frame = Math.floor(time * sprite.fps) % sprite.frames;
   }
-  // Respirar: dormido, el perrito sube y baja un pelín
-  const breathe = dog.pose === 'sleep' ? 1 + Math.sin(time * 2.2) * 0.025 : 1;
+  // Respirar: dormido (con la tira de herido del perrito), sube y baja un pelín
+  const breathe = dog.pose === 'sleep' && !special && name === 'dog-hurt' ? 1 + Math.sin(time * 2.2) * 0.025 : 1;
   const w = sprite.frameW * scale;
   const h = sprite.frameH * scale * breathe;
   const left = Math.round(dog.x - w / 2);
@@ -252,7 +284,11 @@ export function drawPiece(
 /** Un globo blanco de bordes redondos con su colita y los dibujitos en fila. */
 function drawBubble(ctx: CanvasRenderingContext2D, prop: Extract<StageProp, { kind: 'bubble' }>): void {
   const icons = prop.icons.map((name) => BUBBLE_ICONS[name]);
-  const sizes = icons.map((icon) => artSize(icon.art));
+  const sizes = icons.map((icon) => {
+    const size = artSize(icon.art);
+    const scale = icon.scale ?? 1;
+    return { width: Math.round(size.width * scale), height: Math.round(size.height * scale) };
+  });
   const gap = 3;
   const pad = 4;
   const inner = sizes.reduce((sum, size) => sum + size.width, 0) + gap * Math.max(0, icons.length - 1);
@@ -281,10 +317,60 @@ function drawBubble(ctx: CanvasRenderingContext2D, prop: Extract<StageProp, { ki
   ctx.fillRect(tail, bottom, 1, 1);
   let x = left + pad;
   icons.forEach((icon, i) => {
-    drawPixelArt(ctx, icon.art, icon.palette, x, top + pad + Math.round((height - pad * 2 - sizes[i].height) / 2));
+    const y = top + pad + Math.round((height - pad * 2 - sizes[i].height) / 2);
+    if (icon.scale && icon.scale !== 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(icon.scale, icon.scale);
+      drawPixelArt(ctx, icon.art, icon.palette, 0, 0);
+      ctx.restore();
+    } else {
+      drawPixelArt(ctx, icon.art, icon.palette, x, y);
+    }
     x += sizes[i].width + gap;
   });
   ctx.restore();
+}
+
+/**
+ * Una jaula de sombra (la del Rey): barrotes violeta oscuro con filo lila, humo que se escapa por arriba y, dentro, los ojos de quien
+ * quedó atrapado (si no está vacía). `scale` la agranda (la última del prólogo cae sobre dos).
+ */
+function drawShadowCage(ctx: CanvasRenderingContext2D, x: number, y: number, blink: boolean, empty: boolean, scale: number, time: number): void {
+  const w = Math.round(CAGE_W * scale);
+  const h = Math.round(CAGE_H * scale);
+  const left = Math.round(x - w / 2);
+  const top = Math.round(FEET_Y - y - h);
+  ctx.fillStyle = 'rgba(26, 12, 44, 0.86)';
+  ctx.fillRect(left, top + 3, w, h - 3);
+  if (!empty && !blink) {
+    const ey = top + Math.round(h * 0.5);
+    for (const ex of [Math.round(x - w * 0.16), Math.round(x + w * 0.12)]) {
+      ctx.fillStyle = '#fff4d6';
+      ctx.fillRect(ex - 1, ey, 3, 3);
+      ctx.fillStyle = '#1a1208';
+      ctx.fillRect(ex, ey + 1, 1, 2);
+    }
+  }
+  // barrotes con su filo claro a la izquierda (se leen sobre lo oscuro)
+  for (let bar = 0; bar <= w - 2; bar += 5) {
+    ctx.fillStyle = '#4a2a7a';
+    ctx.fillRect(left + bar, top, 2, h);
+    ctx.fillStyle = '#9a70e8';
+    ctx.fillRect(left + bar, top, 1, h);
+  }
+  ctx.fillStyle = '#2e1a4e';
+  ctx.fillRect(left - 1, top, w + 2, 3);
+  ctx.fillRect(left - 1, top + h - 3, w + 2, 3);
+  ctx.fillStyle = '#b48cf0';
+  ctx.fillRect(left - 1, top, w + 2, 1);
+  // humo de sombra que sube
+  for (let i = 0; i < 3; i++) {
+    const phase = (time * 0.9 + i / 3) % 1;
+    ctx.fillStyle = `rgba(90, 50, 140, ${(0.45 * (1 - phase)).toFixed(2)})`;
+    const r = 2 + Math.round(phase * 3);
+    ctx.fillRect(Math.round(x - w / 3 + (i * w) / 3 + Math.sin(time * 2 + i) * 2), Math.round(top - 2 - phase * 10), r, r);
+  }
 }
 
 /** Una jaula de madera, por código, con los colores de `map-cage`: fondo oscuro, ojos, barrotes y dos travesaños. */
@@ -310,11 +396,147 @@ function drawCage(ctx: CanvasRenderingContext2D, x: number, y: number, blink: bo
   ctx.fillRect(left - 1, top + CAGE_H - 3, CAGE_W + 2, 3);
 }
 
-function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: StageProp): void {
+/** El panadero (14 px de ancho): gorro blanco alto, cara, bigote, delantal. Se arma por partes para cambiar la cara y los brazos. */
+const BAKER_HEAD = ['....WWWWWW....', '...WWWWWWWW...', '...WWWWWWWW...', '....WWWWWW....', '....OOOOOO....'];
+const BAKER_FACE = ['....SSSSSS....', '....SKSSKS....', '....SMMMMS....', '.....SSSS.....'];
+const BAKER_FACE_SCARED = ['....SSSSSS....', '....KSSSSK....', '....SMMMMS....', '.....SOOS.....'];
+const BAKER_ARMS_UP = ['.S..AAAAAA..S.', '.SAAAAAAAAAAS.'];
+const BAKER_ARMS_UP_L = ['.S..AAAAAA....', '.SAAAAAAAAAAS.'];
+const BAKER_ARMS_UP_R = ['....AAAAAA..S.', '.SAAAAAAAAAAS.'];
+const BAKER_BODY = ['...AWWWWWWA...', '...AWWWWWWA...', '...AWWWWWWA...', '...AAWWWWAA...', '....BB..BB....', '....BB..BB....'];
+const BAKER_SCALE = 1.7;
+const BAKER_PALETTE = { W: '#f6f1e6', O: '#8a7a66', S: '#f0c49a', K: '#2a1a14', M: '#6b3d17', A: '#c0683a', B: '#3a2418' };
+
+/** La panadería (84×74): pared crema, tejado, toldo de rayas, escaparate con galletas de tablero, puerta y chimenea con humo. */
+function drawBakery(ctx: CanvasRenderingContext2D, x: number, lit: number, time: number): void {
+  const w = 84;
+  const left = Math.round(x - w / 2);
+  const base = FEET_Y + 2;
+  const top = base - 62;
+  // chimenea y humo (se apaga con la sombra)
+  ctx.fillStyle = '#7a4a34';
+  ctx.fillRect(left + 60, top - 16, 9, 14);
+  ctx.fillStyle = '#5a3424';
+  ctx.fillRect(left + 59, top - 18, 11, 3);
+  for (let i = 0; i < 3; i++) {
+    const phase = (time * 0.35 + i / 3) % 1;
+    ctx.fillStyle = `rgba(235, 230, 225, ${(0.55 * (1 - phase) * (0.3 + 0.7 * lit)).toFixed(2)})`;
+    const r = 3 + Math.round(phase * 4);
+    ctx.fillRect(Math.round(left + 62 + Math.sin(time + i * 2) * 3 + phase * 8), Math.round(top - 22 - phase * 22), r, r);
+  }
+  // tejado
+  ctx.fillStyle = '#8a3a2a';
+  ctx.beginPath();
+  ctx.moveTo(left - 4, top + 2);
+  ctx.lineTo(left + w / 2, top - 14);
+  ctx.lineTo(left + w + 4, top + 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#b04e36';
+  ctx.fillRect(left - 4, top, w + 8, 3);
+  // pared
+  ctx.fillStyle = '#f2e2c4';
+  ctx.fillRect(left, top + 3, w, base - top - 3);
+  ctx.fillStyle = '#dcc6a0';
+  ctx.fillRect(left, base - 4, w, 4);
+  // letrero: una galleta de tablero
+  ctx.fillStyle = '#5a3424';
+  ctx.fillRect(left + w / 2 - 9, top + 5, 18, 10);
+  for (let i = 0; i < 4; i++) {
+    for (let j = 0; j < 2; j++) {
+      ctx.fillStyle = (i + j) % 2 === 0 ? '#f6e2b4' : '#7a4628';
+      ctx.fillRect(left + w / 2 - 7 + i * 4, top + 7 + j * 3, 4, 3);
+    }
+  }
+  // toldo de rayas
+  for (let i = 0; i < 11; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#e0453c' : '#fff6ea';
+    ctx.fillRect(left - 2 + i * 8, top + 18, 8, 7);
+  }
+  for (let i = 0; i < 11; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#e0453c' : '#fff6ea';
+    ctx.fillRect(left + 1 + i * 8, top + 25, 5, 2);
+  }
+  // escaparate encendido con galletas
+  const glow = 0.35 + 0.65 * lit;
+  ctx.fillStyle = '#5a3424';
+  ctx.fillRect(left + 6, top + 31, 40, 22);
+  ctx.fillStyle = `rgba(255, 214, 120, ${glow.toFixed(2)})`;
+  ctx.fillRect(left + 8, top + 33, 36, 18);
+  ctx.fillStyle = '#a8743e';
+  ctx.fillRect(left + 8, top + 45, 36, 2);
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = '#c88a4a';
+    ctx.fillRect(left + 11 + i * 8, top + 40, 6, 5);
+    ctx.fillStyle = '#6b3d17';
+    ctx.fillRect(left + 13 + i * 8, top + 41, 2, 2);
+  }
+  // puerta
+  ctx.fillStyle = '#7a4a34';
+  ctx.fillRect(left + 54, top + 30, 20, base - top - 30);
+  ctx.fillStyle = '#5a3424';
+  ctx.fillRect(left + 56, top + 32, 16, base - top - 34);
+  ctx.fillStyle = '#ffd23a';
+  ctx.fillRect(left + 69, top + 46, 2, 2);
+}
+
+/** La mesa del panadero (30×20): tablero de ajedrez encima, patas de madera. */
+function drawTable(ctx: CanvasRenderingContext2D, x: number): void {
+  const left = Math.round(x - 15);
+  const top = FEET_Y - 18;
+  ctx.fillStyle = '#6a3e24';
+  ctx.fillRect(left + 3, top + 4, 3, 16);
+  ctx.fillRect(left + 24, top + 4, 3, 16);
+  ctx.fillStyle = '#a8683c';
+  ctx.fillRect(left, top + 2, 30, 4);
+  ctx.fillStyle = '#c4844e';
+  ctx.fillRect(left, top + 2, 30, 1);
+  // tablero visto de lado: una franja de casillas y dos piececitas
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#f0d9b5' : '#8a5a34';
+    ctx.fillRect(left + 3 + i * 4, top, 4, 2);
+  }
+  ctx.fillStyle = '#f6f1e6';
+  ctx.fillRect(left + 7, top - 4, 2, 4);
+  ctx.fillStyle = '#2a1c18';
+  ctx.fillRect(left + 20, top - 5, 2, 5);
+}
+
+function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: StageProp, time = 0): void {
   switch (prop.kind) {
     case 'cage':
-      drawCage(ctx, prop.x, prop.y, prop.blink ?? false);
+      if (prop.shadow) {
+        drawShadowCage(ctx, prop.x, prop.y, prop.blink ?? false, prop.empty ?? false, prop.scale ?? 1, time);
+      } else {
+        drawCage(ctx, prop.x, prop.y, prop.blink ?? false);
+      }
       break;
+    case 'bakery':
+      drawBakery(ctx, prop.x, prop.lit, prop.time);
+      break;
+    case 'table':
+      drawTable(ctx, prop.x);
+      break;
+    case 'boss': {
+      const sprite = assets.bosses?.get(prop.id)?.get(`boss-${prop.anim}`);
+      if (!sprite) {
+        break;
+      }
+      const frame = Math.floor(prop.time * sprite.fps) % sprite.frames;
+      const w = Math.round(sprite.frameW * prop.scale);
+      const h = Math.round(sprite.frameH * prop.scale);
+      const left = Math.round(prop.x - w / 2);
+      const top = Math.round(FEET_Y - prop.y - h);
+      ctx.save();
+      ctx.globalAlpha = prop.alpha ?? 1;
+      if (prop.flip) {
+        ctx.translate(Math.round(prop.x * 2), 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(sprite.image, frame * sprite.frameW, 0, sprite.frameW, sprite.frameH, left, top, w, h);
+      ctx.restore();
+      break;
+    }
     case 'pedestal': {
       const { width, height } = artSize(PEDESTAL_ART);
       drawPixelArt(ctx, PEDESTAL_ART, PEDESTAL_PALETTE, Math.round(prop.x - width / 2), FEET_Y + 4 - height);
@@ -355,12 +577,10 @@ function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: Stag
       break;
     }
     case 'cookie': {
-      const scale = prop.scale ?? 1;
+      const scale = (prop.scale ?? 1) * COOKIE_ART_SCALE;
       ctx.save();
       ctx.globalAlpha = prop.alpha ?? 1;
-      ctx.translate(Math.round(prop.x - (9 * scale) / 2), Math.round(FEET_Y - prop.y - 9 * scale));
-      ctx.scale(scale, scale);
-      drawPixelArt(ctx, COOKIE_ART, COOKIE_PALETTE, 0, 0);
+      drawCookieArt(ctx, Math.round(prop.x - (COOKIE_DRAW_W * (prop.scale ?? 1)) / 2), Math.round(FEET_Y - prop.y - COOKIE_DRAW_H * (prop.scale ?? 1)), scale);
       ctx.restore();
       break;
     }
@@ -403,6 +623,24 @@ function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: Stag
       drawDoor(ctx, prop.x - DOOR_WIDTH / 2, prop.open, prop.glow ?? 0);
       break;
     }
+    case 'baker': {
+      // Un panadero de gorro alto y bigote; contento sube los brazos por turnos, asustado los levanta los dos
+      const arms = prop.pose === 'happy' ? (Math.floor(prop.time * 4) % 2 === 0 ? BAKER_ARMS_UP_L : BAKER_ARMS_UP_R) : BAKER_ARMS_UP;
+      const art = [...BAKER_HEAD, ...(prop.pose === 'scared' || prop.pose === 'carried' ? BAKER_FACE_SCARED : BAKER_FACE), ...arms, ...BAKER_BODY];
+      const { width, height } = artSize(art);
+      ctx.save();
+      ctx.translate(Math.round(prop.x), Math.round(FEET_Y - prop.y));
+      if (prop.tilt) {
+        ctx.rotate(prop.tilt);
+      }
+      // A la escala de los personajes (el dibujo base es pequeño)
+      ctx.scale(BAKER_SCALE, BAKER_SCALE);
+      // Asustado tiembla un poco
+      const shake = prop.pose === 'scared' ? Math.round(Math.sin(prop.time * 40)) : 0;
+      drawPixelArt(ctx, art, BAKER_PALETTE, Math.round(-width / 2) + shake, -height);
+      ctx.restore();
+      break;
+    }
     case 'power': {
       const icon = POWER_ICONS[prop.id];
       const { width, height } = { width: Math.max(...icon.art.map((r) => r.length)), height: icon.art.length };
@@ -423,18 +661,31 @@ export function drawStage(ctx: CanvasRenderingContext2D, assets: StageAssets, wi
   ctx.clearRect(0, 0, width, RUNNER_HEIGHT);
   drawScenery(ctx, assets.sprites, { width, distance: frame.scroll, time, world: frame.world, backdrop: assets.backdrop });
   drawGround(ctx, assets.sprites, width, frame.scroll);
-  // Los objetos van de más lejos a más cerca: primero los de atrás (peldaño, frasco), luego el perrito y delante lo demás
-  const isBehind = (p: StageProp) => p.kind === 'pedestal' || p.kind === 'door' || p.kind === 'cage';
+  // Los objetos van de más lejos a más cerca: primero los de atrás (panadería, peldaño, puerta, jaulas de madera), luego el
+  // perrito y delante lo demás (las jaulas de sombra caen sobre los personajes)
+  const isBehind = (p: StageProp) =>
+    p.kind === 'bakery' || p.kind === 'pedestal' || p.kind === 'door' || (p.kind === 'cage' && !p.shadow);
   const behind = frame.props.filter(isBehind);
   const rest = frame.props.filter((p) => !isBehind(p));
   for (const prop of behind) {
-    drawProp(ctx, assets, prop);
+    drawProp(ctx, assets, prop, time);
+  }
+  if ((frame.gloom ?? 0) > 0) {
+    // La sombra del Rey: un velo violeta frío sobre el mundo y la panadería (los personajes van encima y se siguen leyendo)
+    ctx.fillStyle = `rgba(30, 14, 56, ${(Math.min(1, frame.gloom ?? 0) * 0.6).toFixed(2)})`;
+    ctx.fillRect(0, 0, width, RUNNER_HEIGHT);
+  }
+  for (const member of frame.members ?? []) {
+    const sprites = assets.cast?.get(member.id);
+    if (sprites) {
+      drawStageDog(ctx, { ...assets, sprites, character: true }, member, time, frame.scroll);
+    }
   }
   if (frame.dog) {
     drawStageDog(ctx, assets, frame.dog, time, frame.scroll);
   }
   for (const prop of rest) {
-    drawProp(ctx, assets, prop);
+    drawProp(ctx, assets, prop, time);
   }
   if (frame.flash > 0) {
     ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, frame.flash).toFixed(2)})`;

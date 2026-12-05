@@ -8,7 +8,7 @@
  * Todo son `drawImage` de tiras ya cargadas: nada se calcula píxel a píxel en cada fotograma.
  */
 
-import { RUNNER_CANVAS_HEIGHT } from '../config/runner.config';
+import { RUNNER_CANVAS_HEIGHT, SKY_EXTRA } from '../config/runner.config';
 import { RunnerWorld } from '../campaign/runner-curriculum';
 import { RunnerSprite, RunnerZoneBackdrop, RunnerZoneLayer } from '../services/runner-sprites.service';
 
@@ -16,8 +16,8 @@ export type Sprites = ReadonlyMap<string, RunnerSprite>;
 
 /** Alto del lienzo lógico (el ancho depende de la pantalla; el alto es fijo). */
 export const RUNNER_HEIGHT = RUNNER_CANVAS_HEIGHT;
-/** Borde de arriba del tablero que hace de suelo. */
-export const GROUND_Y = 142;
+/** Borde de arriba del tablero que hace de suelo (bajado `SKY_EXTRA` para dar más cielo). */
+export const GROUND_Y = 142 + SKY_EXTRA;
 /** Donde apoyan los pies del perrito y la base de las piezas: en mitad de las casillas. */
 export const FEET_Y = GROUND_Y + 8;
 
@@ -137,14 +137,21 @@ function drawWeather(ctx: CanvasRenderingContext2D, view: SceneryView, soft = fa
 /** Una capa de la zona: su tile repetido a lo ancho, desplazado con su paralaje. */
 function drawZoneLayer(ctx: CanvasRenderingContext2D, layer: RunnerZoneLayer, width: number, distance: number): void {
   const offset = Math.floor(distance * layer.speed) % layer.w;
+  // Las capas se pintaron para el lienzo de antes: bajan `SKY_EXTRA` y el cielo se estira por arriba para llenar lo que se gana
+  const sky = layer.name === 'sky';
+  const y = sky ? layer.y : layer.y + SKY_EXTRA;
   for (let x = -offset; x < width; x += layer.w) {
-    ctx.drawImage(layer.image, x, layer.y);
+    if (sky && layer.h > 0) {
+      ctx.drawImage(layer.image, 0, 0, layer.w, layer.h, x, y, layer.w, layer.h + SKY_EXTRA);
+    } else {
+      ctx.drawImage(layer.image, x, y);
+    }
   }
 }
 
 /** Las nubes del escenario, que avanzan lento. */
 function drawClouds(ctx: CanvasRenderingContext2D, sprites: Sprites, width: number, distance: number): void {
-  const clouds: [string, number, number][] = [['scene-cloud-0', 20, 0.06], ['scene-cloud-1', 52, 0.1]];
+  const clouds: [string, number, number][] = [['scene-cloud-0', 20 + SKY_EXTRA / 2, 0.06], ['scene-cloud-1', 52 + SKY_EXTRA, 0.1]];
   for (const [name, y, speed] of clouds) {
     const cloud = sprites.get(name);
     if (cloud) {

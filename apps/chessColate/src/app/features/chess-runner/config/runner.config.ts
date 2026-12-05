@@ -93,25 +93,74 @@ export const PIECE_DRAW_SIZE = 30;
 /** Píxeles lógicos de carrera por metro que ve el jugador: la distancia es el récord, como en el dinosaurio de Chrome. */
 export const PX_PER_METER = 8;
 
-/** Alto del lienzo lógico: cabe el salto (unos 47 px) con holgura sobre el suelo. */
-export const RUNNER_CANVAS_HEIGHT = 176;
+/**
+ * Cielo de más sobre la carrera (px lógicos): el suelo y todo el escenario bajan esto y el cielo crece por arriba. Ahí cabrán, más
+ * adelante, cosas curiosas que pasen sin quitarle protagonismo a la carrera.
+ */
+export const SKY_EXTRA = 32;
+/** Alto del lienzo lógico: cabe el salto (unos 47 px) con holgura sobre el suelo, más el cielo de más. */
+export const RUNNER_CANVAS_HEIGHT = 176 + SKY_EXTRA;
 
 /**
  * Los vacíos del suelo (ver `RunnerSpan`): el perrito cae si, en el suelo, su centro queda dentro del vacío menos este borde de cada
- * lado (indulgente: rozar el canto no cuenta). Un salto sencillo (0,78 s en el aire) cubre de sobra los anchos que usan los niveles.
+ * lado (rozar el canto no cuenta). Un salto sencillo (0,78 s en el aire, ~95 px) cubre todos los anchos que usan los niveles.
  */
-export const HOLE_EDGE = 4;
-/** Ancho de los vacíos de los niveles, en píxeles lógicos: los cortos son «saltitos»; el máximo deja ~0,35 s de margen a la velocidad inicial. */
-export const HOLE_WIDTH = { short: 30, normal: 38, long: 46 } as const;
+export const HOLE_EDGE = 3;
+/**
+ * Ancho de los vacíos de los niveles, en píxeles lógicos. Se ensancharon (antes 30, 38 y 46) porque se pasaban casi sin mirar: ahora el
+ * corto pide saltar a tiempo, el normal deja ~0,4 s de ventana y el largo ~0,3 s a la velocidad del Bosque.
+ */
+export const HOLE_WIDTH = { short: 36, normal: 48, long: 60 } as const;
 /** Alturas de las galletas del arco que cruza un vacío (la del medio en lo alto del salto). */
 export const HOLE_COOKIE_ARC: readonly number[] = [16, 30, 16];
+
+/**
+ * La seta saltarina: lo que mide (lo que hay que pisar) y con qué lanza. Sube unos 95 px (lo más alto sin que el personaje se salga del
+ * lienzo) y está ~0,96 s en el aire: cruza sola un barranco de hasta unos 90 px y deja subir a una plataforma alta. Lanza a quien pasa por encima corriendo o cae sobre ella; saltarla la evita.
+ */
+export const SPRING = { width: 16, velocity: 395, squashSeconds: 0.25 } as const;
 
 /** Una plataforma se pisa con este margen a cada lado del centro del perrito (indulgente: el borde cuenta). */
 export const PLATFORM_EDGE = 3;
 /** Cuántos segundos se queda arriba la pieza traviesa avisando y tirando, a qué distancia del borde derecho y lo rápido que se va. */
-export const THROWER = { windSeconds: 0.5, tossSeconds: 0.25, fromRight: 30, leaveSpeed: 70 } as const;
-/** Lo que tira: su lado al chocar, lo que corre además del suelo, cómo sale y cuánto rebota. Lenta y en arco: se ve venir. */
-export const SHOT = { size: 6, extraSpeed: 30, launchY: 18, launchVy: 90, bounce: 0.35, minBounceVy: 30 } as const;
+export const THROWER = { windSeconds: 0.5, tossSeconds: 0.25, fromRight: 44, leaveSpeed: 70 } as const;
+/** Cómo vuela lo que tira una pieza: su lado al chocar, lo que corre además del suelo, desde qué altura sale y con qué impulso, y cuánto rebota. */
+export interface ShotShape {
+  size: number;
+  extraSpeed: number;
+  launchY: number;
+  launchVy: number;
+  bounce: number;
+  minBounceVy: number;
+}
+
+/**
+ * Lo que tira cada pieza, según lo que es (todo acaba rodando por el suelo hacia el personaje y se salta: una sola regla; lo que cambia es
+ * cómo llega):
+ * - **Peón**: una piedrita, lenta y bajita (el más fácil).
+ * - **Torre**: una bala de cañón, recta y rápida por el suelo (la torre es un castillo).
+ * - **Caballo**: una herradura en arco alto que rebota dos veces, a saltos, como su L.
+ * - **Alfil**: un rayo que baja en diagonal desde lo alto y luego rueda (el alfil va en diagonal).
+ * - **Dama**: una joya rápida en arco.
+ * - **Rey**: su corona, grande y despacio.
+ */
+export const SHOTS: Record<RunnerPieceKind, ShotShape> = {
+  pawn: { size: 5, extraSpeed: 30, launchY: 16, launchVy: 90, bounce: 0.35, minBounceVy: 30 },
+  rook: { size: 7, extraSpeed: 75, launchY: 4, launchVy: 0, bounce: 0, minBounceVy: 30 },
+  knight: { size: 7, extraSpeed: 20, launchY: 26, launchVy: 230, bounce: 0.55, minBounceVy: 40 },
+  bishop: { size: 6, extraSpeed: 55, launchY: 70, launchVy: -60, bounce: 0.25, minBounceVy: 30 },
+  queen: { size: 6, extraSpeed: 50, launchY: 24, launchVy: 170, bounce: 0.45, minBounceVy: 30 },
+  king: { size: 8, extraSpeed: 15, launchY: 30, launchVy: 140, bounce: 0.3, minBounceVy: 30 },
+};
+/** Lo de siempre: la piedrita del peón. */
+export const SHOT = SHOTS.pawn;
+/**
+ * Lo que tiran las piezas se dibuja (y choca) a este múltiplo de su `size`: a tamaño 1 eran bolitas de 5 a 8 px que casi no se veían.
+ * El dibujo de cada uno se hace a su `size` y se amplía.
+ */
+export const SHOT_SCALE = 2;
+/** El lado (px lógicos) de lo que tira una pieza, ya ampliado: el de su dibujo y su caja de choque. */
+export const shotSize = (kind: RunnerPieceKind): number => SHOTS[kind].size * SHOT_SCALE;
 
 /** Con una puerta al final: píxeles entre lo último que sale (la última pieza o tramo) y la puerta, y lo que se acerca el perrito antes de pararse. */
 export const DOOR_GAP = 230;
@@ -195,6 +244,15 @@ export const PERFECT_COOKIES = 3;
 export const STAR_SECONDS = 6;
 export const STAR_Y = 50;
 export const SMASH_COOKIES = 2;
+/**
+ * Lo que vale cada pieza de ajedrez (el valor clásico: peón 1, caballo y alfil 3, torre 5, dama 9; el rey, que no se cuenta, 4). Con la
+ * estrella, arrollar una pieza da su valor por `SMASH_PER_POINT` galletas (una falange, por cada pieza): así compensa ir a por las piezas
+ * en vez de solo a por las galletas del camino, y las grandes valen más.
+ */
+export const PIECE_VALUE: Readonly<Record<RunnerPieceKind, number>> = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, king: 4 };
+export const SMASH_PER_POINT = 3;
+/** Las galletas que da arrollar con la estrella `count` piezas de este tipo (o lo que tira una de ellas). */
+export const smashCookies = (kind: RunnerPieceKind, count = 1): number => PIECE_VALUE[kind] * SMASH_PER_POINT * Math.max(1, count);
 /** Galletas (de las que llevan hacia el siguiente corazón) que se pierden como máximo con cada choque: salen volando. */
 export const SCATTER_COOKIES = 8;
 /** Cuántas galletas devuelven un corazón. */

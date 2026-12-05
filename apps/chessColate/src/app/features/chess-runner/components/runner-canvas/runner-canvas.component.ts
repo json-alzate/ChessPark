@@ -15,7 +15,9 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BASE_MODIFIERS, RunnerModifiers } from '../../config/runner-powers';
 import {
   difficultyForLevel,
+  PERFECT_COOKIES,
   RUNNER_CANVAS_HEIGHT,
+  smashCookies,
   RunnerDifficulty,
   SCATTER_COOKIES,
 } from '../../config/runner.config';
@@ -26,13 +28,16 @@ import { RunnerPiecesService } from '../../services/runner-pieces.service';
 import { RunnerLevelKit, RunnerSprite, RunnerSpritesService, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
 import { createRun, jump, metersOf, runnerStats, stepRun } from '../../utils/runner-engine.util';
 import { withTimeout } from '../../utils/runner-timeout.util';
-import { isJumpKey, logicalWidth, runnerScale } from '../../utils/runner-input.util';
+import { fitScale, isJumpKey, logicalWidth, runnerScale } from '../../utils/runner-input.util';
 import { RunnerRenderer } from './runner-renderer';
 
 /** Lo que el lienzo le cuenta a la pantalla para que suene y avise. */
 export type RunnerEventName =
   | 'jump'
   | 'doubleJump'
+  | 'fell'
+  /** Lo que tiró el jefe le dio: el personaje muere (como al caer a un vacío). */
+  | 'knocked'
   | 'landed'
   | 'cleared'
   | 'stumble'
@@ -42,6 +47,8 @@ export type RunnerEventName =
   | 'star'
   | 'smash'
   | 'starEnd'
+  /** Una seta lo lanzó. */
+  | 'spring'
   | 'finishing';
 
 export interface RunnerProgress {
@@ -110,6 +117,8 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
   @Input() chapter = 0;
   /** La zona del nivel que se corre: de ella salen las piezas de los vacíos, las plataformas y lo que tira; sin nivel, `null`. */
   @Input() levelZone: number | null = null;
+  /** En el nivel de un jefe, cuál es (id de `bosses.json`): sus tiras para cuando salga a tirar cosas. */
+  @Input() levelBoss: string | null = null;
   /** La pieza del jefe del capítulo, si esta carrera es la del jefe (`bn`, `bk`…). */
   @Input() boss: string | null = null;
   /** Galletas que lleva hacia el próximo corazón: un choque hace saltar hasta `SCATTER_COOKIES` de ellas. */
@@ -131,14 +140,31 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
    * de juego, porque el pulgar está en la parte baja de la pantalla.
    */
   @Input() tapZone: HTMLElement | null = null;
+  /**
+   * La caja de alto fijo en la que tiene que caber (la zona de juego): si a lo alto no cabe, el lienzo se enseña más pequeño
+   * en vez de que la pantalla haga scroll. `fitBelow`: lo que hay que dejar libre debajo de él (px).
+   */
+  @Input() fitIn: HTMLElement | null = null;
+  @Input() fitBelow = 0;
 
   @Output() runnerEvent = new EventEmitter<RunnerEventName>();
   @Output() progress = new EventEmitter<RunnerProgress>();
   @Output() finished = new EventEmitter<RunnerStats>();
+  /** La carrera empieza a correr de verdad (ya hay dibujos): la música de la carrera arranca aquí. */
+  @Output() started = new EventEmitter<void>();
   /** Los assets no se pudieron cargar: la pantalla pasa directo al ejercicio. */
   @Output() failed = new EventEmitter<void>();
 
   private state!: RunnerState;
+
+  /** Lo recorrido por el suelo (px lógicos): el subsuelo de debajo (`RunnerUndergroundComponent`) se desplaza con él. */
+  get distance(): number {
+    return this.state?.distance ?? 0;
+  }
+
+  /** Cuántos px de pantalla ocupa cada px lógico (0 hasta que se mide): el subsuelo de debajo usa la misma. */
+  displayScale = 0;
+
   private renderer: RunnerRenderer | null = null;
   private frameRequest = 0;
   private lastTime = 0;
@@ -155,10 +181,18 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
     let backdrop: RunnerZoneBackdrop | null;
     let kit: RunnerLevelKit | null;
     let character: ReadonlyMap<string, RunnerSprite> | null;
+    let bossKit: ReadonlyMap<string, RunnerSprite> | null;
     try {
       // Con un tiempo máximo: si los dibujos se quedan colgados, la pantalla pasa al ejercicio en vez de quedarse en blanco
-      [sprites, pieces, backdrop, kit, character] = await withTimeout(
-        Promise.all([this.spritesService.load(), this.piecesService.load(), this.loadBackdrop(), this.loadLevelKit(), this.character ? this.spritesService.loadCharacter(this.character) : null]),
+      [sprites, pieces, backdrop, kit, character, bossKit] = await withTimeout(
+        Promise.all([
+          this.spritesService.load(),
+          this.piecesService.load(),
+          this.loadBackdrop(),
+          this.loadLevelKit(),
+          this.character ? this.spritesService.loadCharacter(this.character) : null,
+          this.levelBoss ? this.spritesService.loadBoss(this.levelBoss) : null,
+        ]),
         ASSETS_TIMEOUT_MS
       );
     } catch (error) {
@@ -185,9 +219,13 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
     this.renderer.world = this.world;
     this.renderer.backdrop = backdrop;
     this.renderer.kit = kit;
+    this.renderer.bossKit = bossKit;
     this.renderer.gear = this.gear;
     this.renderer.boss = this.boss;
-    this.zone.run(() => this.progress.emit(this.currentProgress()));
+    this.zone.run(() => {
+      this.progress.emit(this.currentProgress());
+      this.started.emit();
+    });
 
     this.zoneElement = this.tapZone ?? canvas;
     const zoneElement = this.zoneElement;
@@ -197,6 +235,9 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
       if (typeof ResizeObserver !== 'undefined') {
         this.resizeObserver = new ResizeObserver(() => this.onResize());
         this.resizeObserver.observe(this.host.nativeElement);
+        if (this.fitIn) {
+          this.resizeObserver.observe(this.fitIn);
+        }
       }
       this.lastTime = performance.now();
       this.frameRequest = requestAnimationFrame((now) => this.frame(now));
@@ -243,13 +284,33 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
     // Para que el píxel siga siendo cuadrado y nítido en pantallas de alta densidad
     const density = Math.max(1, Math.round(window.devicePixelRatio || 1));
 
-    canvas.style.width = `${width * scale}px`;
-    canvas.style.height = `${RUNNER_CANVAS_HEIGHT * scale}px`;
+    // Se dibuja a la escala entera y, si a lo alto no cabe, se enseña más pequeño (el navegador lo reduce sin suavizar)
+    const shown = fitScale(scale, this.room(), RUNNER_CANVAS_HEIGHT);
+    this.displayScale = shown;
+
+    canvas.style.width = `${width * shown}px`;
+    canvas.style.height = `${RUNNER_CANVAS_HEIGHT * shown}px`;
     canvas.width = width * scale * density;
     canvas.height = RUNNER_CANVAS_HEIGHT * scale * density;
     const ctx = canvas.getContext('2d');
     ctx?.setTransform(scale * density, 0, 0, scale * density, 0, 0);
     return width;
+  }
+
+  /**
+   * Cuánto alto le queda al lienzo en `fitIn` (`null` sin caja): el de la caja menos lo que va encima de él y `fitBelow`. Lo de
+   * encima se mide desde el primer elemento de la caja y no desde su borde, porque la zona centra su contenido y ese
+   * desplazamiento depende del propio lienzo.
+   */
+  private room(): number | null {
+    const box = this.fitIn;
+    if (!box || !box.clientHeight) {
+      return null;
+    }
+    const style = getComputedStyle(box);
+    const first = box.firstElementChild ?? box;
+    const above = this.host.nativeElement.getBoundingClientRect().top - first.getBoundingClientRect().top;
+    return box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - above - this.fitBelow;
   }
 
   private onResize(): void {
@@ -286,6 +347,12 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
         collected.push('landed');
         this.renderer?.addFx('dust', state.dog.x, 0, state.time);
       }
+      if (events.sprung) {
+        // La seta lanza: una chispa y polvo a sus pies, y su «boing»
+        collected.push('spring');
+        this.renderer?.addFx('dust', state.dog.x, 0, state.time);
+        this.renderer?.addFx('spark', state.dog.x, 10, state.time);
+      }
       if (events.doubleJumped) {
         // Una chispa en el aire marca el segundo impulso
         collected.push('doubleJump');
@@ -312,7 +379,7 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
         collected.push('perfect');
         progressed = true;
         for (const obstacle of events.perfect) {
-          this.renderer?.addPopup(this.transloco.translate('CHESS_RUNNER.popup.perfect'), state.dog.x, state.dog.y + 34, state.time, '#7dffa0');
+          this.renderer?.addPopup(this.transloco.translate('CHESS_RUNNER.popup.perfect', { count: PERFECT_COOKIES }), state.dog.x, state.dog.y + 34, state.time, '#7dffa0');
           this.renderer?.addFx('spark', obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height + 6, state.time);
         }
       }
@@ -326,6 +393,8 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
         collected.push('smash');
         progressed = true;
         for (const obstacle of events.smashed) {
+          // Lo que vale la pieza arrollada, en galletas, sobre ella
+          this.renderer?.addPopup(`+${smashCookies(obstacle.kind, obstacle.count)}`, obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height + 12, state.time, '#ffd24a');
           const x = obstacle.x + obstacle.width / 2;
           this.renderer?.addFx('spark', x, obstacle.y + obstacle.height / 2, state.time);
           this.renderer?.burst(3, x, obstacle.y + obstacle.height, state.time);
@@ -341,11 +410,20 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
         this.renderer?.addFx('spark', state.dog.x + 6, state.dog.y + 12, state.time);
       }
       if (events.fell) {
-        // Caer a un vacío cuenta como un choque: el polvo sube desde el hueco y el suelo se recompone con tablas
-        collected.push('stumble');
+        // Caer a un vacío es morir: el personaje se hunde (la página cobra galletas y repite el tramo)
+        collected.push('fell');
         progressed = true;
         this.renderer?.addFx('dust', events.fell.x + events.fell.width / 2, 0, state.time);
+        this.renderer?.fall(state.time);
         this.renderer?.burst(Math.min(this.carrying, SCATTER_COOKIES), state.dog.x, state.dog.y + 18, state.time);
+      }
+      if (events.knocked) {
+        // Lo del jefe tumba al personaje: un golpe con chispas y las galletas que llevaba por el aire
+        collected.push('knocked');
+        progressed = true;
+        this.renderer?.addFx('spark', state.dog.x + 4, state.dog.y + 14, state.time);
+        this.renderer?.addFx('dust', state.dog.x, state.dog.y, state.time);
+        this.renderer?.burst(Math.min(this.carrying, 12), state.dog.x, state.dog.y + 18, state.time);
       }
       if (events.struck) {
         collected.push('stumble');

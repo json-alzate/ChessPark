@@ -9,6 +9,8 @@
 >
 > En este documento se dice **«tema táctico»** (en el código, `theme` o `pattern`: es lo mismo).
 
+> **Estado (2026-11-21):** la **zona 1 (el Bosque) está hecha a mano** con setas, tocones, barrancos y dos caminos (ver [Zona 1](#zona-1-el-bosque-escrita-a-mano)).
+>
 > **Estado (2026-10-28):** ya hay una **base en código** y el primer nivel, `1:1` (Bosque · pieza colgada): vacíos, cintas de galletas, estrella, tres puertas,
 > bandera con medalla y ELO de la partida (ver [`ARQUITECTURA.md`](../ARQUITECTURA.md) §5.2c «Niveles»). Lo demás de este documento sigue siendo diseño: ELO por tema, repasos,
 > campamentos, jefes, piezas que tiran cosas, poderes de estrella, generación por procedimiento y que el mapa lea las medallas.
@@ -309,6 +311,106 @@ miles de semillas:
 | **Es reproducible** | misma semilla → mismo nivel | idéntico |
 | **Dura lo que debe** | duración de cada tramo y del punto entero | tramo 15–20 s; punto sin ejercicios < 75 s |
 | **A simple vista** | una vista previa con unas cuantas semillas fijas (como las hojas de contacto de los assets), mirada por una persona | — |
+
+## Zona 1: el Bosque, escrita a mano
+
+> **Estado (2026-11-21):** hecho en código (`levels/runner-levels-zone1.ts`) y medido con el banco de pruebas
+> (`tools/runner-playtest/`) y jugándolo en vivo con los diez personajes. Lo que sigue es lo que hay, no una propuesta.
+
+El generador sigue sirviendo para las zonas 2 a 7, pero el Bosque es la primera impresión y se escribió a mano, **como los mundos de
+Mario**: cada nivel **enseña una cosa sin explicarla** (primero donde no puede salir mal), **la pone a prueba** y **le da una vuelta**; el
+siguiente la mezcla con lo anterior. Sin salirse del runner: **el suelo pasa solo y el único control es saltar** (un toque; dos, el doble
+salto). Nada de lo nuevo pide una regla: las plataformas se pisan cayendo encima, las setas lanzan solas y **las galletas en el aire dibujan
+el camino**, como las monedas.
+
+### Las piezas nuevas (motor)
+
+| Pieza | Qué es | Cómo se juega |
+|---|---|---|
+| **Tocón** (plataforma) | ya existía; ahora se coloca a mano, también **sobre un vacío** | se cae encima; al acabarse, queda un salto en el aire |
+| **Barranco** | un vacío más ancho que un salto, **siempre con tocones encima o una seta antes** | se cruza saltando de tocón en tocón |
+| **Dos caminos** | un tronco alto con galletas encima de un suelo con vacíos | arriba, más galletas y menos saltos; abajo, más saltos |
+| **Seta saltarina** (`spring`) | dorada con lunares, más grande que las setitas del decorado, y «respira» | **al pasar por encima corriendo lanza sola** (~95 px de alto, ~120 de largo); saltarla la evita. En su vuelo no hay doble salto (se saldría del lienzo) |
+| **Tramo armado** (`set`) | vacíos, tocones, setas y galletas sueltas colocados a mano | lo que una sola pieza del catálogo no puede |
+| **Secreto** | un arco de galletas a 88–100 px | solo con el **doble salto**: el premio de quien repite |
+| **Piezas que tiran cosas** | ya no es un personaje violeta: es **una pieza de ajedrez del set** (negra) que se echa hacia atrás, avisa y lanza algo **propio de ella** (`SHOTS` en `runner.config.ts`): el peón una piedrita lenta, la torre una bala de cañón rasante y rápida, el caballo una herradura en arco alto que rebota a saltos, el alfil un rayo que baja en diagonal, la dama una joya rápida y el rey su corona, grande y lenta. Todo acaba rodando hacia el personaje y se salta: una sola regla | en el Bosque, solo en la última puerta del jefe (un peón y un rey); en las demás zonas el generador elige entre las de su zona (las rápidas y raras, más adelante) |
+| **Huecos en ritmo** | varios vacíos seguidos con poco suelo entre ellos (`pits`) | aterrizar y volver a saltar enseguida, como los pozos seguidos de Mario |
+
+### Los niveles
+
+| Punto | Nombre | Enseña | Puerta 1 | Puerta 2 (estrella) | Puerta 3 |
+|---|---|---|---|---|---|
+| `1:1` | Primeros saltos | correr y saltar | llano | el primer vacío | dos vacíos |
+| `1:2` | Los tocones | las plataformas | dos tocones de regalo (debajo hay suelo) y un secreto | un tocón que cubre un vacío ancho (encima, tranquilo; abajo, salto justo) | escalera de dos tocones que acaba sobre un vacío |
+| `1:3` | Dos caminos | elegir ruta | tronco largo arriba, dos saltitos abajo | **el primer puente**: dos tocones sobre un barranco | dos caminos sobre un barranco, con secreto antes |
+| `1:5` | Setas saltarinas | la seta | una seta en llano con el arco de su vuelo (sin peligro) | la seta antes de un barranco que no se salta normal | la seta sube a un tronco alto lleno de galletas; quien la salta va por abajo, con un vacío |
+| `1:6` | El barranco | todo junto | saltitos seguidos, un secreto y un tocón sobre el último vacío | dos setas seguidas sobre dos barrancos | **el gran barranco**: tres tocones a saltos iguales |
+| `1:7` | Campamento | descansar | cinco tramos cortos de galletas, un tocón y una seta de regalo; antesala tranquila | | |
+| `1:8` | La Ardilla (jefe) | el examen del Bosque | (5 puertas) saltos corto, normal y largo · dos caminos con secreto · seta y barranco · puente de tres tocones · **bellotas** y seta final | | |
+
+(`1:4` es un punto de rescate vacío desde que la manada se libera con galletas: se pasa de largo.)
+
+### Cómo se midió (autoevaluación)
+
+`node tools/runner-playtest/run.mjs 1` juega cada puerta de la zona con **tres posiciones de ejemplo** (la antesala cambia con el ejercicio),
+sin pantalla y con el motor real (`stepRun`), y deja `docs/local/niveles-zona1/playtest.{md,json}`:
+
+- **¿Se puede?** Un jugador perfecto busca (con poda) los toques que pasan sin caer ni chocar.
+- **Tolerancia:** el mayor error de tiempo (± s) con el que se sigue pudiendo pasar **sabiendo reaccionar** (lo que importa en un runner).
+- **Jugadores que reaccionan:** miran lo que viene, ven la ventana entera en la que tocar les sirve y apuntan a su centro, con un error
+  gaussiano de 0,05 s (fino), 0,08 s (normal) y 0,12 s (despistado); se repite 40 veces y se cuenta cuántas veces pasan **limpios**.
+- Galletas que coge el perfecto, duración del tramo y de toda la carrera hasta la puerta.
+
+Las físicas son las mismas para todos los personajes (la caja que choca es la misma), así que el banco no distingue personajes; **en vivo**
+sí se jugaron todos (ver abajo).
+
+**Resultado (puertas medidas con las tres posiciones):**
+
+| Punto | ¿Se puede? | Tolerancia (± s, la puerta más justa) | Limpio: fino | normal | despistado |
+|---|---|---|---|---|---|
+| `1:1` | siempre | 0,27 | 100 % | 100 % | 98 % |
+| `1:2` | siempre | 0,27 | 100 % | 100 % | 99 % |
+| `1:3` | siempre | 0,27 | 100 % | 100 % | 96 % |
+| `1:5` | siempre | 0,17 | 99 % | 97 % | 93 % |
+| `1:6` | siempre | 0,10 | 98 % | 92 % | 84 % |
+| `1:7` | siempre | 0,23 | 100 % | 100 % | 99 % |
+| `1:8` | siempre | 0,17 | 96 % | 94 % | 88 % |
+
+(Medido el 2026-11-22, con los huecos más anchos y en ritmo. Antes de ese cambio, `1:6` daba 92 % y el jefe 92 % para el despistado.)
+
+La curva es la de un mundo de Mario: los dos primeros casi no castigan, cada nivel nuevo exige un poco más, el campamento descansa y el
+jefe vuelve a subir. Ningún tramo es imposible y ningún vacío queda sin camino.
+
+**En vivo** (Playwright, `/chesscolate:probar`): un bot que usa el mismo jugador que reacciona (`tools/runner-playtest/browser-bot.ts` +
+`live-driver.js`) juega la carrera de verdad en el navegador, en un móvil de 393×852, y da por resuelto el ejercicio de cada puerta (lo que se
+evalúa es el nivel). Se jugaron los siete niveles en tres rondas, rotando a los **diez personajes** (cada uno al menos dos niveles), con el
+jugador normal y con el despistado; capturas de cada momento (tocón, seta, barranco, bellota) y de cada bandera en
+`docs/local/niveles-zona1/vivo/`.
+
+### Lo que se cambió al medir
+
+- (2026-11-22) **En la antesala salen todas las piezas del ejercicio**, una vez cada una y con su color (antes, dos de cada tipo y nueve como mucho):
+  primero un ejemplar de cada tipo, de la más baja a la más alta, y luego el resto mezclado, con un respiro de galletas cada seis. Una posición
+  con 28 piezas da una carrera más larga, y es lo que se quiere: no aparece en el tablero ninguna pieza que no se haya saltado.
+- (2026-11-22) **Caer a un hueco es morir**: se repite el tramo y cuesta 5 galletas (ver `HISTORIA.md`).
+
+- (2026-11-22) **Los huecos se pasaban fácil:** ahora son más anchos (corto 36, normal 48, largo 60 px; antes 30, 38 y 46), el borde perdona
+  menos, **el personaje se hunde en el hueco** al caer (se ve que se cayó, y cuesta un corazón) y en los niveles avanzados vienen **en ritmo**:
+  tres seguidos cada vez más anchos en `1:6` y en el jefe, dos tras la seta en `1:5`, el largo tras la escalera de `1:2`.
+- (2026-11-22) **El personaje violeta que tiraba bellotas desentonaba:** ahora tiran cosas las mismas piezas de ajedrez, cada una lo suyo (ver la tabla).
+
+- Los **puentes** de `1:6` y del jefe salían con ±0,10 s de tolerancia y un despistado limpio solo 60–70 % de las veces (tocones en
+  escalera bajando: cada salto con una ventana de 0,2 s). Se rehicieron **a saltos iguales** (tocones de 50–56 px separados ~44 px, el del medio
+  un poco más alto): ventana de ~0,4 s por salto.
+- La **seta** se confundía con las setitas rojas del decorado: ahora es dorada, más grande y «respira».
+- La seta lanzaba tan alto que a los personajes altos (Zack, Kiana) se les cortaba la cabeza: baja a ~95 px y en su vuelo no hay doble salto;
+  los barrancos que cruza pasan a 84–86 px. El tronco alto de `1:5` baja a 56 px por lo mismo.
+- El **campamento** castigaba en la antesala (piezas encadenadas): ahora va siempre tranquilo.
+- Los fallos que quedan en `1:5` y `1:8` vienen sobre todo de la **antesala** (un caballo con su salto en L justo tras otra pieza, según la
+  posición), no del tramo: es la variación de siempre de las piezas del ejercicio.
+
+❓ Para Jheison: si `1:2` debería ser algo más exigente (hoy es tan amable como `1:1`), si las bellotas pueden salir ya en algún nivel del
+Bosque antes del jefe y si quiere que las setas tengan sonido propio.
 
 ## Repasos y maestría
 

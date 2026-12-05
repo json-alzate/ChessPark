@@ -43,8 +43,10 @@ con reloj → resultado (con el ELO) → otra carrera.**
 
 - **El ejercicio** sale con **60 s** de reloj (**+10 s** si se cumplió la misión de la carrera); la carrera **no descuenta**
   tiempo. Al **resolverlo**: confeti, el ELO sube y, a los 1,6 s, **empieza sola la siguiente carrera** (con el ejercicio ya
-  descargado). **Fallarlo o quedarse sin tiempo** no avanza solo: se queda el tablero con «Ver solución», «Ver el patrón» y
-  «Otro ejercicio»; **al cerrar la solución el juego sigue**.
+  descargado). **Fallarlo o quedarse sin tiempo** no avanza solo: se queda el tablero con el panel del resultado (un sello,
+  y en fichas el ELO, el del tema y las galletas): la acción destacada es **«Inténtalo otra vez»** (abre el tablero de la
+  solución para volver a jugarlo con pista y la solución a mano), y debajo «Siguiente carrera» y «Ver el tema táctico»; **al
+  cerrar ese tablero el juego sigue**.
 - **«Saltar carrera»** va directo al ejercicio, siempre disponible (lo corrido hasta entonces cuenta para la distancia).
 - **No toca el ELO del usuario** (el ELO del juego es el del perrito, aparte) y **no crea un `Plan`**. Cada ejercicio cuenta
   para el recordatorio de entrenamiento.

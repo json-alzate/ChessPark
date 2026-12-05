@@ -147,6 +147,9 @@ function zone(id: string, raw: unknown, sprites: Record<string, MapSprite>): Map
     points,
     ambient: ambients,
     gate: gate(raw['gate']),
+    path: (Array.isArray(raw['path']) ? raw['path'] : [])
+      .map((q) => (Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1]) ? { x: Number(q[0]), y: Number(q[1]) } : null))
+      .filter((q): q is { x: number; y: number } => q !== null),
   };
 }
 
@@ -201,7 +204,22 @@ export function normalizeMap(raw: unknown): PackMap {
     })
     .filter((t): t is PaperTrailPoint => t !== null);
 
-  return { logical, zones, sprites, paper: { stops, trail } };
+  // El mapa continuo: solo si su sprite existe y trae dónde empieza cada zona
+  const worldRaw = isObject(data['world']) ? data['world'] : null;
+  const worldSprite = worldRaw ? text(worldRaw['sprite']) : null;
+  const zoneTops: Record<string, number> = {};
+  if (worldRaw && isObject(worldRaw['zoneTops'])) {
+    for (const [id, top] of Object.entries(worldRaw['zoneTops'])) {
+      const v = finite(top);
+      if (v !== null) zoneTops[id] = v;
+    }
+  }
+  const world =
+    worldRaw && worldSprite && sprites[worldSprite] && zones.every((z) => z.id in zoneTops)
+      ? { sprite: worldSprite, strip: finite(worldRaw['strip']) ?? 0, height: positiveInt(worldRaw['height']) ?? sprites[worldSprite].frameH, zoneTops }
+      : null;
+
+  return { logical, zones, sprites, paper: { stops, trail }, world };
 }
 
 /** Las tiras del escenario del runner (`runner.json`) que valen de fondo: las que empiezan por `scene-`. */

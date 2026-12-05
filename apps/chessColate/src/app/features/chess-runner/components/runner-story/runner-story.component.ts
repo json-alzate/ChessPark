@@ -18,10 +18,11 @@ import { CHAPTERS } from '../../campaign/runner-curriculum';
 import { RUNNER_CANVAS_HEIGHT } from '../../config/runner.config';
 import { drawStage, StageAssets } from '../../rendering/stage';
 import { DEFAULT_SKIN, withSkin } from '../../rendering/dog-skins';
+import { RunnerMusicService } from '../../services/runner-music.service';
 import { RunnerPiecesService } from '../../services/runner-pieces.service';
 import { RunnerSprite, RunnerSpritesService, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
 import { StoryScene } from '../../story/story-scenes';
-import { logicalWidth, runnerScale } from '../../utils/runner-input.util';
+import { fitScale, logicalWidth, runnerScale } from '../../utils/runner-input.util';
 import { withTimeout } from '../../utils/runner-timeout.util';
 
 /** Ancho máximo del lienzo en px (el mismo que el de la carrera). */
@@ -71,6 +72,7 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
   private zone = inject(NgZone);
   private spritesService = inject(RunnerSpritesService);
   private piecesService = inject(RunnerPiecesService);
+  private music = inject(RunnerMusicService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   @ViewChild('canvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -80,6 +82,11 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
   @Input() skin = DEFAULT_SKIN;
   /** Quien protagoniza la escena, si no es el perrito (`<id>_monstruo`). */
   @Input() character: string | null = null;
+  /**
+   * Para que la pantalla no haga scroll: lo que va debajo de la escena (un elemento, que se mide, o px). Con él, la escena se
+   * enseña más pequeña si a lo alto no cabe en la ventana; `null`, solo cuenta el ancho.
+   */
+  @Input() fitBelow: HTMLElement | number | null = null;
   @Output() finished = new EventEmitter<void>();
   @Output() failed = new EventEmitter<void>();
 
@@ -92,6 +99,11 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
   private done = false;
   /** Empieza (o vuelve a empezar) la escena que toque; existe cuando ya hay dibujos y lienzo. */
   private play: (() => void) | null = null;
+  /** Vuelve a medir el lienzo (la ventana cambió de tamaño) y repinta el momento en que va la escena. */
+  private relayout: (() => void) | null = null;
+  private readonly onWindowResize = () => this.relayout?.();
+  /** Lo de debajo cambia de alto (sus imágenes llegan después que la escena): se vuelve a medir. */
+  private belowObserver?: ResizeObserver;
 
   /**
    * Otra escena en el mismo lienzo: empieza desde el principio (sin esto se quedaría la imagen final de la anterior). La
@@ -108,11 +120,20 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
     let pieces;
     let backdrop: RunnerZoneBackdrop | null;
     let character: ReadonlyMap<string, RunnerSprite> | null;
+    let cast: ReadonlyMap<string, ReadonlyMap<string, RunnerSprite>>;
+    let bosses: ReadonlyMap<string, ReadonlyMap<string, RunnerSprite>>;
     // la escena puede cambiar mientras carga: el fondo es el de la escena que se pidió, y si cambió, `play` pide el suyo
     const firstScene = this.scene;
     try {
-      [sprites, pieces, backdrop, character] = await withTimeout(
-        Promise.all([this.spritesService.load(), this.piecesService.load(), this.loadBackdrop(firstScene), this.character ? this.spritesService.loadCharacter(this.character) : null]),
+      [sprites, pieces, backdrop, character, cast, bosses] = await withTimeout(
+        Promise.all([
+          this.spritesService.load(),
+          this.piecesService.load(),
+          this.loadBackdrop(firstScene),
+          this.character ? this.spritesService.loadCharacter(this.character) : null,
+          this.loadCast(firstScene),
+          this.loadBosses(firstScene),
+        ]),
         ASSETS_TIMEOUT_MS
       );
     } catch (error) {
@@ -132,16 +153,22 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
       return;
     }
 
-    const available = Math.min(this.host.nativeElement.clientWidth || 360, MAX_WIDTH);
-    const scale = runnerScale(available);
-    const width = logicalWidth(available);
-    const density = Math.max(1, Math.round(window.devicePixelRatio || 1));
-    canvas.style.width = `${width * scale}px`;
-    canvas.style.height = `${RUNNER_CANVAS_HEIGHT * scale}px`;
-    canvas.width = width * scale * density;
-    canvas.height = RUNNER_CANVAS_HEIGHT * scale * density;
-    ctx.setTransform(scale * density, 0, 0, scale * density, 0, 0);
-    const assets: StageAssets = { sprites: new Map([...withSkin(sprites, this.skin), ...(character ?? [])]), pieces: pieces.images, backdrop, character: !!character };
+    const layout = (): number => {
+      const available = Math.min(this.host.nativeElement.clientWidth || 360, MAX_WIDTH);
+      const scale = runnerScale(available);
+      const logical = logicalWidth(available);
+      const density = Math.max(1, Math.round(window.devicePixelRatio || 1));
+      // Se dibuja a la escala entera y, si a lo alto no cabe, se enseña más pequeño (el navegador lo reduce sin suavizar)
+      const shown = fitScale(scale, this.room(), RUNNER_CANVAS_HEIGHT);
+      canvas.style.width = `${logical * shown}px`;
+      canvas.style.height = `${RUNNER_CANVAS_HEIGHT * shown}px`;
+      canvas.width = logical * scale * density;
+      canvas.height = RUNNER_CANVAS_HEIGHT * scale * density;
+      ctx.setTransform(scale * density, 0, 0, scale * density, 0, 0);
+      return logical;
+    };
+    let width = layout();
+    const assets: StageAssets = { sprites: new Map([...withSkin(sprites, this.skin), ...(character ?? [])]), pieces: pieces.images, backdrop, character: !!character, cast, bosses };
     let backdropChapter = sceneChapter(firstScene);
     this.loading = false;
 
@@ -161,6 +188,20 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
       }
       this.frameRequest = requestAnimationFrame(tick);
     };
+    this.relayout = () => {
+      width = layout();
+      if (this.done) {
+        // La imagen final ya no se repinta sola
+        drawStage(ctx, assets, width, this.scene.duration, this.scene.frame(this.scene.duration, width));
+      }
+    };
+    this.zone.runOutsideAngular(() => {
+      window.addEventListener('resize', this.onWindowResize);
+      if (this.fitBelow instanceof HTMLElement && typeof ResizeObserver !== 'undefined') {
+        this.belowObserver = new ResizeObserver(this.onWindowResize);
+        this.belowObserver.observe(this.fitBelow);
+      }
+    });
     this.play = () =>
       this.zone.runOutsideAngular(() => {
         // Otra escena de otro capítulo: su fondo llega enseguida (son pocos KB) y entra mientras la escena sale del negro
@@ -174,9 +215,28 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
         cancelAnimationFrame(this.frameRequest);
         this.done = false;
         this.startedAt = performance.now();
+        // Su banda sonora arranca con el mismo reloj que el dibujo
+        this.music.playScene(this, scene.sound);
         this.frameRequest = requestAnimationFrame(tick);
       });
     this.play();
+  }
+
+  /**
+   * Las tiras de los personajes de la manada que salen en la escena (el prólogo: los diez), con sus animaciones de personalidad;
+   * el que no cargue, no sale.
+   */
+  private async loadCast(scene: StoryScene): Promise<ReadonlyMap<string, ReadonlyMap<string, RunnerSprite>>> {
+    const ids = scene.cast ?? [];
+    const loaded = await Promise.all(ids.map(async (id) => [id, await this.spritesService.loadCharacter(id, true)] as const));
+    return new Map(loaded.filter((entry): entry is readonly [string, ReadonlyMap<string, RunnerSprite>] => entry[1] !== null));
+  }
+
+  /** Las tiras de los jefes de la escena (el prólogo: el Rey); el que no cargue, no sale. */
+  private async loadBosses(scene: StoryScene): Promise<ReadonlyMap<string, ReadonlyMap<string, RunnerSprite>>> {
+    const ids = scene.bosses ?? [];
+    const loaded = await Promise.all(ids.map(async (id) => [id, await this.spritesService.loadBoss(id)] as const));
+    return new Map(loaded.filter((entry): entry is readonly [string, ReadonlyMap<string, RunnerSprite>] => entry[1] !== null));
   }
 
   /** El fondo de la zona de la escena; nunca falla ni se hace esperar más de `BACKDROP_TIMEOUT_MS`: sin él, `null`. */
@@ -187,8 +247,20 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
     ).catch(() => null);
   }
 
+  /** Cuánto alto le cabe a la escena en la ventana sin que haga scroll (`null` si no se pidió). */
+  private room(): number | null {
+    if (this.fitBelow === null) {
+      return null;
+    }
+    const below = typeof this.fitBelow === 'number' ? this.fitBelow : this.fitBelow.offsetHeight;
+    return Math.floor(window.innerHeight - this.host.nativeElement.getBoundingClientRect().top - below);
+  }
+
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.music.stopScene(this);
     cancelAnimationFrame(this.frameRequest);
+    window.removeEventListener('resize', this.onWindowResize);
+    this.belowObserver?.disconnect();
   }
 }

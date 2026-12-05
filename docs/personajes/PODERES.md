@@ -32,9 +32,12 @@ Chocolate conserva además los **poderes de campaña** que ya existen y se ganan
 
 ## Verlos en el Laboratorio
 
-En el Laboratorio de la manada (`/chess-runner/laboratorio`, sección **«Poderes de estrella»**) se pueden **reproducir** las demos de los poderes de los personajes que ya están en el estilo nuevo: **Nannukk**
-(rompe tres torres y gana +5 galletas por cada una), **Zack** (congela las bellotas que tira una pieza violeta y las recoge como copos, +2 cada uno) y **Kiana** (husmea brillos en el suelo, desentierra galletas con `dig`, +1 cada una, y atrae las del camino). Es solo una muestra para ver cómo quedan: el juego aún no los usa.
-Los demás se añaden cuando su personaje esté rehecho.
+En el Laboratorio de la manada (`/chess-runner/laboratorio`, sección **«Poderes de estrella»**) se pueden **reproducir** las demos de los poderes de **los diez**, ya todos en el estilo nuevo:
+**Nannukk** (rompe tres torres, +5 por cada una), **Zack** (congela las bellotas de una pieza violeta y las recoge como copos, +2), **Kiana** (desentierra galletas con `dig`, +1, y atrae las del camino),
+**Chocolate** (persigue a un gato bonus con `dash`, +10), **Maryluna** (oye con `listen` los bloques secretos del aire, que aparecen y sueltan +3 al pasar debajo), **Tormenta** (se vuelve remolino con `spin`, arrasa a los
+peones, +2 cada uno, aspira las galletas cercanas y acaba `dizzy`), **Luna** (muerde con `bite` las cajas de madera, que saltan en astillas, +3), **NG** (encadena dos arcos de galletas del aire con `flip`, +1 cada una y +5 por
+arco completo), **Romeo** (ladra con `bark` y se planta con `brave` ante la dama y el rey, que huyen soltando +4) y **Tony** (se agazapa y salta con `pounce` sobre los caballos y alfiles que se mueven, +3).
+Es solo una muestra para ver cómo quedan (2026-11-21): el juego aún no los usa.
 
 ## Qué piden al arte y al código
 

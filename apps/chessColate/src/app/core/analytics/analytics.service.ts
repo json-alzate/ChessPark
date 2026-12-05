@@ -31,6 +31,8 @@ export type AnalyticsEventName =
   | 'chess_runner_level_started'
   | 'chess_runner_level_done'
   | 'chess_runner_skin'
+  | 'chess_runner_pack'
+  | 'chess_runner_fell'
   | 'coordinates_started'
   | 'coordinates_completed'
   | 'knight_tour_started'

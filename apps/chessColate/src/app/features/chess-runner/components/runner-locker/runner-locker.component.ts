@@ -30,14 +30,10 @@ export interface RunnerWardrobeItem {
   styles: `
     .cookie-icon {
       display: inline-block;
-      width: 0.75rem;
-      height: 0.75rem;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 30% 35%, #3a1f0c 0 8%, transparent 9%),
-        radial-gradient(circle at 65% 60%, #3a1f0c 0 8%, transparent 9%),
-        radial-gradient(circle at 55% 25%, #3a1f0c 0 7%, transparent 8%), #d99a52;
-      border: 1px solid #6b3d17;
+      width: 14px;
+      height: 10.5px;
+      background: url('/assets/images/cookie-logo.png') center / contain no-repeat;
+      image-rendering: pixelated;
     }
   `,
   template: `

@@ -24,19 +24,80 @@ export function artSize(art: PixelArt): { width: number; height: number } {
   return { width: Math.max(0, ...art.map((row) => row.length)), height: art.length };
 }
 
-/** La galleta de ChessColate (9×9): `X` borde, `o` masa, `h` brillo y `c` chispas de chocolate. */
+/**
+ * La galleta de ChessColate (28×21): **el logo de la app** (`assets/images/home_icon.png`) en pixel art, un tablero de 4×4 girado y visto desde
+ * arriba con su canto; las esquinas de delante y de atrás son claras. `L`/`H` vainilla (y su brillo), `D` chocolate, `S`/`m` el canto claro a la
+ * luz y en sombra, `s` el canto de chocolate, `X` el contorno. Sale de `tools/stream-assets/export_cookie.py` (que también escribe
+ * `assets/images/cookie-logo.png` para la interfaz). Se dibuja a media escala con `drawCookieArt`.
+ */
 export const COOKIE_ART: PixelArt = [
-  '..XXXXX..',
-  '.XhhoooX.',
-  'XhooocooX',
-  'XoocooooX',
-  'XoooooocX',
-  'XocoooooX',
-  'XoooocooX',
-  '.XoooooX.',
-  '..XXXXX..',
+  '...........XX...............',
+  '..........XHHXX.............',
+  '........XXLLLLLXX...........',
+  '.......XDDLLLLLDDXX.........',
+  '.....XXDDDDDLLDDDDDXX.......',
+  '....XHHDDDDDHHDDDDDHHXX.....',
+  '..XXLLLLLDDLLLLLDDLLLLLXX...',
+  '.XDDLLLLLDDLLLLLDDLLLLLDDXX.',
+  'XDDDDDLLDDDDDLLDDDDDLLDDDDDX',
+  'XDDDDDHHDDDDDHHDDDDDHHDDDDDX',
+  'XssDDLLLLLDDLLLLLDDLLLLLDDsX',
+  'XssssLLLLLDDLLLLLDDLLLLLsssX',
+  'XssssSSLLDDDDDLLDDDDDLLmsssX',
+  '.XXssSSSSDDDDDHHDDDDDmmmssX.',
+  '...XXSSSSssDDLLLLLDDsmmmXX..',
+  '.....XXSSssssLLLLLsssmmX....',
+  '.......XXssssSSLLmsssXX.....',
+  '.........XXssSSSmmssX.......',
+  '...........XXSSSmmXX........',
+  '.............XXSmX..........',
+  '...............XX...........',
 ];
-export const COOKIE_PALETTE: Palette = { X: '#6b3d17', o: '#d99a52', h: '#f2c987', c: '#3a1f0c' };
+export const COOKIE_PALETTE: Palette = { L: '#fab254', H: '#ffe2a4', D: '#5a280c', S: '#ea8c2e', s: '#421a06', m: '#c46c1e', X: '#180a02' };
+/** A qué escala se dibuja la galleta y lo que mide entonces (px lógicos). */
+export const COOKIE_ART_SCALE = 0.5;
+export const COOKIE_DRAW_W = 14;
+export const COOKIE_DRAW_H = 10.5;
+
+/** La galleta ya pintada en un lienzo aparte (se hace una vez: pintarla píxel a píxel en cada fotograma serían ~600 rectángulos). */
+let cookieCanvas: CanvasImageSource | null | undefined;
+function cookieImage(): CanvasImageSource | null {
+  if (cookieCanvas !== undefined) {
+    return cookieCanvas;
+  }
+  try {
+    const { width, height } = artSize(COOKIE_ART);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      drawPixelArt(ctx, COOKIE_ART, COOKIE_PALETTE, 0, 0);
+    }
+    cookieCanvas = ctx ? canvas : null;
+  } catch {
+    cookieCanvas = null;
+  }
+  return cookieCanvas;
+}
+
+/** Dibuja la galleta con su esquina de arriba a la izquierda en `(x, y)`, a `scale` (media escala, por defecto). */
+export function drawCookieArt(ctx: CanvasRenderingContext2D, x: number, y: number, scale = COOKIE_ART_SCALE): void {
+  const { width, height } = artSize(COOKIE_ART);
+  const image = cookieImage();
+  const smoothing = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = false;
+  if (image) {
+    ctx.drawImage(image, x, y, width * scale, height * scale);
+  } else {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    drawPixelArt(ctx, COOKIE_ART, COOKIE_PALETTE, 0, 0);
+    ctx.restore();
+  }
+  ctx.imageSmoothingEnabled = smoothing;
+}
 
 /** El frasco de galletas doradas que roba el Rey de las Sombras (14×18): `G` cristal, `L` tapa, `c` galleta, `s` brillo. */
 export const JAR_ART: PixelArt = [
@@ -128,6 +189,8 @@ export type BubbleIcon = 'jar' | 'king' | 'dog' | 'arrow' | 'question' | 'tear' 
 export interface BubbleArt {
   art: PixelArt;
   palette: Palette;
+  /** A qué escala va en el globo (la galleta-logo, a la mitad); sin valor, 1. */
+  scale?: number;
 }
 
 export const BUBBLE_ICONS: Record<BubbleIcon, BubbleArt> = {
@@ -167,7 +230,7 @@ export const BUBBLE_ICONS: Record<BubbleIcon, BubbleArt> = {
     art: ['.RR.RR.', 'RRRRRRR', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...'],
     palette: { R: '#e8343f' },
   },
-  cookie: { art: COOKIE_ART, palette: COOKIE_PALETTE },
+  cookie: { art: COOKIE_ART, palette: COOKIE_PALETTE, scale: COOKIE_ART_SCALE },
   crown: {
     art: ['Y.Y.Y.Y', 'YYYYYYY', 'YrYgYrY', 'YYYYYYY'],
     palette: { Y: '#ffd24a', r: '#e0402f', g: '#3fc27a' },

@@ -78,6 +78,8 @@ export interface MapZone {
   ambient: MapAmbient[];
   /** La puerta del castillo, en la zona que la tiene. */
   gate?: MapGate;
+  /** El trazado del camino pintado en la escena, de abajo (entrada) a arriba (salida), un punto cada pocos px; puede venir vacío. */
+  path?: { x: number; y: number }[];
 }
 
 export interface PaperStop {
@@ -92,8 +94,20 @@ export interface PaperTrailPoint {
   zone: string;
 }
 
+/** El mapa continuo (`map-world.png`, `tools/stream-assets/map_world.py`): las siete zonas unidas con franjas de transición. */
+export interface MapWorld {
+  sprite: string;
+  /** Alto de cada franja entre dos zonas y del mapa entero (px lógicos). */
+  strip: number;
+  height: number;
+  /** Dónde empieza (arriba) cada zona en el mapa, por id. */
+  zoneTops: Record<string, number>;
+}
+
 export interface PackMap {
   logical: { zoneW: number; zoneH: number; paperW: number; paperH: number };
+  /** El mapa continuo; sin él, las zonas se apilan una encima de otra sin franjas. */
+  world?: MapWorld | null;
   zones: MapZone[];
   sprites: Record<string, MapSprite>;
   paper: { stops: PaperStop[]; trail: PaperTrailPoint[] };

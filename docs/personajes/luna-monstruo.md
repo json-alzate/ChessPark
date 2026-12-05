@@ -46,7 +46,20 @@
 ## Estado de los sprites
 
 - **Chihuahua original:** 🧪 hecha y sin conectar (`tools/stream-assets/pack_char_luna.py`, familia pequeña), con collar turquesa de prueba.
-- **Versión monstruo:** 🧪 prototipo hecho (noche 2, M9), solo en el Laboratorio de la manada (`luna_monstruo`, familia `monstruo`);
+- **Versión minimalista (2026-11-21, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack, Kiana y Chocolate y **conectada al pack**
+  (`pack_char_luna_monstruo.py` ya la usa; sale en el Laboratorio al volver a exportar el pack). Código en `tools/stream-assets/monster_luna_min.py`
+  (vista previa: `preview_monster_luna_min.py` → `docs/local/luna-min-poses.png` y `luna-min-vs-anterior.png`). **Qué es:** una **piranita** de bloque
+  único: una bolita leonada con **dos orejas gigantes y paradas** (rosadas por dentro), la **cara canosa** alrededor de los ojos y la boca y **dos
+  ojazos negros brillantes**; sin cola, sin aleta y sin hocico. **Su única exageración, la cara de feroz de mentira:** el ceño fruncido de dos cejas
+  oscuras y una **boca ancha de piraña** (una rendija oscura con las comisuras abajo y la mandíbula de abajo asomando) con **un solo dientito** que
+  sube desde ella; contenta se le olvida ser feroz. Bracitos leonados con manopla canosa, zapatillas crema y el **collar rosado suave** con su argolla
+  bajo la boca. **Celda 38×32** (la misma de antes, `pack.json` no cambia). **Animaciones:** `run` 4 (botecitos muy cortos y seguidos, a 14 fps, las
+  orejas al viento), `jump` 3 (se agacha con el ceño, sube con los ojazos abiertos y cae decidida), `hurt` 2 (orejas caídas), `idle` 2 (vigila con
+  el ceño y parpadea), `happy` 2, `howl` 3 y **`bite` 2** (su poder: la bocaza abierta ante una cajita de madera y, ¡ñam!, astillas). Retrato 32×32.
+  ❓ Para Jheison: si la cara se lee más chihuahua o más zorrito (las orejas gigantes y la cara canosa son lo que la acerca a Luna); si quiere
+  conservar algo de la piraña anterior (la aleta se quitó para seguir la receta); y la versión luminosa de su despedida, que sigue sin hacer.
+- **Versión monstruo anterior (de capas):** ya no se exporta (sigue en `monster_luna.py` y en git). Estaba así:
+  🧪 prototipo hecho (noche 2, M9), solo en el Laboratorio de la manada (`luna_monstruo`, familia `monstruo`);
   el juego no lo usa. Dibujo: `tools/stream-assets/monster_luna.py` (+ `pack_char_luna_monstruo.py`, `test_monster_luna.py`,
   `preview_monster_luna.py`).
   - **Qué es:** una **monstruita-piraña con patas**, la más pequeña de la manada: un solo cuerpo beige, redondo por delante (la

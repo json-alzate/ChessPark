@@ -63,6 +63,7 @@ src/app/
     woodpecker/    Método del Pájaro Carpintero: set fijo que se repite en vueltas
     custom-puzzles/ ejercicios propios: lee un PGN y lo convierte en puzzles (lo usa woodpecker)
     chess-runner/  Chess Runner: carrera del perrito sobre las piezas del ejercicio, antes de resolverlo
+    topo/          Topo: ajedrez a ciegas; la IA dicta la posición, responde preguntas y juega el rival (texto o voz)
     records/       récords de Racha y Reto 333 y su sincronización con el perfil
     reminders/     recordatorios de entrenamiento
     games/         reproductor de partidas
@@ -140,7 +141,7 @@ utils/*.util.ts                      Funciones PURAS: calculan, no inyectan nada
   Dependencias que hay hoy (sacadas de los imports):
   `training` → `records`, `reminders`, `app-review` · `home` → `training`, `records`, `woodpecker` ·
   `streak` → `records`, `reminders` · `woodpecker` → `streak` (la lista de temas que no son tácticos), `reminders`, `custom-puzzles` ·
-  `chess-runner` → `streak` (ídem), `reminders` ·
+  `chess-runner` → `streak` (ídem), `reminders` · `topo` → ninguna (solo `core/account` y `libs/`) ·
   `game-analytics` → `games`, `training` · `games` → `game-reflection` ·
   `settings` → `training`, `games`, `game-analytics`, `app-review` (borra sus datos locales).
   **Conocido:** `reminders` y `training` se importan mutuamente (recordatorios lee el historial
@@ -216,6 +217,7 @@ ruta está en `features/<funcionalidad>/pages/`.
 | `reminders` | `reminders` · Recordatorios | `TrainingReminderService` |
 | `woodpecker` | `woodpecker` · El set del Pájaro Carpintero: configurar, panel y evolución | `WoodpeckerService`, `WoodpeckerSetService` |
 | `woodpecker/play` | `woodpecker` · Una vuelta del set | `WoodpeckerService`, `TrainingReminderService` |
+| `topo` | `topo` · Ajedrez a ciegas (página en `pages/topo/`) | `TopoPuzzleService`, `TopoStorageService`, `TopoSpeechService`, `TopoLlmService` |
 | `chess-runner` | `chess-runner` · Carrera previa al ejercicio y el ejercicio | `RunnerPuzzleService`, `RunnerSpritesService`, `RunnerPiecesService`, `RunnerRecordService`, `TrainingReminderService` |
 | `chess-runner/laboratorio` | `chess-runner` · Laboratorio de la manada: pantalla de prueba de los sprites de la manada y del mapa (solo se llega por el **matraz de la barra del Chess Runner, que existe únicamente en desarrollo** —`isDevMode()`—; en la versión publicada no hay enlace) | `PackAssetsService` |
 | `coordinates`, `knight-tour`, `chess960` | una funcionalidad cada una · Minijuegos | Servicios propios / `libs/board` |
@@ -293,6 +295,30 @@ Muerte súbita: el primer fallo termina. `StreakService` pide un puzzle a la vez
 a `StreakStorageService` (dispositivo, en `features/records`) y `UserRecordsService` lo sincroniza con el
 perfil. No toca el elo del usuario. Detalle: [`implementado/RACHA_STREAK_FLOW.md`](./implementado/RACHA_STREAK_FLOW.md).
 
+### 5.2a Topo (ajedrez a ciegas)
+
+Tablero vacío; la IA dicta la posición y contesta. **Los hechos los dice el código**: `BlindPosition`
+(`utils/blind-position.util.ts`, sobre `chess.js`, con la identidad de cada pieza) es la única fuente de verdad.
+
+```
+texto o voz ─► parseIntent (reglas es/en) ──unknown──► TopoLlmService.toQuery (opcional, JSON cerrado)
+                    │
+                    ▼
+            BlindRound.answer ─► BlindFact (hecho) ─► phraseFor (plantilla es/en)
+                                                         │
+                                       TopoLlmService.rewrite (opcional) ─► verifyPhrase ─ falla ─► plantilla
+                                                         ▼
+                                              pantalla + speechSynthesis (si la voz está activada)
+```
+
+`TopoPuzzleService` pide un puzzle a la vez a `PuzzlesProvider` (archivo exacto del ELO de Topo) y lo filtra por
+**número de piezas**: el tope sale del ELO de Topo y de los ejercicios resueltos (`topo-difficulty.util.ts`). La primera
+jugada del puzzle es «la que se acaba de jugar»; se acepta la de la solución o cualquier mate. El ELO va al perfil
+(`elos.topoTotal`, vía `calculateEloPuzzlePlan(…, 'topo', …, 800)`) si hay sesión y siempre al dispositivo. Sin fin: uno
+tras otro. La voz entra por `@capacitor-community/speech-recognition` (nativo) o la API web, pulsando un botón.
+El modelo local (`@huggingface/transformers`, importación dinámica) solo se descarga si el usuario lo activa.
+Detalle: [`implementado/TOPO_FLOW.md`](./implementado/TOPO_FLOW.md).
+
 ### 5.2b Método del Pájaro Carpintero
 
 Un set **fijo** de ejercicios que se repite en varias vueltas, cada una con menos tiempo. Todo en
@@ -326,8 +352,11 @@ sprite SVG de `cm-chessboard` en doce imágenes.
 `game/runner-game.ts` (`RunnerGame`, sin Angular) junta campaña y partida; la página solo decide qué se ve y cuándo.
 Una **partida** (`game/runner-session.ts`: 3 corazones y 3 ejercicios fallidos como máximo, resueltos y galletas) es aparte de
 la campaña, que sigue donde iba. **No hay metros ni récord de distancia** (se quitaron: lo que cuenta es lo entrenado). Los **poderes** que se ganan al dominar cada patrón (`config/runner-powers.ts`) cambian las reglas de la
-carrera y el aspecto del perrito (`rendering/dog-gear.ts`); cada carrera trae una **misión** corta (`game/runner-missions.ts`) que, cumplida,
-da tiempo extra para el ejercicio; las galletas se guardan y compran **pelajes** (`rendering/dog-skins.ts`). La **historia se cuenta sin
+carrera y el aspecto del perrito (`rendering/dog-gear.ts`); las **misiones** de la carrera (`game/runner-missions.ts`) y la **racha**
+(combo) ya no se enseñan; las galletas de la partida **se acumulan** (`RunnerSession.addCookies`; ya no hay un «x/60» que cura un
+corazón y vuelve a cero: los corazones se recuperan resolviendo) y un choque hace caer algunas; las carreras **no se saltan** (ya no hay botón
+«Saltar carrera») y ya no sale el aviso de «dos toques, doble salto»; con la estrella, arrollar una pieza da su valor de ajedrez ×3 en galletas (`smashCookies`: peón 3, caballo y alfil 9, torre 15, rey 12, dama 27; sale encima) y el «¡Salto perfecto! +3» dice lo que da pasar una pieza en lo más alto del salto; lo que tiran las piezas se dibuja (y choca)
+al doble de su tamaño (`SHOT_SCALE`), con halo y sombra en el suelo; las galletas se guardan y compran **pelajes** (`rendering/dog-skins.ts`). La **historia se cuenta sin
 letreros** (`story/`, `rendering/stage.ts`: escenas que son funciones puras del tiempo, con globos de dibujitos) y cada patrón se enseña
 con una **lección** (`lessons/`: un tablero pequeño animado con frases que explican la idea, qué mirar, qué se juega, por qué
 funciona y cómo reconocerlo; ejemplos comprobados con `chess.js`). `ChessRunnerPage` lleva el flujo (historia → lección → carrera → ejercicio →
@@ -354,16 +383,61 @@ guarida. En las zonas oscuras (pantano y guarida, `darkness >= 5`) el perrito y 
 (`rimSilhouette`/`drawRim` de `rendering/stage.ts`, siluetas cacheadas). Detalle:
 [`implementado/CHESS_RUNNER_FLOW.md`](./implementado/CHESS_RUNNER_FLOW.md).
 
+**El sonido** (`audio/`, todo sintetizado con WebAudio, **sin archivos de audio**; las melodías son originales):
+- `audio/runner-songs.ts`: las canciones escritas como texto (melodía nota a nota, acordes por compás, patrones de bajo, arpegio y
+  batería, secciones con su batería o capas calladas y un redoble al final de cada una): una por zona (bosque saltarín, praderas en
+  6/8, selva con marimba, galope del cañón, sabana con columpio, pantano a hurtadillas, guarida a todo galope), la de los jefes y el
+  Rey, la del **mapa** (`MAP_SONG`) y los fondos de las cinemáticas (`SCENE_BEDS`: panadería, tensión, suspense, persecución,
+  amanecer, curiosa). `audio/runner-sfx.ts`: los efectos (`SFX`, capas de tono o ruido) y los jingles (`JINGLES`).
+- `audio/runner-synth.ts`: `compileSong` (puro) pasa una canción a pasos; `SongPlayer` la toca en bucle con un planificador con
+  margen, una mezcla por capas (**intensidad** 0–2) y un factor de **tempo**; `RunnerAudio` es el único contexto, con el canal de la
+  música, el del fondo de escena y el de efectos.
+- `RunnerMusicService` (raíz) decide qué suena. **Por pantalla** (`ChessRunnerPage.syncMusic`, `SCREEN_MUSIC`): la del mapa en la
+  inicial, el viaje y la tienda; **nada** en el ejercicio, la lección, el resultado, las tarjetas (cada una toca su jingle,
+  `CARD_JINGLE`) y las cinemáticas. **La carrera** arranca su canción cuando el lienzo empieza a correr (`RunnerCanvasComponent
+  (started)` → `raceStart`), siempre desde el principio, y la sigue: entra suave y gana capas con el avance (`raceProgress`), acelera
+  con la estrella y en el tramo final, se encoge en un choque, se corta al caer y remata con el jingle de llegada (`raceEvent`, que
+  también toca los efectos de saltos, galletas, setas, escudo…). **Las cinemáticas** traen su banda sonora en la propia escena
+  (`StoryScene.sound`: fondo y efectos por segundo, con los mismos tiempos que el dibujo; las jaulas del prólogo salen de `dropTime`)
+  y `RunnerStoryComponent` la arranca con el mismo reloj que la animación (`playScene`) y la corta al cambiar de escena o
+  destruirse. Se congela con la app en segundo plano y espera al primer toque si el navegador aún no deja sonar. El altavoz de la
+  barra de la partida y el de la pantalla inicial encienden o apagan todo ese sonido (los sonidos del tablero del ejercicio no).
+
 **Niveles** (`levels/`, lógica pura; diseño en [`personajes/NIVELES.md`](./personajes/NIVELES.md)): un punto del mapa `zona:orden` es un nivel de varias **puertas**.
 `runner-level.model.ts` define un nivel como datos (`RunnerLevelDef`: tema, dificultad, y por puerta un ELO relativo, un **tramo** de `RunnerSpan` y el tipo de
 antesala); `runner-levels.ts` son los **55 puntos del mapa** (`LEVELS`): el `1:1` escrito a mano (puerta 1 llana, puerta 2 con el primer vacío y la estrella, puerta 3 con dos vacíos y desfile) y el resto salido de la tabla `runner-level-points.ts` (`ZONE_PLANS`: tipo de cada punto y temas de cada zona; un tema por `pattern`, jefes, portales y Rey mezclan, por puerta, `LevelDoor.theme`; los `rescue` aún no tienen puertas y no se juegan, `isPlayable`). `runner-level-gen.ts` (`generateTrack`) genera el tramo de cada puerta que trae `track: null`: encadena piezas de un catálogo (`CHUNKS`, cada una justa por sí misma) con pesos por zona (`ZONE_WEIGHTS`), estrena lo de la zona en su primer punto, no repite la pieza anterior ni una secuencia de tres, y la semilla es `zona:orden`, ronda, puerta y ejercicio; tras fallar, un tramo corto y tranquilo. Los jefes, el Rey y el campamento llevan `passMark` (examen: una oportunidad por puerta y se cuenta al final, `levelEnd`; el jefe y el Rey se pasan con 4 de 5, el campamento con 0, y sus temas salen de lo jugado al entrar, `withCampThemes`). El jefe de cada zona (`zoneBoss`, arte en `assets/images/bosses/`) se enseña en el anuncio de cada carrera de su examen (`levelBossPortrait`) y, al vencerlo por primera vez, con su escudo en la tarjeta de la bandera (`RunnerCard.boss`); en la carrera no aparece como rival. Además, 
-`runner-level.util.ts` arma la carrera de cada puerta (`buildLevelRun` = tramo + antesala con las piezas del FEN, `buildAntechamber` en `runner-sequence.util.ts`, con 9 piezas como máximo), pide el ELO
+`runner-level.util.ts` arma la carrera de cada puerta (`buildLevelRun` = tramo + antesala con **todas** las piezas del FEN, una vez cada una y con su color, `buildAntechamber` en `runner-sequence.util.ts`: primero un ejemplar de cada tipo y luego el resto mezclado, con un respiro cada seis), pide el ELO
 (`doorElo`, con la llave de repuesto 100 más fácil tras un fallo), avanza el nivel (`applyDoorResult` → `doorOpened`/`doorStays`/`levelDone` con medalla) y comprueba las
 reglas de diseño de una definición (`levelProblems`). El motor entiende dos entradas nuevas en la cola (`RunnerPiece.span`): una **cinta de galletas** (con la estrella si se pide)
 y un **vacío** en el suelo (`state.holes`): si el perrito está en el suelo con el centro dentro cae (`fallsInto`: un choque; el escudo lo aguanta; con la estrella pasa volando) y el
-suelo se recompone con tablas (`events.fell`, dibujado en `drawHoles`). También una **plataforma** (`state.platforms`, `dog.floor`: se aterriza encima al caer, se atraviesa por debajo y al acabarse queda un salto en el aire) y una **pieza que tira** (`state.throwers`, `state.shots`: no choca; llega, avisa medio segundo, tira una cosa que rueda y se va; que le dé es un choque, `events.struck`). Se dibujan con las piezas de nivel de la zona (`assets/images/runner-levels/levels.json`, `RunnerSpritesService.loadLevelKit`, `RunnerCanvasComponent [levelZone]`, `RunnerRenderer.kit`; sin ellas, formas sencillas). Los tramos no cuentan como piezas (`total`). `ChessRunnerPage` juega un nivel cuando recibe `?nivel=<id>` (o desde
+suelo se recompone con tablas (`events.fell`, dibujado en `drawHoles`). También una **plataforma** (`state.platforms`, `dog.floor`: se aterriza encima al caer, se atraviesa por debajo y al acabarse queda un salto en el aire) y una **pieza que tira** (`state.throwers`, `state.shots`: una pieza de ajedrez del set, negra, que no choca; llega, se echa hacia atrás medio segundo, tira algo propio de su tipo —`SHOTS`: piedrita, bala de cañón, herradura, rayo diagonal, joya o corona, cada uno con su vuelo— que acaba rodando, y se va; que le dé es un choque, `events.struck`). Caer a un vacío es morir: el personaje se hunde en él (`RunnerRenderer.fall`, el vacío sigue abierto mientras cae), la página cobra 5 galletas (`ChessRunnerPage.onFell`, `RunnerGame.spend`; en el campamento, ninguna), enseña la tarjeta `fell` y repite la carrera de esa puerta desde el principio; no quita corazones. Dos entradas más, al estilo Mario y sin control nuevo: la **seta saltarina** (`{ kind: 'spring' }`, `state.springs`, `SPRING` en `runner.config.ts`: quien pasa corriendo por encima o cae sobre ella sale lanzado solo, `events.sprung`; saltarla la evita) y el **tramo armado** (`{ kind: 'set', width, holes, platforms, springs, cookies }`: vacíos, plataformas, setas y galletas sueltas colocados a mano a su distancia del borde del tramo; así caben un barranco largo con tocones encima, dos caminos o una seta que sube a un tronco alto). `levelProblems` exige que un vacío más ancho que un salto lleve una plataforma encima o una seta justo antes. Los tramos del **Bosque** (`1:2` a `1:8`) están escritos a mano en `levels/runner-levels-zone1.ts` (`ZONE1_TRACKS`, sustituyen a los generados; tras fallar una puerta, la llave de repuesto llega por un tramo generado corto y tranquilo) y se miden con el banco de pruebas `tools/runner-playtest/` (sin pantalla, con el motor real; ver [`personajes/NIVELES.md`](./personajes/NIVELES.md#zona-1-el-bosque-escrita-a-mano)). El campamento va siempre en modo tranquilo (`calm`). Se dibujan con las piezas de nivel de la zona (`assets/images/runner-levels/levels.json`, `RunnerSpritesService.loadLevelKit`, `RunnerCanvasComponent [levelZone]`, `RunnerRenderer.kit`; sin ellas, formas sencillas). Los tramos no cuentan como piezas (`total`). `ChessRunnerPage` juega un nivel cuando recibe `?nivel=<id>` (o desde
 el atajo de desarrollo de la barra): `levelDef`/`levelRun` hacen que `step` devuelva las puertas como un bloque, que el ejercicio se pida a `doorElo` y que el resultado vaya a
-`RunnerGame.recordLevelResult` (estadísticas del tema y ELO del perrito, **sin** avanzar el capítulo); la bandera guarda la medalla (`campaign.medals`, por `zona:orden`) y da 10 galletas; si es un repaso (el personaje activo ya pasó de ese punto), 3 por puerta abierta y las 10 solo si la medalla sube (`ChessRunnerPage.flagCookies`). El campamento y los repasos no acaban la partida (`ChessRunnerPage.underPressure`): los choques no quitan corazones y los fallos no cuentan, aunque el ELO sí se mueve.
+`RunnerGame.recordLevelResult` (estadísticas del tema y ELO del perrito, **sin** avanzar el capítulo); la bandera guarda la medalla (`campaign.medals`, por `zona:orden`) y da 10 galletas; si es un repaso (el personaje activo ya pasó de ese punto), 3 por puerta abierta y las 10 solo si la medalla sube (`ChessRunnerPage.flagCookies`). Los repasos no acaban la partida (`ChessRunnerPage.underPressure`): los choques no quitan corazones y los fallos no cuentan, aunque el ELO sí se mueve; el campamento sí cuenta, como cualquier nivel. Tocar en el mapa un nivel ya pasado pide **confirmación** antes de entrar (`confirmReplay`).
+**La pantalla de la carrera:** arriba, una barra de una línea (salir, «zona · nivel», los resueltos y el ELO; sin los atajos de desarrollo,
+que están en la pantalla inicial) y la cabecera de la carrera: el tema con sus puntos y los corazones, la franja del jefe en su batalla y la
+barra de avance con las galletas en juego al lado. El lienzo lleva **más cielo** (`SKY_EXTRA` en `runner.config.ts`: el suelo, `GROUND_Y`, y
+las capas del fondo de cada zona bajan eso y el cielo se estira por arriba), pensado para cosas curiosas que pasen sin robarle protagonismo
+a la carrera. **Sin scroll:** el lienzo se dibuja a escala entera según el ancho, pero si a lo alto no cabe se enseña más pequeño
+(`fitScale` en `utils/runner-input.util.ts`; el ancho lógico, y por tanto la carrera, no cambia): la carrera mide lo que le queda en la
+zona de juego dejando 40 px de tierra (`RunnerCanvasComponent [fitIn]`/`[fitBelow]`, y el subsuelo copia su `displayScale`); en pantalla
+ancha (≥ 1024 px, `ChessRunnerPage.fitWeb`) las escenas de la historia y la de elegir con quién empezar hacen lo mismo con la ventana
+(`RunnerStoryComponent [fitBelow]`, que vuelve a medir si cambia la ventana o lo de debajo).
+**El subsuelo** (`components/runner-underground`): debajo del lienzo de la carrera, una franja que ocupa lo que sobra de pantalla hasta 130 px (al menos 40; siempre menor que la carrera), la
+tierra en capas con el color de la zona, piedritas y raíces, que se desplaza con el suelo (`RunnerCanvasComponent.distance`) en su propio
+lienzo; de vez en cuando asoma algo **enterrado**, siempre lo mismo en el mismo sitio del camino: cosas que se reconocen de un vistazo: esqueletos
+enteros (un T-rex, un dinosaurio de cuello largo, un esqueleto que descansa con las manos tras la cabeza), un hueso de perro, una calavera con
+un gusano y tesoros y cosas raras (un cofre pirata, un ánfora, el yelmo y la espada de un caballero, una estatua de piedra de un rey de
+ajedrez, una botella con un mensaje, un ancla): `assets/images/underground/` + `underground.json`, de
+`tools/stream-assets/export_underground.py`; sale más o menos uno cada 1000 px de camino (`SEGMENT`, `FIND_CHANCE`) y el laboratorio los enseña todos (`components/pack-lab-underground`). No recoge toques (tocarlo también hace saltar).
+**La batalla con un jefe** (`kind: 'boss'`, zonas 1–6): cada puerta es **una ronda**. En su carrera el jefe se planta desde el principio y
+**no para de tirar** lo suyo (`bossBattle`: un `thrower` con `boss` y `stay`, que espera `every` segundos entre tiro y tiro —menos cada
+ronda— y varía cómo vuela —rodando, en arco o botando—; se va cuando asoma la puerta), sin vacíos ni plataformas; el cielo se tiñe como una
+arena (`RunnerRenderer.drawArena`) y `drawBossThrower` lo dibuja con sus tiras de `bosses.json` (`RunnerSpritesService.loadBoss`, también su
+proyectil). **Lo que tira mata** (`events.knocked` → `ChessRunnerPage.onFell('boss')`, como caer a un vacío). Entre ronda y ronda, el
+ejercicio de la puerta (los temas de la zona, `LevelDoor.theme`) con **el tiempo de su plan** (`bossPuzzleSeconds`: Bullet 1 min… Clásica
+30 min, repartidos entre sus puertas, de 20 s a 5 min); cada uno resuelto es **un golpe** (`bossFight`: su barra de vida, tantos como pide
+el examen) y una tarjeta lo enseña encajándolo (`bossHit`, su tira `hurt`); al vencerlo, sentado y mareado (`defeated`) con su escudo y lo
+que devuelve del panadero.
 **La puerta**: con `goal: 'door'` (`RunnerCanvasComponent [door]`, siempre en un nivel) la carrera no acaba con el perrito saliendo de la pantalla: tras lo último que sale (`DOOR_GAP`) llega la puerta
 (`state.door`, dibujada por `rendering/door.ts`), el suelo va frenando hasta que toca al perrito y ahí se para; la página lo deja un momento (`DOOR_HOLD_MS`). La **primera** vez que se llega a una
 puerta (`seenKeys.doorIntro`), `toPuzzle()` pone antes la cinemática `doorScene` (`story/story-scenes.ts`: la empuja, un globo con tablero → flecha → llave, la cerradura brilla y se abre; el prop `door` de `rendering/stage.ts`);
@@ -373,30 +447,62 @@ El avance a mitad de nivel no se guarda.
 
 **ELO por tema** (`campaign/runner-theme-elo.util.ts`, puro): además del general (`campaign.rating`), cada tema lleva el suyo (`campaign.themeElos`). Como en una sesión de las rutinas, cada ejercicio mueve su tema y el general con la fórmula y el K de `EloCalculatorService`, y cada puerta se pide al ELO de su tema (`game.ratingFor(desvío, tema)`). El «ELO de ahora» (`themeRating`): la primera vez, el general; si el tema cuesta (`isWeak`), el suyo; si no, el mayor entre el suyo y el general. Por eso repasar un punto da ejercicios del nivel de hoy. Los capítulos antiguos conservan su K general (`ratingAfter`).
 
-**La manada y sus rutas** (`campaign/runner-pack.util.ts`, puro; `campaign.pack`, `null` hasta elegir): cada personaje tiene su ruta por los 55 puntos (`ROUTE`), con su punto, sus medallas y su estado (`freed`, `road`, `castle`, `gone`; quien no está en `members` sigue en su jaula, `pack.rescues`). «Jugar» (`ChessRunnerPage.playRoute`) abre lo que le toca al personaje activo, que corre él mismo (`RunnerCanvasComponent [character]`, `RunnerSpritesService.loadCharacter`: las tiras de `pack.json` con los nombres del perrito, reducidas si son muy grandes; Choco sigue siendo el perrito, con pelajes y equipo). La bandera (`game.recordMedal` → `advanceRoute`) lo avanza solo si ese era su punto: si no, es un repaso. Las jaulas vacías se pasan de largo (`settle`); la que tiene alguien se abre (`rescueAt`) y quien sale empieza en `1:1`. Luna y NG (`RESCUE_ONLY_IDS`) no se eligen, y se despiden al llegar ellas a `5:6` y `6:6`. Quien acaba `7:8` se para en su casilla; con los ocho (`isGateOpen`) se abre `7:9`, y vencer al Rey lleva al final y al panadero libre. Las escenas de historia y la cinemática de la puerta las protagoniza también el personaje activo (`RunnerStoryComponent [character]`). La primera vez: prólogo (el Rey se lleva el frasco y caen las jaulas, el prop `cage` de `rendering/stage.ts`; solo el perrito queda fuera) → `components/runner-pack-choose` → primer punto. `sanitizeCampaign` migra la versión 2 sin perder nada (`migratePack`: lo jugado lo lleva Choco en el punto que le enseñaba el mapa, y las jaulas que deja atrás se abren). El flujo antiguo por capítulos sigue en el código (`applyResult`, `currentStep`), pero la pantalla ya no entra en él.
+**La manada y sus rutas** (`campaign/runner-pack.util.ts`, puro; `campaign.pack`, `null` hasta elegir): cada personaje tiene su ruta por los 55 puntos (`ROUTE`), con su punto, sus medallas y su estado (`freed`, `road`, `castle`, `gone`). Se empieza con **uno** de los ocho (`newPack`); los otros siete se **liberan con galletas** (`buyMember`, precio creciente `memberPrice`/`MEMBER_PRICES`, lo cobra `RunnerGame.buyMember`) y empiezan en `1:1` como el que se juega. Solo Luna y NG esperan en jaulas (`pack.rescues`, en `2:4` y `3:4`; `CAGE_POINTS`; en el mapa, su carita dentro de la jaula cerrada, `RouteView.cageOwners`). **Abrir la jaula es jugar un nivel**: el punto de rescate tiene 3 puertas que repasan los temas de la zona ya jugados; al llegar a él no pasa nada solo, «Abrir la jaula» lo juega y, al pasarlo, la jaula se abre (`RunnerGame.rescue`) y sale la tarjeta de «¡Libre!»: el resto de puntos `rescue` quedan vacíos y se pasan de largo, y el mapa no les dibuja jaula (`RouteView.cageSpots`). Tampoco a una jaula que ya no tiene a nadie (la de quien empezó, o una ya abierta): solo se dibujan las que aún tienen a alguien dentro (`cageSpots` = `cages`), porque el camino las pasa de largo y verlas engañaba. Las partidas guardadas con alguno de los ocho aún en su jaula lo pasan a comprable (`sanitizePack`). «Jugar» (`ChessRunnerPage.playRoute`) abre lo que le toca al personaje activo, que corre él mismo (`RunnerCanvasComponent [character]`, `RunnerSpritesService.loadCharacter`: las tiras de `pack.json` con los nombres del perrito, reducidas si son muy grandes; también Choco corre con su monstruo, y el perrito con pelajes y equipo queda solo de respaldo si la tira no carga). La bandera (`game.recordMedal` → `advanceRoute`) lo avanza solo si ese era su punto: si no, es un repaso. Las jaulas vacías se pasan de largo (`settle`); la que tiene alguien se abre (`rescueAt`) y quien sale empieza en `1:1`. Luna y NG (`RESCUE_ONLY_IDS`) no se eligen ni se compran, y se despiden al llegar ellas a `5:6` y `6:6`. Quien acaba `7:8` se para en su casilla; con los ocho (`isGateOpen`) se abre `7:9`, y vencer al Rey lleva al final y al panadero libre. Las escenas de historia y la cinemática de la puerta las protagoniza también el personaje activo (`RunnerStoryComponent [character]`). Mientras no se haya jugado ningún ejercicio: prólogo (`story/prologue.ts`, guion en [`personajes/GUION.md`](./personajes/GUION.md); ~14 s: la cámara recorre el patio de la panadería con los diez, el panadero resuelve y le saltan galletas al frasco, se nubla y baja en picado el Rey de las Sombras —el búho de `bosses.json`, `StoryScene.bosses` y el prop `boss` de `rendering/stage.ts`, con sus tiras `fly`, `idle` y `shush`—, manda callar y el mundo se apaga (`StageFrame.gloom`), se lleva al panadero y el frasco y, al volar sobre el patio, suelta una jaula de sombra sobre cada uno (`cage` con `shadow`); la última queda en el aire sobre Luna y NG) → `components/runner-pack-choose` debajo de esa imagen viva (`prologueHold`): «¿Quién salta a tiempo?» (`STARTER_IDS`; la otra en su jaula y los ocho del castillo, Choco incluido, en la tienda; si la que empezó se despide y no queda nadie, `needsNewRunner` y «Jugar» lleva a la tienda) → `prologueEscape(elegida)` (~7 s: salta fuera, dos peones de sombra se llevan a la otra en la jaula, la llama aullando y sigue el rastro de galletas) → **el viaje en el mapa de papel** (`components/runner-journey`, estado `journey`: el pergamino de `map.json` con el rastro de galletas dibujándose desde la panadería, las paradas de las zonas en silueta y el castillo con el búho encendido al final; un texto corto con la meta y «¡Al camino!») → primer punto. Si ya se eligió pero no se ha jugado nada, el prólogo va seguido de la escapada de la elegida, el viaje en el mapa de papel y la pantalla inicial. Las escenas cargan las tiras de la manada con todas sus animaciones (`RunnerSpritesService.loadCharacter(id, true)`: `sleep`, `scared`, `howl`…, `StageMember.anim`) y las del jefe (`loadBoss`). En la pantalla inicial, la barra (`runner-pack-bar`) enseña con candado a los que se compran; se liberan en la tienda (`components/runner-shop`, ver «La pantalla inicial»). `sanitizeCampaign` migra la versión 2 sin perder nada (`migratePack`: lo jugado lo lleva Choco en el punto que le enseñaba el mapa, y las jaulas que deja atrás se abren). El flujo antiguo por capítulos sigue en el código (`applyResult`, `currentStep`), pero la pantalla ya no entra en él.
 
 **Laboratorio de la manada** (`pages/pack-lab/`, ruta `chess-runner/laboratorio`, con un atajo solo en desarrollo): solo sirve para revisar los assets
 nuevos de la manada y del mapa (contrato en [`personajes/ASSETS_SPEC.md`](./personajes/ASSETS_SPEC.md)). `PackAssetsService` lee
 `assets/images/pack/pack.json`, `assets/images/map/map.json`, `assets/images/runner/runner.json` y `assets/images/bosses/bosses.json` **sin caché** (los exportadores
 de `tools/stream-assets/` los reescriben mientras se revisan; «Recargar» los pide con `?v=` y `cache: 'no-store'`) y
 `utils/pack-manifest.util.ts` los normaliza **sin listas fijas** de personajes ni zonas: lo que falte llega vacío y la pantalla
-muestra un estado vacío. Tras cargar, la página prueba cada PNG de los manifiestos (`labImages` + `brokenImages`, con `Image()`)
+muestra un estado vacío. De `pack.json` solo enseña a los monstruos (`family: 'monstruo'`, `monstersOf`): los perritos del estilo anterior
+siguen en el manifiesto pero no salen en el laboratorio. Los jefes (`components/pack-lab-bosses`) son los seis de zona y el Rey de las Sombras
+(el búho de la zona 7, con sus animaciones extra `fly`, `shush` y `happy`). Tras cargar, la página prueba cada PNG de los manifiestos (`labImages` + `brokenImages`, con `Image()`)
 y avisa «falta X» de los que no cargan; también mide en un `canvas` el alto visible del primer cuadro de `run`
 (`visibleHeight` + `opaqueHeight`; «—» si no se puede). `utils/pack-lab.util.ts` (puro) decide el cuadro de cada instante, el «Recorrido», el
 salto por fases, el sprite de cada estado de un punto, a qué zona va cada parada del papel (por jefe), el rastro de galletas del
 papel y dónde va la huella (`markerAt`: en el último checkpoint alcanzado o, a progreso 0, al inicio de la ruta antes de la primera
 galleta; en el papel la parada de cada jefe va al final de su zona); `components/pack-sprite` pinta un cuadro de una tira con
 zoom entero y `components/pack-lab-map` el mapa por zonas y el de papel (con el zoom de la página, salvo que no quepa a lo ancho:
-mide su ancho con `ResizeObserver`, aplazando la medida un fotograma, y baja al mayor entero que quepa, `fitScale`; con 393 px queda a ×1). `components/pack-lab-power` es la sección **«Poderes de estrella»**: un lienzo donde el personaje coge la estrella y usa su poder (hoy Nannukk, que rompe torres y gana 5 galletas por cada una, Zack, que congela las bellotas del lanzador y las recoge como copos, +2, y Kiana, que desentierra galletas ocultas, +1, y atrae las del camino); las demos son funciones puras del tiempo en `utils/pack-lab-power.util.ts` (el juego aún no usa estos poderes) y los personajes con `style: 'minimalista'` en `pack.json` (opcional) salen en el botón **«Estilo nuevo»**. `components/pack-lab-bosses` enseña los **jefes de zona con su escudo de armas** (`bosses.json`, normalizado por `normalizeBosses`): por jefe, el escudo grande, el pequeño a 1× y 2×, el retrato, el jefe animado (selector de animación para todos) con su proyectil, y al lado el **icono actual del plan** del Home (`plan-icons/plan<minutos>.png`) para ver cómo encajaría; con el zoom de la página limita al jefe a ×2 y al escudo a ×3. No guarda nada.
+mide su ancho con `ResizeObserver`, aplazando la medida un fotograma, y baja al mayor entero que quepa, `fitScale`; con 393 px queda a ×1). `components/pack-lab-power` es la sección **«Poderes de estrella»**: un lienzo donde el personaje coge la estrella y usa su poder (los diez de la manada; el detalle de cada uno en [`personajes/PODERES.md`](./personajes/PODERES.md#verlos-en-el-laboratorio); las piezas violetas, cajas, bloques secretos y el remolino son props del lienzo, `PowerProp`); las demos son funciones puras del tiempo en `utils/pack-lab-power.util.ts` (el juego aún no usa estos poderes) y los personajes con `style: 'minimalista'` en `pack.json` (opcional) salen en el botón **«Estilo nuevo»**. `components/pack-lab-bosses` enseña los **jefes de zona con su escudo de armas** (`bosses.json`, normalizado por `normalizeBosses`): por jefe, el escudo grande, el pequeño a 1× y 2×, el retrato, el jefe animado (selector de animación para todos) con su proyectil, y al lado el **icono actual del plan** del Home (`plan-icons/plan<minutos>.png`) para ver cómo encajaría; con el zoom de la página limita al jefe a ×2 y al escudo a ×3. No guarda nada.
 
-**La pantalla inicial** (`components/runner-start`, estado `start` de `ChessRunnerPage`; solo para quien ya jugó, la primera vez va directo
-al prólogo): sin scroll en 393×852, el mapa compacto, el siguiente tema táctico presentado por el monstruo líder (`components/runner-leader`,
-tira `idle` de `pack.json`; sin ella, el perrito), **un solo botón «Jugar»**, hasta dos temas que conviene repasar (el que de verdad se falla, `isWeak`, y uno
-dominado, `campaign/runner-start.util.ts`, puro; tocarlos abre su lección, no cambia lo que se juega) y la racha con la meta de hoy
-(resolver uno: sale de `lastDay`, no se guarda nada nuevo). Debajo, poderes y armario (`components/runner-locker`, compartido con el final).
+**La pantalla inicial** (`components/runner-start`, estado `start` de `ChessRunnerPage`; mientras no se haya jugado ningún ejercicio, `campaign.puzzles === 0`, cada entrada abre
+antes con el prólogo, aunque ya se viera o se saltara, y sin personaje sigue a elegirlo): con la barra de la app arriba (`app-navbar`, con el menú, como las demás pantallas; la de la partida solo sale jugando, `menuScreen`), y sin scroll, la barra de la manada, el mapa (protagonista: ocupa todo el alto que deja libre lo demás, medido en la pantalla, desde 280 px, sin rótulo de «toca un nivel»), el siguiente tema táctico presentado por el monstruo líder (`components/runner-leader`,
+tira `idle` de `pack.json`; sin ella, el perrito), **un solo botón «Jugar»** y a su lado el de la **tienda** (con las galletas y un puntito cuando ya alcanzan para liberar a alguien). Ya no
+enseña temas que «conviene repasar»: el repaso irá dentro del propio juego. El ELO del juego va en la tarjeta del tema que sigue
+(con los atajos de desarrollo). Ya no lleva la meta de hoy, ni poderes ni armario (`components/runner-locker` ya no se usa en ninguna pantalla).
+**La economía de galletas** (`campaign/runner-economy.ts`, puro): las galletas **se acumulan sin tope** y se enseñan en corto (`formatCookies`,
+`CookiesPipe`: 1.2k, 12k, 1.2M). Cada carrera es **una apuesta**: lo que se coge queda **en juego** (`ChessRunnerPage.stake`, en la cabecera de la
+carrera junto a la bolsa) y pasa a la bolsa al **resolver** el ejercicio de su puerta (`bankStake`); **fallarlo** lo pierde (`loseStake`), **chocar**
+hace caer una cuarta parte (`crashLoss`) y **morir** (vacío o el jefe) pierde todo lo que estaba en juego y además un 5 % de la bolsa
+(`deathCost`, al menos 5); acabar la partida pierde lo que estaba en juego. La bandera da un premio por medalla (`flagReward`). Los monstruos
+cuestan mucho más (`MEMBER_PRICES`: de 3000 a 20 000) porque las galletas se acumulan y se pueden ganar más repitiendo niveles. En desarrollo, la
+tarjeta del tema que sigue lleva un botón para **borrar todo el progreso** (`resetProgress` → `RunnerRecordService.clearCampaign`) y probar como
+alguien nuevo.
 
-**El mapa** (`components/runner-world-map`, lo usan `runner-game-over`, el final de una partida, y la pantalla inicial con `compact`): enseña **la zona del mapa en la que va el perrito**, con su camino, sus
-puntos y las animaciones de ambiente, **ampliado con CSS al ancho de la pantalla** (no a un zoom entero, para que ocupe el panel), y un selector para mirar las otras seis (las que aún no se alcanzan salen apagadas y con candado).
+**La tienda** (`components/runner-shop`, estado `shop`): los diez monstruos con su estado (en la manada, por liberar con su precio, o «en la historia»
+para Luna y NG); tocar uno por liberar abre `components/runner-pack-unlock`. Se llega con el botón de la pantalla inicial o tocando a uno con candado
+en la barra de la manada (abre su hoja, `shopFocus`); liberar enseña la tarjeta de «¡Libre!» y vuelve a la pantalla inicial con él como activo.
+
+**El final de una partida** (`components/runner-game-over`, estado `gameover`, con la barra de la app): el monstruo que corría, por qué acabó, punto, ELO, resueltos y galletas, «Jugar otra vez» y «Volver al inicio» (la pantalla inicial del Chess Runner); sin mapa, poderes ni armario.
+
+**El mapa** (`components/runner-world-map`, lo usa la pantalla inicial con `compact`): en la versión `compact`, **un solo mapa continuo**
+(`map-world.png`, 220×3156, de `tools/stream-assets/map_world.py`: las siete zonas de abajo —el Bosque— a arriba —la Guarida— con una
+**franja de transición** de 36 px entre cada dos, donde el suelo pasa de un bioma al otro con un tramado, el camino sigue recto por x≈110 y la
+oscuridad se interpola; los objetos de cada zona van enteros, sin cortarse en su borde; `map.json` → `world.zoneTops` dice dónde empieza cada
+zona). Se dibuja en **un único `<canvas>` del tamaño de la ventana**, que se repinta (a lo sumo ~24 veces por segundo, y nada con la app oculta) desde una **capa fija** pintada una sola vez a tamaño lógico (`buildStatic`: fondo, camino, puntos quietos, jaulas, puerta y niebla; se rehace al cambiar el avance o llegar una imagen) más lo que se mueve (el ambiente, los puntos que laten, las nubecitas de la niebla y las caritas); al cambiar de personaje, la ventana viaja suave hasta él (`glideTo`). Antes se repintaba todo cada fotograma desde lo desplazado (`draw`: el trozo visible
+del mapa, el ambiente de las zonas alcanzadas, el camino de puntitos, los puntos, las jaulas, la puerta, **la niebla** sobre las zonas a las que
+aún no se llega —se deshace en la franja que las separa, con nubecitas a la deriva— y las caritas): así, al desplazar rápido en el móvil no
+quedan huecos sin pintar (con capas grandes de CSS, Safari los dejaba en negro). Encima va la capa que se desplaza con el dedo, transparente,
+con una zona que se toca sobre cada punto (`world-node`). El camino de puntitos va **por el trazado pintado** (`zone.path`, la curva de cada
+`map_zoneN.py` que exporta `export_map.py`) y cruza recto las franjas. El rótulo dice la zona del centro de la ventana y la ventana se abre
+centrada en el punto actual.
+**El avance:** recuerda en `sessionStorage` (`chessColate_runner_map_faces`) el punto en que vio a cada personaje; si el activo vuelve más
+adelante (ganó un nivel), su carita **camina** el camino (por el mismo trazado) desde el punto de antes hasta el nuevo: cada tramo a su ritmo
+(de 0,75 a 1,5 s según lo largo, con pasitos), una pausa corta en cada punto de en medio y un botecito al llegar, sin pasar de 6 s
+(`moveSchedule`); la ventana la sigue (`maybeAnimate`/`runMove`; sin animación si el sistema pide menos movimiento). Los **puntos de rescate
+sin jaula** (todos menos el de Luna y el de NG) no se dibujan ni se tocan: la partida los pasa de largo y el camino sigue recto por ellos. Sin `compact`, una zona cada vez con su
+selector, como antes (sus escenas `map-zone-N` siguen exportándose; `mapkit.grade` ya no oscurece arriba ni abajo de cada zona, solo a los lados). Las **animaciones de ambiente** se exportan con el triple de cuadros (`mapkit.SMOOTH`: lo que se mueve va fluido, misma duración) y el lienzo las pinta con el reloj real, a ~30 por segundo.
+Todo **ampliado con CSS al ancho de la pantalla** (no a un zoom entero, para que ocupe el panel).
 En la versión compacta solo se ve una ventana de la zona del perrito (240 px de alto), que empieza centrada en su punto y **se desplaza con el dedo**, con el nombre de la zona encima y dos flechas para pasar a las otras zonas. Los puntos que tienen nivel jugable (`playable`) y no están cerrados **se tocan** y emiten `levelSelected`; la pantalla inicial lo reenvía a la página (`openLevel`). Lee `map.json` con
 `PackAssetsService`, y con `route` (la ruta del personaje activo) `utils/runner-world.util.ts` (puro, `routeNodeStates`) pinta sus puntos y medallas; sin ella, reparte los capítulos en proporción como antes. Sobre cada punto `rescue` dibuja `map-cage`, cerrada si aún hay alguien dentro (`RouteView.cages`) y abierta si no. `faceSpots` coloca las caritas de la manada (`pack-<id>-marker.png`): sobre su punto, en abanico si coinciden, y en su casilla de la puerta del castillo (`zones.7.gate`, `MapGate`, abierta con los ocho). Encima, `components/runner-pack-bar` enseña a toda la manada con su estado y cambia al personaje activo. Sin mapa o sin zonas, enseña el camino de
 guardianes de `components/runner-map` como antes (ya no hay tarjeta del camino tras el prólogo). No guarda nada.
@@ -463,6 +569,9 @@ una facade). Las pantallas leen el store; los guards (`custom-plans.guard` y
 | Récords de Racha y Reto 333 | Dispositivo, sincronizado con el perfil | `*StorageService` + `UserRecordsService` |
 | **Set del Pájaro Carpintero** (ejercicios congelados) y **su progreso** | **`localStorage`** (`chessColate_woodpecker_set` y `chessColate_woodpecker_progress`), solo local | `WoodpeckerStorageService` |
 | **Récord de distancia y campaña del Chess Runner** (ronda y capítulo, ELO general y por tema, dominio de cada patrón, la manada con la ruta y las medallas de cada uno y quién sigue en cada jaula, poderes, estrellas, galletas y pelajes, días seguidos, lo visto de la historia) | **`localStorage`** (`chessColate_runner_best_m` y `chessColate_runner_campaign`), solo local | `RunnerRecordService` |
+| **Sonido del Chess Runner encendido o apagado** (música, efectos y cinemáticas) | **`localStorage`** (`chessColate_runner_music`: `'off'` si se apagó; por defecto suena), solo local | `RunnerMusicService` |
+| **Progreso y preferencias de Topo** (ELO local, resueltos, rachas, últimos 300 ejercicios, voz, confirmar jugadas, IA local) | **`localStorage`** (`chessColate_topo_progress`); con sesión el ELO también en el perfil (`elos.topo*`) | `TopoStorageService` |
+| **Modelo local de Topo** (~0,5–0,8 GB) | Cache API del navegador (`transformers-cache`) + variante que funcionó (`chessColate_topo_llm_variant`) | `TopoLlmService` |
 | Recordatorios | Dispositivo | `TrainingReminderStorageService` |
 | Puzzles descargados / pool infinito | IndexedDB | `libs/puzzles-provider` (`CacheService`) |
 | Partidas de chess.com/lichess | IndexedDB | `libs/game-reporter` (`createGamesArchive`) |
@@ -523,6 +632,7 @@ una facade). Las pantallas leen el store; los guards (`custom-plans.guard` y
 | Cambiar el formato del PGN de ejercicios propios, sus topes o su informe | `features/custom-puzzles/utils/pgn-puzzles.util.ts` (formato) · `config/custom-puzzles.config.ts` (topes) · `config/custom-pgn-template.ts` (ejemplo de la ayuda) |
 | Cambiar cómo se arma el set del Pájaro Carpintero o cómo baja el tiempo por vuelta | `features/woodpecker/utils/woodpecker-set.util.ts` · `woodpecker-cycle.util.ts` · `config/woodpecker.config.ts` |
 | Afinar lo difícil que es una pieza del Chess Runner | `features/chess-runner/config/runner.config.ts` (y las pruebas de ventanas de `runner-engine.util.spec.ts` y de jugadores simulados de `runner-balance.spec.ts`) |
+| Rehacer un nivel del Bosque del Chess Runner (tocones, setas, barrancos) y medirlo | `features/chess-runner/levels/runner-levels-zone1.ts`; medirlo con `node tools/runner-playtest/run.mjs 1` (deja `docs/local/niveles-zona1/playtest.md`) |
 | Cambiar los patrones, el orden o los poderes de la campaña del Chess Runner | `features/chess-runner/campaign/runner-curriculum.ts` (y `config/runner-powers.ts`; las lecciones, en `lessons/runner-lessons.data.ts`) |
 | Cambiar el tamaño del tablero en escritorio o añadir el asa a una pantalla | [`implementado/TABLERO_REDIMENSIONABLE_FLOW.md`](./implementado/TABLERO_REDIMENSIONABLE_FLOW.md) |
 | Añadir un evento de analítica | `core/analytics/analytics-events.util.ts` y `AnalyticsService` |

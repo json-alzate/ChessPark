@@ -74,11 +74,6 @@
           }
         </div>
         <div class="mt-2 flex flex-wrap gap-2">
-          @if (minimal.length) {
-          <button type="button" class="btn btn-sm btn-soft btn-primary" data-testid="lab-minimal" (click)="selectMinimal()">
-            {{ 'PACK_LAB.characters.minimal' | transloco: { count: minimal.length } }}
-          </button>
-          }
           @if (howlers.length) {
           <button type="button" class="btn btn-sm btn-soft btn-info" data-testid="lab-howl" (click)="howlTogether()">
             {{ 'PACK_LAB.characters.howl' | transloco: { count: howlers.length } }}
@@ -208,7 +203,7 @@
           <div class="card bg-base-100 shadow-sm" data-testid="lab-character-data" [attr.data-id]="c.id">
             <div class="card-body gap-1 p-3 text-sm">
               <div class="flex items-center justify-between gap-2">
-                <h4 class="text-lg mb-1 font-bold">{{ c.name }} <span class="text-xs font-normal text-base-content/60">{{ c.id }}</span></h4>
+                <h4 class="text-lg mb-1 font-bold">{{ c.name }}</h4>
                 @if (c.size) {<span class="badge badge-neutral">{{ c.size }}</span>}
               </div>
               <div class="grid grid-cols-2 gap-x-3 gap-y-1">
@@ -276,12 +271,15 @@
       }
 
       <!-- Poderes de estrella: la demo de cada uno -->
-      <app-pack-lab-power [characters]="assets.characters" [urlOf]="packUrlOf" />
+      <app-pack-lab-power [characters]="characters" [urlOf]="packUrlOf" />
 
       <!-- Mapa: zonas y papel -->
       <app-pack-lab-map [map]="assets.map" [clock]="mapMs" [zoom]="zoom" [urlOf]="mapUrl" />
 
-      <!-- Jefes de zona y sus escudos de armas -->
+      <!-- El subsuelo: lo que puede salir enterrado bajo la carrera -->
+      <app-pack-lab-underground [clock]="mapMs" />
+
+      <!-- Jefes de zona, el Rey de las Sombras y sus escudos de armas -->
       <app-pack-lab-bosses [bosses]="assets.bosses ?? []" [clock]="mapMs" [zoom]="zoom" [urlOf]="bossUrl" [planIconOf]="planIconUrl" />
       }
     </div>

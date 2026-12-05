@@ -91,27 +91,89 @@ export class RunnerSpritesService {
   private readonly MAX_RUNNER_CELL_H = 47;
   /** Los personajes de la manada (`pack.json`), por id. */
   private readonly PACK_BASE = 'assets/images/pack/';
+  private readonly BOSSES_BASE = 'assets/images/bosses/';
   private characterCache = new Map<string, Promise<ReadonlyMap<string, RunnerSprite> | null>>();
 
   /**
    * Las tiras de un personaje de la manada con los nombres del perrito (`dog-run`…), para que corra él. **Nunca falla**: si algo no
    * carga, `null`, y corre el perrito de siempre. Lo que falla no se queda guardado.
    */
-  loadCharacter(id: string): Promise<ReadonlyMap<string, RunnerSprite> | null> {
-    const cached = this.characterCache.get(id);
+  loadCharacter(id: string, all = false): Promise<ReadonlyMap<string, RunnerSprite> | null> {
+    // Con `all`, también sus animaciones de personalidad (las escenas de la historia: `sleep`, `scared`, `howl`…)
+    const key = all ? `${id}:all` : id;
+    const cached = this.characterCache.get(key);
     if (cached) {
       return cached;
     }
-    const promise = this.fetchCharacter(id).catch((error) => {
+    const promise = this.fetchCharacter(id, all).catch((error) => {
       console.warn('Chess Runner: no se cargó el personaje', id, error);
-      this.characterCache.delete(id);
+      this.characterCache.delete(key);
       return null;
     });
-    this.characterCache.set(id, promise);
+    this.characterCache.set(key, promise);
     return promise;
   }
 
-  private async fetchCharacter(id: string): Promise<ReadonlyMap<string, RunnerSprite>> {
+  /**
+   * Las tiras de un jefe (`bosses.json`) por nombre, `boss-<animación>` (el Rey: `idle`, `fly`, `shush`…), para las escenas de la
+   * historia. Si no cargan, `null` y la escena sigue sin él.
+   */
+  loadBoss(id: string): Promise<ReadonlyMap<string, RunnerSprite> | null> {
+    const key = `boss:${id}`;
+    const cached = this.characterCache.get(key);
+    if (cached) {
+      return cached;
+    }
+    const promise = this.fetchBoss(id).catch((error) => {
+      console.warn('Chess Runner: no se cargó el jefe', id, error);
+      this.characterCache.delete(key);
+      return null;
+    });
+    this.characterCache.set(key, promise);
+    return promise;
+  }
+
+  private async fetchBoss(id: string): Promise<ReadonlyMap<string, RunnerSprite>> {
+    const response = await fetch(`${this.BOSSES_BASE}bosses.json`);
+    if (!response.ok) {
+      throw new Error(`No se pudo cargar bosses.json (${response.status})`);
+    }
+    const manifest = (await response.json()) as {
+      bosses: Record<
+        string,
+        {
+          cellW: number;
+          cellH: number;
+          animations: Record<string, { file: string; frames: number; fps: number }>;
+          projectile?: { file: string; frames: number; fps: number; frameW: number; frameH: number };
+        }
+      >;
+    };
+    const boss = manifest.bosses[id];
+    if (!boss) {
+      throw new Error(`bosses.json no trae a ${id}`);
+    }
+    const entries = await Promise.all(
+      Object.entries(boss.animations).map(async ([name, animation]) => {
+        const sprite: RunnerSprite = {
+          image: await this.loadImage(`${this.BOSSES_BASE}${animation.file}`),
+          frameW: boss.cellW,
+          frameH: boss.cellH,
+          frames: animation.frames,
+          fps: animation.fps,
+        };
+        return [`boss-${name}`, sprite] as const;
+      })
+    );
+    const shot = boss.projectile;
+    if (shot) {
+      const image = await this.loadImage(`${this.BOSSES_BASE}${shot.file}`).catch(() => null);
+      if (image) entries.push(['boss-projectile', { image, frameW: shot.frameW, frameH: shot.frameH, frames: shot.frames, fps: shot.fps }] as const);
+    }
+    return new Map(entries);
+  }
+
+  private async fetchCharacter(id: string, all = false): Promise<ReadonlyMap<string, RunnerSprite>> {
     const response = await fetch(`${this.PACK_BASE}pack.json`);
     if (!response.ok) {
       throw new Error(`No se pudo cargar pack.json (${response.status})`);
@@ -123,8 +185,9 @@ export class RunnerSpritesService {
     if (!character) {
       throw new Error(`pack.json no trae a ${id}`);
     }
+    const names = all ? Object.keys(character.animations) : ['run', 'jump', 'hurt', 'happy', 'idle'];
     const entries = await Promise.all(
-      ['run', 'jump', 'hurt', 'happy', 'idle'].map(async (name) => {
+      names.map(async (name) => {
         const animation = character.animations[name];
         const sprite: RunnerSprite = {
           image: await this.loadImage(`${this.PACK_BASE}${animation.file}`),

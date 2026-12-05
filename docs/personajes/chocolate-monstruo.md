@@ -45,7 +45,16 @@
 ## Estado de los sprites
 
 - **Perrito original:** ✅ **en el juego** (`runner.dog_animations()`, `dog.py`); su versión de manada es `pack_char_choco.py`.
-- **Versión monstruo:** 💡 **prototipo hecho**, solo en el Laboratorio de la manada (`choco_monstruo`, «Chocolate (monstruo)»); el juego
+- **Versión minimalista (2026-11-03, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack y Kiana y **ya exportada al pack** (se ve en el Laboratorio; el juego sigue usando el perrito de siempre para Choco,
+  ver el aviso de abajo). Código en `tools/stream-assets/monster_choco_min.py` (vista previa: `preview_monster_choco_min.py`); `pack_char_choco_monstruo.py` ahora la usa. **Qué es:** un **bufón de pera**: una cabezota
+  redonda sobre un cuerpecito más ancho, marrón chocolate, **echado un poco hacia delante** (siempre a punto de salir corriendo), sin hocico ni cola. **Su única exageración, la cara de loquito:** ojos blancos
+  **saltones** y desiguales (asoman por encima de la cabeza) con pupilas de 2×2 que se le escapan a un lado, **cejas canosas gordas** que suben, bajan y se tuercen, y una sonrisa con un **dientecito de pala**; la lengua
+  (de lado) solo sale donde la pide la pose. **Orejas largas** como dos cintas marrones con la punta canosa (ondeando al correr, caídas en reposo), manoplas crema, zapatillas crema, manchita blanca del pecho y el
+  **collar verde con franja naranja** del juego con su chapita dorada. **Celda 54×43** (`pack.json` no cambia). **Animaciones:** `run` 4 (echado adelante, brazos de molinillo), `jump` 3 (decidido, cara de susto en el
+  aire, lengua fuera al caer), `hurt` 2, `idle` 2 (mira a un lado y al otro, las cejas bailan), `happy` 2, `howl` 3, **`dash` 2** (su poder: casi tumbado hacia delante con rayas de velocidad) y **`stare` 2** (embobado ante un
+  gato: pupilas al gato, boquita abierta con la lengua, babita y «!»). Retrato 32×32. ✅ **Tiene su demo de poder en el Laboratorio** («Poderes de estrella»): con la estrella se queda embobado ante un gato bonus, sale tras él con
+  `dash` (el suelo pasa el doble de rápido) y, al alcanzarlo, +10 galletas. ❓ Los cuernitos romos de la ficha no están (las cejas y las orejas ya le dan el giro); ❓ las orejas se parecen a un par de brazos en `happy` y `howl`.
+- **Versión monstruo anterior (de capas):** ya no se exporta (sigue en `monster_choco.py` y en git). Estaba así: 💡 **prototipo hecho**, solo en el Laboratorio de la manada (`choco_monstruo`, «Chocolate (monstruo)»); el juego
   no lo usa. ⚠️ Es el que más cambia si llega al juego: el «perrito» está en todo el código, los textos y los E2E.
   - **Qué es:** un monstruito-bufón chocolate de pie sobre dos zapatillas crema, con manoplas, una **cabezota redonda** sobre un
     cuerpecito de pera y **sin hocico ni cola**. Su exageración es **la cara**: ojos saltones blancos y desiguales (el de delante asoma

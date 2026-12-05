@@ -3,7 +3,8 @@
 > Los seis jefes medios del Chess Runner, uno por plan de ChessColate y por zona del mapa ([`../HISTORIA.md`](../HISTORIA.md), «Mapa»).
 > Son **monstruos-animales amables y graciosos** (las reglas de la manada: [`../nannukk-monstruo.md`](../nannukk-monstruo.md#reglas-de-diseño-de-los-monstruos-para-toda-la-manada)),
 > más grandes que la manada, reconocibles como su animal, con **un giro de monstruo**, **una exageración** y **una pista del panadero sin explicarla**.
-> Las piezas y los jefes **tiran cosas**, como en Mario. **El Rey de las Sombras queda fuera** (su concepto sigue ❓).
+> Las piezas y los jefes **tiran cosas**, como en Mario. El jefe final, el **Rey de las Sombras**, es un búho con forma de rey de ajedrez
+> ([ficha](./rey.md)): usa el mismo kit, con su zona 7 y tres animaciones más para la historia.
 >
 > **Leyenda:** ✅ decidido por Jheison · 💡 propuesta, por confirmar · ❓ abierto.
 
@@ -15,6 +16,7 @@
 | 4 Cañón | [Caballo](./caballo.md) | Rápida · 10 min | cara larguísima | cuernito romo de unicornio, crin esponjosa | herraduras | pañuelo de panadero | tierra roja `#9a5040`, oro viejo |
 | 5 Sabana | [Elefante](./elefante.md) | Rápida+ · 20 min | orejazas | mechones de lana de mamut | bolas de masa enharinadas | la masa | ocre apagado `#5c4e2e`, peltre |
 | 6 Costa y pantano | [Tortuga](./tortuga.md) | Clásica · 30 min | caparazón enorme | caparazón de galleta de damero, gafas | conchas (pan dulce) | la galleta y las conchas | azul de noche `#1c3e50`, plata |
+| 7 Guarida (final) | [Rey de las Sombras](./rey.md) (búho) | — (sin plan) | cejas enormes | forma de rey de ajedrez: corona con cruz, armiño, base | peones de sombra | miga de galleta en el pico | violeta casi negro `#2a1f40`, peltre violeta, coronita en vez de reloj |
 
 ## Assets
 
@@ -26,7 +28,7 @@ Salida: `apps/chessColate/src/assets/images/bosses/` con `bosses.json` (por jefe
 retrato, proyectil y escudos). **Los iconos de los planes (`plan-icons/`) no se tocan**: integrar los escudos en el Home es otro paso (de Jheison).
 
 - **Sprite**: una celda por jefe, entre 1,3 y 1,6 veces la de Nannukk (70×56): ardilla 100×84 · conejo 92×88 · mono 104×80 · caballo 96×88 ·
-  elefante 112×84 · tortuga 112×76. Miran a la derecha, pies en la última fila, contorno de 1 px (`#2a1c18`, nada de negro puro).
+  elefante 112×84 · tortuga 112×76; el Rey, el más grande, 120×104 (y además `fly`, `shush` y `happy`, ver su ficha). Miran a la derecha, pies en la última fila, contorno de 1 px (`#2a1c18`, nada de negro puro).
 - **Animaciones** (las mismas poses para todos, `boss_kit.animations`): `idle` 2 cuadros a 3 fps (respira) · `throw` 3 a 8 fps (prepara con el
   proyectil en la mano, lo suelta delante de la mano y por debajo de la cara —nunca delante de la boca—, sale volando
   hacia delante a la altura de la mano con las rayitas de velocidad por detrás del jefe) · `hurt` 2 a 8 fps (ojos «> <», estrellitas, gotita) · `defeated` 2 a 4 fps

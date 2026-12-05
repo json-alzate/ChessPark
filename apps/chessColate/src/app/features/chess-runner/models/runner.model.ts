@@ -22,7 +22,35 @@ export type RunnerSpan =
   | { kind: 'hole'; width: number }
   | { kind: 'cookies'; seconds: number; star?: boolean; shape?: number }
   | { kind: 'platform'; width: number; height: number; gap?: number }
-  | { kind: 'thrower'; seconds: number };
+  /** Una pieza de ajedrez que tira algo propio de ella (ver `SHOTS`); sin `piece`, un peón. */
+  | { kind: 'thrower'; seconds: number; piece?: RunnerPieceKind; boss?: string; stay?: boolean; every?: number }
+  /** Una seta saltarina en el suelo: al pasar por encima corriendo, lanza al perrito muy alto él solo (sin tocar nada). */
+  | { kind: 'spring' }
+  /**
+   * Un tramo armado a mano, de `width` píxeles: vacíos, plataformas, setas y galletas colocados a su distancia (`at`) del borde izquierdo
+   * del tramo. Sirve para lo que una sola pieza no puede: un barranco largo con troncos encima, dos caminos (arriba con galletas, abajo con
+   * vacíos), una seta que lanza a una plataforma alta…
+   */
+  | { kind: 'set'; width: number; holes?: readonly SetHole[]; platforms?: readonly SetPlatform[]; springs?: readonly number[]; cookies?: readonly SetCookie[] };
+
+/** Un vacío de un tramo armado. */
+export interface SetHole {
+  at: number;
+  width: number;
+}
+
+/** Una plataforma de un tramo armado (lleva su fila de galletas encima, como todas). */
+export interface SetPlatform {
+  at: number;
+  width: number;
+  height: number;
+}
+
+/** Una galleta suelta de un tramo armado, a su altura sobre el suelo: marcan el camino, como las monedas en el aire. */
+export interface SetCookie {
+  at: number;
+  y: number;
+}
 
 export interface RunnerPiece {
   kind: RunnerPieceKind;
@@ -67,11 +95,29 @@ export interface RunnerPlatform {
   height: number;
 }
 
+/** Una seta saltarina: `sprungAt` es cuándo lanzó por última vez (para dibujarla aplastada un momento). */
+export interface RunnerSpring {
+  id: number;
+  x: number;
+  sprungAt: number | null;
+}
+
 /** La pieza traviesa de un tramo: no choca; llega, avisa (`wind`), tira una cosa (`toss`) y se va. */
 export interface RunnerThrower {
   id: number;
+  /** La pieza que es (y por eso lo que tira). */
+  piece: RunnerPieceKind;
+  /** En el nivel de un jefe, es el jefe (id de `bosses.json`): se dibuja él y tira lo suyo; `piece` solo decide cómo vuela. */
+  boss?: string;
+  /**
+   * Se queda en escena toda la carrera (la batalla con el jefe): tras cada tiro espera (`wait`) `every` segundos y vuelve a tirar, hasta
+   * que asoma la puerta y se va. Va contando sus tiros (`throws`) para variar cómo vuelan.
+   */
+  stay?: boolean;
+  every?: number;
+  throws?: number;
   x: number;
-  phase: 'enter' | 'wind' | 'toss' | 'leave';
+  phase: 'enter' | 'wind' | 'toss' | 'wait' | 'leave';
   /** Segundos que lleva en la fase. */
   timer: number;
 }
@@ -79,6 +125,10 @@ export interface RunnerThrower {
 /** Lo que tira una pieza: vuela en arco, rueda por el suelo y se salta. Tocarla es un choque. */
 export interface RunnerShot {
   id: number;
+  /** La pieza que lo tiró: decide cómo vuela y cómo se dibuja. */
+  kind: RunnerPieceKind;
+  /** Si lo tiró un jefe: se dibuja su proyectil (bellota, zanahoria…). */
+  boss?: string;
   x: number;
   y: number;
   vy: number;
@@ -171,6 +221,7 @@ export interface RunnerState {
   holes: RunnerHole[];
   /** Las plataformas, las piezas traviesas y lo que han tirado. */
   platforms: RunnerPlatform[];
+  springs: RunnerSpring[];
   throwers: RunnerThrower[];
   shots: RunnerShot[];
   goal: RunnerGoal;
@@ -219,6 +270,10 @@ export interface RunnerEvents {
   fell: RunnerHole | null;
   /** Le dio lo que tiró una pieza: cuenta como un choque. */
   struck: RunnerShot | null;
+  /** Le dio lo que tiró un jefe: el personaje muere, como al caer a un vacío. */
+  knocked: RunnerShot | null;
+  /** Una seta lo lanzó en este paso. */
+  sprung: RunnerSpring | null;
   /** Piezas que se acaban de pasar en lo más alto del salto. */
   perfect: RunnerObstacle[];
   /** El perrito cogió la estrella. */

@@ -2,10 +2,12 @@ import { BLOCK_ELO_OFFSETS, REVIEW_ELO_OFFSET } from '../campaign/runner-curricu
 import { HOLE_WIDTH } from '../config/runner.config';
 import { KING_THEMES, ZONE_PLANS, ZonePlan } from './runner-level-points';
 import { LevelDoor, LevelKind, RunnerLevelDef } from './runner-level.model';
+import { ZONE1_TRACKS } from './runner-levels-zone1';
 
 /**
  * Los niveles, por `zona:orden`: uno por punto del mapa (`assets/images/map/map.json`). El `1:1` está escrito a mano (es la primera
- * sesión); los demás salen de la tabla de puntos (`runner-level-points.ts`), con sus tramos generados al jugarlos (`runner-level-gen.ts`).
+ * sesión) y los tramos del resto del Bosque también (`runner-levels-zone1.ts`, como mundos de Mario); los demás salen de la tabla de
+ * puntos (`runner-level-points.ts`), con sus tramos generados al jugarlos (`runner-level-gen.ts`).
  */
 
 /** Los ejercicios de un punto de tema, y de un portal: suben −100, 0 y +100. */
@@ -107,8 +109,11 @@ function doorsFor(kind: LevelKind, plan: ZonePlan, order: number, patternIndex: 
       const themes = Array.from({ length: CAMP_SIZE }, (_, i) => zoneThemes[i % zoneThemes.length]);
       return { theme: themes[0], doors: doorsOf(Array.from({ length: CAMP_SIZE }, () => REVIEW_ELO_OFFSET), themes, -1), passMark: 0 };
     }
-    case 'rescue':
-      return { theme: zoneThemes[0], doors: [] };
+    case 'rescue': {
+      // Abrir la jaula: un repaso de los temas de la zona que ya se jugaron antes de llegar a ella
+      const themes = zoneThemes.slice(0, Math.max(1, Math.min(3, patternIndex)));
+      return { theme: themes[0], doors: doorsOf(POINT_OFFSETS, [...themes, ...themes].slice(0, POINT_OFFSETS.length), 1) };
+    }
   }
 }
 
@@ -126,13 +131,23 @@ function levelsOfZone(plan: ZonePlan): RunnerLevelDef[] {
       kind,
       theme,
       difficulty: 1 + (plan.zone - 1) * ZONE_LEVEL_STEP + index * ORDER_LEVEL_STEP,
-      calm: plan.zone === 1 && order <= CALM_ORDERS,
+      // El campamento es para descansar: su antesala va siempre sin piezas encadenadas
+      calm: (plan.zone === 1 && order <= CALM_ORDERS) || kind === 'camp',
       backdropChapter: plan.backdropChapter,
       world: plan.world,
       passMark,
-      doors,
+      doors: withHandmadeTracks(`${plan.zone}:${order}`, doors),
     };
   });
+}
+
+/** Los tramos escritos a mano de un punto, si los tiene, en lugar de los generados (la estrella ya va en ellos). */
+function withHandmadeTracks(id: string, doors: LevelDoor[]): LevelDoor[] {
+  const tracks = ZONE1_TRACKS[id];
+  if (!tracks) {
+    return doors;
+  }
+  return doors.map((door, index) => (tracks[index] ? { ...door, track: tracks[index], star: false } : door));
 }
 
 /** Los 55 puntos: el `1:1`, a mano, y el resto de la tabla. */

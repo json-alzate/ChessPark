@@ -1,16 +1,36 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  inject,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { CookiesPipe } from '../../pipes/cookies.pipe';
 import { addIcons } from 'ionicons';
-import { checkmarkCircle, ellipseOutline, flame, play, refreshOutline, skullOutline, star } from 'ionicons/icons';
+import { flaskOutline, flagOutline, play, refreshOutline, skullOutline, star, storefront, trashOutline, volumeHighOutline, volumeMuteOutline } from 'ionicons/icons';
 
 import { CampaignStep, RunnerCampaign } from '../../campaign/runner-campaign.model';
 import { StartReview } from '../../campaign/runner-start.util';
 import { MapFace, RouteView } from '../../utils/runner-world.util';
 import { PackBarMember, RunnerPackBarComponent } from '../runner-pack-bar/runner-pack-bar.component';
 import { RunnerLeaderComponent } from '../runner-leader/runner-leader.component';
-import { RunnerLockerComponent, RunnerWardrobeItem } from '../runner-locker/runner-locker.component';
 import { RunnerWorldMapComponent } from '../runner-world-map/runner-world-map.component';
+
+/**
+ * Los límites del alto del mapa (px) y, antes de poder medir, lo que se calcula que ocupa lo demás. El mapa se queda con todo el alto
+ * que sobra en la pantalla (se mide de verdad: la barra de la app, la manada, el tema que sigue, «Jugar» y el repaso).
+ */
+const START_MAP = { chrome: 330, min: 280, max: 1200, bottom: 12 } as const;
 
 /** Un tema táctico para repasar (siempre con lección que enseñar al tocarlo), ya con su nombre. */
 export interface RunnerStartReview extends StartReview {
@@ -18,21 +38,32 @@ export interface RunnerStartReview extends StartReview {
 }
 
 /**
- * La pantalla inicial del Chess Runner (para quien ya jugó; la primera vez se va directo al prólogo). Arriba, sin hacer scroll:
- * dónde va el perrito (la zona del mapa, compacta, con flechas para ver las demás y niveles que se tocan para volver a jugarlos), el siguiente tema táctico presentado por el monstruo líder, **un solo botón
- * para jugar**, uno o dos temas que conviene repasar (tocarlos abre su lección; no cambian lo que se juega) y la racha con la
- * meta de hoy. Debajo, los poderes y el armario. Solo enseña: jugar, repasar, comprar y ponerse un pelaje lo decide la página.
+ * La pantalla inicial del Chess Runner (para quien ya jugó; la primera vez se va directo al prólogo). Arriba va la barra de la app (con
+ * el menú, como en las demás pantallas: la pone la página) y, sin hacer scroll: la manada, **el mapa** (la zona del personaje, tan grande
+ * como deja la pantalla, con flechas para ver las demás; sus niveles se tocan para volver a jugarlos, sin rótulo que lo explique), el
+ * siguiente tema táctico presentado por el monstruo líder con el ELO del juego, **un solo botón para jugar** con el de la tienda al lado y,
+ * en una fila, uno o dos temas que conviene repasar (tocarlos abre su lección). Solo enseña: jugar, repasar y abrir la tienda lo decide la
+ * página.
  */
 @Component({
   selector: 'app-runner-start',
   standalone: true,
-  imports: [IonIcon, TranslocoPipe, RunnerWorldMapComponent, RunnerLeaderComponent, RunnerLockerComponent, RunnerPackBarComponent],
+  imports: [CookiesPipe, IonIcon, TranslocoPipe, RunnerWorldMapComponent, RunnerLeaderComponent, RunnerPackBarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block w-full' },
+  styles: `
+    .cookie-icon {
+      display: inline-block;
+      width: 14px;
+      height: 10.5px;
+      background: url('/assets/images/cookie-logo.png') center / contain no-repeat;
+      image-rendering: pixelated;
+    }
+  `,
   template: `
-<div class="mx-auto flex w-full max-w-md flex-col gap-3 px-4 pb-8 pt-3" data-testid="start">
+<div #root class="mx-auto flex w-full max-w-md flex-col gap-3 px-4 pb-3 pt-3" data-testid="start">
   <!-- Dónde va: la zona del mapa del perrito, en una ventana compacta -->
-  <app-runner-pack-bar [members]="members" [active]="activeId" [gateOpen]="gateOpen" (selected)="member.emit($event)"></app-runner-pack-bar>
+  <app-runner-pack-bar [members]="members" [active]="activeId" [gateOpen]="gateOpen" (selected)="member.emit($event)" (inspect)="shop.emit($event)"></app-runner-pack-bar>
   <app-runner-world-map [compact]="true" [route]="route" [faces]="faces" [gateOpen]="gateOpen" [compactHeight]="mapHeight" [chapter]="campaign.chapter" [chapterCount]="chapterCount"
     [stars]="campaign.stars" [powers]="campaign.powers" [urls]="urls" [names]="names" [mastery]="campaign.mastery"
     [playable]="playable" (levelSelected)="level.emit($event)"></app-runner-world-map>
@@ -43,7 +74,7 @@ export interface RunnerStartReview extends StartReview {
     <app-runner-leader [characterId]="id + '_monstruo'" [fallback]="leaderFallback"></app-runner-leader>
     }
     <div class="min-w-0 flex-1">
-      <p class="text-[11px] font-bold uppercase tracking-wide text-base-content/70" data-testid="start-next-label">
+      <p class="truncate text-[11px] font-bold uppercase tracking-wide text-base-content/70" data-testid="start-next-label">
         @if (step.kind === 'review') {
         {{ 'CHESS_RUNNER.start.nextReview' | transloco }}
         } @else {
@@ -68,67 +99,65 @@ export interface RunnerStartReview extends StartReview {
         }
       </p>
     </div>
-  </section>
-
-  <!-- Un solo toque para jugar -->
-  <button type="button" class="btn btn-primary btn-lg w-full font-extrabold" (click)="play.emit()" data-testid="start-play">
-    <ion-icon name="play" class="h-6 w-6"></ion-icon>
-    <span>{{ (rescue ? 'CHESS_RUNNER.pack.rescuePlay' : 'CHESS_RUNNER.start.play') | transloco }}</span>
-  </button>
-
-  <!-- Temas que conviene repasar: tocar uno abre su lección (lo que se juega lo sigue decidiendo la campaña) -->
-  @if (reviews.length > 0) {
-  <section class="flex flex-col gap-1.5" data-testid="start-reviews">
-    <h3 class="text-xs font-bold uppercase tracking-wide text-base-content/60">{{ 'CHESS_RUNNER.start.reviewTitle' | transloco }}</h3>
-    <div class="grid grid-cols-2 gap-2">
-      @for (r of reviews; track r.theme) {
-      <!-- el color va en el icono y el fondo teñido; el texto, en base-content (en los temas claros el warning/success no se lee) -->
-      <button type="button" class="btn btn-soft h-auto min-h-11 min-w-0 flex-nowrap justify-start gap-2 rounded-xl px-3 py-1.5 text-left !text-base-content"
-        [class.btn-warning]="r.kind === 'weak'" [class.btn-success]="r.kind === 'mastered'"
-        [attr.data-kind]="r.kind" [attr.data-theme]="r.theme" [attr.title]="r.name" data-testid="start-review" (click)="review.emit(r.theme)"
-        [attr.aria-label]="'CHESS_RUNNER.start.reviewAria' | transloco: { theme: r.name, why: (whyKey(r) | transloco) }">
-        <ion-icon [name]="r.kind === 'weak' ? 'refresh-outline' : 'star'" class="h-4 w-4 shrink-0" [class.text-warning]="r.kind === 'weak'"
-          [class.text-success]="r.kind === 'mastered'" aria-hidden="true"></ion-icon>
-        <span class="flex min-w-0 flex-col leading-tight">
-          <span class="line-clamp-2 break-words text-sm font-extrabold" data-testid="start-review-name">{{ r.name }}</span>
-          <span class="text-[11px] font-semibold text-base-content/70">{{ whyKey(r) | transloco }}</span>
+    <!-- El ELO del juego (la barra de arriba es la de la app) y, solo en desarrollo, los atajos al laboratorio, al primer nivel y a empezar de cero -->
+    <div class="flex shrink-0 flex-col items-end gap-1">
+      <span class="flex items-center gap-1">
+        <!-- La música de ambiente de la zona: encenderla o apagarla (se recuerda) -->
+        <button type="button" class="btn btn-square btn-ghost btn-xs" (click)="toggleMusic.emit()" [attr.aria-pressed]="music"
+          [attr.aria-label]="(music ? 'CHESS_RUNNER.music.off' : 'CHESS_RUNNER.music.on') | transloco" data-testid="music-toggle">
+          <ion-icon [name]="music ? 'volume-high-outline' : 'volume-mute-outline'" class="h-4 w-4"></ion-icon>
+        </button>
+        <span class="badge badge-ghost gap-1 font-bold tabular-nums" data-testid="rating">
+          {{ 'CHESS_RUNNER.rating' | transloco }}<span class="text-primary" data-testid="rating-value">{{ rating }}</span>
         </span>
-      </button>
+      </span>
+      @if (devTools) {
+      <span class="flex gap-0.5">
+        <button type="button" class="btn btn-square btn-ghost btn-xs" (click)="lab.emit()" [attr.aria-label]="'CHESS_RUNNER.openLab' | transloco" data-testid="open-lab">
+          <ion-icon name="flask-outline" class="h-4 w-4"></ion-icon>
+        </button>
+        <button type="button" class="btn btn-square btn-ghost btn-xs" (click)="level.emit('1:1')" [attr.aria-label]="'CHESS_RUNNER.openLevel' | transloco: { id: '1:1' }" data-testid="open-level">
+          <ion-icon name="flag-outline" class="h-4 w-4"></ion-icon>
+        </button>
+        <button type="button" class="btn btn-square btn-ghost btn-xs text-error" (click)="resetAll.emit()" [attr.aria-label]="'CHESS_RUNNER.devReset.button' | transloco" data-testid="dev-reset">
+          <ion-icon name="trash-outline" class="h-4 w-4"></ion-icon>
+        </button>
+      </span>
       }
     </div>
   </section>
-  }
 
-  <!-- El hábito: los días seguidos y la meta de hoy (resolver uno) -->
-  <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-base-content/70" data-testid="start-habit">
-    <!-- Con un solo día no hay racha que contar: la meta de hoy ya lo dice -->
-    @if (dayStreak >= 2) {
-    <span class="flex items-center gap-1 font-extrabold text-base-content" data-testid="start-streak">
-      <ion-icon name="flame" class="text-warning" aria-hidden="true"></ion-icon>
-      {{ 'CHESS_RUNNER.start.streakMany' | transloco: { count: dayStreak } }}
-    </span>
-    }
-    <span class="flex items-center gap-1" [attr.data-state]="goal" data-testid="start-goal">
-      <ion-icon [name]="goal === 'done' ? 'checkmark-circle' : 'ellipse-outline'" [class.text-success]="goal === 'done'" aria-hidden="true"></ion-icon>
-      @if (goal === 'done') {
-      {{ 'CHESS_RUNNER.start.goalDone' | transloco }}
-      } @else if (goal === 'keep') {
-      {{ 'CHESS_RUNNER.start.goalKeep' | transloco }}
-      } @else {
-      {{ 'CHESS_RUNNER.start.goalStart' | transloco }}
+  <!-- Un solo toque para jugar y, a su lado, la tienda (los monstruos que se liberan con galletas) -->
+  <div class="flex items-stretch gap-2">
+    <button type="button" class="btn btn-primary btn-lg min-w-0 flex-1 font-extrabold" (click)="play.emit()" data-testid="start-play">
+      <ion-icon name="play" class="h-6 w-6"></ion-icon>
+      <span>{{ (needsRunner ? 'CHESS_RUNNER.start.needRunner' : rescue ? 'CHESS_RUNNER.pack.rescuePlay' : 'CHESS_RUNNER.start.play') | transloco }}</span>
+    </button>
+    <!-- La tienda: misma altura que «Jugar», con sitio a lo ancho para el icono y las galletas; el puntito solo sale cuando las
+         galletas ya alcanzan para liberar a alguien -->
+    <button type="button" class="btn btn-outline btn-lg relative shrink-0 gap-2 px-4 font-extrabold" (click)="shop.emit(null)"
+      [attr.aria-label]="(canBuy ? 'CHESS_RUNNER.shop.openAriaCanBuy' : 'CHESS_RUNNER.shop.openAria') | transloco: { count: wallet, forSale: forSale }" data-testid="start-shop">
+      <ion-icon name="storefront" class="h-6 w-6" aria-hidden="true"></ion-icon>
+      <span class="flex items-center gap-1 text-base tabular-nums" data-testid="start-wallet"><span class="cookie-icon" aria-hidden="true"></span>{{ wallet | cookies }}</span>
+      @if (canBuy) {
+      <span class="absolute -right-1 -top-1 flex h-3.5 w-3.5" data-testid="start-shop-can-buy" aria-hidden="true">
+        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60"></span>
+        <span class="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-base-100 bg-primary"></span>
+      </span>
       }
-    </span>
-  </p>
+    </button>
+  </div>
 
-  <!-- Más abajo: los poderes y el armario (cada uno con su título) -->
-  <app-runner-locker class="mt-4" [powers]="campaign.powers" [wardrobe]="wardrobe" [previews]="previews" [wallet]="wallet"
-    (buy)="buy.emit($event)" (wear)="wear.emit($event)"></app-runner-locker>
+
 </div>
   `,
 })
-export class RunnerStartComponent {
+export class RunnerStartComponent implements OnInit, OnChanges, AfterViewInit {
+  private readonly cdr = inject(ChangeDetectorRef);
+  @ViewChild('root', { static: true }) root?: ElementRef<HTMLElement>;
+
   constructor() {
-    addIcons({ checkmarkCircle, ellipseOutline, flame, play, refreshOutline, skullOutline, star });
+    addIcons({ flaskOutline, flagOutline, play, refreshOutline, skullOutline, star, storefront, trashOutline, volumeHighOutline, volumeMuteOutline });
   }
 
   @Input({ required: true }) campaign!: RunnerCampaign;
@@ -150,12 +179,18 @@ export class RunnerStartComponent {
   @Input() urls: ReadonlyMap<string, string> = new Map();
   @Input() names: readonly string[] = [];
   @Input() reviews: readonly RunnerStartReview[] = [];
-  /** Días seguidos que siguen vivos y cómo va la meta de hoy. */
-  @Input() dayStreak = 0;
-  @Input() goal: 'done' | 'keep' | 'start' = 'start';
-  @Input() wardrobe: readonly RunnerWardrobeItem[] = [];
-  @Input() previews: ReadonlyMap<string, string> = new Map();
+  /** Las galletas que se tienen (se enseñan en el botón de la tienda). */
   @Input() wallet = 0;
+  /** Ya alcanzan las galletas para liberar a alguien de la tienda (el puntito del botón). */
+  @Input() canBuy = false;
+  /** El ELO del juego (va aquí porque en la pantalla inicial la barra de arriba es la de la app). */
+  @Input() rating = 0;
+  /** Nadie puede seguir el camino (la que empezó se despidió): el botón grande invita a liberar a otro en la tienda. */
+  @Input() needsRunner = false;
+  /** Atajos de desarrollo (laboratorio y primer nivel); en la versión publicada no salen. */
+  @Input() devTools = false;
+  /** La música de ambiente está encendida (el altavoz junto al ELO). */
+  @Input() music = true;
   /** Lo que se ve en lugar del monstruo si no carga (el perrito con su pelaje). */
   @Input() leaderFallback: string | null = null;
 
@@ -168,11 +203,57 @@ export class RunnerStartComponent {
   /** Se tocó un nivel del mapa para (volver a) jugarlo. */
   @Output() level = new EventEmitter<string>();
   @Output() review = new EventEmitter<string>();
-  @Output() buy = new EventEmitter<string>();
-  @Output() wear = new EventEmitter<string>();
+  /** Borrar todo el progreso para probar como alguien nuevo (solo en desarrollo). */
+  @Output() resetAll = new EventEmitter<void>();
+  /** Abrir el laboratorio de la manada (solo en desarrollo). */
+  @Output() lab = new EventEmitter<void>();
+  /** Encender o apagar la música de ambiente. */
+  @Output() toggleMusic = new EventEmitter<void>();
+  /** Ir a la tienda; con un personaje, para abrir directamente su hoja. */
+  @Output() shop = new EventEmitter<string | null>();
 
-  /** Alto de la ventana del mapa: deja el botón de jugar a la vista en un móvil de 852 px. */
-  readonly mapHeight = 240;
+  /** Cuántos monstruos se pueden liberar con galletas (el número del botón de la tienda). */
+  get forSale(): number {
+    return this.members.filter((m) => m.state === 'locked').length;
+  }
+
+  /**
+   * Alto de la ventana del mapa: el protagonista de la pantalla. Ocupa todo lo que deja libre lo demás (la barra de la app, la de la
+   * manada, el tema que sigue, «Jugar» y el repaso), medido en la pantalla, sin bajar de 280 px: en un móvil, «Jugar» queda siempre a la
+   * vista y abajo no sobra hueco.
+   */
+  mapHeight: number = START_MAP.min;
+
+  @HostListener('window:resize')
+  fitMap(): void {
+    const height = typeof window === 'undefined' ? 0 : window.innerHeight;
+    const root = this.root?.nativeElement;
+    const box = root?.getBoundingClientRect?.();
+    // Lo que ocupa lo que no es el mapa: el alto del bloque menos el del mapa que tiene ahora
+    const chrome = box && box.height > 0 ? box.top + (box.height - this.mapHeight) : START_MAP.chrome;
+    const next = Math.round(Math.min(Math.max(height - chrome - START_MAP.bottom, START_MAP.min), START_MAP.max));
+    if (next !== this.mapHeight) {
+      this.mapHeight = next;
+      this.cdr.markForCheck();
+    }
+  }
+
+  ngOnInit(): void {
+    this.fitMap();
+  }
+
+  ngAfterViewInit(): void {
+    // Ya pintado (y otra vez cuando cargan las fuentes y la manada), se mide de verdad
+    if (typeof requestAnimationFrame !== 'undefined') {
+      requestAnimationFrame(() => this.fitMap());
+      setTimeout(() => this.fitMap(), 400);
+    }
+  }
+
+  ngOnChanges(): void {
+    // El repaso o los atajos pueden aparecer o desaparecer: vuelve a medir cuando se pinten
+    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => this.fitMap());
+  }
 
   /** El siguiente ejercicio es el del guardián (el último del bloque). */
   get boss(): boolean {

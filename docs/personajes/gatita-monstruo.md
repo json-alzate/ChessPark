@@ -45,7 +45,21 @@ se le escapaba) era humor: ¿se queda como un recuerdo cariñoso?
 ## Estado de los sprites
 
 - **Gatita original:** 🧪 hecha y sin conectar (`tools/stream-assets/pack_char_gatita.py`, familia gato), con collar celeste y cascabel.
-- **Versión monstruo:** 🧪 **prototipo hecho** (solo en el Laboratorio de la manada; el juego no lo usa): `tools/stream-assets/monster_gatita.py`
+- **Versión minimalista (2026-11-21, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack, Kiana y Chocolate y **conectada al pack**
+  (`pack_char_gatita_monstruo.py` ya la usa; sale en el Laboratorio al volver a exportar el pack). Código en `tools/stream-assets/monster_gatita_min.py`
+  (vista previa: `preview_monster_gatita_min.py` → `docs/local/gatita-min-poses.png` y `gatita-min-vs-anterior.png`). **Qué es:** un **frijolito
+  blanco** de bloque único sobre **dos patitas largas** (de puntillas), calicó pálida: una mancha melocotón sobre el ojo de atrás y otra gris atigrada
+  en el lomo, una orejita roma melocotón y la otra gris, **ojazos color miel**, mejillas sonrosadas y una boquita en «w»; sin hocico ni bigotes.
+  **Su única exageración, la cola en «?»:** larga, anillada en blanco y gris, alzada por detrás con el gancho arriba y la puntita melocotón; se lee
+  a 1×. **Collar morado** con su cascabel plateado. **Celda 35×29** (la misma de antes, `pack.json` no cambia). **Animaciones:** `run` 4 (de puntillas,
+  la cola se mece), `jump` 3 (se encoge mucho, sube 7 px con la cola estirada y cae ligera), `hurt` 2, `idle` 2 (mira a un lado y a otro, una orejita
+  se dobla), `happy` 2, `howl` 3 (el maullido largo: cara al cielo y ondas lilas), **`flip` 2** (su poder, la acrobacia: hecha bolita con la cola
+  enroscada, al derecho y girada 180°) y `curious` 2 (mira arriba con la orejita caída y la cola más alta). Retrato 32×32 con la «?» detrás.
+  ❓ Para Jheison: se ve **gata de verdad** (orejitas y ojos miel); la receta dice «ya no son perros», pero la versión anterior escondía las orejas
+  para que no pareciera gata: confirmar que así está bien. El puntito de la «?» no cabe (la base de la cola es el lomo). La versión luminosa de su
+  despedida sigue sin hacer.
+- **Versión monstruo anterior (de capas):** ya no se exporta (sigue en `monster_gatita.py` y en git). Estaba así:
+  🧪 **prototipo hecho** (solo en el Laboratorio de la manada; el juego no lo usa): `tools/stream-assets/monster_gatita.py`
   (+ `pack_char_gatita_monstruo.py`, id `gatita_monstruo`, «NG (monstruo)», familia monstruo, talla S).
   - **Qué es:** una monstruita calicó, la más pequeña de la manada: cabecita redonda blanca con manchas melocotón y gris atigrado,
     ojos enormes color miel, mejillas sonrosadas, sin hocico, sin orejas ni bigotes de gato; frijolito blanco de cuerpo, dos piecitos

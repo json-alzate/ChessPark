@@ -27,6 +27,7 @@ la feature se implemente o cambie de posición. Por eso los IDs se leen salteado
 | ⬜ | F09 | [Analizador de Partidas (capas de dibujo)](./ANALIZADOR_PARTIDAS.md) | Alto (estudio) | Alto | F06 (lector de PGN + reproducción, ya hechos) |
 | ⬜ | F10 | [Puzzle Feed](./PUZZLE_FEED.md) | Alto (engagement) | Medio-Alto | — |
 | ⬜ | F13 | [Sparring Personalizado (IA con tu estilo)](./SPARRING_PERSONALIZADO.md) | Alto | Alto (Nivel 1) / Muy Alto (Nivel 2) | F12 (ingesta de partidas, ya hecha) + `stockfish-wasm` |
+| ✅ | F20 | [Ajedrez a ciegas con IA local — Topo (voz + oráculo verificado)](../implementado/TOPO_FLOW.md) | Alto (diferenciador) | Medio (Nivel 0) / Alto (con LLM) | `chess.js`; voz con `@capacitor-community/speech-recognition` + API web; modelo local opcional con `@huggingface/transformers` |
 | ⬜ | F14 | [Cuadros de Conquista](./CUADROS_DE_CONQUISTA.md) | Alto | Muy Alto | Backend + matchmaking |
 | ⬜ | F15 | [Puzzle Racer (Multijugador)](./PUZZLE_RACER.md) | Alto (competitivo/viral) | Alto | RTDB + matchmaking (sin backend propio) |
 | ⬜ | F16 | [Puzzle Geo Hunt](./PUZZLE_GEO_HUNT.md) | Medio (nicho) | Muy Alto | GPS + AR + permisos |
@@ -61,6 +62,10 @@ Va **después de F08**: reutiliza el lector de PGN que dejó F06 y, en vez de in
 
 ### F13 · [Sparring Personalizado (IA con tu estilo)](./SPARRING_PERSONALIZADO.md)
 **Consume directamente la ingesta de F12, que ya está hecha**: los conectores de chess.com/lichess, el archivo local de partidas y el modelo `ChessGame`. A partir de ahí construye un **perfil de estilo** y un rival jugable que aproxima tu fuerza y tus manías. El **Nivel 1** (perfil estadístico + Stockfish sesgado con [`stockfish-wasm`](../../libs/stockfish-wasm/src/lib/)) es **on-device, sin backend** — de ahí que llegue justo tras F12. El **Nivel 2** (clon neuronal tipo Maia fine-tuneado) es I+D con GPU/backend y **no bloquea** el lanzamiento.
+
+### F20 · [Ajedrez a ciegas con IA local — Topo](../implementado/TOPO_FLOW.md) ✅
+**Implementado como Topo** (página `/topo`, tarjeta en Retos): Nivel 0 y Nivel 1 en web. Diseño original: [`AJEDREZ_A_CIEGAS_CON_IA.md`](./AJEDREZ_A_CIEGAS_CON_IA.md).
+**Tablero vacío y una voz que dicta la posición y responde preguntas** (_¿dónde estaba el rey blanco?_) y jugadas. Las respuestas salen de un oráculo determinista sobre `chess.js`; el modelo local solo traduce la frase a una consulta y redacta el hecho ya calculado, con un verificador que descarta lo que lo contradiga. Se habla **pulsando un botón**, nunca con el micrófono abierto. Nivel 0 (sin LLM) ya es una feature completa; el LLM llega después. Evoluciona el "a ciegas" actual (`goshPuzzle`).
 
 ### F14 · [Cuadros de Conquista](./CUADROS_DE_CONQUISTA.md)
 **PvP asíncrono** con matchmaking, economía de poderes y estado compartido → **requiere backend**. Complejidad alta; conviene atacarlo cuando la base de usuarios (que la Racha y F10 ayudan a crecer) lo justifique.

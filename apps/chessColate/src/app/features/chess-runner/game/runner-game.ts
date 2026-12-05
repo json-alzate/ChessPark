@@ -1,7 +1,7 @@
 import { CampaignEvent, CampaignStep, RunnerCampaign } from '../campaign/runner-campaign.model';
 import { activeDayStreak, applyLevelResult, applyResult, currentStep, dayKey, depthOf, hasSeen, markSeen, startingRating, touchDay, withMedal } from '../campaign/runner-campaign.util';
 import { CATALOG_MAX_ELO, CATALOG_MIN_ELO, RunnerWorld, worldOfChapter } from '../campaign/runner-curriculum';
-import { advanceRoute, newPack, RouteAdvance, rescueAt, withActive } from '../campaign/runner-pack.util';
+import { advanceRoute, buyMember, isForSale, memberPrice, newPack, RouteAdvance, rescueAt, withActive } from '../campaign/runner-pack.util';
 import { themeRating } from '../campaign/runner-theme-elo.util';
 import { modifiersFor, RunnerModifiers } from '../config/runner-powers';
 import { DOG_SKINS, isSkinId, skinById } from '../rendering/dog-skins';
@@ -52,6 +52,11 @@ export class RunnerGame {
       this.store.saveCampaign(this.campaign);
     }
     this.newMatch();
+  }
+
+  /** Borra todo el progreso guardado: la próxima vez que se entre, se empieza como alguien nuevo (prólogo y elegir personaje). */
+  resetAll(): void {
+    this.store.clearCampaign();
   }
 
   /** Una partida nueva: corazones, fallos, resueltos y galletas a cero. La campaña, no. */
@@ -182,10 +187,27 @@ export class RunnerGame {
     return pack && member ? { id: pack.active, point: member.point } : null;
   }
 
-  /** Empieza con los personajes elegidos. */
-  choosePack(chosen: readonly string[]): void {
+  /** Empieza con el personaje elegido. */
+  choosePack(chosen: string): void {
     this.campaign = { ...this.campaign, pack: newPack(chosen) };
     this.store.saveCampaign(this.campaign);
+  }
+
+  /** ¿Se puede liberar ya a este personaje? Es de los ocho, aún no corre y alcanzan las galletas para su precio. */
+  canBuyMember(id: string): boolean {
+    const pack = this.campaign.pack;
+    return !!pack && isForSale(pack, id) && this.campaign.cookies >= memberPrice(id);
+  }
+
+  /** Libera con galletas a un personaje: empieza su ruta y pasa a ser el que se juega. Devuelve `false` si no se pudo. */
+  buyMember(id: string): boolean {
+    const pack = this.campaign.pack;
+    if (!pack || !this.canBuyMember(id)) {
+      return false;
+    }
+    this.campaign = { ...this.campaign, cookies: this.campaign.cookies - memberPrice(id), pack: buyMember(pack, id) };
+    this.store.saveCampaign(this.campaign);
+    return true;
   }
 
   /** Cambia a quién se juega. */
@@ -252,6 +274,16 @@ export class RunnerGame {
     }
     this.campaign = { ...this.campaign, cookies: this.campaign.cookies + count };
     this.store.saveCampaign(this.campaign);
+  }
+
+  /** Cobra galletas de la cartera (sin bajar de cero). Devuelve las que de verdad se cobraron. */
+  spend(count: number): number {
+    const paid = Math.min(Math.max(count, 0), this.campaign.cookies);
+    if (paid > 0) {
+      this.campaign = { ...this.campaign, cookies: this.campaign.cookies - paid };
+      this.store.saveCampaign(this.campaign);
+    }
+    return paid;
   }
 
   /** ¿Se puede comprar este pelaje? Existe, no se tiene y alcanzan las galletas. */

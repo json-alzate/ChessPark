@@ -28,6 +28,17 @@ export type PowerProp =
   | { kind: 'tower'; x: number }
   | { kind: 'debris'; x: number; y: number; turn: number }
   | { kind: 'thrower'; x: number; wind: number }
+  /** El gato bonus que cruza el nivel: `phase` mueve las patas. */
+  | { kind: 'cat'; x: number; phase: number }
+  /** Una pieza del Rey de las Sombras (violeta): de pie, o volando dando vueltas (`turn`) si la arrasan; `flee` la hace huir de espaldas. */
+  | { kind: 'piece'; type: 'pawn' | 'knight' | 'bishop' | 'queen' | 'king'; x: number; y: number; turn: number; flee?: boolean }
+  /** Una caja de madera en el suelo (las rompe Luna) y sus astillas. */
+  | { kind: 'crate'; x: number }
+  | { kind: 'splinter'; x: number; y: number; turn: number }
+  /** Un bloque secreto en el aire: invisible hasta que Maryluna lo oye (`shown` 0 a 1); `rings` son las ondas de su sonido; `open` ya soltó lo suyo. */
+  | { kind: 'secret'; x: number; y: number; shown: number; rings: number; open: boolean }
+  /** Un remolino de viento alrededor del personaje (Tormenta). */
+  | { kind: 'swirl'; x: number; phase: number }
   /** Un brillo en el suelo: una galleta enterrada que Kiana husmea con la estrella. */
   | { kind: 'glint'; x: number }
   | { kind: 'acorn'; x: number; y: number }
@@ -292,11 +303,393 @@ function kianaFrame(t: number): PowerFrame {
   return { scroll: t * KIANA_SPEED, hero: { x: POWER_HERO_X, y: 0, anim, frame }, props, cookies, aura: star.aura };
 }
 
-/** Las demos que existen, por id de personaje. Los demás poderes se añaden cuando su personaje esté en el estilo nuevo. */
+// ------------------------------------------------------------ Chocolate: persecución de gatos
+
+const CHOCO_SPEED = 60;
+const CHOCO_STAR_AT = 1.0;
+/** Ve al gato (embobado), sale tras él y lo alcanza; mientras corre el suelo pasa el doble de rápido. */
+const CHOCO_SEES = 1.9;
+const CHOCO_DASH_FROM = 2.4;
+const CHOCO_CATCH = 4.3;
+const CHOCO_CAT_FROM = 2.0;
+const CHOCO_REWARD = 10;
+/** Dónde alcanza al gato (x): el frente de Chocolate. */
+const CHOCO_CONTACT = POWER_HERO_X + 24;
+
+function chocoFrame(t: number): PowerFrame {
+  const props: PowerProp[] = [];
+  const star = starState(t, CHOCO_SPEED, CHOCO_STAR_AT);
+  if (star.prop) props.push(star.prop);
+
+  // El gato bonus sale por la derecha y, como Chocolate va más rápido, se le va acercando hasta que lo alcanza
+  if (t >= CHOCO_CAT_FROM && t < CHOCO_CATCH) {
+    const p = ease((t - CHOCO_CAT_FROM) / (CHOCO_CATCH - CHOCO_CAT_FROM));
+    props.push({ kind: 'cat', x: lerp(POWER_STAGE_W + 8, CHOCO_CONTACT, p), phase: t });
+  }
+
+  let anim = 'run';
+  let frame: number | undefined;
+  if (t >= CHOCO_SEES && t < CHOCO_DASH_FROM) {
+    anim = 'stare';
+    frame = t < CHOCO_SEES + 0.25 ? 0 : 1;
+  } else if (t >= CHOCO_DASH_FROM && t < CHOCO_CATCH) {
+    anim = 'dash';
+  } else if (t >= CHOCO_CATCH && t < CHOCO_CATCH + 1.3) {
+    anim = 'happy';
+  }
+
+  let cookies = 0;
+  if (t >= CHOCO_CATCH) {
+    const since = t - CHOCO_CATCH;
+    if (since < 0.6) props.push({ kind: 'dust', x: CHOCO_CONTACT, y: 6, phase: since * 0.8 });
+    if (since < 1.3) {
+      props.push({ kind: 'popup', x: CHOCO_CONTACT - 4, y: 38 + since * 20, text: `+${CHOCO_REWARD}`, alpha: 1 - clamp01((since - 0.8) / 0.5) });
+    }
+    const burst = cookieBurst(t, CHOCO_CATCH + 0.1, CHOCO_CONTACT, 14, CHOCO_REWARD);
+    props.push(...burst.flying);
+    cookies = burst.arrived;
+  }
+
+  const dashing = clamp01((t - CHOCO_DASH_FROM) / (CHOCO_CATCH - CHOCO_DASH_FROM)) * (CHOCO_CATCH - CHOCO_DASH_FROM);
+  return { scroll: t * CHOCO_SPEED + dashing * CHOCO_SPEED, hero: { x: POWER_HERO_X, y: 0, anim, frame }, props, cookies, aura: star.aura };
+}
+
+// ------------------------------------------------------------ Maryluna: oído fino
+
+const MARYLUNA_SPEED = 55;
+const MARYLUNA_STAR_AT = 1.0;
+/** Cuándo pasa cada bloque secreto sobre ella (los oye un poco antes, con la pose `listen`). */
+const MARYLUNA_BLOCKS = [3.0, 4.9, 6.8];
+const MARYLUNA_HEAR_BEFORE = 1.0;
+const MARYLUNA_REWARD = 3;
+const MARYLUNA_BLOCK_Y = 42;
+
+function marylunaFrame(t: number): PowerFrame {
+  const props: PowerProp[] = [];
+  const star = starState(t, MARYLUNA_SPEED, MARYLUNA_STAR_AT);
+  if (star.prop) props.push(star.prop);
+
+  let cookies = 0;
+  let anim = 'run';
+  let frame: number | undefined;
+  MARYLUNA_BLOCKS.forEach((overAt) => {
+    const x = POWER_HERO_X + 8 + (overAt - t) * MARYLUNA_SPEED;
+    const hearAt = overAt - MARYLUNA_HEAR_BEFORE;
+    // Lo oye: gira las orejas y el bloque empieza a sonar (ondas) y a aparecer
+    if (t >= hearAt && t < hearAt + 0.7) {
+      anim = 'listen';
+      frame = Math.floor((t - hearAt) * 4) % 2;
+    }
+    const shown = t >= MARYLUNA_STAR_AT ? clamp01((t - hearAt) / 0.5) : 0;
+    const open = t >= overAt;
+    if (x > -20 && x < POWER_STAGE_W + 20) {
+      props.push({ kind: 'secret', x, y: MARYLUNA_BLOCK_Y, shown, rings: t >= hearAt && !open ? (t - hearAt) % 0.6 : -1, open });
+    }
+    // Al pasar debajo, el bloque se abre y suelta sus galletas
+    if (open) {
+      const burst = cookieBurst(t, overAt, x, MARYLUNA_BLOCK_Y + 6, MARYLUNA_REWARD);
+      props.push(...burst.flying);
+      cookies += burst.arrived;
+      const since = t - overAt;
+      if (since < 1.0) props.push({ kind: 'popup', x, y: MARYLUNA_BLOCK_Y + 14 + since * 16, text: `+${MARYLUNA_REWARD}`, alpha: 1 - clamp01((since - 0.5) / 0.5) });
+      if (since < 0.5) anim = 'happy';
+    }
+  });
+
+  return { scroll: t * MARYLUNA_SPEED, hero: { x: POWER_HERO_X, y: 0, anim, frame }, props, cookies, aura: star.aura };
+}
+
+// ------------------------------------------------------------ Tormenta: remolino
+
+const TORMENTA_SPEED = 80;
+const TORMENTA_STAR_AT = 1.0;
+/** Cuándo llega cada peón a ella: con el remolino los arrasa y salen volando. */
+const TORMENTA_PAWNS = [2.6, 3.5, 4.4, 5.6, 6.5];
+const TORMENTA_REWARD = 2;
+/** Las galletas del camino que el remolino aspira. */
+const TORMENTA_PATH = [330, 400, 470];
+const TORMENTA_PULL_FROM = 130;
+const TORMENTA_SPIN_FROM = 1.3;
+const TORMENTA_SPIN_UNTIL = TORMENTA_STAR_AT + STAR_SECONDS;
+
+function tormentaFrame(t: number): PowerFrame {
+  const props: PowerProp[] = [];
+  const star = starState(t, TORMENTA_SPEED, TORMENTA_STAR_AT);
+  if (star.prop) props.push(star.prop);
+
+  const spinning = t >= TORMENTA_SPIN_FROM && t < TORMENTA_SPIN_UNTIL;
+  if (spinning) props.push({ kind: 'swirl', x: POWER_HERO_X, phase: t });
+  let cookies = 0;
+  const front = POWER_HERO_X + 14;
+  TORMENTA_PAWNS.forEach((hitAt) => {
+    if (t < hitAt) {
+      const x = front + (hitAt - t) * TORMENTA_SPEED;
+      if (x < POWER_STAGE_W + 12) props.push({ kind: 'piece', type: 'pawn', x, y: 0, turn: 0 });
+      return;
+    }
+    // Arrasado: sale volando hacia atrás y arriba, dando vueltas
+    const since = t - hitAt;
+    if (since < 1.0) {
+      props.push({ kind: 'piece', type: 'pawn', x: front - since * 90, y: since * 70 - since * since * 60, turn: since * 14 });
+    }
+    const burst = cookieBurst(t, hitAt + 0.1, front, 10, TORMENTA_REWARD);
+    props.push(...burst.flying);
+    cookies += burst.arrived;
+    if (since < 0.9) props.push({ kind: 'popup', x: front, y: 34 + since * 18, text: `+${TORMENTA_REWARD}`, alpha: 1 - clamp01((since - 0.45) / 0.45) });
+  });
+  // Las galletas cercanas se le van al remolino
+  TORMENTA_PATH.forEach((x0) => {
+    const worldX = x0 - t * TORMENTA_SPEED;
+    const pullAt = Math.max(TORMENTA_SPIN_FROM, (x0 - TORMENTA_PULL_FROM) / TORMENTA_SPEED);
+    const p = t >= pullAt ? clamp01((t - pullAt) / 0.5) : 0;
+    if (p >= 1) {
+      cookies += 1;
+      return;
+    }
+    if (worldX < POWER_STAGE_W + 10) {
+      const spin = ease(p) * Math.PI * 2;
+      props.push({ kind: 'cookie', x: lerp(worldX, POWER_HERO_X, ease(p)) + Math.sin(spin) * 6 * p, y: POWER_GROUND_Y - lerp(22, 18, p) - Math.cos(spin) * 6 * p });
+    }
+  });
+
+  const anim = spinning ? 'spin' : t >= TORMENTA_SPIN_UNTIL && t < TORMENTA_SPIN_UNTIL + 1.0 ? 'dizzy' : 'run';
+  return { scroll: t * TORMENTA_SPEED, hero: { x: POWER_HERO_X, y: 0, anim }, props, cookies, aura: star.aura };
+}
+
+// ------------------------------------------------------------ Luna: mordisco de piraña
+
+const LUNA_SPEED = 60;
+const LUNA_STAR_AT = 1.0;
+/** Cuándo llega cada caja a su boca. */
+const LUNA_CRATES = [2.6, 4.0, 5.4, 6.8];
+const LUNA_REWARD = 3;
+const LUNA_MOUTH = POWER_HERO_X + 14;
+
+function lunaFrame(t: number): PowerFrame {
+  const props: PowerProp[] = [];
+  const star = starState(t, LUNA_SPEED, LUNA_STAR_AT);
+  if (star.prop) props.push(star.prop);
+
+  let cookies = 0;
+  let anim = 'run';
+  let frame: number | undefined;
+  LUNA_CRATES.forEach((biteAt) => {
+    if (t < biteAt) {
+      const x = LUNA_MOUTH + 6 + (biteAt - t) * LUNA_SPEED;
+      if (x < POWER_STAGE_W + 12) props.push({ kind: 'crate', x });
+      // Abre la bocaza justo antes
+      if (biteAt - t < 0.25) {
+        anim = 'bite';
+        frame = 0;
+      }
+      return;
+    }
+    const since = t - biteAt;
+    if (since < 0.3) {
+      anim = 'bite';
+      frame = 1;
+    }
+    // La caja salta en astillas
+    if (since < 0.9) {
+      for (let i = 0; i < 5; i++) {
+        const vx = (i - 1) * 18 + 10;
+        const vy = 50 + (i % 3) * 14;
+        props.push({ kind: 'splinter', x: LUNA_MOUTH + 6 + vx * since - since * LUNA_SPEED * 0.5, y: 6 + vy * since - 120 * since * since, turn: since * (6 + i) });
+      }
+    }
+    const burst = cookieBurst(t, biteAt + 0.1, LUNA_MOUTH, 8, LUNA_REWARD);
+    props.push(...burst.flying);
+    cookies += burst.arrived;
+    if (since < 0.9) props.push({ kind: 'popup', x: LUNA_MOUTH, y: 34 + since * 18, text: `+${LUNA_REWARD}`, alpha: 1 - clamp01((since - 0.45) / 0.45) });
+  });
+
+  return { scroll: t * LUNA_SPEED, hero: { x: POWER_HERO_X, y: 0, anim, frame }, props, cookies, aura: star.aura };
+}
+
+// ------------------------------------------------------------ NG: acrobacia
+
+const NG_SPEED = 65;
+const NG_STAR_AT = 1.0;
+/** Los arcos de galletas del aire: cuándo empieza cada voltereta, lo que dura y cuántas galletas lleva. */
+const NG_ARCS = [2.4, 4.6];
+const NG_ARC_SECONDS = 1.3;
+const NG_ARC_COOKIES = 6;
+const NG_ARC_HEIGHT = 42;
+const NG_REWARD = 1;
+const NG_BONUS = 5;
+
+/** La altura de la voltereta en el instante `t`, si está en un arco. */
+function ngHeight(t: number): number {
+  for (const start of NG_ARCS) {
+    const p = (t - start) / NG_ARC_SECONDS;
+    if (p >= 0 && p <= 1) return 4 * NG_ARC_HEIGHT * p * (1 - p);
+  }
+  return 0;
+}
+
+function ngFrame(t: number): PowerFrame {
+  const props: PowerProp[] = [];
+  const star = starState(t, NG_SPEED, NG_STAR_AT);
+  if (star.prop) props.push(star.prop);
+
+  let cookies = 0;
+  let anim = 'run';
+  let frame: number | undefined;
+  NG_ARCS.forEach((start) => {
+    const p = (t - start) / NG_ARC_SECONDS;
+    if (p >= 0 && p <= 1) {
+      anim = 'flip';
+      frame = Math.floor(p * 6) % 2;
+    }
+    // Cada galleta del arco está donde la cogerá en el aire; al cogerla, cuenta
+    for (let i = 0; i < NG_ARC_COOKIES; i++) {
+      const at = start + ((i + 0.5) / NG_ARC_COOKIES) * NG_ARC_SECONDS;
+      if (t < at) {
+        const x = POWER_HERO_X + (at - t) * NG_SPEED;
+        if (x < POWER_STAGE_W + 10) props.push({ kind: 'cookie', x, y: POWER_GROUND_Y - ngHeight(at) - 16 });
+      } else {
+        cookies += NG_REWARD;
+      }
+    }
+    // Arco completo: +5
+    const end = start + NG_ARC_SECONDS;
+    if (t >= end) {
+      const burst = cookieBurst(t, end, POWER_HERO_X, 20, NG_BONUS);
+      props.push(...burst.flying);
+      cookies += burst.arrived;
+      const since = t - end;
+      if (since < 1.0) props.push({ kind: 'popup', x: POWER_HERO_X, y: 40 + since * 16, text: `+${NG_BONUS}`, alpha: 1 - clamp01((since - 0.5) / 0.5) });
+      if (since < 0.4) anim = 'happy';
+    }
+  });
+
+  return { scroll: t * NG_SPEED, hero: { x: POWER_HERO_X, y: ngHeight(t), anim, frame }, props, cookies, aura: star.aura };
+}
+
+// ------------------------------------------------------------ Romeo: valiente ante todo
+
+const ROMEO_SPEED = 50;
+const ROMEO_STAR_AT = 1.0;
+/** Cuándo se le planta delante cada pieza grande (dama y rey): él se planta con `brave`, ella se da la vuelta y huye soltando galletas. */
+const ROMEO_FACES: readonly { at: number; type: 'queen' | 'king' }[] = [
+  { at: 2.8, type: 'queen' },
+  { at: 5.3, type: 'king' },
+];
+const ROMEO_STAND = 0.8;
+const ROMEO_REWARD = 4;
+const ROMEO_GAP = 30;
+
+function romeoFrame(t: number): PowerFrame {
+  const props: PowerProp[] = [];
+  const star = starState(t, ROMEO_SPEED, ROMEO_STAR_AT);
+  if (star.prop) props.push(star.prop);
+
+  let cookies = 0;
+  let anim = 'run';
+  let frame: number | undefined;
+  // Mientras se planta, el mundo se para: el suelo solo avanza fuera de los plantones
+  let stopped = 0;
+  ROMEO_FACES.forEach(({ at }) => (stopped += clamp01((t - at) / ROMEO_STAND) * ROMEO_STAND));
+  const scroll = (t - stopped) * ROMEO_SPEED;
+  ROMEO_FACES.forEach(({ at, type }) => {
+    const meet = POWER_HERO_X + ROMEO_GAP;
+    if (t < at) {
+      const x = meet + (at - t) * ROMEO_SPEED;
+      if (x < POWER_STAGE_W + 14) props.push({ kind: 'piece', type, x, y: 0, turn: 0 });
+      return;
+    }
+    const since = t - at;
+    if (since < ROMEO_STAND) {
+      // Se planta (ladra al principio) y la pieza tiembla
+      anim = since < 0.35 ? 'bark' : 'brave';
+      frame = Math.floor(since * 6) % 2;
+      props.push({ kind: 'piece', type, x: meet + Math.sin(since * 60) * 1, y: 0, turn: 0 });
+      return;
+    }
+    // Huye de espaldas, a saltitos, y suelta sus galletas
+    const run = since - ROMEO_STAND;
+    if (run < 1.6) props.push({ kind: 'piece', type, x: meet + run * 110, y: Math.abs(Math.sin(run * 12)) * 5, turn: 0, flee: true });
+    const burst = cookieBurst(t, at + ROMEO_STAND, meet, 10, ROMEO_REWARD);
+    props.push(...burst.flying);
+    cookies += burst.arrived;
+    if (run < 1.0) props.push({ kind: 'popup', x: meet, y: 44 + run * 16, text: `+${ROMEO_REWARD}`, alpha: 1 - clamp01((run - 0.5) / 0.5) });
+  });
+
+  return { scroll, hero: { x: POWER_HERO_X, y: 0, anim, frame }, props, cookies, aura: star.aura };
+}
+
+// ------------------------------------------------------------ Tony: cacería
+
+const TONY_SPEED = 65;
+const TONY_STAR_AT = 1.0;
+/** Las piezas que se mueven (caballos y alfiles) que caza: cuándo salta sobre cada una. */
+const TONY_PREY: readonly { at: number; type: 'knight' | 'bishop' }[] = [
+  { at: 2.7, type: 'knight' },
+  { at: 4.1, type: 'bishop' },
+  { at: 5.5, type: 'knight' },
+  { at: 6.9, type: 'bishop' },
+];
+const TONY_REWARD = 3;
+const TONY_REACH = 34;
+
+function tonyFrame(t: number): PowerFrame {
+  const props: PowerProp[] = [];
+  const star = starState(t, TONY_SPEED, TONY_STAR_AT);
+  if (star.prop) props.push(star.prop);
+
+  let cookies = 0;
+  let anim = 'run';
+  let frame: number | undefined;
+  let heroX = POWER_HERO_X;
+  let heroY = 0;
+  TONY_PREY.forEach(({ at, type }) => {
+    const target = POWER_HERO_X + TONY_REACH;
+    if (t < at) {
+      // La pieza viene a su manera: el caballo a saltos en L, el alfil flotando
+      const x = target + (at - t) * TONY_SPEED;
+      const y = type === 'knight' ? Math.abs(Math.sin((at - t) * 5)) * 10 : 3 + Math.sin(t * 6) * 2;
+      if (x < POWER_STAGE_W + 12) props.push({ kind: 'piece', type, x, y, turn: 0 });
+      // Se agazapa y salta sobre ella
+      const to = at - t;
+      if (t >= TONY_STAR_AT && to < 0.55) {
+        anim = 'pounce';
+        frame = to > 0.3 ? 0 : 1;
+        if (to <= 0.3) {
+          const p = 1 - to / 0.3;
+          heroX = lerp(POWER_HERO_X, target - 6, p);
+          heroY = Math.sin(Math.PI * p) * 14;
+        }
+      }
+      return;
+    }
+    const since = t - at;
+    // Cazada: sale despedida dando vueltas y vuelve a su sitio
+    if (since < 0.9) props.push({ kind: 'piece', type, x: target + since * 40, y: since * 60 - since * since * 70, turn: since * 12 });
+    if (since < 0.35) {
+      anim = 'happy';
+      heroX = lerp(target - 6, POWER_HERO_X, since / 0.35);
+    }
+    const burst = cookieBurst(t, at + 0.05, target, 12, TONY_REWARD);
+    props.push(...burst.flying);
+    cookies += burst.arrived;
+    if (since < 0.9) props.push({ kind: 'popup', x: target, y: 40 + since * 18, text: `+${TONY_REWARD}`, alpha: 1 - clamp01((since - 0.45) / 0.45) });
+  });
+
+  return { scroll: t * TONY_SPEED, hero: { x: heroX, y: heroY, anim, frame }, props, cookies, aura: star.aura };
+}
+
+/** Las demos que existen, por id de personaje: los diez de la manada. */
 export const POWER_DEMOS: Readonly<Record<string, PowerDemo>> = {
   nannukk_monstruo: { id: 'nannukk_monstruo', duration: 8.6, reward: NANNUKK_REWARD, frame: nannukkFrame },
   zack_monstruo: { id: 'zack_monstruo', duration: 9.0, reward: ZACK_REWARD, frame: zackFrame },
   kiana_monstruo: { id: 'kiana_monstruo', duration: 8.6, reward: KIANA_REWARD, frame: kianaFrame },
+  choco_monstruo: { id: 'choco_monstruo', duration: 8.0, reward: CHOCO_REWARD, frame: chocoFrame },
+  maryluna_monstruo: { id: 'maryluna_monstruo', duration: 8.4, reward: MARYLUNA_REWARD, frame: marylunaFrame },
+  tormenta_monstruo: { id: 'tormenta_monstruo', duration: 8.6, reward: TORMENTA_REWARD, frame: tormentaFrame },
+  luna_monstruo: { id: 'luna_monstruo', duration: 8.2, reward: LUNA_REWARD, frame: lunaFrame },
+  gatita_monstruo: { id: 'gatita_monstruo', duration: 7.6, reward: NG_REWARD, frame: ngFrame },
+  romeo_monstruo: { id: 'romeo_monstruo', duration: 8.6, reward: ROMEO_REWARD, frame: romeoFrame },
+  tony_monstruo: { id: 'tony_monstruo', duration: 8.4, reward: TONY_REWARD, frame: tonyFrame },
 };
 
 export function demoFor(id: string): PowerDemo | null {

@@ -43,7 +43,19 @@
 ## Estado de los sprites
 
 - **Perrito original:** 🧪 hecho y sin conectar (`tools/stream-assets/pack_char_romeo.py`, familia pequeña), con collar rojo.
-- **Versión monstruo:** 🧪 prototipo hecho (noche 2, M5), solo en el Laboratorio de la manada (`romeo_monstruo` en `pack.json`; el juego no
+- **Versión minimalista (2026-11-21, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack, Kiana y Chocolate; `pack_char_romeo_monstruo.py` ya la usa (falta
+  volver a correr `export_pack.py` para que llegue al pack). Código en `tools/stream-assets/monster_romeo_min.py` (vista previa: `preview_monster_romeo_min.py` →
+  `docs/local/romeo-min-poses.png` y `romeo-min-vs-anterior.png`). **Qué es:** un **ladrillito** canela rojizo (más alto que ancho, de esquinas redondas) con el
+  **pecho inflado** que le sale por delante, sin hocico ni cola. **Su única exageración, las orejitas torcidas:** la de atrás de punta con la puntita doblada hacia
+  delante y la de delante caída de lado como un trapito (con el revés claro). Ojos blancos decididos, **cejas canosas pobladas** bajadas hacia el centro, **barba
+  canosa de abuelito** de mejilla a mejilla con una sonrisa de lado, manoplas y piecitos crema y el **collar rojo** con su chapita dorada. **Celda 43×36** (45×37 en
+  el pack, como el anterior). **Animaciones:** `run` 4 (echado adelante, el pecho primero, la oreja caída bota), `jump` 3 (se agacha, sube recogido y decidido, sin
+  mucha altura, cae con la boca abierta), `hurt` 2, `idle` 2 (puños en la cadera, la oreja de punta se mueve), `happy` 2, `howl` 3 (como Nannukk en pequeño),
+  **`bark` 2** (el ladrido, con ondas) y **`brave` 2** (su poder: piernas abiertas, el pecho más inflado y un halo dorado). Retrato 32×32.
+  Iterado en 4 rondas: la oreja caída parecía un brazo levantado (ahora cuelga y es más oscura), las cejas juntas sobre los ojos parecían **gafas** (ahora van
+  separadas y más arriba), y el cuerpo inclinado salía torcido (ahora el ladrillito queda derecho y solo bota). ❓ **Sin cuernito**, como Chocolate (las orejas ya le
+  dan el giro); ❓ el pecho inflado, tan abajo, puede leerse como barriga; ❓ a 1× la puntita doblada de la oreja es de 2–3 px.
+- **Versión monstruo anterior (de capas):** ya no se exporta (sigue en `monster_romeo.py` y en git). Estaba así: 🧪 prototipo hecho (noche 2, M5), solo en el Laboratorio de la manada (`romeo_monstruo` en `pack.json`; el juego no
   lo usa). Dibujo en `tools/stream-assets/monster_romeo.py`, adaptador `pack_char_romeo_monstruo.py`, pruebas `test_monster_romeo.py`.
   - **Qué es:** un monstruito-terrier canela rojizo, pequeño y derecho: un cuerpo de judía con el **pecho inflado** delante, la cabeza
     redonda encima y dos piernecitas cortas con piecitos crema. Su única exageración, **las orejitas torcidas**: la de atrás de punta (con

@@ -49,7 +49,20 @@
 ## Estado de los sprites
 
 - **Perro original:** 🧪 hecho y sin conectar (`tools/stream-assets/pack_char_tony.py`, familia `lab`), con collar naranja de prueba.
-- **Versión monstruo:** 🧪 prototipo hecho (noche 2, M4, 2 rondas), solo en el Laboratorio de la manada (`tony_monstruo` en `pack.json`; el
+- **Versión minimalista (2026-11-21, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack, Kiana y Chocolate; `pack_char_tony_monstruo.py` ya la usa (falta
+  volver a correr `export_pack.py` para que llegue al pack). Código en `tools/stream-assets/monster_tony_min.py` (vista previa: `preview_monster_tony_min.py` →
+  `docs/local/tony-min-poses.png` y `tony-min-vs-anterior.png`). **Qué es:** **un matorral con patas**: una cúpula negra (con un filo claro arriba para que se lea
+  sobre fondos oscuros) que se abre en campana, sin hocico ni cola. **Su única exageración, el pelo largo y desordenado:** todo el borde va **a picos** (los flecos que
+  cuelgan, el penacho de atrás, los mechones de la coronilla y las orejas largas de flecos); ningún otro de la manada tiene el borde así. Ojos blancos con el **iris
+  color miel** (no ojos de gato), el de atrás entrecerrado de travieso, **cejas canosas** (una arriba y otra abajo), la **sonrisa ladeada** canosa, la **franja blanca**
+  del pecho y el **collar azul** con la **corbatita de papel de lunares**. **Celda 52×42** (54×43 en el pack, como el anterior). **Animaciones:** `run` 4 (inclinado
+  hacia delante, los flecos y las orejas al viento), `jump` 3 (se encoge, sale con los ojos enormes y cae ya corriendo con las orejas de punta), `hurt` 2, `idle` 2
+  (la mirada traviesa de un lado al otro, una oreja que se levanta), `happy` 2, `howl` 3, **`pounce` 2** (su poder, la cacería: agazapado ancho con las orejas de punta
+  y la mirada fija con una chispa, y lanzado con rayas de velocidad) y **`scared` 2** (los cohetes: chispas de colores, ojos enormes, las manos a la cara y tiembla).
+  Retrato 32×32. Iterado en 4 rondas: la primera, un dardo largo y tumbado, se leía como **un gato negro echado** (ojos todo naranja); pasó a la cúpula de flecos de
+  pie, con iris miel sobre blanco, y las orejas, negro sobre negro, llevan su propio contorno. ❓ Las orejas colgando apenas se ven a 1× (solo su contorno);
+  ❓ las orejas de punta de `pounce`/`jump` pueden leerse como cuernos; ❓ sin cuernitos (ningún minimalista pequeño los lleva).
+- **Versión monstruo anterior (de capas):** ya no se exporta (sigue en `monster_tony.py` y en git). Estaba así: 🧪 prototipo hecho (noche 2, M4, 2 rondas), solo en el Laboratorio de la manada (`tony_monstruo` en `pack.json`; el
   juego no lo usa). Dibujo en `tools/stream-assets/monster_tony.py`, adaptador `pack_char_tony_monstruo.py`, pruebas `test_monster_tony.py`.
   - **Qué es:** una criatura-hurón de peluche negra, larga y ágil (su única exageración: el cuerpo largo, una salchicha inclinada de la
     cadera al hombro), que va **sobre dos patas** con **zapatillas blancas** y **manoplas blancas**, como el resto de la manada. Cabeza

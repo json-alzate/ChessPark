@@ -12,16 +12,16 @@ su poder y sus habilidades. Este espacio es la **fuente de verdad** de quiénes 
 
 | Personaje | Qué es | Collar | Tamaño | Ficha | Sprites |
 |---|---|---|---|---|---|
-| **Chocolate** («Choco» en el juego) | Perro marrón oscuro, el más divertido; persigue gatos (hoy el único del juego) | verde con franja naranja (el del juego) | M (referencia) | [chocolate-monstruo.md](./chocolate-monstruo.md) | ficha en curso; ✅ en el juego como perrito |
+| **Chocolate** («Choco» en el juego) | Perro marrón oscuro, el más divertido; persigue gatos (hoy el único del juego) | verde con franja naranja (el del juego) | M (referencia) | [chocolate-monstruo.md](./chocolate-monstruo.md) | ✅ versión minimalista (2026-11-03); ✅ en el juego como perrito |
 | **Nannukk** | Alaskan malamute | rosa cálido (Jheison) | XL | [nannukk.md](./nannukk.md) | 🧪 prueba |
 | Kiana | Husky cobriza y blanca; serenísima y dormilona | rosado (distinto del de Nannukk, Jheison) | L | [kiana-monstruo.md](./kiana-monstruo.md) | ✅ versión minimalista (2026-11-03) |
-| Romeo | Perrito canela de pelo áspero, orejitas torcidas; muy valiente, adora a Nannukk | rojo (Jheison) | S–M | [romeo-monstruo.md](./romeo-monstruo.md) | ficha en curso |
-| Luna | Chihuahua beige, una «piraña» feroz; se rescata y **en un punto de la historia se va** (murió de vejez) | rosado suave (Jheison) | S | [luna-monstruo.md](./luna-monstruo.md) | ficha en curso |
-| Maryluna | Perrita crema de pelo hirsuto; destaca por sus orejas y la asustan los truenos | rosado fucsia (Jheison) | S | [maryluna-monstruo.md](./maryluna-monstruo.md) | ficha en curso |
-| Tony | Perro negro de pecho blanco; valiente, cazador y escapista; lo asustan los fuegos artificiales | azul (Jheison) | M | [tony-monstruo.md](./tony-monstruo.md) | ficha en curso |
-| Tormenta | Perrita canela, «una locura», como el diablo de Tasmania | negro (Jheison) | M | [tormenta-monstruo.md](./tormenta-monstruo.md) | ficha en curso |
+| Romeo | Perrito canela de pelo áspero, orejitas torcidas; muy valiente, adora a Nannukk | rojo (Jheison) | S–M | [romeo-monstruo.md](./romeo-monstruo.md) | ✅ versión minimalista (2026-11-21) |
+| Luna | Chihuahua beige, una «piraña» feroz; se rescata y **en un punto de la historia se va** (murió de vejez) | rosado suave (Jheison) | S | [luna-monstruo.md](./luna-monstruo.md) | ✅ versión minimalista (2026-11-21) |
+| Maryluna | Perrita crema de pelo hirsuto; destaca por sus orejas y la asustan los truenos | rosado fucsia (Jheison) | S | [maryluna-monstruo.md](./maryluna-monstruo.md) | ✅ versión minimalista (2026-11-21) |
+| Tony | Perro negro de pecho blanco; valiente, cazador y escapista; lo asustan los fuegos artificiales | azul (Jheison) | M | [tony-monstruo.md](./tony-monstruo.md) | ✅ versión minimalista (2026-11-21) |
+| Tormenta | Perrita canela, «una locura», como el diablo de Tasmania | negro (Jheison) | M | [tormenta-monstruo.md](./tormenta-monstruo.md) | ✅ versión minimalista (2026-11-21) |
 | Zack | Husky negro y blanco con un ojo azul; el señor sereno de la manada | amarillo (Jheison) | L | [zack-monstruo.md](./zack-monstruo.md) | ✅ versión minimalista (2026-11-03) |
-| La gatita (**NG**) | Gatita calicó, muy curiosa, saltarina y ágil; se rescata y **en un punto de la historia se va** (la atropelló un carro) | morado (Jheison) | S | [gatita-monstruo.md](./gatita-monstruo.md) | ficha en curso |
+| La gatita (**NG**) | Gatita calicó, muy curiosa, saltarina y ágil; se rescata y **en un punto de la historia se va** (la atropelló un carro) | morado (Jheison) | S | [gatita-monstruo.md](./gatita-monstruo.md) | ✅ versión minimalista (2026-11-21) |
 
 Los nombres de Kiana a Zack son los de los zips de fotos; se corrigen aquí si alguno no corresponde. **Chocolate pasa a ser
 un personaje más de la manada**: su ficha se escribe como las demás.

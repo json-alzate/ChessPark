@@ -46,7 +46,17 @@
 ## Estado de los sprites
 
 - **Perrita original:** 🧪 hecha y sin conectar (`tools/stream-assets/pack_char_maryluna.py`, familia pequeña), con collar negro y franja rosa.
-- **Versión monstruo:** 🧪 prototipo hecho, solo en el Laboratorio de la manada (el juego no lo usa): `tools/stream-assets/monster_maryluna.py`
+- **Versión minimalista (2026-11-21, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack, Kiana y Chocolate y conectada al pack (`pack_char_maryluna_monstruo.py` ahora la usa; se ve en
+  el Laboratorio cuando se vuelva a exportar `export_pack.py`). Código en `tools/stream-assets/monster_maryluna_min.py` (vista previa: `preview_monster_maryluna_min.py` →
+  `docs/local/maryluna-min-poses.png` y `maryluna-min-vs-anterior.png`). **Qué es:** un **frijolito** canela (cabeza y cuerpo, una sola masa redonda) con la cara y la barriga
+  crema, ojos grandes y atentos con su brillo, boquita, cejas crema, mechones hirsutos que se salen por las mejillas y una barbita; sin cola, sin hocico y **sin cuernos**.
+  **Su única exageración, las orejas:** dos palas altas que nacen estrechas, se ensanchan y acaban en punta roma, canela con el dentro rosa claro, casi tan altas como ella.
+  **Collar fucsia** `#e8338a` con su pieza negra y la argolla. **Celda 41×34** (la de antes). **Animaciones:** `run` 4 (echada adelante, orejas atrás que aletean), `jump` 3
+  (se agacha, sube girando las orejas), `hurt` 2 (orejas caídas a los lados), `idle` 2 (manitas al pecho, una oreja se mueve), `happy` 2, `howl` 3, **`listen` 2** (su poder:
+  orejas erguidas, la de delante girada, la manita a la oreja y las ondas que le llegan) y **`scared` 2** (nubecita con rayo, orejas en avión, ojos apretados, tiembla). Retrato 32×32.
+  ❓ Para Jheison: sin cuernos (como Chocolate: las orejas ya hacen de giro), ¿vale? · A 1× puede leerse algo «zorrito/corgi» por las orejas en punta. · La pose `scared` es solo
+  de personalidad; aún no hay demo de poder en el Laboratorio.
+- **Versión monstruo anterior (de capas):** ya no se exporta (sigue en `monster_maryluna.py` y en git). Estaba así: 🧪 prototipo hecho, solo en el Laboratorio de la manada (el juego no lo usa): `tools/stream-assets/monster_maryluna.py`
   (+ `pack_char_maryluna_monstruo.py`, `test_monster_maryluna.py`, `preview_monster_maryluna.py`). Es una **monstruita orejuda diminuta**:
   un frijolito crema de pelo hirsuto con la cabeza redonda canela, cara plana (sin hocico, boquita pequeña), ojos grandes y atentos,
   cejas y mechoncitos crema, **orejas gigantes en «V»** (altas y en punta, como en sus fotos, pero de punta roma y
