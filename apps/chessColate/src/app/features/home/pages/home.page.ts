@@ -11,7 +11,7 @@ import {
   ViewWillLeave,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { arrowForward, statsChartOutline, eye, close, flash, flame, heart, trophy, repeatOutline, logoGooglePlaystore, logoApple, optionsOutline, globeOutline, chevronForwardOutline } from 'ionicons/icons';
+import { arrowForward, statsChartOutline, eye, close, flash, flame, heart, trophy, repeatOutline, optionsOutline, globeOutline, chevronForwardOutline } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 import { Store, select } from '@ngrx/store';
 import { AuthState, getIsInitialized } from '@chesspark/state';
@@ -70,6 +70,9 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
   infinitePuzzleProblemState: 'none' | 'good' | 'bad' | 'timeOut' = 'none';
   isLoadingPuzzle = true;
   private puzzleLoadStarted = false;
+  /** Pausa para leer «¡Excelente!» antes de pasar al siguiente ejercicio. */
+  private readonly NEXT_AFTER_GOOD_MS = 1600;
+  private nextPuzzleTimer?: ReturnType<typeof setTimeout>;
 
   get playerColor(): 'white' | 'black' {
     if (!this.infinitePuzzle) return 'white';
@@ -107,7 +110,7 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
   private initSubscription?: Subscription;
 
   constructor(private blockService: BlockService) {
-    addIcons({ arrowForward, statsChartOutline, eye, close, flash, flame, heart, trophy, repeatOutline, logoGooglePlaystore, logoApple, optionsOutline, globeOutline, chevronForwardOutline });
+    addIcons({ arrowForward, statsChartOutline, eye, close, flash, flame, heart, trophy, repeatOutline, optionsOutline, globeOutline, chevronForwardOutline });
   }
 
   async showSolution() {
@@ -126,6 +129,14 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
       },
     });
     await modal.present();
+    await modal.onDidDismiss();
+
+    // Al cerrar la solución la tarjeta no puede quedarse como estaba (con el
+    // "¡Incorrecto!" y el mismo tablero): se pasa a otro ejercicio, con el elo
+    // ya actualizado desde que se falló.
+    if (this.infinitePuzzle) {
+      await this.loadInfinitePuzzle();
+    }
   }
 
   async ngOnInit() { }
@@ -190,6 +201,7 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
 
   ionViewWillLeave() {
     this.initSubscription?.unsubscribe();
+    clearTimeout(this.nextPuzzleTimer);
     // Limpiar para asegurar destrucción del component BoardPuzzle
     this.infinitePuzzle = null;
     this.isInfinitePuzzleSolved = false;
@@ -199,6 +211,7 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
   async loadInfinitePuzzle() {
     this.isLoadingPuzzle = true;
     this.isInfinitePuzzleSolved = false;
+    this.infinitePuzzleProblemState = 'none';
 
     const userElo = this.infinityPoolService.getUserInfinityElo();
     let puzzle: Puzzle | null = null;
@@ -227,12 +240,32 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
   }
 
   onInfinitePuzzleCompleted(state?: 'good' | 'bad' | 'timeOut') {
+    // El tablero puede avisar dos veces (fallo y fin de tiempo): el elo se
+    // mueve una sola vez por ejercicio.
+    if (this.isInfinitePuzzleSolved) return;
     this.isInfinitePuzzleSolved = true;
     if (state) {
       this.infinitePuzzleProblemState = state;
     }
     if (this.infinitePuzzle) {
-      this.infinityPoolService.removePuzzleFromPool(this.infinitePuzzle.uid).catch(console.error);
+      const puzzle = this.infinitePuzzle;
+      this.profileService.calculateEloPuzzlePlan(
+        puzzle.rating,
+        state === 'good' ? 1 : 0,
+        'infinity',
+        puzzle.themes,
+        puzzle.openingFamily
+      );
+      this.infinityPoolService.removePuzzleFromPool(puzzle.uid).catch(console.error);
+    }
+
+    // Acierto: se deja ver «¡Excelente!» un momento y la tarjeta pasa sola a
+    // otro ejercicio (en el fallo pasa al cerrar la solución).
+    if (state === 'good') {
+      clearTimeout(this.nextPuzzleTimer);
+      this.nextPuzzleTimer = setTimeout(() => {
+        if (this.infinitePuzzle) void this.loadInfinitePuzzle();
+      }, this.NEXT_AFTER_GOOD_MS);
     }
   }
 
@@ -266,6 +299,10 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
   /** Modo Racha: pantalla propia, no pasa por el flujo de rutinas. */
   goToStreak() {
     this.router.navigate(['/streak']);
+  }
+
+  goToTopo() {
+    this.router.navigate(['/topo']);
   }
 
   goToWoodpecker() {

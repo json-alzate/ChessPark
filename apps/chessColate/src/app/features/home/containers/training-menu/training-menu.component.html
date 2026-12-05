@@ -28,53 +28,34 @@
     }
 </div>
 
-<!-- Tarjeta de rutina (compartida mobile/desktop) -->
+<!-- Tarjeta de rutina (compartida mobile/desktop): el animal es el protagonista; se toca entera -->
 <ng-template #cardTpl let-preset>
-    <div class="card bg-base-100 border border-base-300 rounded-2xl shadow-sm w-full h-full flex flex-col">
+    <div class="card ion-activatable ripple-parent relative h-full w-full cursor-pointer overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm transition-colors hover:bg-base-200/40 active:scale-[0.98]"
+        role="button" tabindex="0" [attr.aria-label]="preset.titleKey | transloco"
+        (click)="createPlan(preset.plan)" (keydown.enter)="createPlan(preset.plan)">
+        <ion-ripple-effect></ion-ripple-effect>
 
-        <!-- Cabecera: icono + nombre · ELO -->
-        <div class="ion-activatable ripple-parent relative flex items-start justify-between gap-2 cursor-pointer overflow-hidden rounded-t-2xl p-4 hover:bg-base-200/30 transition-colors"
-            role="button" tabindex="0" (click)="createPlan(preset.plan)"
-            (keydown.enter)="createPlan(preset.plan)">
-            <ion-ripple-effect></ion-ripple-effect>
-
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="flex h-10 w-10 items-center justify-center shrink-0">
-                    <img [src]="imageFor(preset)" [alt]="preset.titleKey | transloco"
-                        class="h-10 w-10 object-contain" />
-                </div>
-                <div class="font-bold leading-tight">
-                    {{ preset.titleKey | transloco }}
-                </div>
-            </div>
-            <div class="text-right shrink-0" [class.opacity-50]="isEloProvisional(preset.plan)">
-                <div class="text-xl font-extrabold leading-none text-primary">
-                    {{ getEloDisplayForPlan(preset.plan) }}
-                </div>
-            </div>
-        </div>
-
-        <!-- Cuerpo: el título inicia la rutina -->
-        <div class="relative flex flex-1 flex-col">
-            <div class="ion-activatable ripple-parent relative flex-1 cursor-pointer overflow-hidden px-4 pt-4 pb-2 hover:bg-base-200/30 transition-colors"
-                role="button" tabindex="0" (click)="createPlan(preset.plan)"
-                (keydown.enter)="createPlan(preset.plan)">
-                <ion-ripple-effect></ion-ripple-effect>
-
-                <!-- Título protagonista: inicio resaltado + descripción -->
-                <p class="text-center text-lg font-bold leading-snug text-base-content">
-                    <span class="text-primary">{{ preset.leadKey | transloco }}</span>
-                    {{ preset.summaryKey | transloco }}
-                </p>
-            </div>
-
-            <!-- Pie: duración (reloj). Sin botones: toda la tarjeta es la acción -->
-            <div class="flex items-center px-4 pb-3">
-                <span class="inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-base-content/60">
+        <div class="flex h-full flex-col items-center px-3 pb-3 pt-3 text-center">
+            <!-- Duración · ELO -->
+            <div class="flex w-full items-center justify-between text-sm font-semibold tabular-nums">
+                <span class="inline-flex items-center gap-1 text-base-content/60">
                     <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
                     {{ preset.minutes }}
                 </span>
+                <span class="text-[var(--cc-elo)]" [class.opacity-60]="isEloProvisional(preset.plan)">
+                    {{ getEloDisplayForPlan(preset.plan) }}
+                </span>
             </div>
+
+            <!-- Animal -->
+            <div class="flex flex-1 items-center justify-center py-2">
+                <img [src]="imageFor(preset)" [alt]="preset.titleKey | transloco"
+                    class="h-24 w-24 object-contain lg:h-16 lg:w-16 xl:h-20 xl:w-20" />
+            </div>
+
+            <!-- Nombre + una línea de apoyo -->
+            <div class="text-lg font-bold leading-tight">{{ preset.titleKey | transloco }}</div>
+            <div class="mt-0.5 text-xs leading-snug text-base-content/60">{{ preset.leadKey | transloco }}</div>
         </div>
     </div>
 </ng-template>

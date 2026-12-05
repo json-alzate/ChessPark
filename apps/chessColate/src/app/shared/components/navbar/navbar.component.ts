@@ -151,7 +151,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
       return;
     }
     const toast = await this.toastController.create({
-      message: this.transloco.translate('DOWNLOAD.homeCard.comingSoon'),
+      message: this.transloco.translate('DOWNLOAD.stores.comingSoon'),
       duration: 2000,
       position: 'bottom',
     });

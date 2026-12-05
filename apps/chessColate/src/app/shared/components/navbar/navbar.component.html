@@ -71,15 +71,18 @@
         </svg>
       </button>
     } @else {
-      <!-- Web: logos de las tiendas; abren la ficha o avisan «Próximamente» si aún no está publicada -->
-      <button class="btn btn-ghost btn-circle btn-sm" (click)="openStore('playStore')" type="button"
-        [title]="'DOWNLOAD.stores.googlePlay' | transloco" [attr.aria-label]="'DOWNLOAD.stores.googlePlay' | transloco">
-        <ion-icon name="logo-google-playstore" class="text-xl" aria-hidden="true"></ion-icon>
-      </button>
-      <button class="btn btn-ghost btn-circle btn-sm" (click)="openStore('appStore')" type="button"
-        [title]="'DOWNLOAD.stores.appStore' | transloco" [attr.aria-label]="'DOWNLOAD.stores.appStore' | transloco">
-        <ion-icon name="logo-apple" class="text-xl" aria-hidden="true"></ion-icon>
-      </button>
+      <!-- Web escritorio: logos de las tiendas; abren la ficha o avisan «Próximamente» si aún no está publicada.
+           En móvil no se muestran. El contenedor es el que se oculta: `.navbar button` fuerza display:flex. -->
+      <div class="hidden items-center gap-2 lg:flex">
+        <button class="btn btn-ghost btn-circle btn-sm" (click)="openStore('playStore')" type="button"
+          [title]="'DOWNLOAD.stores.googlePlay' | transloco" [attr.aria-label]="'DOWNLOAD.stores.googlePlay' | transloco">
+          <ion-icon name="logo-google-playstore" class="text-xl" aria-hidden="true"></ion-icon>
+        </button>
+        <button class="btn btn-ghost btn-circle btn-sm" (click)="openStore('appStore')" type="button"
+          [title]="'DOWNLOAD.stores.appStore' | transloco" [attr.aria-label]="'DOWNLOAD.stores.appStore' | transloco">
+          <ion-icon name="logo-apple" class="text-xl" aria-hidden="true"></ion-icon>
+        </button>
+      </div>
     }
 
     <button class="btn btn-ghost btn-circle btn-sm" (click)="openNotificationsMenu()" type="button"

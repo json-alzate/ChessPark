@@ -8,9 +8,9 @@
       <!--
         Grid 2-col × 2-row en desktop:
           Col1 Row1: menú de entrenamiento   |  Col2 Row1: tarjeta de entrenamiento continuo
-          Col1 Row2: botones + reto 333      |  Col2 Row2: donación
+          Col1 Row2: retos (333, racha…)     |  Col2 Row2: donación (solo nativo)
         El grid equaliza la altura de cada fila, alineando menú y tarjeta perfectamente.
-        En mobile: 1 columna, orden HTML (menú → botones+reto → puzzle → donación).
+        En mobile: 1 columna (menú → puzzle → donación → retos).
       -->
       <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-[5fr_4fr] lg:gap-x-3 lg:gap-y-2 lg:px-4 xl:px-6 lg:mt-2">
 
@@ -78,94 +78,45 @@
             </div>
             }
           </div>
-          <!-- Skeleton accesos a rutinas (mobile) -->
-          <div class="mt-3 flex flex-row gap-3 px-3 lg:hidden">
-            <div class="skeleton h-[74px] flex-1 rounded-xl bg-base-100!"></div>
-            <div class="skeleton h-[74px] flex-1 rounded-xl bg-base-100!"></div>
+          <!-- Skeleton enlaces bajo las rutinas -->
+          <div class="mt-2 flex flex-row gap-2 px-3 lg:mt-3 lg:gap-3 lg:px-0">
+            <div class="skeleton h-11 flex-1 rounded-2xl"></div>
+            <div class="skeleton h-11 flex-1 rounded-2xl"></div>
           </div>
           } @else {
-          <!-- Título + subtítulo del menú -->
+          <!-- Título del menú -->
           <div class="px-3 pt-4 pb-2 lg:px-1">
             <h1 class="text-2xl font-extrabold tracking-tight">{{ 'PUZZLES.menu.title' | transloco }}</h1>
-            <p class="mt-1 text-sm text-base-content/60">{{ 'TRAINING.subtitle' | transloco }}</p>
           </div>
 
           <app-training-menu class="lg:flex-1"></app-training-menu>
 
-          <!-- Accesos a rutinas (mobile) -->
-          <div class="mt-3 flex flex-row gap-3 px-3 lg:hidden">
-            <a class="card flex-1 min-w-0 cursor-pointer rounded-xl border border-base-300 bg-base-100 p-3.5 transition-colors hover:bg-base-200/30"
+          <!-- Más sesiones: son parte de las rutinas, por eso cuelgan pegadas bajo las tarjetas -->
+          <div class="mt-2 flex flex-row gap-2 px-3 lg:mt-3 lg:gap-3 lg:px-0">
+            <a class="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-dashed border-base-content/20 px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-base-100 active:scale-[0.98]"
               [routerLink]="['/puzzles/custom-plans']">
-              <div class="flex items-center justify-between">
-                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15">
-                  <ion-icon name="options-outline" class="text-lg text-primary"></ion-icon>
-                </div>
-                <ion-icon name="chevron-forward-outline" class="text-base text-base-content/40"></ion-icon>
-              </div>
-              <div class="mt-2.5 min-w-0">
-                <div class="text-sm font-bold leading-tight">{{ 'CUSTOM_PLANS.shortTitle' | transloco }}</div>
-                <div class="mt-0.5 truncate text-[11px] leading-tight text-base-content/60">{{ 'CUSTOM_PLANS.cardSubtitle' | transloco }}</div>
-              </div>
+              <ion-icon name="options-outline" class="shrink-0 text-lg text-base-content/60"></ion-icon>
+              <span class="min-w-0 flex-1 truncate">{{ 'CUSTOM_PLANS.shortTitle' | transloco }}</span>
+              <ion-icon name="chevron-forward-outline" class="shrink-0 text-base-content/40"></ion-icon>
             </a>
-            <a class="card flex-1 min-w-0 cursor-pointer rounded-xl border border-base-300 bg-base-100 p-3.5 transition-colors hover:bg-base-200/30"
+            <a class="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-dashed border-base-content/20 px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-base-100 active:scale-[0.98]"
               [routerLink]="['/puzzles/public-plans']">
-              <div class="flex items-center justify-between">
-                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15">
-                  <ion-icon name="globe-outline" class="text-lg text-primary"></ion-icon>
-                </div>
-                <ion-icon name="chevron-forward-outline" class="text-base text-base-content/40"></ion-icon>
-              </div>
-              <div class="mt-2.5 min-w-0">
-                <div class="text-sm font-bold leading-tight">{{ 'PUBLIC_PLANS.shortTitle' | transloco }}</div>
-                <div class="mt-0.5 truncate text-[11px] leading-tight text-base-content/60">{{ 'PUBLIC_PLANS.cardSubtitle' | transloco }}</div>
-              </div>
+              <ion-icon name="globe-outline" class="shrink-0 text-lg text-base-content/60"></ion-icon>
+              <span class="min-w-0 flex-1 truncate">{{ 'PUBLIC_PLANS.shortTitle' | transloco }}</span>
+              <ion-icon name="chevron-forward-outline" class="shrink-0 text-base-content/40"></ion-icon>
             </a>
           </div>
           }
         </div>
 
-        <!-- ===== CELDA 2: Botones + Reto 333 (desktop: row2 col1) ===== -->
-        <div class="order-3 lg:col-start-1 lg:row-start-2">
-          @if (isInitialized) {
-          <!-- Accesos a rutinas (desktop) -->
-          <div class="hidden lg:flex lg:flex-row lg:gap-3 lg:mt-2 lg:mb-2">
-            <a class="card flex-1 min-w-0 cursor-pointer rounded-xl border border-base-300 bg-base-100 p-3.5 transition-colors hover:bg-base-200/30"
-              [routerLink]="['/puzzles/custom-plans']">
-              <div class="flex items-center justify-between">
-                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15">
-                  <ion-icon name="options-outline" class="text-lg text-primary"></ion-icon>
-                </div>
-                <ion-icon name="chevron-forward-outline" class="text-base text-base-content/40"></ion-icon>
-              </div>
-              <div class="mt-2.5 min-w-0">
-                <div class="text-sm font-bold leading-tight">{{ 'CUSTOM_PLANS.shortTitle' | transloco }}</div>
-                <div class="mt-0.5 truncate text-xs leading-tight text-base-content/60">{{ 'CUSTOM_PLANS.cardSubtitle' | transloco }}</div>
-              </div>
-            </a>
-            <a class="card flex-1 min-w-0 cursor-pointer rounded-xl border border-base-300 bg-base-100 p-3.5 transition-colors hover:bg-base-200/30"
-              [routerLink]="['/puzzles/public-plans']">
-              <div class="flex items-center justify-between">
-                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15">
-                  <ion-icon name="globe-outline" class="text-lg text-primary"></ion-icon>
-                </div>
-                <ion-icon name="chevron-forward-outline" class="text-base text-base-content/40"></ion-icon>
-              </div>
-              <div class="mt-2.5 min-w-0">
-                <div class="text-sm font-bold leading-tight">{{ 'PUBLIC_PLANS.shortTitle' | transloco }}</div>
-                <div class="mt-0.5 truncate text-xs leading-tight text-base-content/60">{{ 'PUBLIC_PLANS.cardSubtitle' | transloco }}</div>
-              </div>
-            </a>
+        <!-- ===== CELDA 2: Retos (desktop: row2 col1) =====
+             Un reto = una fila compacta que se toca entera. Los retos nuevos (p. ej. Chess Runner)
+             se suman como otra fila: la cuadrícula los acomoda sola. -->
+        <div class="order-4 mt-5 px-3 pb-6 lg:col-start-1 lg:row-start-2 lg:mt-2 lg:px-0 lg:pb-0">
+          <div class="px-0 pb-2 lg:px-1">
+            <h2 class="text-2xl font-extrabold tracking-tight">{{ 'HOME.challenges' | transloco }}</h2>
           </div>
-          } @else {
-          <!-- Skeletons accesos a rutinas (desktop) -->
-          <div class="hidden lg:flex lg:flex-row lg:gap-3 lg:mt-2 lg:mb-2">
-            <div class="skeleton h-[74px] flex-1 rounded-xl"></div>
-            <div class="skeleton h-[74px] flex-1 rounded-xl"></div>
-          </div>
-          }
-
-          <!-- Retos (Reto 333 + Racha) — visible solo en desktop -->
-          <div class="hidden lg:mt-2 lg:grid lg:grid-cols-2 lg:gap-3">
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:gap-3">
             @if (isLoadingReto333) {
             <ng-container [ngTemplateOutlet]="reto333Skeleton"></ng-container>
             } @else {
@@ -173,201 +124,100 @@
             }
             <ng-container [ngTemplateOutlet]="streakCard"></ng-container>
             <ng-container [ngTemplateOutlet]="woodpeckerCard"></ng-container>
-          </div>
-
-          <!-- Retos — visible solo en mobile -->
-          <div class="lg:hidden px-2 mt-4 flex flex-col gap-3">
-            @if (isLoadingReto333) {
-            <ng-container [ngTemplateOutlet]="reto333Skeleton"></ng-container>
-            } @else {
-            <ng-container [ngTemplateOutlet]="reto333Card"></ng-container>
-            }
-            <ng-container [ngTemplateOutlet]="streakCard"></ng-container>
-            <ng-container [ngTemplateOutlet]="woodpeckerCard"></ng-container>
+            <ng-container [ngTemplateOutlet]="topoCard"></ng-container>
           </div>
         </div>
 
-        <!-- Pájaro carpintero — tarjeta (mismo lenguaje visual que la Racha) -->
-        <ng-template #woodpeckerCard>
-          <div
-            class="card bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-hidden cursor-pointer transition-all hover:-translate-y-0.5 active:scale-[0.98] lg:col-span-2"
-            data-testid="woodpecker-card" (click)="goToWoodpecker()">
-            <div class="relative p-4 pl-6">
-              <!-- Barra de acento lateral -->
-              <div class="absolute left-0 top-3.5 bottom-3.5 w-1 bg-primary rounded-r-sm"></div>
-
-              <!-- Título + estado -->
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-[15px] leading-none flex items-center gap-1.5">
-                  <ion-icon name="repeat-outline" class="text-base text-primary"></ion-icon>
-                  {{ 'WOODPECKER.title' | transloco }}
-                </span>
-                @if (woodpeckerSummary) {
-                <span class="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-                  @if (woodpeckerSummary.completed) {
-                  {{ 'WOODPECKER.homeCard.completed' | transloco }}
-                  } @else {
-                  {{ 'WOODPECKER.homeCard.cycleOf' | transloco: { cycle: woodpeckerSummary.cycle, cycles: woodpeckerSummary.cycles } }}
-                  }
-                </span>
+        <!-- Reto 333 — fila: «333» como título, avance de la última racha -->
+        <ng-template #reto333Card>
+          <div class="group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200/40 active:scale-[0.98]" data-testid="reto333-card" role="button" tabindex="0"
+            (click)="startReto333Plan()" (keydown.enter)="startReto333Plan()">
+            <img src="assets/images/plan-icons/reto333.png" alt="" class="h-10 w-10 shrink-0 rounded-xl bg-base-200 object-contain p-0.5" />
+            <div class="min-w-0 flex-1">
+              <div class="line-clamp-2 font-bold leading-tight">333</div>
+              <div class="mt-0.5 truncate text-xs leading-tight text-base-content/60">
+                @if (reto333Stats) {
+                {{ reto333Stats.lastScore }} / 333
+                } @else {
+                {{ 'RETO_333.mateIn1' | transloco }}
                 }
               </div>
+            </div>
+            @if (reto333Stats?.completed) {
+            <ion-icon name="trophy" class="shrink-0 text-lg text-success" [attr.aria-label]="'RETO_333.crowned' | transloco"></ion-icon>
+            }
+            @if (reto333Stats && reto333Stats.lastScore > 0) {
+            <div class="absolute inset-x-0 bottom-0 h-1 bg-base-300">
+              <div class="h-full bg-primary transition-all" [style.width.%]="(reto333Stats.lastScore / 333) * 100"></div>
+            </div>
+            }
+          </div>
+        </ng-template>
 
-              <!-- Descripción -->
-              <p class="mt-1.5 text-xs leading-snug text-base-content/60">
-                {{ 'WOODPECKER.homeCard.description' | transloco }}
-              </p>
+        <!-- Reto 333 — skeleton -->
+        <ng-template #reto333Skeleton>
+          <div class="flex items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-3">
+            <div class="skeleton h-10 w-10 shrink-0 rounded-xl"></div>
+            <div class="flex flex-1 flex-col gap-1.5">
+              <div class="skeleton h-4 w-16 rounded-md"></div>
+              <div class="skeleton h-3 w-24 rounded-sm"></div>
+            </div>
+          </div>
+        </ng-template>
 
-              @if (woodpeckerSummary && !woodpeckerSummary.completed && woodpeckerSummary.answered > 0) {
-              <!-- Avance de la vuelta en curso -->
-              <div class="mt-3.5">
-                <div class="mb-1 flex items-baseline justify-between text-[11px] text-base-content/60">
-                  <span>{{ 'WOODPECKER.dashboard.played' | transloco: { played: woodpeckerSummary.answered, total: woodpeckerSummary.total } }}</span>
-                </div>
-                <progress class="progress progress-primary h-1.5 w-full" [value]="woodpeckerSummary.answered"
-                  [max]="woodpeckerSummary.total"></progress>
+        <!-- Racha — fila: récord (o la modalidad si aún no se juega) -->
+        <ng-template #streakCard>
+          <div class="group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200/40 active:scale-[0.98]" data-testid="streak-card" role="button" tabindex="0"
+            (click)="goToStreak()" (keydown.enter)="goToStreak()">
+            <img src="assets/images/plan-icons/streak.png" alt="" class="h-10 w-10 shrink-0 rounded-xl bg-base-200 object-contain p-0.5" />
+            <div class="min-w-0 flex-1">
+              <div class="line-clamp-2 font-bold leading-tight">{{ 'STREAK.title' | transloco }}</div>
+              <div class="mt-0.5 truncate text-xs leading-tight text-base-content/60">
+                @if (streakRecord && streakRecord.bestScore > 0) {
+                {{ 'STREAK.record' | transloco }} {{ streakRecord.bestScore }}
+                } @else {
+                {{ 'STREAK.suddenDeath' | transloco }}
+                }
               </div>
-              }
+            </div>
+          </div>
+        </ng-template>
 
-              <!-- CTA -->
-              <button class="btn btn-outline btn-primary btn-sm w-full mt-3.5 font-bold">
+        <!-- Topo — fila: ajedrez a ciegas; ELO de Topo si ya se jugó -->
+        <ng-template #topoCard>
+          <div class="group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200/40 active:scale-[0.98]" data-testid="topo-card" role="button" tabindex="0"
+            (click)="goToTopo()" (keydown.enter)="goToTopo()">
+            <img src="assets/images/plan-icons/topo.png" alt="" class="h-10 w-10 shrink-0 rounded-xl bg-base-200 object-contain p-0.5" />
+            <div class="min-w-0 flex-1">
+              <div class="line-clamp-2 font-bold leading-tight">{{ 'TOPO.title' | transloco }}</div>
+              <div class="mt-0.5 truncate text-xs leading-tight text-base-content/60">{{ 'TOPO.homeCard' | transloco }}</div>
+            </div>
+          </div>
+        </ng-template>
+
+        <!-- Pájaro carpintero — fila: vuelta en curso y avance del set -->
+        <ng-template #woodpeckerCard>
+          <div class="group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200/40 active:scale-[0.98]" data-testid="woodpecker-card" role="button" tabindex="0"
+            (click)="goToWoodpecker()" (keydown.enter)="goToWoodpecker()">
+            <img src="assets/images/plan-icons/woodpecker.png" alt="" class="h-10 w-10 shrink-0 rounded-xl bg-base-200 object-contain p-0.5" />
+            <div class="min-w-0 flex-1">
+              <div class="line-clamp-2 font-bold leading-tight">{{ 'WOODPECKER.title' | transloco }}</div>
+              <div class="mt-0.5 truncate text-xs leading-tight text-base-content/60">
                 @if (!woodpeckerSummary) {
                 {{ 'WOODPECKER.homeCard.start' | transloco }}
                 } @else if (woodpeckerSummary.completed) {
-                {{ 'WOODPECKER.homeCard.view' | transloco }}
+                {{ 'WOODPECKER.homeCard.completed' | transloco }}
                 } @else {
-                {{ 'WOODPECKER.homeCard.continue' | transloco }}
-                }
-              </button>
-            </div>
-          </div>
-        </ng-template>
-
-        <!-- Racha — tarjeta (mismo lenguaje visual que el Reto 333) -->
-        <ng-template #streakCard>
-          <div
-            class="card bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-hidden cursor-pointer transition-all hover:-translate-y-0.5 active:scale-[0.98]"
-            (click)="goToStreak()">
-            <div class="relative p-4 pl-6">
-              <!-- Barra de acento lateral -->
-              <div class="absolute left-0 top-3.5 bottom-3.5 w-1 bg-primary rounded-r-sm"></div>
-
-              <!-- Título + etiqueta de modalidad -->
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-[15px] leading-none flex items-center gap-1.5">
-                  <ion-icon name="flame" class="text-base text-primary"></ion-icon>
-                  {{ 'STREAK.title' | transloco }}
-                </span>
-                <span class="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-                  {{ 'STREAK.suddenDeath' | transloco }}
-                </span>
-              </div>
-
-              <!-- Descripción -->
-              <p class="mt-1.5 text-xs leading-snug text-base-content/60">
-                {{ 'STREAK.homeCard.description' | transloco }}
-              </p>
-
-              @if (streakRecord && streakRecord.runsPlayed > 0) {
-              <!-- Última racha y récord -->
-              <div class="mt-3.5 flex items-baseline justify-between gap-2">
-                <div class="leading-none">
-                  <span class="text-xl font-extrabold text-base-content">{{ streakRecord.lastScore }}</span>
-                  <span class="text-[13px] font-semibold text-base-content/60"> {{ 'STREAK.homeCard.lastRun' | transloco }}</span>
-                </div>
-                @if (streakRecord.bestScore > 0) {
-                <span class="text-[11px] text-base-content/60">{{ 'STREAK.record' | transloco }}:
-                  <b class="font-bold text-[var(--cc-elo)]">{{ streakRecord.bestScore }}</b></span>
+                {{ 'WOODPECKER.homeCard.cycleOf' | transloco: { cycle: woodpeckerSummary.cycle, cycles: woodpeckerSummary.cycles } }}
                 }
               </div>
-              }
-
-              <!-- CTA -->
-              <button class="btn btn-outline btn-primary btn-sm w-full mt-3.5 font-bold">
-                {{ ((streakRecord && streakRecord.runsPlayed > 0) ? 'STREAK.actions.retry' : 'STREAK.actions.start') | transloco }}
-              </button>
             </div>
-          </div>
-        </ng-template>
-
-        <!-- Reto 333 — skeleton (vertical, acorde al nuevo diseño) -->
-        <ng-template #reto333Skeleton>
-          <div class="card bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-hidden">
-            <div class="relative p-4 pl-6">
-              <div class="absolute left-0 top-3.5 bottom-3.5 w-1 bg-base-300 rounded-r-sm"></div>
-              <div class="flex items-center gap-2">
-                <div class="skeleton h-4 w-20 rounded-md"></div>
-                <div class="skeleton h-4 w-16 rounded-full"></div>
-              </div>
-              <div class="skeleton h-3 w-full rounded-sm mt-3"></div>
-              <div class="skeleton h-3 w-2/3 rounded-sm mt-1.5"></div>
-              <div class="skeleton h-1.5 w-full rounded-full mt-4"></div>
-              <div class="skeleton h-9 w-full rounded-xl mt-4"></div>
+            @if (woodpeckerSummary && !woodpeckerSummary.completed && woodpeckerSummary.answered > 0) {
+            <div class="absolute inset-x-0 bottom-0 h-1 bg-base-300">
+              <div class="h-full bg-primary transition-all"
+                [style.width.%]="(woodpeckerSummary.answered / woodpeckerSummary.total) * 100"></div>
             </div>
-          </div>
-        </ng-template>
-
-        <!-- Reto 333 — tarjeta (vertical: acento + progreso + CTA outline) -->
-        <ng-template #reto333Card>
-          <div
-            class="card bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-hidden cursor-pointer transition-all hover:-translate-y-0.5 active:scale-[0.98]"
-            (click)="startReto333Plan()">
-            <div class="relative p-4 pl-6">
-              <!-- Barra de acento lateral -->
-              <div class="absolute left-0 top-3.5 bottom-3.5 w-1 bg-primary rounded-r-sm"></div>
-
-              <!-- Título + etiqueta de modalidad -->
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-[15px] leading-none">{{ 'RETO_333.survival' | transloco }}</span>
-                <span class="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-                  {{ 'RETO_333.mateIn1' | transloco }}
-                </span>
-              </div>
-
-              <!-- Descripción -->
-              <p class="mt-1.5 text-xs leading-snug text-base-content/60">
-                {{ 'RETO_333.description' | transloco }}
-              </p>
-
-              @if (reto333Stats) {
-              <!-- Progreso de la última racha -->
-              <div class="mt-3.5">
-                <div class="flex items-baseline justify-between gap-2">
-                  <div class="leading-none">
-                    <span class="text-xl font-extrabold text-base-content">{{ reto333Stats.lastScore }}</span>
-                    <span class="text-[13px] font-semibold text-base-content/60"> / 333</span>
-                  </div>
-                  @if (reto333Stats.bestScore) {
-                  <span class="text-[11px] text-base-content/60">{{ 'RETO_333.record' | transloco }}:
-                    <b class="font-bold text-[var(--cc-elo)]">{{ reto333Stats.bestScore }}</b></span>
-                  }
-                </div>
-                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-base-300">
-                  <div class="h-full rounded-full bg-primary transition-all"
-                    [style.width.%]="(reto333Stats.lastScore / 333) * 100"></div>
-                </div>
-              </div>
-
-              <!-- Tiempo de la racha -->
-              <div class="mt-3 flex items-center gap-1.5 text-xs text-base-content/60">
-                <ion-icon name="time-outline" class="text-sm"></ion-icon>
-                <span>{{ 'RETO_333.time' | transloco }} · <b class="font-semibold text-base-content/80">{{ reto333Stats.timeString }}</b></span>
-              </div>
-
-              @if (reto333Stats.completed) {
-              <!-- Insignia de reto coronado -->
-              <div class="mt-3 flex items-center justify-center gap-1.5 rounded-lg border border-success/20 bg-success/10 px-2 py-1 text-success">
-                <ion-icon name="trophy" class="text-sm"></ion-icon>
-                <span class="text-[10px] font-bold uppercase tracking-widest">{{ 'RETO_333.crowned' | transloco }}</span>
-              </div>
-              }
-              }
-
-              <!-- CTA -->
-              <button class="btn btn-outline btn-primary btn-sm w-full mt-3.5 font-bold">
-                {{ (reto333Stats ? 'RETO_333.tryAgain' : 'RETO_333.acceptChallenge') | transloco }}
-              </button>
-            </div>
+            }
           </div>
         </ng-template>
 
@@ -420,7 +270,7 @@
                   </p>
                 </div>
                 <span
-                  class="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-primary">
+                  class="shrink-0 rounded-full bg-base-200 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-base-content/70">
                   {{ 'COMMON.time.unlimited' | transloco }}
                 </span>
               </div>
@@ -449,8 +299,8 @@
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <div class="text-right" [class.opacity-50]="infinityElo === '1500?'">
-                    <div class="text-lg font-extrabold leading-none text-primary">{{ infinityElo }}</div>
-                    <div class="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--cc-elo)]">
+                    <div class="text-lg font-extrabold leading-none text-[var(--cc-elo)]">{{ infinityElo }}</div>
+                    <div class="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-base-content/60">
                       {{ 'TRAINING.elo' | transloco }}
                     </div>
                   </div>
@@ -495,8 +345,8 @@
           }
         </div>
 
-        <!-- ===== CELDA 4: Donación (nativo) / Descarga app (web) ===== -->
-        <div class="order-4 lg:col-start-2 lg:row-start-2 lg:relative">
+        <!-- ===== CELDA 4: Donación (solo nativo; en web queda vacía) ===== -->
+        <div class="order-3 lg:col-start-2 lg:row-start-2 lg:relative">
 
           @if (isNativePlatform) {
           <!-- NATIVO: tarjeta de donación -->
@@ -527,22 +377,6 @@
             <ion-icon name="chevron-forward" class="text-base-content/40 text-lg flex-shrink-0"></ion-icon>
           </a>
 
-          } @else {
-          <!-- WEB: tarjeta próximamente en tiendas (solo desktop; en móvil los logos van en el toolbar) -->
-          <div
-            class="hidden lg:absolute lg:inset-0 lg:top-2 lg:flex lg:flex-col items-center justify-center gap-3 px-5 py-4 bg-base-100 rounded-xl shadow-sm border border-base-200 text-center">
-            <img src="assets/images/home_icon.png" alt="ChessColate" class="w-12 h-12 object-contain" />
-            <div>
-              <p class="font-bold text-base leading-tight mb-1">{{ 'DOWNLOAD.homeCard.title' | transloco }}</p>
-              <p class="text-sm text-base-content/70 leading-snug line-clamp-3">{{ 'DOWNLOAD.homeCard.description' |
-                transloco }}</p>
-            </div>
-            <div class="flex gap-3 justify-center opacity-50">
-              <ion-icon name="logo-google-playstore" class="text-2xl"></ion-icon>
-              <ion-icon name="logo-apple" class="text-2xl"></ion-icon>
-            </div>
-            <div class="badge badge-outline badge-sm">{{ 'DOWNLOAD.homeCard.comingSoon' | transloco }}</div>
-          </div>
           }
 
         </div>
