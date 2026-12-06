@@ -1,4 +1,7 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+
+import { outfitKey } from '../campaign/runner-accessories';
+import { RunnerWardrobeService } from './runner-wardrobe.service';
 
 import { zoneIndexForChapter } from '../utils/runner-world.util';
 
@@ -93,14 +96,18 @@ export class RunnerSpritesService {
   private readonly PACK_BASE = 'assets/images/pack/';
   private readonly BOSSES_BASE = 'assets/images/bosses/';
   private characterCache = new Map<string, Promise<ReadonlyMap<string, RunnerSprite> | null>>();
+  /** Lo que lleva puesto cada monstruo (sus accesorios de la tienda): las tiras se cargan ya vestidas. */
+  private readonly wardrobe = inject(RunnerWardrobeService);
 
   /**
-   * Las tiras de un personaje de la manada con los nombres del perrito (`dog-run`…), para que corra él. **Nunca falla**: si algo no
-   * carga, `null`, y corre el perrito de siempre. Lo que falla no se queda guardado.
+   * Las tiras de un personaje de la manada con los nombres del perrito (`dog-run`…), para que corra él, **con los accesorios que
+   * lleva puestos** (`RunnerWardrobeService`). **Nunca falla**: si algo no carga, `null`, y corre el perrito de siempre. Lo que falla
+   * no se queda guardado.
    */
   loadCharacter(id: string, all = false): Promise<ReadonlyMap<string, RunnerSprite> | null> {
     // Con `all`, también sus animaciones de personalidad (las escenas de la historia: `sleep`, `scared`, `howl`…)
-    const key = all ? `${id}:all` : id;
+    const outfit = outfitKey(this.wardrobe.outfitOf(id));
+    const key = `${all ? `${id}:all` : id}${outfit ? `|${outfit}` : ''}`;
     const cached = this.characterCache.get(key);
     if (cached) {
       return cached;
@@ -179,8 +186,9 @@ export class RunnerSpritesService {
       throw new Error(`No se pudo cargar pack.json (${response.status})`);
     }
     const manifest = (await response.json()) as {
-      characters: Record<string, { cellW: number; cellH: number; animations: Record<string, { file: string; frames: number; fps: number }> }>;
+      characters: Record<string, { cellW: number; cellH: number; animations: Record<string, { file: string; frames: number; fps: number; parts?: string }> }>;
     };
+    const outfit = this.wardrobe.outfitOf(id);
     const character = manifest.characters[id];
     if (!character) {
       throw new Error(`pack.json no trae a ${id}`);
@@ -189,8 +197,12 @@ export class RunnerSpritesService {
     const entries = await Promise.all(
       names.map(async (name) => {
         const animation = character.animations[name];
+        const url = `${this.PACK_BASE}${animation.file}`;
+        const parts = animation.parts ? `${this.PACK_BASE}${animation.parts}` : null;
+        // Vestido si lleva algo y la tira trae sus partes; si no, tal cual
+        const dressed = await this.wardrobe.dressedStrip(url, parts, character.cellW, outfit);
         const sprite: RunnerSprite = {
-          image: await this.loadImage(`${this.PACK_BASE}${animation.file}`),
+          image: dressed ?? (await this.loadImage(url)),
           frameW: character.cellW,
           frameH: character.cellH,
           frames: animation.frames,

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  effect,
   inject,
   Input,
   NgZone,
@@ -11,6 +12,7 @@ import {
 
 import { PackAnimation, PackCharacter } from '../../models/pack.model';
 import { PackAssetsService } from '../../services/pack-assets.service';
+import { RunnerWardrobeService } from '../../services/runner-wardrobe.service';
 import { frameAt } from '../../utils/pack-lab.util';
 import { PackSpriteComponent } from '../pack-sprite/pack-sprite.component';
 
@@ -20,7 +22,8 @@ const TICK_MS = 125;
 /**
  * El monstruo que guía la manada, pequeño y respirando (su tira `idle` de `pack.json`, leída con `PackAssetsService`). Si el
  * sistema pide menos movimiento se queda quieto en el primer cuadro. Si el manifiesto no carga o no trae al personaje, enseña
- * en su lugar `fallback` (el perrito con su pelaje) o nada: nunca un hueco vacío. Es decorativo: no se anuncia.
+ * en su lugar `fallback` (el perrito con su pelaje) o nada: nunca un hueco vacío. Lleva puestos sus accesorios de la tienda
+ * (`RunnerWardrobeService`) y se cambia solo cuando se los cambian. Es decorativo: no se anuncia.
  */
 @Component({
   selector: 'app-runner-leader',
@@ -31,7 +34,7 @@ const TICK_MS = 125;
   host: { class: 'block shrink-0 rounded-2xl bg-base-content/10 p-1', 'aria-hidden': 'true' },
   template: `
     @if (idle; as anim) {
-    <app-pack-sprite data-testid="leader" [attr.data-character]="character?.id" [src]="url(anim.file)"
+    <app-pack-sprite data-testid="leader" [attr.data-character]="character?.id" [src]="dressedSrc ?? url(anim.file)"
       [frameW]="character!.cellW" [frameH]="character!.cellH" [frames]="anim.frames" [frame]="frame(anim)" [zoom]="zoom" />
     } @else if (!loading && fallback) {
     <img [src]="fallback" alt="" class="h-14 w-auto [image-rendering:pixelated]" data-testid="leader-fallback" />
@@ -45,6 +48,17 @@ export class RunnerLeaderComponent implements OnInit, OnDestroy {
   private timer: ReturnType<typeof setInterval> | null = null;
   private destroyed = false;
   private clock = 0;
+  private readonly wardrobe = inject(RunnerWardrobeService);
+  /** La tira de reposo con sus accesorios pintados (URL de datos), o `null` si no lleva nada. */
+  dressedSrc: string | null = null;
+
+  constructor() {
+    // Cuando le cambian lo que lleva puesto (en la tienda), se vuelve a vestir
+    effect(() => {
+      this.wardrobe.outfits();
+      void this.dress();
+    });
+  }
 
   /** El personaje de `pack.json` que guía (por defecto, Nannukk en monstruo). */
   @Input() characterId = 'nannukk_monstruo';
@@ -78,6 +92,8 @@ export class RunnerLeaderComponent implements OnInit, OnDestroy {
       this.character = null;
     }
     if (this.destroyed) return;
+    await this.dress();
+    if (this.destroyed) return;
     this.loading = false;
     if (this.idle && this.idle.frames > 1 && !this.reduceMotion) {
       // Fuera de Angular: el reloj solo repinta este componente
@@ -96,6 +112,19 @@ export class RunnerLeaderComponent implements OnInit, OnDestroy {
     const animations = this.character?.animations;
     if (!animations || !this.character?.cellW || !this.character.cellH) return null;
     return animations['idle'] ?? Object.values(animations)[0] ?? null;
+  }
+
+  /** Pinta sus accesorios sobre la tira de reposo (si lleva alguno y la tira trae sus partes). */
+  private async dress(): Promise<void> {
+    const idle = this.idle;
+    const character = this.character;
+    if (!idle || !character) return;
+    const outfit = this.wardrobe.outfitOf(this.characterId);
+    const parts = idle.parts ? this.url(idle.parts) : null;
+    const src = await this.wardrobe.dressedUrl(this.url(idle.file), parts, character.cellW, outfit);
+    if (this.destroyed || src === this.dressedSrc) return;
+    this.dressedSrc = src;
+    this.cdr.markForCheck();
   }
 
   frame(anim: PackAnimation): number {

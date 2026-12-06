@@ -10,10 +10,11 @@ import { RunnerCampaign } from '../campaign/runner-campaign.model';
 import { FAIL_ELO_EASING, MAX_FAIL_EASING } from '../campaign/runner-curriculum';
 import { starsForFails } from '../campaign/runner-campaign.util';
 import { isWeak } from '../campaign/runner-start.util';
-import { difficultyForLevel, HOLE_WIDTH, RunnerDifficulty } from '../config/runner.config';
+import { bossRound, difficultyForLevel, HOLE_WIDTH, RunnerDifficulty } from '../config/runner.config';
 import { RunnerPiece } from '../models/runner.model';
 import { buildAntechamber } from '../utils/runner-sequence.util';
 import { generateTrack } from './runner-level-gen';
+import { assignMoves, generateWorldTrack } from './runner-level-world';
 import { DOOR_LEVEL_STEP, LevelDoor, LevelEvent, LevelRun, RunnerLevelDef } from './runner-level.model';
 
 /** Hueco que sigue a un vacío, de 0 (el menor) a 1: aterrizar con calma. */
@@ -72,8 +73,10 @@ export function doorDifficulty(def: RunnerLevelDef, run: LevelRun): RunnerDiffic
 }
 
 /**
- * Todo lo que se corre hasta una puerta, en orden: el tramo del nivel y, tras él, la antesala con las piezas del ejercicio. Sale
- * de los datos del nivel y del ejercicio, sin azar: el mismo ejercicio da siempre la misma carrera.
+ * Todo lo que se corre hasta una puerta, en orden: el tramo del nivel y, tras él, la antesala con **todas** las piezas del ejercicio. En el
+ * Bosque el tramo está escrito a mano; de la zona 2 en adelante se genera en cada intento con lo ya desbloqueado (`runner-level-world.ts`),
+ * y algunas piezas de la antesala hacen lo que ya se estrenó (`assignMoves`; no en la batalla con un jefe, que ya tira lo suyo). Sale de
+ * los datos del nivel y del ejercicio: el mismo ejercicio da la misma carrera, y otro ejercicio (otro intento), otra.
  */
 export function buildLevelRun(def: RunnerLevelDef, run: LevelRun, fen: string, uid: string, context: { elo: number; round: number } = { elo: 0, round: 0 }): RunnerPiece[] {
   const door = currentDoor(def, run);
@@ -81,9 +84,25 @@ export function buildLevelRun(def: RunnerLevelDef, run: LevelRun, fen: string, u
     return [];
   }
   // Tras fallar la puerta, la llave de repuesto llega por un tramo corto y tranquilo, también en los niveles escritos a mano
-  const handmade = run.failsInDoor > 0 ? null : door.track;
+  const easy = run.failsInDoor > 0;
+  const handmade = easy ? null : door.track;
+  const level = def.difficulty + run.door * DOOR_LEVEL_STEP;
+  const seed = `${context.round}|${uid}`;
+  const world = def.zone >= 2 && !easy && def.kind !== 'boss';
   const spans =
     handmade ??
+    (world
+      ? generateWorldTrack({
+          id: def.id,
+          zone: def.zone,
+          order: def.order,
+          kind: def.kind,
+          door: run.door,
+          v: difficultyForLevel(level).startSpeed,
+          star: door.star === true,
+          seed,
+        })
+      : null) ??
     generateTrack({
       zone: def.zone,
       order: def.order,
@@ -100,12 +119,12 @@ export function buildLevelRun(def: RunnerLevelDef, run: LevelRun, fen: string, u
     span,
     beat: span.kind === 'hole' ? HOLE_LANDING_BEAT : undefined,
   }));
-  const level = def.difficulty + run.door * DOOR_LEVEL_STEP;
-  const antechamber = buildAntechamber(fen, `${def.id}:${run.door}:${uid}`, {
+  const pieces = buildAntechamber(fen, `${def.id}:${run.door}:${uid}`, {
     level,
     parade: door.antechamber === 'parade',
-    calm: def.calm || run.failsInDoor > 0,
+    calm: def.calm || easy,
   });
+  const antechamber = world && def.kind !== 'camp' ? assignMoves(pieces, { id: def.id, zone: def.zone, order: def.order, door: run.door, seed }) : pieces;
   return [...track, ...antechamber];
 }
 
@@ -213,4 +232,40 @@ export function levelProblems(def: RunnerLevelDef): string[] {
     }
   });
   return problems;
+}
+
+/**
+ * La carrera de una ronda de la batalla con el jefe: **todas las piezas del ejercicio**, como siempre (la esencia del juego: saltarlas
+ * antes de verlas en el tablero), y el jefe plantado desde el principio que **no para de tirar**: tras cada pieza (con andanadas de dos
+ * o tres cosas, cada dos o tres) le toca a él (`volley`) y su andanada (`BOSS_ATTACKS`: cada jefe se
+ * juega distinto y cada ronda le da una vuelta) llega **en el compás** de las piezas, en el hueco donde iría la siguiente: nunca a
+ * destiempo. En los tramos de galletas también tira (cada `BOSS_RIBBON_PART` s). Sin vacíos, plataformas ni setas.
+ */
+/** En la batalla, cada trozo de cinta de galletas (s) tras el que le toca tirar al jefe. */
+const BOSS_RIBBON_PART = 1.4;
+
+export function bossBattle(sequence: RunnerPiece[], boss: string, round: number): RunnerPiece[] {
+  const kept = sequence.filter((piece) => !piece.span || piece.span.kind === 'cookies');
+  const attack = bossRound(boss, round);
+  const items = attack && attack.volleys.length > 0 ? attack.volleys.reduce((sum, v) => sum + v.length, 0) / attack.volleys.length : 1;
+  const every = Math.max(1, Math.round(items));
+  const turn: RunnerPiece = { kind: 'pawn', color: 'w', span: { kind: 'volley' } };
+  const out: RunnerPiece[] = [{ kind: 'pawn', color: 'w', span: { kind: 'thrower', seconds: 2.4, piece: 'queen', boss, stay: true, scripted: true, round } }];
+  let pieces = 0;
+  for (const piece of kept) {
+    if (piece.span?.kind === 'cookies') {
+      // En los tramos de galletas (sin piezas) tampoco para: la cinta se parte en trozos y tras cada uno le toca a él
+      const parts = Math.max(1, Math.ceil(piece.span.seconds / BOSS_RIBBON_PART));
+      for (let i = 0; i < parts; i++) {
+        out.push({ ...piece, span: { ...piece.span, seconds: piece.span.seconds / parts, star: piece.span.star && i === 0 } }, turn);
+      }
+      continue;
+    }
+    out.push(piece);
+    if (!piece.span && ++pieces % every === 0) {
+      out.push(turn);
+    }
+  }
+  // Si quedó un turno al final, sobra (asoma la puerta): fuera
+  return out[out.length - 1] === turn ? out.slice(0, -1) : out;
 }

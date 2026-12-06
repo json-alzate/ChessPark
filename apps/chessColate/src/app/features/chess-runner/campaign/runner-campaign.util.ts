@@ -22,6 +22,7 @@ import {
   START_RATING_OFFSET,
 } from './runner-curriculum';
 import { DEFAULT_SKIN, isSkinId } from '../rendering/dog-skins';
+import { cleanOutfit, isAccessoryId, outfitKey, RunnerOutfit } from './runner-accessories';
 import { CampaignEvent, CampaignStep, PatternStat, RunnerCampaign } from './runner-campaign.model';
 import { migratePack, sanitizePack } from './runner-pack.util';
 import { eloAfterPuzzle, withThemeElo } from './runner-theme-elo.util';
@@ -49,7 +50,25 @@ export function newCampaign(): RunnerCampaign {
     lastDay: '',
     skin: DEFAULT_SKIN,
     skins: [DEFAULT_SKIN],
+    accessories: [],
+    outfits: {},
   };
+}
+
+/** Los accesorios y los conjuntos guardados, sin nada que no exista o no se tenga (las partidas viejas no traen ninguno). */
+function sanitizeWardrobe(data: Record<string, unknown>): { accessories: string[]; outfits: Record<string, RunnerOutfit> } {
+  const accessories = Array.isArray(data['accessories']) ? [...new Set(data['accessories'].filter(isAccessoryId))] : [];
+  const outfits: Record<string, RunnerOutfit> = {};
+  const raw = data['outfits'];
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+      const outfit = cleanOutfit(value, accessories);
+      if (/^[a-z_]{1,24}$/.test(id) && outfitKey(outfit)) {
+        outfits[id] = outfit;
+      }
+    }
+  }
+  return { accessories, outfits };
 }
 
 const LEVEL_ID = /^\d{1,2}:\d{1,3}$/;
@@ -132,6 +151,7 @@ export function sanitizeCampaign(raw: unknown): RunnerCampaign {
     lastDay: typeof data.lastDay === 'string' && DAY_PATTERN.test(data.lastDay) ? data.lastDay : '',
     skin,
     skins,
+    ...sanitizeWardrobe(data as Record<string, unknown>),
     round,
     chapter,
     rating,

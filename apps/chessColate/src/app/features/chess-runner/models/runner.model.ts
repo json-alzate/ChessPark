@@ -23,7 +23,29 @@ export type RunnerSpan =
   | { kind: 'cookies'; seconds: number; star?: boolean; shape?: number }
   | { kind: 'platform'; width: number; height: number; gap?: number }
   /** Una pieza de ajedrez que tira algo propio de ella (ver `SHOTS`); sin `piece`, un peón. */
-  | { kind: 'thrower'; seconds: number; piece?: RunnerPieceKind; boss?: string; stay?: boolean; every?: number; limit?: number }
+  | {
+      kind: 'thrower';
+      seconds: number;
+      piece?: RunnerPieceKind;
+      boss?: string;
+      stay?: boolean;
+      every?: number;
+      limit?: number;
+      /** En la batalla con un jefe, la ronda (0, 1…): decide qué andanadas de su ataque (`BOSS_ATTACKS`) tira. */
+      round?: number;
+      /** Con `stay`: no tira por su cuenta, solo cuando se lo pide la cola (`volley`), por turnos con las piezas. */
+      scripted?: boolean;
+    }
+  /**
+   * El turno del jefe en su batalla: coge impulso y tira su siguiente andanada (`BOSS_ATTACKS`); las piezas que vienen detrás salen cuando
+   * todo lo tirado ya ha pasado. No sale mientras una pieza en pantalla llegaría a destiempo de lo que va a tirar.
+   */
+  | { kind: 'volley' }
+  /**
+   * Algo que llega rodando desde la derecha por el suelo, sin nadie que lo tire (un tronco, una roca, un barril): se salta. `style` dice qué
+   * es y cómo se mueve (`SHOT_STYLES`); el tramo dura `seconds` segundos.
+   */
+  | { kind: 'roll'; style: ShotStyleId; seconds: number }
   /** Una seta saltarina en el suelo: al pasar por encima corriendo, lanza al perrito muy alto él solo (sin tocar nada). */
   | { kind: 'spring' }
   /**
@@ -38,7 +60,99 @@ export type RunnerSpan =
   | { kind: 'slope'; width: number }
   /** Desde aquí (cuando llega al perrito) la carrera se oscurece (`dark`, una cueva), se llena de niebla (`fog`) o se despeja (`clear`). */
   | { kind: 'shade'; shade: RunnerShade }
-  | { kind: 'set'; width: number; holes?: readonly SetHole[]; platforms?: readonly SetPlatform[]; springs?: readonly (number | SetSpring)[]; cookies?: readonly SetCookie[] };
+  | {
+      kind: 'set';
+      width: number;
+      holes?: readonly SetHole[];
+      platforms?: readonly SetPlatform[];
+      springs?: readonly (number | SetSpring)[];
+      cookies?: readonly SetCookie[];
+      /** Lo que cuelga y cae al acercarse el personaje (estalactitas, cocos, piñas…), con su sombra de aviso. */
+      drops?: readonly SetDrop[];
+      /** Trozos de suelo que cambian el salto: el charco que resbala, el barro y el viento (ver `SetPatch`). */
+      patches?: readonly SetPatch[];
+    };
+
+/**
+ * Un trozo de suelo que cambia el salto, a `at` px del borde de su tramo y de `width` px (cada zona lo viste a su manera):
+ * - `slick`: resbala (el charco de la Pradera, el musgo de la Selva, la escarcha del Cañón…): **encima no se puede saltar**, así que hay que
+ *   saltarlo desde antes si lo que viene detrás pide salto;
+ * - `mud`: el barro: el salto que sale de él es más bajo (`MUD_JUMP`) y llega menos lejos;
+ * - `wind`: el viento: mientras el personaje está en el aire sobre él, la gravedad cambia en `wind` (positivo, de cara: el salto se acorta;
+ *   negativo, de espaldas: se alarga).
+ */
+export interface SetPatch {
+  at: number;
+  width: number;
+  kind: RunnerPatchKind;
+  wind?: number;
+}
+
+export type RunnerPatchKind = 'slick' | 'mud' | 'wind';
+
+/** Un trozo de suelo que cambia el salto, ya en la carrera (ver `SetPatch`). */
+export interface RunnerPatch {
+  id: number;
+  x: number;
+  width: number;
+  kind: RunnerPatchKind;
+  wind?: number;
+}
+
+/**
+ * Lo que hace de pronto una pieza del ejercicio (todas salen siempre; esto solo cambia cómo llegan). Lo estrena un nivel y desde ahí puede
+ * volver en cualquiera de los siguientes (`levels/runner-unlocks.ts`). Ver `PIECE_MOVES`:
+ * - `march`: el peón avanza a saltitos, dos casillas de golpe;
+ * - `charge`: la torre (o la dama) se queda temblando y embiste;
+ * - `hop`: el caballo se agacha y salta muy alto justo al llegar: **se pasa por debajo**, sin saltar;
+ * - `leap`: el alfil (o la dama) salta en diagonal desde lejos y aterriza delante;
+ * - `step`: el rey se aparta de golpe un paso atrás: llega más tarde de lo que parecía.
+ */
+export type PieceMove = 'march' | 'charge' | 'hop' | 'leap' | 'step';
+
+/**
+ * Cómo es y cómo se mueve algo que se tira o que rueda (ver `SHOT_STYLES` en `config/runner.config.ts`): los de las piezas siguen yendo por
+ * su `kind`; estos son los de los jefes y los del mundo.
+ */
+export type ShotStyleId =
+  // los jefes
+  | 'acornRain'
+  | 'carrotHop'
+  | 'carrotHopHigh'
+  | 'peel'
+  | 'bananaHigh'
+  | 'shoeRoll'
+  | 'shoeL'
+  | 'stompWave'
+  | 'doughDrop'
+  | 'shell'
+  | 'shellFast'
+  | 'shadowPawn'
+  | 'shadowDrop'
+  // el mundo
+  | 'log'
+  | 'boulder'
+  | 'barrel'
+  | 'pinecone'
+  | 'coconut'
+  | 'stalactite'
+  | 'icicle'
+  // los obstáculos del mundo que vuelan o cuelgan (cada zona los viste a su manera: golondrina, guacamayo, murciélago…)
+  | 'birdLow'
+  | 'birdMid'
+  | 'flock'
+  | 'branch'
+  | 'stampede';
+
+/**
+ * Algo que cuelga en lo alto de un tramo armado, a `at` px de su borde: cae cuando el personaje está a punto de llegar, de forma que toque el
+ * suelo `lead` segundos antes de que llegue él (por defecto, `DROP_LEAD`): una sombra en el suelo avisa de dónde.
+ */
+export interface SetDrop {
+  at: number;
+  style: ShotStyleId;
+  lead?: number;
+}
 
 /**
  * Una seta de un tramo armado fuera del suelo: sobre una plataforma de su misma altura (la seta del tocón) o flotando sola (`bubble`, una
@@ -50,8 +164,11 @@ export interface SetSpring {
   bubble?: boolean;
 }
 
-/** Cómo se ve la carrera: normal, en una cueva oscura (solo la luz del personaje y las galletas que brillan) o con niebla delante. */
-export type RunnerShade = 'clear' | 'dark' | 'fog';
+/**
+ * Cómo se ve la carrera: normal, en una cueva oscura (solo la luz del personaje y las galletas que brillan), con niebla delante o entre
+ * hierba alta (`grass`: lo que viene se ve tarde, al salir de entre las hojas).
+ */
+export type RunnerShade = 'clear' | 'dark' | 'fog' | 'grass';
 
 /** Un vacío de un tramo armado. Con `double`, es un barranco pensado para el doble salto (más ancho que un salto normal y sin nada encima). */
 export interface SetHole {
@@ -95,6 +212,8 @@ export interface RunnerPiece {
   rest?: number;
   /** Si lo lleva, la entrada es un tramo del camino (un vacío, una cinta de galletas) y no una pieza. */
   span?: RunnerSpan;
+  /** Lo que hace de pronto al llegar (ver `PieceMove`); sin valor, lo de siempre de su pieza. */
+  move?: PieceMove;
 }
 
 /** La puerta que espera al final de un tramo de nivel: el perrito corre hasta ella y se para; el ejercicio es su llave. */
@@ -166,6 +285,10 @@ export interface RunnerThrower {
   /** Con `stay`, cuántas cosas tira antes de irse (sin valor, hasta que asoma la puerta): una ráfaga en mitad del tramo. */
   limit?: number;
   throws?: number;
+  /** En la batalla con un jefe, la ronda: qué andanadas de su ataque tira. */
+  round?: number;
+  /** Solo tira cuando la cola se lo pide (`volley`). */
+  scripted?: boolean;
   x: number;
   phase: 'enter' | 'wind' | 'toss' | 'wait' | 'leave';
   /** Segundos que lleva en la fase. */
@@ -179,9 +302,21 @@ export interface RunnerShot {
   kind: RunnerPieceKind;
   /** Si lo tiró un jefe: se dibuja su proyectil (bellota, zanahoria…). */
   boss?: string;
+  /** Cómo es y cómo se mueve (`SHOT_STYLES`); sin él, como lo de su pieza (`SHOTS[kind]`). */
+  style?: ShotStyleId;
   x: number;
   y: number;
   vy: number;
+  /** Cuelga en lo alto (se mueve con el suelo) hasta que el personaje se acerca: entonces cae. */
+  hang?: boolean;
+  /** Con `hang`: cuántos segundos antes de que llegue el personaje toca el suelo. */
+  lead?: number;
+  /** Ya tocó el suelo y se quedó quieto en él (una cáscara, una estalactita clavada). */
+  resting?: boolean;
+  /** La herradura en L ya dio su salto. */
+  popped?: boolean;
+  /** Lo que cayó de lo alto ya tocó el suelo (desde entonces rueda hacia el personaje). */
+  landed?: boolean;
 }
 
 export interface RunnerObstacle {
@@ -215,6 +350,9 @@ export interface RunnerObstacle {
   perfect?: boolean;
   /** Lo arrolló el perrito con la estrella. */
   smashed?: boolean;
+  /** Lo que hace de pronto al llegar (ver `PieceMove`); con `step`, los px que se aparta. */
+  move?: PieceMove;
+  stepBack?: number;
 }
 
 /** Una galleta de ChessColate suelta en el aire o en el suelo; la estrella (una por carrera) hace al perrito imparable un rato. */
@@ -276,6 +414,8 @@ export interface RunnerState {
   springs: RunnerSpring[];
   /** Las bajadas del camino (ver `RunnerSpan` `slope`): con el perrito encima, el suelo corre más. */
   slopes?: { id: number; x: number; width: number }[];
+  /** Los trozos de suelo que cambian el salto (charcos, barro, viento). */
+  patches?: RunnerPatch[];
   /** Cómo se ve la carrera ahora, desde cuándo (para fundirlo) y dónde cambia (marcas que aún no llegaron al perrito). */
   shade?: RunnerShade;
   shadeSince?: number;
@@ -332,6 +472,8 @@ export interface RunnerEvents {
   knocked: RunnerShot | null;
   /** Una seta lo lanzó en este paso. */
   sprung: RunnerSpring | null;
+  /** Cayó encima de algo que se puede pisar (el caparazón de la tortuga): lo rompe y rebota. */
+  stomped: RunnerShot | null;
   /** Piezas que se acaban de pasar en lo más alto del salto. */
   perfect: RunnerObstacle[];
   /** El perrito cogió la estrella. */

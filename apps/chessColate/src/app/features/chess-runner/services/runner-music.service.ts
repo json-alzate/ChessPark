@@ -176,7 +176,9 @@ export class RunnerMusicService implements OnDestroy {
   }
 
   /** Lo que pasa en la carrera, con su efecto y lo que le hace a la música. */
-  raceEvent(event: 'jump' | 'doubleJump' | 'spring' | 'cookie' | 'perfect' | 'star' | 'starEnd' | 'smash' | 'shield' | 'stumble' | 'fell' | 'knocked' | 'finishing'): void {
+  raceEvent(
+    event: 'jump' | 'doubleJump' | 'spring' | 'stomp' | 'cookie' | 'perfect' | 'star' | 'starEnd' | 'smash' | 'shield' | 'stumble' | 'fell' | 'knocked' | 'finishing'
+  ): void {
     if (!this.enabled()) return;
     const music = this.audio.music;
     switch (event) {
@@ -199,6 +201,11 @@ export class RunnerMusicService implements OnDestroy {
         this.star = false;
         music?.setTempo(this.finalStretch ? FINAL_TEMPO : 1);
         return;
+      case 'stomp':
+        // El caparazón se rompe y el personaje rebota
+        this.audio.sfx('smash');
+        this.audio.sfx('spring');
+        return;
       case 'stumble':
         this.audio.sfx('hurt');
         music?.dip();
@@ -219,6 +226,17 @@ export class RunnerMusicService implements OnDestroy {
       default:
         this.audio.sfx(event);
     }
+  }
+
+  /** Para el laboratorio: el estado del audio del juego y si el sonido está encendido. */
+  diagnose(): { state: string; enabled: boolean } {
+    return { state: this.audio.state, enabled: this.enabled() };
+  }
+
+  /** Para el laboratorio: despierta el audio del juego (hay que llamarlo dentro de un toque) y toca un efecto sin mirar el botón. */
+  testSfx(): void {
+    this.audio.resume();
+    this.audio.sfx('coin');
   }
 
   /** Un efecto suelto. */

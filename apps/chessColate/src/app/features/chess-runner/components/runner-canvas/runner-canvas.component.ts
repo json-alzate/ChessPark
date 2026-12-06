@@ -20,6 +20,7 @@ import {
   smashCookies,
   RunnerDifficulty,
   SCATTER_COOKIES,
+  STOMP_COOKIES,
 } from '../../config/runner.config';
 import { CHAPTERS, RunnerPowerId, RunnerWorld } from '../../campaign/runner-curriculum';
 import { DEFAULT_SKIN, withSkin } from '../../rendering/dog-skins';
@@ -49,6 +50,8 @@ export type RunnerEventName =
   | 'starEnd'
   /** Una seta lo lanzó. */
   | 'spring'
+  /** Pisó un caparazón: lo rompe y rebota. */
+  | 'stomp'
   | 'finishing';
 
 export interface RunnerProgress {
@@ -243,6 +246,7 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
     this.renderer.bossKit = bossKit;
     this.renderer.gear = this.gear;
     this.renderer.boss = this.boss;
+    this.renderer.zone = this.levelZone;
     this.zone.run(() => {
       this.progress.emit(this.currentProgress());
       this.started.emit();
@@ -406,6 +410,14 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
           this.renderer?.addPopup(this.transloco.translate('CHESS_RUNNER.popup.perfect', { count: PERFECT_COOKIES }), state.dog.x, state.dog.y + 34, state.time, '#7dffa0');
           this.renderer?.addFx('spark', obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height + 6, state.time);
         }
+      }
+      if (events.stomped) {
+        // Pisó un caparazón: lo rompe con una chispa, rebota y caen sus galletas
+        collected.push('stomp');
+        progressed = true;
+        this.renderer?.addPopup(`+${STOMP_COOKIES}`, state.dog.x, state.dog.y + 30, state.time, '#ffd24a');
+        this.renderer?.addFx('spark', events.stomped.x + 8, events.stomped.y + 8, state.time);
+        this.renderer?.addFx('dust', events.stomped.x + 8, 0, state.time);
       }
       if (events.starTaken) {
         collected.push('star');

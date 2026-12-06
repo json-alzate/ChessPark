@@ -20,6 +20,8 @@
     </div>
 
     <div class="container mx-auto px-4 pt-2 pb-6 space-y-6">
+      <!-- Prueba de sonido (diagnóstico en el móvil) -->
+      <app-pack-lab-sound />
       <p class="text-sm text-base-content/60">{{ 'PACK_LAB.subtitle' | transloco }}</p>
 
       @if (loading && !assets) {

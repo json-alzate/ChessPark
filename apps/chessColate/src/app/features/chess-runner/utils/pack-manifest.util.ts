@@ -40,7 +40,8 @@ function animation(raw: unknown): PackAnimation | null {
   const frames = positiveInt(raw['frames']);
   if (!file || !frames) return null;
   const fps = finite(raw['fps']);
-  return { file, frames, fps: fps && fps > 0 ? fps : 8 };
+  const parts = text(raw['parts']);
+  return { file, frames, fps: fps && fps > 0 ? fps : 8, ...(parts ? { parts } : {}) };
 }
 
 function character(id: string, raw: unknown): PackCharacter | null {

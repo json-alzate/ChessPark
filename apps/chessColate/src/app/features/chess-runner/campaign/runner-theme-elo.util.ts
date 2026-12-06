@@ -1,5 +1,5 @@
 /**
- * El ELO propio de cada tema táctico del juego (ver `docs/personajes/NIVELES.md`, «El ELO por tema»). Se calcula como en las rutinas
+ * El ELO propio de cada tema táctico del juego (ver `docs/personajes/NIVELES.md`, «Repasos y ELO»). Se calcula como en las rutinas
  * (`ProfileService.calculateEloPuzzlePlan`): la misma fórmula y el mismo K de `EloCalculatorService`, y cada ejercicio mueve su tema
  * y el general. Sin Angular ni almacenamiento: recibe un `RunnerCampaign` y devuelve otro nuevo.
  */

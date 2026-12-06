@@ -1,3 +1,4 @@
+import { RunnerOutfit } from './runner-accessories';
 import { RunnerPowerId } from './runner-curriculum';
 
 /** Lo que se lleva visto, acertado y fallado de un patrón. */
@@ -78,6 +79,10 @@ export interface RunnerCampaign {
   /** El pelaje que lleva el perrito y los que tiene desbloqueados. */
   skin: string;
   skins: string[];
+  /** Los accesorios deportivos comprados en la tienda (ver `runner-accessories.ts`); sirven para toda la manada. */
+  accessories: string[];
+  /** Lo que lleva puesto cada monstruo, por id de la manada (`choco`, `luna`…): un accesorio comprado por sitio. */
+  outfits: Record<string, RunnerOutfit>;
 }
 
 /** Qué toca jugar ahora. */

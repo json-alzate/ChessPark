@@ -98,7 +98,8 @@
 
     @case ('shop') {
     <app-runner-shop [members]="packMembers" [prices]="memberPrices" [wallet]="wallet" [cagePoints]="cagePoints" [focus]="shopFocus"
-      (buyMember)="buyMember($event)" (back)="closeShop()"></app-runner-shop>
+      [activeId]="activeId" [accessories]="campaign.accessories" [outfits]="campaign.outfits"
+      (buyMember)="buyMember($event)" (buyAccessory)="buyAccessory($event)" (toggleAccessory)="toggleAccessory($event)" (back)="closeShop()"></app-runner-shop>
     }
 
     @case ('gameover') {
@@ -203,7 +204,7 @@
       </div>
 
       <div class="relative">
-        <app-runner-canvas #runnerCanvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [chapter]="levelDef ? levelDef.backdropChapter : campaign.chapter" [door]="levelDef !== null" [levelZone]="levelDef ? levelDef.zone : null" [levelBoss]="bossFight?.id ?? null" [gear]="runnerCharacter ? [] : campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="stake" [skin]="skin" [character]="runnerCharacter" [tapZone]="zone" [fitIn]="zone" [fitBelow]="40"
+        <app-runner-canvas #runnerCanvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [chapter]="levelDef ? levelDef.backdropChapter : campaign.chapter" [door]="levelDef !== null" [levelZone]="levelDef ? levelDef.zone : null" [levelBoss]="raceBoss" [gear]="runnerCharacter ? [] : campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="stake" [skin]="skin" [character]="runnerCharacter" [tapZone]="zone" [fitIn]="zone" [fitBelow]="40"
           (runnerEvent)="onRunnerEvent($event)" (progress)="onRunnerProgress($event)"
           (finished)="onRunnerFinished($event)" (failed)="onRunnerFailed()" (started)="onRunnerStarted()" [paused]="paused"></app-runner-canvas>
         <!-- Se anuncia el nivel un instante al empezar cada carrera; no recoge toques -->

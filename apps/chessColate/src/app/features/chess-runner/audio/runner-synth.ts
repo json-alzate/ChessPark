@@ -544,6 +544,11 @@ export class RunnerAudio {
     return this.ctx?.currentTime ?? 0;
   }
 
+  /** El estado del contexto de audio (`running`, `suspended`, `interrupted`…), o `none` si aún no existe; para diagnosticar. */
+  get state(): string {
+    return this.ctx?.state ?? 'none';
+  }
+
   /** Si el audio está corriendo de verdad (con el navegador desbloqueado y la app al frente). */
   get running(): boolean {
     return this.ctx?.state === 'running';
@@ -648,12 +653,24 @@ export class RunnerAudio {
     if (!ctx || ctx.state === 'running') return;
     void ctx.resume().catch(() => undefined);
     if (!this.unlockListener && typeof document !== 'undefined') {
-      this.unlockListener = () => {
-        void this.ctx?.resume().catch(() => undefined);
-        document.removeEventListener('pointerdown', this.unlockListener as () => void, true);
+      // Safari (iPhone) solo deja arrancar el audio en un gesto que «activa» la página: `touchend`, `click` o una tecla, no
+      // `pointerdown`/`touchstart`. Se escucha todo y solo se deja de escuchar cuando el audio ya corre de verdad
+      const events = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
+      const stop = () => {
+        for (const name of events) document.removeEventListener(name, this.unlockListener as () => void, true);
         this.unlockListener = null;
       };
-      document.addEventListener('pointerdown', this.unlockListener, true);
+      this.unlockListener = () => {
+        const current = this.ctx;
+        if (!current || current.state === 'running') return stop();
+        current
+          .resume()
+          .then(() => {
+            if (current.state === 'running') stop();
+          })
+          .catch(() => undefined);
+      };
+      for (const name of events) document.addEventListener(name, this.unlockListener, true);
     }
   }
 

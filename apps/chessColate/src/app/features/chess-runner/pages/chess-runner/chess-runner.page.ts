@@ -87,6 +87,7 @@ import { BLOCK_SIZE, CHAPTERS, RunnerWorld } from '../../campaign/runner-curricu
 import { startReviews, todayGoal } from '../../campaign/runner-start.util';
 import { DOG_SKINS, skinPreviewUrl } from '../../rendering/dog-skins';
 import { RunnerSpritesService } from '../../services/runner-sprites.service';
+import { RunnerWardrobeService } from '../../services/runner-wardrobe.service';
 import {
   COOKIES_PER_HEART,
   difficultyForLevel,
@@ -104,10 +105,10 @@ import { PackAssetsService } from '../../services/pack-assets.service';
 import { RunnerPuzzleService } from '../../services/runner-puzzle.service';
 import { RunnerRecordService } from '../../services/runner-record.service';
 import { LevelEvent, LevelRun, RunnerLevelDef } from '../../levels/runner-level.model';
-import { applyDoorResult, buildLevelRun, currentDoor, doorDifficulty, doorElo, doorTheme, isPlayable, levelEnd, startLevelRun, withCampThemes } from '../../levels/runner-level.util';
+import { applyDoorResult, bossBattle, buildLevelRun, currentDoor, doorDifficulty, doorElo, doorTheme, isPlayable, levelEnd, startLevelRun, withCampThemes } from '../../levels/runner-level.util';
 import { ZONE_PLANS, zoneBoss } from '../../levels/runner-level-points';
 import { levelById, LEVELS } from '../../levels/runner-levels';
-import { DISCOVERIES } from '../../levels/runner-levels-discoveries';
+import { UNLOCKS } from '../../levels/runner-unlocks';
 import { buildRunnerSequence, pieceKey } from '../../utils/runner-sequence.util';
 import { withTimeout } from '../../utils/runner-timeout.util';
 
@@ -159,16 +160,6 @@ export function bossPuzzleSeconds(zone: number, doors: number): number | null {
   return minutes ? Math.min(300, Math.max(20, Math.round((minutes * 60) / Math.max(1, doors)))) : null;
 }
 
-/**
- * La carrera de una ronda de la batalla con el jefe: el jefe se planta desde el principio y tira lo suyo una y otra vez (cada `every`
- * segundos, menos en cada ronda), hasta que asoma la puerta. Sin vacíos, plataformas ni setas (con lo que tira el jefe ya basta): quedan
- * las galletas del camino y las piezas del ejercicio.
- */
-export function bossBattle(sequence: RunnerPiece[], boss: string, round: number): RunnerPiece[] {
-  const every = Math.max(1.3, 2.7 - round * 0.3);
-  const kept = sequence.filter((piece) => !piece.span || piece.span.kind === 'cookies');
-  return [{ kind: 'pawn', color: 'w', span: { kind: 'thrower', seconds: 2.4, piece: 'queen', boss, stay: true, every } }, ...kept];
-}
 /** Pausa entre que el perrito sale de la pantalla y aparece el tablero. */
 const TRANSITION_MS = 450;
 /** Cuánto se ve el tablero resuelto (con el confeti) antes de que arranque sola la siguiente carrera. */
@@ -285,6 +276,8 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   private modalController = inject(ModalController);
   private spritesService = inject(RunnerSpritesService);
   private music = inject(RunnerMusicService);
+  /** Lo que lleva puesto cada monstruo, a la vista de todos los que lo dibujan (la carrera, las escenas, la tienda). */
+  private outfitStore = inject(RunnerWardrobeService);
 
   @ViewChild(IonContent) private content?: IonContent;
 
@@ -787,7 +780,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   /** Lo que estrena el nivel que se juega (su nombre corto), para el anuncio de la primera puerta. */
   get discoveryName(): string {
     const id = this.levelDef?.id;
-    return id && DISCOVERIES[id] ? this.transloco.translate(`CHESS_RUNNER.discoveries.d${id.replace(':', '_')}`) : '';
+    return id && UNLOCKS[id] ? this.transloco.translate(`CHESS_RUNNER.discoveries.d${id.replace(':', '_')}`) : '';
   }
 
   get levelBossPortrait(): string | null {
@@ -832,6 +825,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.sessionStarted = false;
     // El progreso de la campaña se lee de nuevo cada vez: lo que se guardó es lo que manda
     this.game.enter(this.userElo);
+    this.outfitStore.set(this.game.outfits);
     this.stopRatingAnimation();
     this.shownRating = this.game.rating;
     this.resetScreen();
@@ -915,6 +909,22 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.shopFocus = id;
     this.status = 'shop';
     void this.analytics.logEvent('chess_runner_pack', { member: id ?? '', action: 'shop' });
+  }
+
+  /** Se compra un accesorio deportivo y se le pone a quien se estaba vistiendo. */
+  buyAccessory({ id, wearer }: { id: string; wearer: string }): void {
+    if (!this.game.buyAccessory(id, wearer)) {
+      return;
+    }
+    this.outfitStore.set(this.game.outfits);
+    void this.analytics.logEvent('chess_runner_gear', { accessory: id, member: wearer, action: 'buy' });
+  }
+
+  /** Se pone o se quita un accesorio que ya se tiene. */
+  toggleAccessory({ id, wearer }: { id: string; wearer: string }): void {
+    if (this.game.toggleAccessory(id, wearer)) {
+      this.outfitStore.set(this.game.outfits);
+    }
   }
 
   /** Vuelve de la tienda a la pantalla inicial. */
@@ -1005,6 +1015,11 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
       seconds: bossPuzzleSeconds(def.zone, def.doors.length),
       pips: Array.from({ length: total }, (_, i) => i < left),
     };
+  }
+
+  /** El jefe que sale en la carrera (sus tiras): el de la batalla o, en la guarida, el Rey de las Sombras en persona. */
+  get raceBoss(): string | null {
+    return this.bossFight?.id ?? (this.levelDef?.kind === 'king' ? 'rey' : null);
   }
 
   /** El nivel ya pasado que se tocó en el mapa y espera la confirmación para repetirlo. */
@@ -1504,7 +1519,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
       return 'boss';
     }
     // La primera puerta de un nivel anuncia lo que estrena (como el título de un mundo): da ganas de ver qué es
-    if (this.levelDef && DISCOVERIES[this.levelDef.id] && this.levelRun?.door === 0 && this.levelRun.failsInDoor === 0) {
+    if (this.levelDef && UNLOCKS[this.levelDef.id] && this.levelRun?.door === 0 && this.levelRun.failsInDoor === 0) {
       return 'discovery';
     }
     if (this.levelDef && this.sequence.some((piece) => piece.span?.kind === 'hole') && !this.game.hasSeen(seenKeys.holeHint)) {
@@ -1564,6 +1579,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   onRunnerEvent(name: RunnerEventName): void {
     switch (name) {
+      case 'stomp':
       case 'jump':
       case 'doubleJump':
       case 'spring':
@@ -1891,9 +1907,12 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     return !!this.levelDef && !!member && member.point !== this.levelDef.id;
   }
 
-  /** Los repasos no acaban la partida: ni los choques quitan corazones ni los fallos cuentan. El campamento sí (como cualquier nivel). */
+  /**
+   * Los repasos no acaban la partida: ni los choques quitan corazones ni los fallos cuentan. El campamento sí (como cualquier nivel).
+   * Con todos los niveles abiertos para probar (`UNLOCK_ALL_LEVELS`), cualquier nivel se juega de verdad, con sus corazones.
+   */
   get underPressure(): boolean {
-    return !this.isReplay;
+    return UNLOCK_ALL_LEVELS || !this.isReplay;
   }
 
   /** Se venció al Rey: la primera vez, el final de la historia; siempre, el panadero libre. */

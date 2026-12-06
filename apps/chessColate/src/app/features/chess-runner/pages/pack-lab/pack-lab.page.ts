@@ -7,6 +7,7 @@ import { arrowBackOutline, pause, play, playSkipForward, refreshOutline } from '
 
 import { PackLabBossesComponent } from '../../components/pack-lab-bosses/pack-lab-bosses.component';
 import { PackLabUndergroundComponent } from '../../components/pack-lab-underground/pack-lab-underground.component';
+import { PackLabSoundComponent } from '../../components/pack-lab-sound/pack-lab-sound.component';
 import { PackLabMapComponent } from '../../components/pack-lab-map/pack-lab-map.component';
 import { PackLabPowerComponent } from '../../components/pack-lab-power/pack-lab-power.component';
 import { PackSpriteComponent } from '../../components/pack-sprite/pack-sprite.component';
@@ -59,7 +60,7 @@ function monstersOf(assets: PackAssets): PackCharacter[] {
 @Component({
   selector: 'app-pack-lab',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, PackSpriteComponent, PackLabMapComponent, PackLabBossesComponent, PackLabUndergroundComponent, PackLabPowerComponent],
+  imports: [IonContent, IonIcon, TranslocoPipe, PackSpriteComponent, PackLabMapComponent, PackLabBossesComponent, PackLabUndergroundComponent, PackLabSoundComponent, PackLabPowerComponent],
   templateUrl: './pack-lab.page.html',
   styleUrls: ['./pack-lab.page.scss'],
 })

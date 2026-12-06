@@ -9,6 +9,11 @@ export interface PackAnimation {
   file: string;
   frames: number;
   fps: number;
+  /**
+   * Opcional: la tira de **partes** (mismo tamaño): dónde van los accesorios deportivos de la tienda (pies, muñecas y banda de la
+   * frente, ver `rendering/runner-outfit.ts`). La traen los monstruos simples.
+   */
+  parts?: string;
 }
 
 export interface PackCharacter {

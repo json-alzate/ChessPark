@@ -5,6 +5,7 @@ import { advanceRoute, buyMember, isForSale, memberPrice, newPack, RouteAdvance,
 import { themeRating } from '../campaign/runner-theme-elo.util';
 import { modifiersFor, RunnerModifiers } from '../config/runner-powers';
 import { DOG_SKINS, isSkinId, skinById } from '../rendering/dog-skins';
+import { accessoryById, RunnerOutfit, toggleAccessory } from '../campaign/runner-accessories';
 import { RunnerRecordService } from '../services/runner-record.service';
 import { RunnerSession, SessionRules } from './runner-session';
 
@@ -324,5 +325,55 @@ export class RunnerGame {
       swatch: skin.swatch,
       state: this.campaign.skin === skin.id ? 'worn' : this.campaign.skins.includes(skin.id) ? 'owned' : this.campaign.cookies >= skin.price ? 'affordable' : 'locked',
     }));
+  }
+
+  // ------------------------------------------------------------------------ accesorios deportivos
+
+  /** Los accesorios comprados (sirven para toda la manada). */
+  get accessories(): readonly string[] {
+    return this.campaign.accessories;
+  }
+
+  /** Lo que lleva puesto cada monstruo. */
+  get outfits(): Readonly<Record<string, RunnerOutfit>> {
+    return this.campaign.outfits;
+  }
+
+  /** ¿Se puede comprar este accesorio? Existe, no se tiene y alcanzan las galletas. */
+  canBuyAccessory(id: string): boolean {
+    const accessory = accessoryById(id);
+    return !!accessory && !this.campaign.accessories.includes(id) && this.campaign.cookies >= accessory.price;
+  }
+
+  /** Compra un accesorio y se lo pone a `wearer` (un monstruo de la manada). Devuelve `false` si no se pudo. */
+  buyAccessory(id: string, wearer: string): boolean {
+    const accessory = accessoryById(id);
+    if (!accessory || !this.canBuyAccessory(id)) {
+      return false;
+    }
+    const outfit = { ...(this.campaign.outfits[wearer] ?? {}), [accessory.slot]: id };
+    this.campaign = {
+      ...this.campaign,
+      cookies: this.campaign.cookies - accessory.price,
+      accessories: [...this.campaign.accessories, id],
+      outfits: { ...this.campaign.outfits, [wearer]: outfit },
+    };
+    this.store.saveCampaign(this.campaign);
+    return true;
+  }
+
+  /** Pone (o quita, si ya lo llevaba) un accesorio que se tiene a `wearer`. Devuelve `false` si no lo tiene. */
+  toggleAccessory(id: string, wearer: string): boolean {
+    if (!this.campaign.accessories.includes(id)) {
+      return false;
+    }
+    const outfit = toggleAccessory(this.campaign.outfits[wearer] ?? {}, id);
+    const outfits = { ...this.campaign.outfits, [wearer]: outfit };
+    if (Object.keys(outfit).length === 0) {
+      delete outfits[wearer];
+    }
+    this.campaign = { ...this.campaign, outfits };
+    this.store.saveCampaign(this.campaign);
+    return true;
   }
 }

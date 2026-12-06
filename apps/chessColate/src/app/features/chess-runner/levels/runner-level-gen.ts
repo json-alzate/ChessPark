@@ -103,6 +103,7 @@ function spanSeconds(span: RunnerSpan): number {
   switch (span.kind) {
     case 'cookies':
     case 'thrower':
+    case 'roll':
       return span.seconds;
     case 'hole':
       return (span.width + 1.35 * PX_PER_SECOND) / PX_PER_SECOND;
@@ -115,6 +116,8 @@ function spanSeconds(span: RunnerSpan): number {
     case 'slope':
     case 'shade':
       return 0;
+    case 'volley':
+      return 3;
   }
 }
 

@@ -1,15 +1,14 @@
 import { BLOCK_ELO_OFFSETS, REVIEW_ELO_OFFSET } from '../campaign/runner-curriculum';
-import { difficultyForLevel, HOLE_WIDTH } from '../config/runner.config';
+import { HOLE_WIDTH } from '../config/runner.config';
 import { KING_THEMES, ZONE_PLANS, ZonePlan } from './runner-level-points';
-import { DOOR_LEVEL_STEP, LevelDoor, LevelKind, RunnerLevelDef } from './runner-level.model';
-import { DISCOVERY_TRACKS } from './runner-levels-discoveries';
+import { LevelDoor, LevelKind, RunnerLevelDef } from './runner-level.model';
 import { ZONE1_TRACKS } from './runner-levels-zone1';
 
 /**
  * Los niveles, por `zona:orden`: uno por punto del mapa (`assets/images/map/map.json`). El `1:1` está escrito a mano (es la primera
  * sesión) y los tramos del resto del Bosque también (`runner-levels-zone1.ts`, como mundos de Mario). Los puntos de las zonas 2 a 7 salen
- * de la tabla de puntos (`runner-level-points.ts`) y sus tramos también están escritos a mano, uno que estrena algo por punto
- * (`runner-levels-discoveries.ts`); los jefes (una batalla) y lo que no tenga tramo escrito se generan al jugarlos (`runner-level-gen.ts`).
+ * de la tabla de puntos (`runner-level-points.ts`) y sus tramos **se generan en cada intento** (`runner-level-world.ts`) con lo que estrena
+ * cada nivel y lo ya desbloqueado (`runner-unlocks.ts`).
  */
 
 /** Los ejercicios de un punto de tema, y de un portal: suben −100, 0 y +100. */
@@ -23,7 +22,7 @@ const ZONE_LEVEL_STEP = 1.5;
 const ORDER_LEVEL_STEP = 0.12;
 /** Los primeros puntos llevan un ritmo sin piezas encadenadas. */
 const CALM_ORDERS = 3;
-/** Qué zona repasa cada portal de la zona 7, por su orden. */
+/** Qué zona repasa cada portal de la zona 7, por su orden (los temas; el tramo, en `runner-level-world.ts`). */
 const PORTAL_ZONE: Readonly<Record<number, number>> = { 1: 1, 2: 2, 4: 3, 5: 4, 7: 5, 8: 6 };
 
 /**
@@ -139,28 +138,18 @@ function levelsOfZone(plan: ZonePlan): RunnerLevelDef[] {
       backdropChapter: plan.backdropChapter,
       world: plan.world,
       passMark,
-      doors: withHandmadeTracks(`${plan.zone}:${order}`, doors, difficulty),
+      doors: withHandmadeTracks(`${plan.zone}:${order}`, doors),
     };
   });
 }
 
-/**
- * Los tramos escritos a mano de un punto, si los tiene, en lugar de los generados (la estrella ya va en ellos). Los de las zonas 2 a 7 se
- * miden en tiempo: se construyen con la velocidad a la que correrá el suelo en cada puerta.
- */
-function withHandmadeTracks(id: string, doors: LevelDoor[], difficulty: number): LevelDoor[] {
+/** Los tramos escritos a mano de un punto del Bosque, si los tiene, en lugar de los generados (la estrella ya va en ellos). */
+function withHandmadeTracks(id: string, doors: LevelDoor[]): LevelDoor[] {
   const fixed = ZONE1_TRACKS[id];
-  if (fixed) {
-    return doors.map((door, index) => (fixed[index] ? { ...door, track: fixed[index], star: false } : door));
-  }
-  const timed = DISCOVERY_TRACKS[id];
-  if (!timed) {
+  if (!fixed) {
     return doors;
   }
-  return doors.map((door, index) => {
-    const build = timed[index];
-    return build ? { ...door, track: build(difficultyForLevel(difficulty + index * DOOR_LEVEL_STEP).startSpeed), star: false } : door;
-  });
+  return doors.map((door, index) => (fixed[index] ? { ...door, track: fixed[index], star: false } : door));
 }
 
 /** Los 55 puntos: el `1:1`, a mano, y el resto de la tabla. */

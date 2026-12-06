@@ -1,10 +1,12 @@
 import { COOKIE_SIZE, PIECE_BEHAVIOR, PIECE_DRAW_SIZE, SHOT_SCALE, SHOTS, SPRING } from '../../config/runner.config';
-import { CONTACT_X } from '../../utils/runner-engine.util';
+import { CONTACT_X, groundPatch, moveWarning, PIECE_MOVE_DASH } from '../../utils/runner-engine.util';
 import { COOKIE_DRAW_H, COOKIE_DRAW_W, drawCookieArt, drawPixelArt, POWER_STAR_ART, POWER_STAR_PALETTE } from '../../rendering/pixel-art';
 import { drawGround, drawScenery, FEET_Y, GROUND_Y, RUNNER_HEIGHT, Sprites } from '../../rendering/scenery';
 import { RunnerPowerId, RunnerWorld } from '../../campaign/runner-curriculum';
 import { drawDogGear } from '../../rendering/dog-gear';
 import { drawDoor } from '../../rendering/door';
+import { drawStyledShot } from '../../rendering/hazards';
+import { drawPatch, drawTallGrass, drawWorldShot } from '../../rendering/world-hazards';
 import { drawPiece, drawRim, RIM_DARKNESS, rimSilhouette } from '../../rendering/stage';
 import { RunnerCookie, RunnerObstacle, RunnerShot, RunnerSpring, RunnerState, RunnerThrower } from '../../models/runner.model';
 import { RunnerPieceSet } from '../../services/runner-pieces.service';
@@ -24,6 +26,8 @@ const FALL_DEPTH = 26;
 const SHAKE_TIME = 0.25;
 /** Cuántos píxeles de suelo recorre el perrito entre un fotograma de su carrera y el siguiente. */
 const STRIDE_PX = 11;
+/** En la hierba alta, lo que viene se ve a partir de esta distancia del perrito (px): ~0,6 s antes de llegar. */
+const GRASS_REVEAL = 100;
 
 
 /** Un efecto breve (polvo, chispa) que se dibuja mientras dura su animación. */
@@ -80,6 +84,8 @@ export class RunnerRenderer {
   boss: string | null = null;
   /** Lo que lleva puesto el perrito: los poderes que ha ganado. */
   gear: readonly RunnerPowerId[] = [];
+  /** La zona del mapa del nivel (2 a 7): viste los obstáculos del mundo a su manera (`rendering/world-hazards.ts`). */
+  zone: number | null = null;
 
   constructor(
     private readonly ctx: CanvasRenderingContext2D,
@@ -99,7 +105,7 @@ export class RunnerRenderer {
 
   /** Suelta un efecto en (x, y): `y` es la altura sobre el suelo. */
   /** La última sombra que hubo (la cueva o la niebla), para fundirla al despejarse. */
-  private lastShade: 'dark' | 'fog' = 'dark';
+  private lastShade: 'dark' | 'fog' | 'grass' = 'dark';
 
   /** Cuándo cayó a un vacío por última vez (para hundirlo en él un momento). */
   private fellAt = -Infinity;
@@ -132,10 +138,12 @@ export class RunnerRenderer {
     ctx.clearRect(0, 0, this.width, RUNNER_HEIGHT);
 
     // Un tropiezo sacude la escena un instante
-    const shaking = state.dog.stumble > state.mods.stumbleTime - SHAKE_TIME;
+    // …y el pisotón del Elefante también: mientras la onda sale de sus patas, la tierra tiembla
+    const stomping = state.shots.some((shot) => shot.style === 'stompWave' && shot.x > this.width - 90);
+    const shaking = state.dog.stumble > state.mods.stumbleTime - SHAKE_TIME || stomping;
     if (shaking) {
       ctx.save();
-      const strength = (state.dog.stumble - (state.mods.stumbleTime - SHAKE_TIME)) / SHAKE_TIME;
+      const strength = stomping ? 1 : (state.dog.stumble - (state.mods.stumbleTime - SHAKE_TIME)) / SHAKE_TIME;
       ctx.translate(Math.round(Math.sin(state.time * 90) * 2 * strength), Math.round(Math.cos(state.time * 70) * 1.5 * strength));
     }
     drawScenery(ctx, this.sprites, {
@@ -150,6 +158,9 @@ export class RunnerRenderer {
       this.drawArena();
     }
     this.drawHoles(state);
+    for (const patch of state.patches ?? []) {
+      drawPatch(this.ctx, patch, state.time, this.zone, this.width);
+    }
     this.drawSlopes(state);
     this.drawPlatforms(state);
     this.drawSprings(state);
@@ -169,7 +180,7 @@ export class RunnerRenderer {
       this.drawGhosts(state);
     }
     for (const obstacle of state.obstacles) {
-      this.drawObstacle(obstacle);
+      this.drawObstacle(obstacle, state);
     }
     this.drawThrowers(state);
     this.drawFx(state);
@@ -295,6 +306,16 @@ export class RunnerRenderer {
     const cx = dog.x + 34;
     const cy = FEET_Y - dog.y - 20;
     ctx.save();
+    if (this.lastShade === 'grass') {
+      // La hierba alta tapa lo que viene hasta que está cerca; lo que vuela o rueda se intuye entre las hojas
+      drawTallGrass(ctx, dog.x + GRASS_REVEAL, this.width, state.time, this.zone, amount);
+      ctx.globalAlpha = 0.6;
+      for (const shot of state.shots) {
+        if (shot.x > dog.x + GRASS_REVEAL) this.drawShot(shot, state.time);
+      }
+      ctx.restore();
+      return;
+    }
     if (this.lastShade === 'dark') {
       const light = ctx.createRadialGradient(cx, cy, 34, cx, cy, 118);
       light.addColorStop(0, 'rgba(6, 6, 20, 0)');
@@ -574,6 +595,16 @@ export class RunnerRenderer {
   /** Lo que tira cada pieza, en pixel art: se reconoce por la forma y gira mientras vuela. */
   private drawShot(shot: RunnerShot, time: number): void {
     const { ctx } = this;
+    if (shot.style) {
+      // Lo del mundo de las zonas 2 a 7, vestido por la zona
+      if (!shot.boss && drawWorldShot(ctx, shot, time, this.zone)) {
+        return;
+      }
+      // Lo de los jefes y lo del mundo, cada uno con su forma de moverse y su aviso
+      const projectile = shot.boss ? (this.bossKit?.get('boss-projectile') ?? null) : null;
+      drawStyledShot(ctx, shot, time, projectile);
+      return;
+    }
     const size = SHOTS[shot.kind].size;
     const big = size * SHOT_SCALE;
     const px = Math.round(shot.x);
@@ -920,7 +951,7 @@ export class RunnerRenderer {
 
   // ------------------------------------------------------------- obstáculos
 
-  private drawObstacle(obstacle: RunnerObstacle): void {
+  private drawObstacle(obstacle: RunnerObstacle, state: RunnerState): void {
     // Lo que arrolló el perrito con la estrella ya no está
     if (obstacle.smashed) {
       return;
@@ -931,9 +962,20 @@ export class RunnerRenderer {
       return;
     }
     const behavior = PIECE_BEHAVIOR[obstacle.kind];
-    // La torre se desliza: una estela detrás para verla llegar
-    if (behavior.slide > 1 && obstacle.x < this.width) {
+    // La torre se desliza (y la que embiste, al embestir): una estela detrás para verla llegar
+    const dashing = obstacle.move === 'charge' && (obstacle.plan - CONTACT_X) / Math.max(1, state.speed) < PIECE_MOVE_DASH;
+    if (((behavior.slide > 1 && !obstacle.move) || dashing) && obstacle.x < this.width) {
       this.drawTrail(obstacle);
+    }
+    // El aviso de lo que va a hacer: tiembla antes de embestir; se agacha (con un «!») antes de saltar alto
+    const warning = obstacle.move ? moveWarning(obstacle, state.speed) : null;
+    const jitter = warning === 'shake' ? (Math.floor(state.time * 30) % 2 === 0 ? -1 : 1) : 0;
+    const squash = warning === 'crouch' ? 0.8 : 1;
+    if (warning === 'crouch' && Math.floor(state.time * 8) % 2 === 0) {
+      ctx.fillStyle = '#ffd54a';
+      const ex = Math.round(obstacle.x + obstacle.width / 2);
+      ctx.fillRect(ex - 1, FEET_Y - PIECE_DRAW_SIZE - 10, 3, 6);
+      ctx.fillRect(ex - 1, FEET_Y - PIECE_DRAW_SIZE - 2, 3, 2);
     }
     // La sombra se queda en el suelo aunque la pieza flote o salte
     const lifted = Math.max(0, obstacle.y);
@@ -948,12 +990,14 @@ export class RunnerRenderer {
       ctx.globalAlpha = obstacle.hit ? 0.35 : 1;
       // El set de piezas es vectorial: se dibuja suavizado para que no salga con dientes de sierra
       ctx.imageSmoothingEnabled = true;
-      const left = Math.round(centerX - PIECE_DRAW_SIZE / 2);
-      const top = Math.round(FEET_Y + PIECE_FOOT_PADDING - lifted - PIECE_DRAW_SIZE);
+      const drawW = Math.round(PIECE_DRAW_SIZE * (squash < 1 ? 1.1 : 1));
+      const drawH = Math.round(PIECE_DRAW_SIZE * squash);
+      const left = Math.round(centerX - drawW / 2) + jitter;
+      const top = Math.round(FEET_Y + PIECE_FOOT_PADDING - lifted - drawH);
       if (rim) {
-        drawRim(ctx, rim, [0, 0, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE], left, top, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE);
+        drawRim(ctx, rim, [0, 0, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE], left, top, drawW, drawH);
       }
-      ctx.drawImage(image, left, top, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE);
+      ctx.drawImage(image, left, top, drawW, drawH);
       ctx.imageSmoothingEnabled = false;
       ctx.globalAlpha = 1;
     }
@@ -1017,6 +1061,19 @@ export class RunnerRenderer {
     }
 
     this.drawShadow(dog.x + 2, 30, 1 - Math.min(0.6, dog.y / 120));
+    // Sobre el charco resbala (rayas bajo las patas); en el barro salpica
+    const underfoot = groundPatch(state);
+    if (underfoot) {
+      ctx.fillStyle = underfoot.kind === 'slick' ? 'rgba(255, 255, 255, 0.85)' : 'rgba(120, 84, 48, 0.9)';
+      const t = Math.floor(state.time * 16) % 3;
+      if (underfoot.kind === 'slick') {
+        ctx.fillRect(Math.round(dog.x - 14 - t * 3), FEET_Y - 2, 6, 1);
+        ctx.fillRect(Math.round(dog.x - 8 - t * 2), FEET_Y - 4, 4, 1);
+      } else {
+        ctx.fillRect(Math.round(dog.x - 10 - t), FEET_Y - 4 - t, 2, 2);
+        ctx.fillRect(Math.round(dog.x + 6 + t), FEET_Y - 3 - t, 2, 2);
+      }
+    }
 
     // Mientras es invulnerable parpadea, para que se vea que no puede chocar
     const blinking = dog.stumble > 0 && Math.floor(dog.stumble * 12) % 2 === 0;

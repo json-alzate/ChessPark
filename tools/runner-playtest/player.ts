@@ -28,7 +28,7 @@ export interface Outcome {
   taps: number[];
 }
 
-export const dead = (events: ReturnType<typeof stepRun>['events']) => !!(events.fell || events.stumbled || events.struck);
+export const dead = (events: ReturnType<typeof stepRun>['events']) => !!(events.fell || events.stumbled || events.struck || events.knocked);
 
 /** Juega con unos toques dados (en segundos de carrera) y cuenta. */
 export function replay(start: RunnerState, taps: readonly number[]): Outcome {
