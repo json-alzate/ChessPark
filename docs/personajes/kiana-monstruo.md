@@ -47,6 +47,7 @@
 
 ## Estado de los sprites
 
+- **Versión simple (2026-12-06, la que se exporta ahora):** reforma de toda la manada para que se lea limpia en pixel art y deje sitio a los accesorios y trajes de la tienda. Código en `tools/stream-assets/monster_kiana_simple.py` (plantilla común en `monster_simple.py`; vista previa: `preview_monster_simple.py`). **Qué es:** almohada cobriza con la cara y la barriga blancas; **su rasgo, los ojos ámbar entrecerrados** (su mirada de siempre); collar rosa antiguo. Sin cuernos, pelitos, chapas ni sombras de más: una sola masa con un tono de sombra, ojos de punto y boca pequeña. Mismas animaciones, cuadros y celda que la minimalista (el juego no cambia nada). La minimalista de abajo ya no se exporta (sigue en `monster_kiana_min.py` y en git).
 - **Husky original:** 🧪 hecho y sin conectar (`tools/stream-assets/pack_char_kiana.py`, familia `husky`), con collar azul de prueba.
 - **Versión minimalista (2026-11-03, la que sigue adelante):** 🧪 hecha con la receta de Nannukk y Zack y **ya exportada al pack**. Código en `tools/stream-assets/monster_kiana_min.py`
   (vista previa: `preview_monster_kiana_min.py`, con la comparación con la anterior en silueta y a 1× y 2×); `pack_char_kiana_monstruo.py` ahora la usa. **Qué es:** una **almohada viva**

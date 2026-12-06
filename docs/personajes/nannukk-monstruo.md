@@ -54,6 +54,7 @@ fuerza que cambia cómo se pasa un nivel; la de Nannukk es romper.
 
 ## Estado de los sprites
 
+- **Versión simple (2026-12-06, la que se exporta ahora):** reforma de toda la manada para que se lea limpia en pixel art y deje sitio a los accesorios y trajes de la tienda. Código en `tools/stream-assets/monster_nannukk_simple.py` (plantilla común en `monster_simple.py`; vista previa: `preview_monster_simple.py`). **Qué es:** bolón gris con hocico crema y orejas cortas; **su rasgo, la boca enorme con la lengua siempre afuera**; collar rosa. Sin cuernos, pelitos, chapas ni sombras de más: una sola masa con un tono de sombra, ojos de punto y boca pequeña. Mismas animaciones, cuadros y celda que la minimalista (el juego no cambia nada). La minimalista de abajo ya no se exporta (sigue en `monster_nannukk_min.py` y en git).
 ✅ **Versión minimalista, en el Laboratorio** como «Nannukk (monstruo)» (`tools/stream-assets/monster_nannukk_min.py`, adaptador `pack_char_nannukk_monstruo.py`). Aprobada por Jheison
 la dirección (el 28 de octubre); **sustituye a la primera versión, de capas** (`monster_nannukk.py`, que sigue en git pero ya no se exporta).
 

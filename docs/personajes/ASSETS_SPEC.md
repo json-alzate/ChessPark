@@ -80,6 +80,13 @@ def animations() -> dict:   # nombre -> (lista de cuadros PIL RGBA, fps); obliga
 def portrait():             # PIL RGBA de 32×32
 ```
 
+💡 **Partes para los accesorios deportivos** (desde los monstruos simples, 2026-12-06): si cada cuadro trae `frame.info['parts']`
+(`monster_simple.py` la pone: una capa del tamaño del cuadro), `export_pack.py` escribe por animación la tira `pack-<id>-<animación>-parts.png`,
+colocada igual que la tira de color, y la anota en `pack.json` como `parts`. El canal rojo dice qué es cada píxel (`monster_simple.PART`):
+`10`/`11` los pies (de atrás y de delante), `20`/`21` las muñecas (la mitad de cada mano que da al cuerpo) y `30` la franja de la frente. Lo
+que tapan los ojos, la boca o las orejas de delante no es parte. La app pinta ahí las zapatillas, la banda y las muñequeras
+(`rendering/runner-outfit.ts`, la misma regla que `preview_outfits.py`). Es opcional: sin `parts` el personaje no se puede vestir.
+
 💡 `META` admite además `style: 'minimalista'` (opcional): marca a los personajes que ya están en el estilo nuevo (el de `monster_nannukk_min.py`); `export_pack.py` lo copia a `pack.json` y el Laboratorio lo usa para el botón «Estilo nuevo».
 
 Los cuerpos compartidos por una familia viven en `pack_body_<familia>.py`. **`export_pack.py` descubre solo** los módulos

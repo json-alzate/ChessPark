@@ -36,6 +36,27 @@ un personaje más de la manada**: su ficha se escribe como las demás.
 - **Un poder de estrella** (solo cuando coge la estrella, sin tocar las mecánicas y dando extras como galletas): ver [PODERES.md](./PODERES.md).
 - **Miedos por ruido** (Maryluna con los truenos, Tony con los cohetes) solo de personalidad y de escenas, sin cambiar reglas.
 
+## Estilo simple (reforma del 2026-12-06)
+
+✅ Jheison pidió **monstruos más simples**: en pixel art, con tantas cosas (pelitos, cuernos, manchas, chapas, cejas, sombras), se veían saturados y
+poco definidos, y además **en la tienda se les compran accesorios deportivos** (✅ es un runner: muchas zapatillas, bandas de sudor para la
+frente y cosas así), que necesitan un cuerpo limpio. Desde entonces los diez salen de
+una **plantilla común** (`tools/stream-assets/monster_simple.py`, un archivo `monster_<nombre>_simple.py` por monstruo):
+
+- **Una sola masa** (bolita, huevo o almohada) con **un solo tono de sombra** abajo y, como mucho, una mancha clara (hocico, cara o pecho).
+- **Ojos de punto** con un brillo, **boca pequeña**, bracitos y patitas cortos.
+- **El collar**, una banda plana de su color, sin chapa: siempre visible (y fácil de tapar con un pañuelo o un traje).
+- **Un solo rasgo** por personaje, el que lo distingue de un vistazo (ver *Estado de los sprites* en cada ficha).
+- **Nada en lo alto de la cabeza** (adiós cuernos).
+- **Pensados para los accesorios deportivos** (2026-12-06): **pies con forma de zapatilla** (talón y puntera hacia delante, 3–4 filas a la
+  vista), una **franja limpia en la frente** para la banda de sudor (`band` de cada monstruo: filas bajo lo alto de la cabeza, sin tapar ojos
+  ni cejas) y **manos que dejan ver la muñeca**. Cada animación trae una **tira de partes** que marca esos píxeles, y la app pinta encima
+  zapatillas, bandas y muñequeras (ver [ASSETS_SPEC.md](./ASSETS_SPEC.md) y la tienda en `docs/ARQUITECTURA.md`). Vista previa con los
+  conjuntos puestos: `tools/stream-assets/preview_outfits.py`.
+
+Las animaciones y sus cuadros son los mismos de antes; las celdas crecieron 1–2 px de alto en algunos (las patitas más altas para las zapatillas; Kiana y Zack conservan los 47 de alto para correr sin reducirse). Las versiones minimalistas (`monster_*_min.py`) siguen en el repo y en git, pero ya no se exportan.
+❓ Las caritas del mapa (`pack_markers.py`, 12×12) no cambiaron: Zack y Nannukk aún llevan sus cuernitos ahí.
+
 ## Collares de la manada
 
 Cada monstruo lleva un **adorno al cuello del color del collar de su perro** (solo el color, sin logos). Jheison no tiene los tonos exactos: da el color y yo pongo un **tono estándar**; los rosas salen de las

@@ -44,6 +44,7 @@ se le escapaba) era humor: ¿se queda como un recuerdo cariñoso?
 
 ## Estado de los sprites
 
+- **Versión simple (2026-12-06, la que se exporta ahora):** reforma de toda la manada para que se lea limpia en pixel art y deje sitio a los accesorios y trajes de la tienda. Código en `tools/stream-assets/monster_gatita_simple.py` (plantilla común en `monster_simple.py`; vista previa: `preview_monster_simple.py`). **Qué es:** la más pequeña: bolita blanca calicó (una mancha naranja en la cabeza y una gris en el lomo) con orejas de gata; **su rasgo, la cola en signo de interrogación**; collar morado. Sin cuernos, pelitos, chapas ni sombras de más: una sola masa con un tono de sombra, ojos de punto y boca pequeña. Mismas animaciones, cuadros y celda que la minimalista (el juego no cambia nada). La minimalista de abajo ya no se exporta (sigue en `monster_gatita_min.py` y en git).
 - **Gatita original:** 🧪 hecha y sin conectar (`tools/stream-assets/pack_char_gatita.py`, familia gato), con collar celeste y cascabel.
 - **Versión minimalista (2026-11-21, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack, Kiana y Chocolate y **conectada al pack**
   (`pack_char_gatita_monstruo.py` ya la usa; sale en el Laboratorio al volver a exportar el pack). Código en `tools/stream-assets/monster_gatita_min.py`

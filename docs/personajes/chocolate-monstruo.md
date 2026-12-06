@@ -44,6 +44,7 @@
 
 ## Estado de los sprites
 
+- **Versión simple (2026-12-06, la que se exporta ahora):** reforma de toda la manada para que se lea limpia en pixel art y deje sitio a los accesorios y trajes de la tienda. Código en `tools/stream-assets/monster_choco_simple.py` (plantilla común en `monster_simple.py`; vista previa: `preview_monster_simple.py`). **Qué es:** bolita marrón de hocico crema con orejas caídas que se balancean; **su rasgo, la mirada de loquito** (dos ojazos blancos saltones de pupila chiquita); collar verde con la franja naranja. Sin cuernos, pelitos, chapas ni sombras de más: una sola masa con un tono de sombra, ojos de punto y boca pequeña. Mismas animaciones, cuadros y celda que la minimalista (el juego no cambia nada). La minimalista de abajo ya no se exporta (sigue en `monster_choco_min.py` y en git).
 - **Perrito original:** ✅ **en el juego** (`runner.dog_animations()`, `dog.py`); su versión de manada es `pack_char_choco.py`.
 - **Versión minimalista (2026-11-03, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack y Kiana y **ya exportada al pack** (se ve en el Laboratorio; el juego sigue usando el perrito de siempre para Choco,
   ver el aviso de abajo). Código en `tools/stream-assets/monster_choco_min.py` (vista previa: `preview_monster_choco_min.py`); `pack_char_choco_monstruo.py` ahora la usa. **Qué es:** un **bufón de pera**: una cabezota

@@ -52,6 +52,7 @@ al que se acude). ❓ **Quién marca el salto cuando corre la manada** (`HISTORI
 
 ## Estado de los sprites
 
+- **Versión simple (2026-12-06, la que se exporta ahora):** reforma de toda la manada para que se lea limpia en pixel art y deje sitio a los accesorios y trajes de la tienda. Código en `tools/stream-assets/monster_zack_simple.py` (plantilla común en `monster_simple.py`; vista previa: `preview_monster_simple.py`). **Qué es:** huevo alto gris con el gorro negro en pico y la cara blanca; **su rasgo, el ojo azul** (el derecho de Zack, a la izquierda del dibujo) junto al castaño sereno; collar amarillo. Sin cuernos, pelitos, chapas ni sombras de más: una sola masa con un tono de sombra, ojos de punto y boca pequeña. Mismas animaciones, cuadros y celda que la minimalista (el juego no cambia nada). La minimalista de abajo ya no se exporta (sigue en `monster_zack_min.py` y en git).
 - **Husky original:** 🧪 hecho y sin conectar al juego (`tools/stream-assets/pack_char_zack.py`, familia `husky`), con collar violeta de prueba.
 - **Versión minimalista (2026-11-03, la que sigue adelante):** 🧪 hecha con la receta de Nannukk y **ya exportada al pack** (se ve en el Laboratorio y corre en el juego cuando es el
   personaje activo). Código en `tools/stream-assets/monster_zack_min.py` (vista previa: `preview_monster_zack_min.py`, que también compara con la anterior en silueta y a 1× y 2×);

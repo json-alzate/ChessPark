@@ -43,6 +43,7 @@
 
 ## Estado de los sprites
 
+- **Versión simple (2026-12-06, la que se exporta ahora):** reforma de toda la manada para que se lea limpia en pixel art y deje sitio a los accesorios y trajes de la tienda. Código en `tools/stream-assets/monster_tormenta_simple.py` (plantilla común en `monster_simple.py`; vista previa: `preview_monster_simple.py`). **Qué es:** bolita canela de barriga clara y sonrisa loca con la lengua afuera; **su rasgo, el pelo de punta** (una cresta de cuatro picos); collar negro. Sin cuernos, pelitos, chapas ni sombras de más: una sola masa con un tono de sombra, ojos de punto y boca pequeña. Mismas animaciones, cuadros y celda que la minimalista (el juego no cambia nada). La minimalista de abajo ya no se exporta (sigue en `monster_tormenta_min.py` y en git).
 - **Perrita original:** 🧪 hecha y sin conectar (`tools/stream-assets/pack_char_tormenta.py`, familia lab), con collar amarillo (ahora es negro).
 - **Versión minimalista (2026-11-21, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack, Kiana y Chocolate y conectada al pack (`pack_char_tormenta_monstruo.py` ahora la usa; se ve en
   el Laboratorio cuando se vuelva a exportar `export_pack.py`). Código en `tools/stream-assets/monster_tormenta_min.py` (vista previa: `preview_monster_tormenta_min.py` →

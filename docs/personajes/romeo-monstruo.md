@@ -42,6 +42,7 @@
 
 ## Estado de los sprites
 
+- **Versión simple (2026-12-06, la que se exporta ahora):** reforma de toda la manada para que se lea limpia en pixel art y deje sitio a los accesorios y trajes de la tienda. Código en `tools/stream-assets/monster_romeo_simple.py` (plantilla común en `monster_simple.py`; vista previa: `preview_monster_simple.py`). **Qué es:** bolita canela de hocico claro; **su rasgo, las orejitas torcidas** (una parada con la punta doblada y la otra caída como una solapa); collar rojo. Sin cuernos, pelitos, chapas ni sombras de más: una sola masa con un tono de sombra, ojos de punto y boca pequeña. Mismas animaciones, cuadros y celda que la minimalista (el juego no cambia nada). La minimalista de abajo ya no se exporta (sigue en `monster_romeo_min.py` y en git).
 - **Perrito original:** 🧪 hecho y sin conectar (`tools/stream-assets/pack_char_romeo.py`, familia pequeña), con collar rojo.
 - **Versión minimalista (2026-11-21, la que sigue adelante):** 🧪 hecha con la receta de Nannukk, Zack, Kiana y Chocolate; `pack_char_romeo_monstruo.py` ya la usa (falta
   volver a correr `export_pack.py` para que llegue al pack). Código en `tools/stream-assets/monster_romeo_min.py` (vista previa: `preview_monster_romeo_min.py` →
