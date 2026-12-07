@@ -1,16 +1,17 @@
 import { SHOT_STYLES } from '../config/runner.config';
-import { RunnerPatch, RunnerShot } from '../models/runner.model';
+import { RunnerShot } from '../models/runner.model';
 import { FEET_Y } from './scenery';
 
 /**
  * Los obstáculos del mundo de las zonas 2 a 7 (`levels/runner-unlocks.ts`), dibujados con código y **vestidos por la zona**: la misma
- * regla (lo que vuela a media altura no se salta; el charco que resbala no deja saltar…) se ve como algo propio de cada sitio.
+ * regla (lo que vuela a media altura no se salta; lo alto pide el doble salto…) se ve como algo propio de cada sitio.
  *
  * | Cosa | Pradera (2) | Selva (3) | Cañón (4) | Sabana (5) | Pantano (6) | Guarida (7) |
  * |---|---|---|---|---|---|---|
- * | Resbala | charco | musgo mojado | escarcha | charca de lodo | lama | brea brillante |
- * | Barro | — | — | — | — | barro | brea |
- * | Viento | — | — | — | polvo | bruma | ascuas |
+ * | Vacío | madriguera | — | — | — | — | — |
+ * | Valla (baja / alta) | — | — | valla de rancho | — | — | verja de sombra |
+ * | Termitero | — | — | — | termitero | — | túmulo de sombra |
+ * | Burbuja | — | — | — | — | nenúfar | — |
  * | Vuela | golondrina | guacamayo | murciélago | buitre | libélula | cuervo de sombra |
  * | Rama baja | — | liana | arco de roca | rama de acacia | rama con musgo | cadena |
  * | Rueda | bala de heno | tronco | tronco | tronco | tronco con musgo | barril |
@@ -229,6 +230,15 @@ export function drawWorldShot(ctx: CanvasRenderingContext2D, shot: RunnerShot, t
       shadowUnder(ctx, x, w, 0);
       drawBeast(ctx, x, top, w, h, time, BEASTS[Math.min(Math.max(zone ?? 5, 5), 7)] ?? BEASTS[5]);
       return true;
+    case 'fence':
+    case 'fenceHigh':
+      shadowUnder(ctx, x, w + 3, 0);
+      drawFence(ctx, x, top, w, h, zone);
+      return true;
+    case 'mound':
+      shadowUnder(ctx, x, w, 0);
+      drawMound(ctx, x, top, w, h, zone);
+      return true;
     case 'log':
       if (zone === 2) {
         shadowUnder(ctx, x, w, shot.y);
@@ -249,80 +259,105 @@ function shadowUnder(ctx: CanvasRenderingContext2D, x: number, w: number, y: num
   ctx.fill();
 }
 
-// ------------------------------------------------------------------ el suelo que cambia el salto
+// ------------------------------------------------------------------ lo de cada zona
 
-interface PatchSkin {
-  base: string;
-  shine: string;
-  /** Burbujas (barro), destellos (escarcha, charco) o motas. */
-  detail: string;
+/** La valla del Cañón (la verja en la Guarida): postes y travesaños; la alta, con más travesaños y un remate, pide el doble salto. */
+function drawFence(ctx: CanvasRenderingContext2D, x: number, top: number, w: number, h: number, zone: number | null): void {
+  const shadow = zone === 7;
+  const post = shadow ? '#3a2f4a' : '#7a4a26';
+  const light = shadow ? '#6a5a84' : '#b0773e';
+  const bottom = top + h;
+  // Dos postes (el ancho de choque es el del poste de delante; el de detrás asoma un poco)
+  for (const px of [x, x + w + 3]) {
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(px - 1, top - 1, w + 2, h + 1);
+    ctx.fillStyle = post;
+    ctx.fillRect(px, top, w, h);
+    ctx.fillStyle = light;
+    ctx.fillRect(px + 1, top + 1, 2, h - 2);
+    // El remate en punta
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(px + 1, top - 3, w - 2, 2);
+    ctx.fillStyle = post;
+    ctx.fillRect(px + 2, top - 2, w - 4, 1);
+  }
+  // Los travesaños, cada 9 px
+  for (let y = top + 3; y < bottom - 3; y += 9) {
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(x - 3, y - 1, w + 12, 5);
+    ctx.fillStyle = light;
+    ctx.fillRect(x - 2, y, w + 10, 3);
+  }
 }
 
-const SLICK: Readonly<Record<number, PatchSkin>> = {
-  2: { base: 'rgba(90, 150, 220, 0.85)', shine: '#cfe8ff', detail: '#ffffff' },
-  3: { base: 'rgba(70, 140, 60, 0.9)', shine: '#b8ef8a', detail: '#e6ffd0' },
-  4: { base: 'rgba(170, 215, 245, 0.9)', shine: '#ffffff', detail: '#ffffff' },
-  5: { base: 'rgba(150, 110, 60, 0.9)', shine: '#e8c890', detail: '#fff0cc' },
-  6: { base: 'rgba(120, 150, 40, 0.9)', shine: '#dff07a', detail: '#f4ffb0' },
-  7: { base: 'rgba(40, 20, 60, 0.92)', shine: '#b07aff', detail: '#7affea' },
-};
-const MUD: Readonly<Record<number, PatchSkin>> = {
-  6: { base: 'rgba(92, 64, 36, 0.95)', shine: '#8a6a44', detail: '#b89a6a' },
-  7: { base: 'rgba(24, 16, 30, 0.95)', shine: '#4a3a5a', detail: '#7a6a90' },
-};
-const WIND: Readonly<Record<number, string>> = { 5: '#e6cf9a', 6: '#e8f0f4', 7: '#ff9a5a' };
+/** El termitero de la Sabana (un túmulo de sombra en la Guarida): una torre de tierra con chimeneas, más alta que un salto. */
+function drawMound(ctx: CanvasRenderingContext2D, x: number, top: number, w: number, h: number, zone: number | null): void {
+  const shadow = zone === 7;
+  const base = shadow ? '#2f2440' : '#b5653a';
+  const dark = shadow ? '#1c1428' : '#8a4726';
+  const light = shadow ? '#5a4a70' : '#d9925a';
+  const bottom = top + h;
+  // Se estrecha hacia arriba: tres pisos
+  const floors = [
+    { y: top, w: Math.round(w * 0.45) },
+    { y: top + Math.round(h * 0.3), w: Math.round(w * 0.75) },
+    { y: top + Math.round(h * 0.62), w },
+  ];
+  floors.forEach((floor, i) => {
+    const end = i < floors.length - 1 ? floors[i + 1].y : bottom;
+    const left = Math.round(x + (w - floor.w) / 2);
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(left - 1, floor.y - 1, floor.w + 2, end - floor.y + 1);
+    ctx.fillStyle = base;
+    ctx.fillRect(left, floor.y, floor.w, end - floor.y);
+    ctx.fillStyle = light;
+    ctx.fillRect(left + 1, floor.y + 1, 2, end - floor.y - 2);
+    ctx.fillStyle = dark;
+    ctx.fillRect(left + floor.w - 3, floor.y + 1, 2, end - floor.y - 2);
+  });
+  // Agujeritos
+  ctx.fillStyle = dark;
+  ctx.fillRect(Math.round(x + w / 2) - 1, top + 6, 2, 2);
+  ctx.fillRect(Math.round(x + w / 2) + 2, top + Math.round(h * 0.45), 2, 2);
+  ctx.fillRect(Math.round(x + w / 2) - 4, top + Math.round(h * 0.75), 2, 2);
+}
 
-/**
- * El suelo que cambia el salto, sobre el suelo y bajo todo lo demás: el charco que resbala brilla (y tiene destellos que corren), el barro
- * burbujea y el viento son rayas y motas que corren a favor o en contra (de espaldas, hacia delante; de cara, hacia el personaje).
- */
-export function drawPatch(ctx: CanvasRenderingContext2D, patch: RunnerPatch, time: number, zone: number | null, width: number): void {
-  const x0 = Math.max(0, Math.round(patch.x));
-  const x1 = Math.min(width, Math.round(patch.x + patch.width));
-  if (x1 <= x0) return;
-  if (patch.kind === 'wind') {
-    const color = WIND[Math.min(Math.max(zone ?? 5, 5), 7)] ?? WIND[5];
-    const dir = (patch.wind ?? 0) < 0 ? 1 : -1;
-    ctx.fillStyle = color;
-    ctx.globalAlpha = 0.7;
-    for (let i = 0; i < 9; i++) {
-      const lane = 14 + ((i * 23) % (FEET_Y - 26));
-      const span = x1 - x0 + 40;
-      const run = ((time * 160 * dir + i * 37) % span + span) % span;
-      const sx = x0 - 20 + run;
-      if (sx < x0 || sx > x1 - 8) continue;
-      ctx.fillRect(Math.round(sx), lane, 8, 1);
-      ctx.fillRect(Math.round(sx + (dir > 0 ? 8 : -2)), lane - 1, 2, 1);
-    }
-    ctx.globalAlpha = 1;
-    // La marca del suelo: una franja de polvo con flechas en el sentido del viento
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-    ctx.fillRect(x0, FEET_Y - 1, x1 - x0, 3);
-    return;
+/** La tierra removida a los lados de una madriguera de la Pradera (sobre el suelo, a cada canto del vacío). */
+export function drawBurrowRims(ctx: CanvasRenderingContext2D, x: number, w: number, groundY: number): void {
+  for (const side of [-1, 1]) {
+    const cx = side < 0 ? x - 3 : x + w + 3;
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(cx - 5, groundY - 4, 10, 4);
+    ctx.fillRect(cx - 3, groundY - 6, 6, 2);
+    ctx.fillStyle = '#8a5a32';
+    ctx.fillRect(cx - 4, groundY - 3, 8, 3);
+    ctx.fillRect(cx - 2, groundY - 5, 4, 2);
+    ctx.fillStyle = '#b07a46';
+    ctx.fillRect(cx - 2, groundY - 4, 2, 1);
   }
-  const skin = patch.kind === 'mud' ? (MUD[Math.min(Math.max(zone ?? 6, 6), 7)] ?? MUD[6]) : skinOf(SLICK, zone);
-  ctx.fillStyle = skin.base;
-  ctx.fillRect(x0, FEET_Y - 2, x1 - x0, 5);
-  ctx.fillRect(x0 + 2, FEET_Y - 3, Math.max(0, x1 - x0 - 4), 1);
-  ctx.fillStyle = skin.shine;
-  ctx.fillRect(x0 + 2, FEET_Y - 2, Math.max(0, x1 - x0 - 4), 1);
-  ctx.fillStyle = skin.detail;
-  if (patch.kind === 'mud') {
-    // Burbujas que suben y revientan
-    for (let i = 0; i < Math.floor((x1 - x0) / 12); i++) {
-      const phase = (time * 1.4 + i * 0.37) % 1;
-      const bx = Math.round(patch.x + 6 + i * 12 + ((i * 5) % 7));
-      if (bx < x0 || bx > x1 - 2) continue;
-      ctx.fillRect(bx, FEET_Y - 3 - Math.round(phase * 3), phase < 0.8 ? 2 : 1, phase < 0.8 ? 2 : 1);
-    }
-  } else {
-    // Destellos que corren por encima: «esto resbala»
-    for (let i = 0; i < Math.floor((x1 - x0) / 14) + 1; i++) {
-      const sx = Math.round(patch.x + ((i * 14 + time * 40) % Math.max(14, patch.width)));
-      if (sx < x0 || sx > x1 - 3) continue;
-      ctx.fillRect(sx, FEET_Y - 1, 3, 1);
-    }
-  }
+}
+
+/** Un nenúfar del Pantano (la burbuja de esa zona): una hoja redonda con su muesca y una flor, que se mece sobre el agua. */
+export function drawLilyPad(ctx: CanvasRenderingContext2D, cx: number, cy: number, time: number, id: number): void {
+  const y = Math.round(cy + Math.sin(time * 3 + id));
+  ctx.fillStyle = OUTLINE;
+  ctx.beginPath();
+  ctx.ellipse(cx, y, 12, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#3f9a3a';
+  ctx.beginPath();
+  ctx.ellipse(cx, y, 11, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#7fd06a';
+  ctx.fillRect(Math.round(cx - 7), y - 2, 6, 1);
+  // La muesca
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(Math.round(cx + 4), y - 1, 4, 1);
+  // La flor
+  ctx.fillStyle = '#ff9ac2';
+  ctx.fillRect(Math.round(cx - 2), y - 5, 4, 3);
+  ctx.fillStyle = '#ffe066';
+  ctx.fillRect(Math.round(cx - 1), y - 4, 2, 1);
 }
 
 // ------------------------------------------------------------------ la hierba alta

@@ -24,7 +24,8 @@ P = dict(
     coat=C('#d8742e'), coat_mid=C('#ec9450'), coat_dark=C('#a4521e'),
     cream=C('#f8e6bc'), cream_shade=C('#e0be8a'), tooth=C('#fffaf0'),
     tail=C('#c4642a'), tail_hi=C('#f2a462'), tail_dk=C('#94461a'), tuft=C('#5a2c16'),
-    pupil=C('#2a1a14'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#f6a08c'),
+    pupil=C('#2a1a14'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#f8e0b8'),
+    goggle_strap=C('#5a3418'), goggle_rim=C('#c9ccd6'), goggle_lens=C('#8fd0f0'),
     nose=C('#7a3424'), mouth=C('#6a2a22'), tongue=C('#ff8f78'),
     mitt=C('#e5483f'), mitt_check=C('#fff4e4'),
     acorn=C('#b8813e'), acorn_hi=C('#e0aa5c'), cap=C('#6e4424'), cap_hi=C('#94643a'),
@@ -69,6 +70,17 @@ def _tail(d, pts, dy=0, droop=0):
     d.point([(round(x), round(y)) for x, y, _r in path], fill=P['tail_dk'])
 
 
+def _goggles(d, cx, y, k=1.0):
+    """Las gafas de aviadora subidas a la frente (conduce la bellotamóvil): correa de cuero y dos cristales con aro de metal."""
+    s = lambda v: round(v * k)
+    d.line([(cx - s(15), y + s(2)), (cx + s(15), y + s(1))], fill=P['goggle_strap'], width=max(2, s(3)))
+    for gx in (-s(5), s(5)):
+        ell(d, cx + gx, y, s(4) + 1, s(4) + 1, P['outline'])
+        ell(d, cx + gx, y, s(4), s(4), P['goggle_rim'])
+        ell(d, cx + gx, y, max(1, s(3) - 1), max(1, s(3) - 1), P['goggle_lens'])
+        d.point([(cx + gx - 1, y - 1)], fill=P['shine'])
+
+
 def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False):
     """Cabeza: bola naranja con orejitas de mechón, cuernitos romos, ojos grandes, mofletes y paletas. `rim` la separa con
     un filo oscuro de lo que tiene detrás (la cola, en el retrato y el escudo)."""
@@ -91,8 +103,7 @@ def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False):
     ell(d, cx, cy + s(5), s(6), s(5), P['cream'])
     ew, eh = s(8), s(9)
     bk.eye_pair(d, P, (cx - s(11), cy - s(7), ew - 1, eh - 1), (cx + s(2), cy - s(8), ew, eh), eyes)
-    ell(d, cx - s(12), cy + s(4), s(2), 1, P['blush'])
-    ell(d, cx + s(12), cy + s(4), s(2), 1, P['blush'])
+    _goggles(d, cx, cy - s(15), k)
     # nariz y boca con las paletas
     nx, ny = cx, cy + s(2)
     d.rectangle([nx - 1, ny, nx + 1, ny + 1], fill=P['nose'])

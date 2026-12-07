@@ -238,7 +238,8 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
     }
 
     const width = this.layout();
-    this.state = createRun(this.sequence, width, this.difficulty, this.mods, this.door ? 'door' : 'exit');
+    // En las batallas con un jefe o con el Rey no sale la botella de leche
+    this.state = createRun(this.sequence, width, this.difficulty, this.mods, this.door ? 'door' : 'exit', !this.levelBoss);
     this.renderer = new RunnerRenderer(ctx, new Map([...withSkin(sprites, this.skin), ...(character ?? [])]), pieces.images, width);
     this.renderer.world = this.world;
     this.renderer.backdrop = backdrop;

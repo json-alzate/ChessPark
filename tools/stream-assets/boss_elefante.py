@@ -24,7 +24,9 @@ P = dict(
     coat=C('#a4aab4'), coat_mid=C('#bcc2cc'), coat_dark=C('#7a808c'),
     cream=C('#dde0e6'), cream_shade=C('#b8bcc6'), tooth=C('#fffaf0'), tusk=C('#fff6e4'),
     ear_in=C('#e8b0b8'), ear_in_dk=C('#c88c98'), wool=C('#b89a7c'), wool_hi=C('#dcc4a4'),
-    pupil=C('#2a1a24'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#f0a0b0'),
+    pupil=C('#2a1a24'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#a4aab4'),
+    cap=C('#f4f6fb'), cap_dk=C('#c9d2e0'), visor=C('#24304a'), anchor=C('#e6b84a'),
+    water=C('#5aaef0'), water_dk=C('#2a6ab8'), water_hi=C('#dff3ff'),
     mouth=C('#5a2a34'), tongue=C('#ff8f9a'), nail=C('#f4ecdc'),
     dough=C('#f6ead2'), dough_dk=C('#d8c49c'), flour=C('#ffffff'),
     star=C('#ffd24a'), pad=C('#c8a8b0'), sweat=C('#9fd8ff'),
@@ -35,14 +37,28 @@ RELEASE = bk.RELEASE
 
 
 def projectile(phase=0):
-    """Bola de masa de 12×12 enharinada (la harina cambia de lado al girar)."""
+    """Una bola de agua de 12×12 (lo que echa por la trompa): azul, con su brillo que cambia de lado al temblar."""
     im = layer(12, 12)
     d = ImageDraw.Draw(im)
-    ell(d, 6, 6, 5, 5, P['dough'])
-    ell(d, 7, 8, 3, 2, P['dough_dk'])
-    pts = ((3, 3), (5, 2), (4, 5), (8, 4)) if phase == 0 else ((7, 2), (9, 4), (6, 4), (3, 6))
-    d.point(list(pts), fill=P['flour'])
+    ell(d, 6, 6, 5, 5, P['water_dk'])
+    ell(d, 6, 6, 4, 4, P['water'])
+    hx = 4 if phase == 0 else 7
+    ell(d, hx, 4, 1, 1, P['water_hi'])
+    d.point([(9 if phase == 0 else 3, 8)], fill=P['water_hi'])
     return bk.finish(im, P)
+
+
+def _captain_cap(d, cx, base, k=1.0):
+    """La gorra de capitán (la bañera es su barco): copa blanca, cinta oscura, la visera hacia delante y un ancla dorada."""
+    s = lambda v: round(v * k)
+    d.chord([cx - s(11), base - s(9), cx + s(11), base + s(5)], 180, 360, fill=P['cap'])
+    d.line([(cx - s(8), base - s(4)), (cx + s(4), base - s(6))], fill=P['cap_dk'])
+    d.rectangle([cx - s(11), base - 1, cx + s(11), base + 1], fill=P['visor'])
+    d.polygon([(cx + s(4), base + 1), (cx + s(15), base + 1), (cx + s(12), base + s(3)), (cx + s(4), base + s(3))], fill=P['visor'])
+    ax, ay = cx + s(1), base - s(4)
+    d.line([(ax, ay - 2), (ax, ay + 1)], fill=P['anchor'])
+    d.line([(ax - 1, ay + 1), (ax + 1, ay + 1)], fill=P['anchor'])
+    d.point([(ax - 1, ay - 1), (ax + 1, ay - 1)], fill=P['anchor'])
 
 
 def _ear(d, cx, cy, k=1.0, flap=0):
@@ -76,6 +92,7 @@ def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False, flap=0, trunk_
     ell(d, cx, cy, s(14), s(13), P['coat'])
     ell(d, cx + s(2), cy - s(8), s(6), s(2), P['coat_mid'])
     _wool(d, cx + s(1), cy - s(13), k)
+    _captain_cap(d, cx + s(1), cy - s(10), k)
     # trompa larga: baja desde la cara y la punta se enrosca hacia arriba (más alta si barrita)
     trunk = [(cx + s(6), cy + s(3), s(5)), (cx + s(10), cy + s(11), s(4)), (cx + s(15), cy + s(16) - trunk_up, s(3)),
              (cx + s(20), cy + s(14) - trunk_up * 2, s(3)), (cx + s(22), cy + s(9) - trunk_up * 2, s(2)),

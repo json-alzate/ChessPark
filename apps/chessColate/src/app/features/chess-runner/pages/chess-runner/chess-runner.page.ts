@@ -150,6 +150,12 @@ const DOOR_HOLD_MS = 900;
 /** Cuántos ejercicios de puertas se guardan por adelantado como máximo. */
 const LEVEL_PREFETCH_MAX = 6;
 
+/**
+ * Una batalla (un jefe de zona o el Rey del `7:9`): su carrera dura lo que tarden en pasar las piezas del ejercicio, así que se le
+ * buscan ejercicios con muchas piezas (`RunnerPuzzleService.next`, `manyPieces`).
+ */
+const isBattle = (def: RunnerLevelDef): boolean => def.kind === 'boss' || def.kind === 'king';
+
 /** Tiempo del ejercicio tras la carrera (la carrera no lo descuenta). */
 const PUZZLE_TIMES = { total: 60, warningOn: 30, dangerOn: 15 } as const;
 /** Los minutos del plan de ChessColate de cada jefe (por zona): Bullet 1, Blitz 3, Blitz+ 5, Rápida 10, Rápida+ 20, Clásica 30. */
@@ -1322,7 +1328,9 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
       return;
     }
     const elo = this.game.ratingFor(doorElo(def, run, 0), doorTheme(def, run));
-    const promise = this.puzzles.next(elo, this.played, Math.random, doorTheme(def, run)).catch(() => null);
+    const promise = this.puzzles
+      .next(elo, this.played, Math.random, doorTheme(def, run), { manyPieces: isBattle(def) })
+      .catch(() => null);
     void promise.then((puzzle) => {
       if (puzzle) {
         this.played.add(puzzle.uid);
@@ -1345,7 +1353,10 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     const key = this.levelKey(def, run);
     const ready = this.levelPrefetch.get(key);
     this.levelPrefetch.delete(key);
-    return ((ready ? await ready : null) ?? (await this.fetchFor(step, elo)));
+    return (
+      (ready ? await ready : null) ??
+      (await this.puzzles.next(elo, this.played, Math.random, step.theme, { manyPieces: isBattle(def) }))
+    );
   }
 
   /**
@@ -1671,7 +1682,8 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   /**
    * Cayó a un vacío: el personaje muere. Se hunde un momento, una tarjeta dice cuántas galletas cuesta (en el campamento, ninguna) y se
-   * repite la carrera de esta puerta desde el principio. No quita corazones: la caída se paga en galletas, como las vidas de Mario.
+   * corre otra vez esta puerta desde el principio, **con otro ejercicio** (y, en un nivel, con su propio tramo): así el reintento no se
+   * siente igual. No quita corazones: la caída se paga en galletas, como las vidas de Mario.
    */
   private onFell(by: 'hole' | 'boss'): void {
     if (this.dying || this.status !== 'running') {
@@ -1686,12 +1698,16 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     const cost = this.game.spend(deathCost(this.wallet));
     void this.analytics.logEvent('chess_runner_fell', { level_id: this.levelDef?.id ?? '', cost, lost, by });
     const boss = by === 'boss' ? (this.bossFight?.id ?? null) : null;
+    // El ejercicio del reintento se pide ya, mientras se hunde y se lee la tarjeta (el de ahora cuenta como jugado: no se repite)
+    const { levelDef: def, levelRun: run } = this;
+    if (def && run) {
+      this.prefetchLevel(def, run);
+    }
     this.fallTimeout = setTimeout(() => {
       this.fallTimeout = null;
       this.showCard({ kind: 'fell', id: this.activeId, cost, lost, boss }, () => {
         this.dying = false;
-        this.runCookies = 0;
-        this.startRun();
+        void this.loadNext();
       });
     }, FALL_PAUSE_MS);
   }

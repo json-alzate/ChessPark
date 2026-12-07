@@ -22,7 +22,8 @@ GROUND = H - 1
 P = dict(
     coat=C('#8a5a34'), coat_mid=C('#a8734a'), coat_dark=C('#5e3a20'),
     cream=C('#f0c896'), cream_shade=C('#d4a472'), tooth=C('#fffaf0'), tuft=C('#4a2c18'),
-    pupil=C('#2a1a14'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#f49a8c'),
+    pupil=C('#2a1a14'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#f0c896'),
+    bandana=C('#d8383a'), bandana_dk=C('#a02428'), gold=C('#ffd24a'),
     nose=C('#6a3a24'), mouth=C('#5a2418'), tongue=C('#ff8f78'),
     pin=C('#d8a060'), pin_hi=C('#f2c88c'), pin_dk=C('#9a6830'),
     banana=C('#ffd84a'), banana_dk=C('#d8a628'), banana_tip=C('#6a4a24'),
@@ -71,6 +72,18 @@ def _tail(d, dy=0, sway=0):
     ell(d, hx, hy - 2, 2, 2, P['cream'])
 
 
+def _bandana(d, cx, cy, k=1.0):
+    """El pañuelo pirata rojo con lunares, tapando el copete, y el nudo con sus dos puntas detrás."""
+    s = lambda v: round(v * k)
+    top, edge = cy - s(19), cy - s(8)
+    d.chord([cx - s(15), top, cx + s(15), edge + (edge - top)], 180, 360, fill=P['bandana'])
+    d.line([(cx - s(14), edge), (cx + s(14), edge)], fill=P['bandana_dk'], width=2)
+    for px, py in ((-8, -12), (-1, -16), (6, -13), (11, -10)):
+        d.point([(cx + s(px), cy + s(py))], fill=P['shine'])
+    for tx, ty in ((-20, -6), (-19, -1)):
+        d.polygon([(cx - s(14), edge - 2), (cx + s(tx), cy + s(ty)), (cx - s(13), edge + 1)], fill=P['bandana_dk'])
+
+
 def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False):
     """Cabeza redonda con las orejas redondas a los lados, el antifaz en corazón, el copete y una sonrisa traviesa."""
     s = lambda v: round(v * k)
@@ -93,6 +106,7 @@ def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False):
     ell(d, cx + s(6), cy - s(3), s(7), s(7), P['cream'])
     ell(d, cx + s(1), cy + s(6), s(10), s(7), P['cream'])
     ell(d, cx + s(1), cy + s(9), s(8), s(4), P['cream_shade'])
+    _bandana(d, cx, cy, k)
     bk.eye_pair(d, P, (cx - s(9), cy - s(7), s(7), s(8)), (cx + s(2), cy - s(7), s(8), s(9)), eyes)
     ell(d, cx - s(11), cy + s(4), s(2), 1, P['blush'])
     ell(d, cx + s(12), cy + s(4), s(2), 1, P['blush'])
@@ -109,6 +123,7 @@ def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False):
     else:
         # sonrisa ancha, de oreja a oreja (traviesa)
         d.line([(nx - s(7), my - 2), (nx - s(4), my + 1), (nx + s(4), my + 1), (nx + s(7), my - 2)], fill=P['mouth'], width=1)
+        d.rectangle([nx + s(1), my + 2, nx + s(1) + 1, my + 3], fill=P['gold'])    # el diente de oro
         if mouth == 'grin':
             d.rectangle([nx - s(3), my, nx + s(3), my + 1], fill=P['tooth'])
 

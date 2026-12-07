@@ -57,31 +57,23 @@ export const OBSTACLE_SHAPES: Record<RunnerPieceKind, ObstacleShape> = {
 };
 
 /**
- * Cómo se mueve cada pieza. Todas llegan al perrito a la hora prevista (la de una pieza quieta): lo que
- * cambia es lo que se ve venir, no cuándo hay que saltar.
+ * Cómo se mueve cada pieza sin poder. Todas llegan al perrito a la hora prevista (la de una pieza quieta): lo que cambia es lo que se ve
+ * venir, no cuándo hay que saltar. (El caballo y la dama ya no dan un salto en L de adorno al acercarse: un gesto que no cambia nada
+ * confunde; lo que hacen las piezas de verdad son sus poderes, `PIECE_MOVES`.)
  * - `slide`: multiplica lo rápido que se acerca (la torre se desliza y aparece de golpe).
- * - `lunge`: píxeles que avanza de un salto en L poco antes de llegar (el caballo y la dama).
  * - `lift`: lo que flota sobre el suelo (el alfil vuela bajo y pide el salto alto).
  */
-export const PIECE_BEHAVIOR: Record<
-  RunnerPieceKind,
-  { slide: number; lunge: number; lift: number }
-> = {
-  pawn: { slide: 1, lunge: 0, lift: 0 },
-  rook: { slide: 1.5, lunge: 0, lift: 0 },
-  bishop: { slide: 1, lunge: 0, lift: 8 },
-  knight: { slide: 1, lunge: 28, lift: 0 },
-  queen: { slide: 1.3, lunge: 22, lift: 0 },
-  king: { slide: 1, lunge: 0, lift: 0 },
+export const PIECE_BEHAVIOR: Record<RunnerPieceKind, { slide: number; lift: number }> = {
+  pawn: { slide: 1, lift: 0 },
+  rook: { slide: 1.5, lift: 0 },
+  bishop: { slide: 1, lift: 8 },
+  knight: { slide: 1, lift: 0 },
+  queen: { slide: 1.3, lift: 0 },
+  king: { slide: 1, lift: 0 },
 };
 
 /** Las que se deslizan no forman falange: pasan tan rápido que no obligarían al doble salto. */
 export const WALL_KINDS: readonly RunnerPieceKind[] = ['pawn', 'bishop', 'knight', 'king'];
-
-/** El salto en L: empieza a este tiempo de llegar (s), dura `LUNGE_TIME` y se eleva `LUNGE_HOP` px. */
-export const LUNGE_START = 0.95;
-export const LUNGE_TIME = 0.3;
-export const LUNGE_HOP = 14;
 
 /** Piezas de una falange: tres seguidas, tan separadas que un solo salto no las salva. */
 export const WALL_COUNT = 3;
@@ -188,6 +180,9 @@ export const shotSize = (kind: RunnerPieceKind): number => SHOTS[kind].size * SH
  * - `stomp`: se puede pisar cayendo encima (el caparazón de la Tortuga): lo rompe, rebota alto y da galletas.
  * - `hang`: cuelga en lo alto (o lo lanzaron al cielo) y cae al acercarse el personaje, con su sombra de aviso; al aterrizar corre
  *   `landSpeed` px/s hacia él.
+ * - `feint`: amaga (el plátano bumerán del Mono): viene, a `dist` px del personaje se da la vuelta y se aleja `back` s a `away` px/s, y
+ *   luego vuelve de verdad, más deprisa (`comeback`). Hay que saltarlo **a la vuelta**, no a la primera.
+ * - `dropAt`: vuela alto (`float`) y a `dropAt` px del personaje cae al suelo en L (la herradura roja del Caballo): se salta, pero tarde.
  */
 export interface ShotStyle {
   /** La caja de choque (px lógicos). */
@@ -211,6 +206,8 @@ export interface ShotStyle {
   stomp?: boolean;
   hang?: boolean;
   landSpeed?: number;
+  feint?: { dist: number; back: number; away: number; comeback: number };
+  dropAt?: number;
 }
 
 export const SHOT_STYLES: Readonly<Record<ShotStyleId, ShotStyle>> = {
@@ -222,6 +219,22 @@ export const SHOT_STYLES: Readonly<Record<ShotStyleId, ShotStyle>> = {
   shoeRoll: { w: 13, h: 12, extraSpeed: 35, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0 },
   shoeL: { w: 13, h: 12, extraSpeed: 30, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0, pop: { dist: 64, vy: 300 } },
   stompWave: { w: 30, h: 9, extraSpeed: 55, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0, float: true },
+  // La Ardilla: el tronco que tira con su catapulta cae de pie y se queda clavado, alto: un salto en su punto o el doble (su sombra es grande).
+  // Con 66 px pedía un doble salto tan exacto que casi nadie lo pasaba, y es el primer jefe
+  trunkDrop: { w: 10, h: 44, extraSpeed: 0, launchY: 118, launchVy: 0, bounce: 0, minBounceVy: 0, hang: true, rest: true },
+  // El Mono: el plátano bumerán amaga a ras de suelo: viene, se da la vuelta ya delante del personaje, se aleja y vuelve más rápido. Quien
+  // salta al amague aterriza justo cuando vuelve (lo salva el doble salto, que alarga el vuelo); quien espera, lo salta a la vuelta
+  boomerang: { w: 14, h: 10, extraSpeed: 30, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0, float: true, feint: { dist: 42, back: 0.4, away: 80, comeback: 70 } },
+  // El Mono: el coco que suelta su platanoneta rueda más deprisa que el suelo: llega antes de lo que parece
+  coconutRoll: { w: 12, h: 12, extraSpeed: 70, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0 },
+  // El Caballo: la herradura roja llega alta (no se salta) y a 66 px cae en L al suelo (entonces sí: se salta tarde)
+  shoeDrop: { w: 13, h: 12, extraSpeed: 30, launchY: 34, launchVy: 0, bounce: 0, minBounceVy: 0, float: true, dropAt: 66 },
+  // El Elefante: chorros de agua por la trompa. El bajo corre largo por el suelo (un salto justo cuando llega, ni antes ni después); el
+  // alto pasa a media altura (no se salta: se pasa por debajo)
+  waterLow: { w: 56, h: 9, extraSpeed: 60, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0, float: true },
+  waterHigh: { w: 40, h: 9, extraSpeed: 60, launchY: 30, launchVy: 0, bounce: 0, minBounceVy: 0, float: true },
+  // La Tortuga: el caparazón con pinchos no se pisa (se salta limpio)
+  shellSpiky: { w: 16, h: 13, extraSpeed: 25, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0 },
   doughDrop: { w: 12, h: 12, extraSpeed: 0, launchY: 118, launchVy: 0, bounce: 0, minBounceVy: 0, hang: true, rest: true },
   shell: { w: 16, h: 12, extraSpeed: 15, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0, stomp: true },
   shellFast: { w: 16, h: 12, extraSpeed: 50, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0, stomp: true },
@@ -241,26 +254,43 @@ export const SHOT_STYLES: Readonly<Record<ShotStyleId, ShotStyle>> = {
   flock: { w: 14, h: 60, extraSpeed: 25, launchY: 3, launchVy: 0, bounce: 0, minBounceVy: 0, float: true },
   branch: { w: 34, h: 10, extraSpeed: 0, launchY: 28, launchVy: 0, bounce: 0, minBounceVy: 0, float: true },
   stampede: { w: 18, h: 14, extraSpeed: 70, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0 },
+  // Lo de cada zona, quieto en el suelo (va con él): la valla baja se salta; la alta y el termitero (más altos que la cima de un salto,
+  // `TALL_HEIGHT`) piden el doble salto. La reja cuelga, cae al acercarse el personaje (cadenas y sombra de aviso) y se queda: se salta
+  gate: { w: 14, h: 26, extraSpeed: 0, launchY: 112, launchVy: 0, bounce: 0, minBounceVy: 0, hang: true, rest: true },
+  fence: { w: 8, h: 20, extraSpeed: 0, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0 },
+  fenceHigh: { w: 8, h: 66, extraSpeed: 0, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0 },
+  mound: { w: 18, h: 66, extraSpeed: 0, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0 },
+  // Las balas de la torre cañonera: la baja rueda deprisa (se salta); la alta vuela recta a media altura (no se salta: se pasa por debajo)
+  cannonLow: { w: 10, h: 10, extraSpeed: 70, launchY: 0, launchVy: 0, bounce: 0, minBounceVy: 0 },
+  cannonHigh: { w: 10, h: 10, extraSpeed: 70, launchY: 30, launchVy: 0, bounce: 0, minBounceVy: 0, float: true },
 };
 
-/** El salto que sale del barro: esta parte del de siempre (sube ~30 px en vez de 62 y llega un 30 % menos lejos). */
-export const MUD_JUMP = 0.7;
+/**
+ * Lo que solo pasa el doble salto: la cima de un salto normal es ~62 px (`RUNNER_PHYSICS.jumpVelocity`) y la del doble, ~107. La torre que
+ * crece, la valla alta y el termitero llegan a esta altura.
+ */
+export const TALL_HEIGHT = 66;
 
 /**
- * Cómo se mueve cada `PieceMove` (en segundos de llegada `τ`, lo que le falta a una pieza quieta para llegar al perrito). Todas llegan a la
- * hora de siempre salvo el rey, que se aparta `step.delay` s; el caballo llega a la hora pero en lo alto de su salto.
- * - `march`: dos pasos de `dist / 2` px, a `steps` s de llegar, cada uno de `stepTime` s con un saltito de `hop` px.
- * - `charge`: espera `dist` px más lejos (temblando desde `shake` s) y a `dash` s embiste hasta su sitio.
- * - `hop`: se agacha desde `crouch` s y salta `height` px, en lo alto justo al llegar (de `half` s antes a `half` s después).
- * - `leap`: a `from` s salta en diagonal desde `dist` px más lejos, sube `height` px y aterriza a `to` s.
- * - `step`: a `at` s se aparta (`time` s, con un saltito de `hop` px).
+ * Cómo se mueve cada poder (`PieceMove`), en segundos de llegada `τ` (lo que le falta a una pieza quieta para llegar al perrito). En el
+ * móvil el lienzo es estrecho (190–260 px lógicos) y una pieza se ve menos de un segundo antes de llegar: por eso **el aviso sale en cuanto
+ * asoma** y lo que hace pasa entre 0,95 y 0,45 s, cuando aún da tiempo a cambiar el salto.
+ * - `march`: se echa hacia delante hasta `at` s y entonces avanza dos casillas de golpe (`time` s, saltito de `hop` px): llega `ahead` s
+ *   **antes** que una pieza quieta. La pieza de antes le deja ese tanto más de hueco, así que el ritmo no se aprieta: lo que cambia es que
+ *   hay que saltar antes de lo que parece.
+ * - `tower`: tiembla y de `from` a `to` s le crecen ladrillos debajo hasta `TALL_HEIGHT`: **doble salto**. La de antes le deja `leadIn` s
+ *   más (el doble salto sale antes) y tras ella hay hueco para aterrizar (`WALL_RECOVERY`).
+ * - `hop`: se agacha desde `crouch` s y salta `height` px, en lo alto justo al llegar (de `half` s antes a `half` s después): no se salta.
+ * - `leap`: hasta `from` s está en el cielo, `dy` px arriba y `dx` px más lejos; baja en diagonal (cada vez más deprisa) y aterriza a `to` s
+ *   en su sitio. Su sombra en el suelo marca dónde.
+ * - `step`: se tambalea hasta `at` s y entonces se aparta (`time` s, con un saltito de `hop` px): llega `delay` s más tarde.
  */
 export const PIECE_MOVES = {
-  march: { dist: 40, steps: [1.35, 1.0] as readonly number[], stepTime: 0.14, hop: 7 },
-  charge: { dist: 72, shake: 1.05, dash: 0.6 },
+  march: { at: 0.75, time: 0.14, ahead: 0.18, hop: 8 },
+  tower: { from: 0.95, to: 0.62, leadIn: 0.25 },
   hop: { crouch: 0.95, half: 0.42, height: 44 },
-  leap: { dist: 64, from: 1.55, to: 0.6, height: 40 },
-  step: { at: 0.95, time: 0.16, hop: 9, delay: 0.32 },
+  leap: { from: 1.1, to: 0.5, dx: 14, dy: 90 },
+  step: { at: 0.62, time: 0.16, hop: 9, delay: 0.32 },
 } as const;
 
 /** La caja de choque de lo que se tira: la de su estilo o, si no lleva, la cuadrada de su pieza. */
@@ -300,62 +330,75 @@ const one = (style: ShotStyleId, after = 0): BossShot => ({ style, after });
  * aterrizar y volver a saltar con calma). En la batalla el jefe tira **en el compás de las piezas** (`bossBattle`): tras cada pieza, o cada
  * dos o tres si su andanada trae dos o tres cosas, lo suyo llega en el hueco donde iría la siguiente. `every` es el respiro entre andanadas
  * cuando tira por su cuenta (el Rey de las Sombras en los tramos de su guarida).
- * - **Ardilla** (Bosque): lluvia de bellotas: caen del cielo donde marca su sombra y ruedan despacio.
- * - **Conejo** (Pradera): zanahorias que botan: las bajas llegan tocando el suelo (se saltan) y las altas, en lo alto del bote (se pasa por debajo, sin saltar).
- * - **Mono** (Selva): cáscaras que se quedan en el suelo y plátanos altos que se pasan **sin saltar**.
- * - **Caballo** (Cañón): herraduras que ruedan y las doradas, que saltan en L justo antes de llegar (tampoco se saltan).
- * - **Elefante** (Sabana): pisotones que mandan una onda por el suelo y bolas de masa que caen con el temblor.
- * - **Tortuga** (Pantano): caparazones lentos y rápidos que se pueden pisar para rebotar.
- * - **Rey** (la guarida): peones de sombra y, en sombra, los ataques de los seis jefes, cada vez más mezclados.
+ * - **Ardilla** (Bosque) — *mira la sombra*: bellotas que caen y ruedan (salto) y el **tronco** que cae de pie y se queda clavado,
+ *   alto (un salto en su punto o el doble; su sombra es grande).
+ * - **Conejo** (Pradera) — *el bote*: zanahorias que botan: las bajas llegan tocando el suelo (se saltan) y las altas, en lo alto del bote
+ *   (se pasa por debajo, sin saltar).
+ * - **Mono** (Selva) — *el amague*: el **plátano bumerán** viene, se da la vuelta delante del personaje y vuelve más rápido (se salta a la
+ *   vuelta, no a la primera), las cáscaras que se quedan en el suelo (en hilera: un salto largo y justo) y el **coco** que rueda deprisa.
+ *
+ * Cada jefe sube ronda a ronda: la 1 enseña sus cosas por separado, la 2 y la 3 las juntan de dos en dos, cada vez más pegadas, y la 4 y la
+ * 5 de tres en tres, mezcladas. De jefe en jefe los huecos dentro de una andanada se acortan.
+ * - **Caballo** (Cañón) — *la L*: herraduras que cambian de altura en L: la dorada sube (no se salta) y la roja baja (se salta tarde); la
+ *   gris rueda.
+ * - **Elefante** (Sabana) — *la trompa*: chorros de agua: el bajo es largo (un salto justo a tiempo) y el alto pasa por encima (no se salta).
+ * - **Tortuga** (Pantano) — *písala*: caparazones que se pisan para rebotar (y dan galletas), lentos y rápidos, y los de **pinchos**, que no.
+ * - **Rey** (la guarida): peones de sombra y lo más difícil de cada jefe, cada vez más mezclado.
  */
 export const BOSS_ATTACKS: Readonly<Record<string, readonly BossRound[]>> = {
+  // El primer jefe, el más amable: una cosa por turno hasta la tercera ronda
   ardilla: [
     { every: 2.4, volleys: [[one('acornRain')]] },
-    { every: 2.4, volleys: [[one('acornRain')], [one('acornRain')], [one('acornRain'), one('acornRain', 1.4)]] },
-    { every: 2.4, volleys: [[one('acornRain'), one('acornRain', 1.4)]] },
-    { every: 2.4, volleys: [[one('acornRain')], [one('acornRain'), one('acornRain', 1.4)]] },
-    { every: 3.5, volleys: [[one('acornRain'), one('acornRain', 1.4), one('acornRain', 2.8)]] },
+    { every: 2.6, volleys: [[one('acornRain')], [one('trunkDrop')]] },
+    { every: 2.8, volleys: [[one('acornRain'), one('acornRain', 1.25)], [one('trunkDrop')]] },
+    { every: 2.8, volleys: [[one('trunkDrop'), one('acornRain', 1.4)], [one('acornRain'), one('trunkDrop', 1.4)]] },
+    { every: 3.8, volleys: [[one('acornRain'), one('trunkDrop', 1.4), one('acornRain', 2.65)]] },
   ],
+  // Lo alto y lo bajo cada vez más pegado: quieto mientras pasa la alta y enseguida, a saltar la baja
   conejo: [
-    { every: 2.2, volleys: [[one('carrotHop')]] },
-    { every: 2.2, volleys: [[one('carrotHopHigh')], [one('carrotHop')]] },
-    { every: 2.2, volleys: [[one('carrotHop'), one('carrotHop', 1.3)]] },
-    { every: 2.2, volleys: [[one('carrotHopHigh'), one('carrotHop', 1.3)], [one('carrotHop'), one('carrotHopHigh', 1.3)]] },
-    { every: 3.2, volleys: [[one('carrotHop'), one('carrotHopHigh', 1.3), one('carrotHop', 2.6)]] },
+    { every: 2.2, volleys: [[one('carrotHop')], [one('carrotHopHigh')]] },
+    { every: 2.2, volleys: [[one('carrotHop'), one('carrotHop', 1.15)], [one('carrotHopHigh'), one('carrotHop', 1.0)]] },
+    { every: 2.4, volleys: [[one('carrotHopHigh'), one('carrotHop', 0.9)], [one('carrotHop'), one('carrotHopHigh', 1.15)]] },
+    { every: 3, volleys: [[one('carrotHop'), one('carrotHopHigh', 1.15), one('carrotHop', 2.05)], [one('carrotHopHigh'), one('carrotHop', 0.9), one('carrotHop', 2.0)]] },
+    { every: 3, volleys: [[one('carrotHopHigh'), one('carrotHop', 0.85), one('carrotHopHigh', 1.95)], [one('carrotHop'), one('carrotHop', 1.05), one('carrotHopHigh', 2.15)]] },
   ],
+  // Lo que va soltando la platanoneta: cáscaras en hilera (un salto largo o dos), el coco que rueda deprisa y el bumerán que amaga
   mono: [
-    { every: 2.1, volleys: [[one('peel')]] },
-    { every: 2.1, volleys: [[one('peel')], [one('bananaHigh')]] },
-    { every: 2.1, volleys: [[one('peel'), one('bananaHigh', 1.25)]] },
-    { every: 2.1, volleys: [[one('bananaHigh'), one('peel', 1.25)], [one('peel'), one('peel', 1.25)]] },
-    { every: 3, volleys: [[one('peel'), one('bananaHigh', 1.25), one('peel', 2.5)]] },
+    { every: 2.1, volleys: [[one('boomerang')], [one('peel')]] },
+    { every: 2.2, volleys: [[one('peel'), one('peel', 0.3)], [one('boomerang')]] },
+    { every: 2.4, volleys: [[one('coconutRoll'), one('peel', 1.0)], [one('boomerang'), one('peel', 1.0)]] },
+    { every: 3, volleys: [[one('peel'), one('peel', 0.3), one('boomerang', 1.35)], [one('coconutRoll'), one('coconutRoll', 1.0), one('peel', 2.0)]] },
+    { every: 3, volleys: [[one('boomerang'), one('peel', 1.0), one('peel', 1.3)], [one('coconutRoll'), one('boomerang', 1.0), one('coconutRoll', 2.0)]] },
   ],
+  // La herradura de cada color pide otra cosa, y cada vez más pegadas
   caballo: [
-    { every: 1.9, volleys: [[one('shoeRoll')]] },
-    { every: 1.9, volleys: [[one('shoeL')], [one('shoeRoll')]] },
-    { every: 1.9, volleys: [[one('shoeRoll'), one('shoeL', 1.2)]] },
-    { every: 1.9, volleys: [[one('shoeL'), one('shoeRoll', 1.2)], [one('shoeRoll'), one('shoeRoll', 1.2)]] },
-    { every: 2.9, volleys: [[one('shoeRoll'), one('shoeL', 1.2), one('shoeRoll', 2.4)]] },
+    { every: 1.9, volleys: [[one('shoeRoll')], [one('shoeL')]] },
+    { every: 2, volleys: [[one('shoeDrop')], [one('shoeRoll'), one('shoeL', 0.8)]] },
+    { every: 2.2, volleys: [[one('shoeL'), one('shoeRoll', 0.7)], [one('shoeDrop'), one('shoeRoll', 0.95)]] },
+    { every: 3, volleys: [[one('shoeRoll'), one('shoeDrop', 1.0), one('shoeL', 1.85)], [one('shoeL'), one('shoeRoll', 0.7), one('shoeDrop', 1.7)]] },
+    { every: 3, volleys: [[one('shoeDrop'), one('shoeL', 0.85), one('shoeRoll', 1.55)], [one('shoeRoll'), one('shoeRoll', 1.0), one('shoeDrop', 2.0)]] },
   ],
+  // Chorro alto (quieto) y chorro bajo (salto justo), cada vez más seguidos
   elefante: [
-    { every: 2, volleys: [[one('stompWave')]] },
-    { every: 2.2, volleys: [[one('stompWave'), one('doughDrop', 1.3)]] },
-    { every: 2.2, volleys: [[one('stompWave'), one('stompWave', 1.3)]] },
-    { every: 3.1, volleys: [[one('doughDrop'), one('stompWave', 1.3), one('doughDrop', 2.6)]] },
-    { every: 3.1, volleys: [[one('stompWave'), one('doughDrop', 1.3), one('stompWave', 2.6)]] },
+    { every: 2, volleys: [[one('waterLow')], [one('waterHigh')]] },
+    { every: 2.2, volleys: [[one('waterLow'), one('waterHigh', 1.35)], [one('waterHigh'), one('waterLow', 1.1)]] },
+    { every: 2.4, volleys: [[one('waterLow'), one('waterLow', 1.4)], [one('waterHigh'), one('waterLow', 1.05)]] },
+    { every: 3, volleys: [[one('waterLow'), one('waterHigh', 1.3), one('waterLow', 2.35)], [one('waterHigh'), one('waterLow', 1.05), one('waterHigh', 2.35)]] },
+    { every: 3, volleys: [[one('waterHigh'), one('waterLow', 1.05), one('waterLow', 2.45)], [one('waterLow'), one('waterHigh', 1.25), one('waterLow', 2.3)]] },
   ],
+  // Pisar en cadena: dos caparazones pegados se pisan uno tras otro (el rebote del primero deja encima del segundo)
   tortuga: [
-    { every: 2, volleys: [[one('shell')]] },
-    { every: 2, volleys: [[one('shellFast')], [one('shell')]] },
-    { every: 2, volleys: [[one('shell'), one('shellFast', 1.25)]] },
-    { every: 2, volleys: [[one('shellFast'), one('shell', 1.25)], [one('shellFast'), one('shellFast', 1.25)]] },
-    { every: 3, volleys: [[one('shell'), one('shellFast', 1.25), one('shell', 2.5)]] },
+    { every: 2, volleys: [[one('shell')], [one('shellSpiky')]] },
+    { every: 2.2, volleys: [[one('shell'), one('shellSpiky', 1.1)], [one('shellFast')]] },
+    { every: 2.4, volleys: [[one('shellSpiky'), one('shellFast', 1.05)], [one('shell'), one('shell', 0.55)]] },
+    { every: 3, volleys: [[one('shellFast'), one('shellSpiky', 1.0), one('shell', 1.9)], [one('shell'), one('shell', 0.55), one('shellSpiky', 1.55)]] },
+    { every: 3, volleys: [[one('shellSpiky'), one('shellFast', 0.95), one('shellSpiky', 1.9)], [one('shell'), one('shell', 0.55), one('shellFast', 1.5)]] },
   ],
-  // El Rey de las Sombras imita, en sombra, lo que hacían los seis jefes: el examen final repasa todas las batallas
+  // El Rey de las Sombras imita, en sombra, lo más difícil de los seis jefes: el examen final repasa todas las batallas
   rey: [
-    { every: 2.4, volleys: [[one('shadowPawn'), one('shadowPawn', 1.3)], [one('acornRain'), one('carrotHop', 1.3)]] },
-    { every: 2.4, volleys: [[one('peel'), one('bananaHigh', 1.3)], [one('shoeRoll'), one('shoeL', 1.3)]] },
-    { every: 3.2, volleys: [[one('stompWave'), one('shell', 1.3), one('shadowDrop', 2.6)], [one('shadowPawn'), one('carrotHopHigh', 1.3), one('acornRain', 2.6)]] },
+    { every: 2.4, volleys: [[one('shadowPawn'), one('shadowPawn', 1.3)], [one('acornRain'), one('carrotHopHigh', 1.3)]] },
+    { every: 2.6, volleys: [[one('boomerang'), one('peel', 1.3)], [one('shoeDrop'), one('shoeL', 1.3)]] },
+    { every: 3.6, volleys: [[one('waterLow'), one('shellSpiky', 1.4), one('trunkDrop', 2.9)], [one('shadowPawn'), one('waterHigh', 1.3), one('boomerang', 2.6)]] },
   ],
 };
 

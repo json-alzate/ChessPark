@@ -84,9 +84,9 @@ su zona (`order`); se identifica como `zona:orden` (por ejemplo `2:3`), y de ah�
 
 ### Cómo se juega una puerta
 
-1. **El tramo**: el camino del nivel, con lo que tenga ese mundo (vacíos, setas, plataformas, charcos, pájaros…). Ver [Cómo se arman](#lo-que-estrena-cada-nivel-zonas-2-a-7).
+1. **El tramo**: el camino del nivel, con lo que tenga ese mundo (vacíos, setas, plataformas, vallas, pájaros…). Ver [Cómo se arman](#lo-que-estrena-cada-nivel-zonas-2-a-7).
 2. **La antesala**: ✅ **todas las piezas del ejercicio**, una vez cada una y con su color; se saltan. Es mirar la posición «de lado».
-   Desde la zona 2 algunas **se mueven** (el peón avanza, la torre embiste…).
+   Desde la zona 2 algunas tienen **poderes**, con su aviso (el peón avanza, la torre crece, el caballo salta alto…).
 3. **La puerta**: se abre el tablero con el ejercicio y su reloj. Resolver la abre y sigue la carrera sola.
 4. Tras la última puerta, **la bandera**: medalla del punto (3 estrellas sin fallos, 2 con uno, 1 con más) y galletas.
 
@@ -95,17 +95,17 @@ su zona (`order`); se identifica como `zona:orden` (por ejemplo `2:3`), y de ah�
 ### Corazones, caídas y galletas
 
 - **Chocar** con una pieza o con algo del mundo **quita un corazón** (hay 3) y tira una cuarta parte de las galletas que están en juego.
-- **Caer a un vacío** (o que te tumbe lo que tira el jefe) **es morir**: se repite la carrera de esa puerta y se pierde lo que estaba en
+- **Caer a un vacío** (o que te tumbe lo que tira el jefe) **es morir**: se repite la carrera de esa puerta, con otro ejercicio para que no se sienta igual, y se pierde lo que estaba en
   juego y un 5 % de la bolsa (al menos 5). En el campamento no cuesta.
 - Las galletas que se cogen en una carrera quedan **«en juego»** y pasan a la bolsa **al resolver el ejercicio** de esa puerta; fallarlo
   las pierde. La bandera da un premio por medalla (tema: 10/20/30; jefe y Rey: 40/70/100; campamento: 10).
 - **Fallar un ejercicio** no cierra el nivel: se ve la solución y la puerta llega otra vez con otro ejercicio del mismo tema, más fácil; el
   tramo de ese reintento es corto y tranquilo. La partida acaba con 3 corazones perdidos o 3 ejercicios fallados.
 
-### La estrella
+### La estrella (la botella de leche)
 
-Una por nivel de tema (en la segunda puerta; en el jefe, en la tercera): **6 s** de imparable, y **acelera la carrera** (el suelo y la
-música). ❓ El poder de estrella de cada monstruo, cuando entre en la carrera.
+Se dibuja como una **botella de leche** (en el código sigue llamándose `star`). Una por nivel de tema (en la segunda puerta): **6 s** de
+imparable, y **acelera la carrera** (el suelo y la música). **En las batallas con un jefe o con el Rey no sale**: se ganan esquivando. ❓ El poder de estrella de cada monstruo, cuando entre en la carrera.
 
 ### Cada zona, un plan de ChessColate
 
@@ -226,44 +226,51 @@ piezas del ejercicio (que salen **siempre todas**: solo cambia cómo llegan). De
 
 ### La tabla (`levels/runner-unlocks.ts`)
 
-| Nivel | Estrena | Qué hay que hacer |
-|---|---|---|
-| `2:1` | Peones que **marchan** | Avanzan a pasitos hacia el perrito: llegan antes de lo que parece |
-| `2:2` | El suelo que **resbala** | Encima no se puede saltar: saltar antes de pisarlo o cruzarlo corriendo |
-| `2:3` | Torres que **embisten** | Tiemblan y salen disparadas al final |
-| `2:5` | Lo que **vuela a media altura** | Pasa a la altura del salto: **no** saltar, dejarlo pasar por arriba |
-| `2:6` | Lo que **rueda** | Llega rodando sin nadie que lo tire: se salta |
-| `3:1` | Caballos que **saltan** | Se agachan (un «!» amarillo) y saltan por encima de su casilla: saltar cuando bajan |
-| `3:2` | **Ramas bajas** | Cuelgan a la altura del salto: pasar por debajo sin saltar |
-| `3:3` | Lo que **cae** (cocos) | Avisa con su sombra y aterriza antes de llegar: se salta al rodar |
-| `3:5` | Lo que **vuela bajo** | Rasante: hay que saltarlo (y luego llegan bandadas que piden el doble salto) |
-| `3:6` | Ramas que **se mecen** | Plataformas que suben y bajan sobre el vacío |
-| `4:1` | Alfiles que **saltan en diagonal** | Se lanzan de lejos y aterrizan cerca |
-| `4:2` | **Rocas** rodando | Una, luego dos o tres seguidas |
-| `4:3` | Rocas que **se desmoronan** | Puentes de rocas sobre el vacío: tiemblan al pisarlas, no quedarse encima |
-| `4:5` | **Estalactitas** | Caen del techo; avisan con su sombra |
-| `4:6` | La **cueva oscura** | Solo se ve lo que alumbra el perrito |
-| `5:1` | La **dama** | Embiste como la torre o salta en diagonal como el alfil |
-| `5:2` | La **hierba alta** | Lo que viene se ve tarde, al salir de entre las hojas |
-| `5:4` | La **estampida** | Animales que corren hacia el perrito, uno tras otro |
-| `5:5` | El **viento** | De espaldas el salto llega más lejos; de cara, se queda corto |
-| `6:1` | El **barro** | Frena el salto (salta un 30 % menos) |
-| `6:2` | La **niebla** | Lo de delante no se ve, las galletas sí |
-| `6:4` | Troncos que **se hunden** | Puentes de troncos sobre el agua: saltar antes de mojarse |
-| `6:5` | Reyes que **dan un paso** | Se paran y dan un paso de más: esperar al paso |
+> **Reforma (2026-12-06, ✅ Jheison):** «los obstáculos deberían darle **poderes a las piezas** y no tanto a los objetos»; «el lago que no
+> deja saltar no me gustó»; «hay movimientos de las piezas que no influyen» (el caballo que saltaba en L al aparecer); «me gusta que el
+> caballo, antes de saltar, muestre lo que hará»; «los obstáculos, enfocados a las zonas (una reja en lo de los caballos, agujeros…)»; «no
+> quites del todo los cocos». Fuera el charco, el barro y el viento; fuera los saltos de adorno; cada poder **cambia lo que hay que hacer**
+> y **avisa en cuanto asoma** (en el móvil una pieza se ve menos de un segundo).
 
-Los jefes, los campamentos y la Guarida no estrenan: mezclan. Lo de siempre (vacíos, setas, huecos seguidos, piezas que tiran, ráfagas,
-burbujas, tocones, bajadas) también está en el repertorio desde donde ya se conocía.
+| Nivel | Estrena | El aviso | Qué hay que hacer |
+|---|---|---|---|
+| `2:1` | Peones que **avanzan dos casillas** | Se echa hacia delante, «»» celeste | Llega antes: **saltar antes** |
+| `2:2` | **Madrigueras** | Tierra removida a los lados | Huecos en fila, cada vez más seguidos |
+| `2:3` | Reyes que **se apartan** | Se tambalea, «?» | Llega más tarde: **esperar** |
+| `2:5` | **Golondrinas** a media altura | — | **No** saltar: pasan por arriba |
+| `2:6` | Caballos que **saltan alto** | Se agacha, «!» | **No** saltar: pasar por debajo |
+| `3:1` | Alfiles que **caen del cielo** | Marca roja y sombra donde aterriza | Saltarlo **al aterrizar** |
+| `3:2` | **Cocos** que caen | Su sombra | Se saltan al rodar |
+| `3:3` | **Lianas bajas** | — | Pasar por debajo sin saltar |
+| `3:5` | Torres que **crecen** | Tiembla, «↑», le salen ladrillos | **Doble salto** |
+| `3:6` | Ramas que **se mecen** | — | Plataformas que suben y bajan sobre el vacío |
+| `4:1` | El **caballo herradurero** | Se echa atrás antes de tirar | La herradura que rueda se salta; la **dorada salta en L: no** |
+| `4:2` | **Vallas** | — | La baja se salta; la alta, **doble salto** |
+| `4:3` | **Rejas que caen** | Cadena y sombra | Cae y se queda: se salta |
+| `4:5` | **Rocas** que rebotan | — | Una, luego dos o tres seguidas |
+| `4:6` | La **cueva oscura** | — | Solo se ve lo que alumbra el personaje |
+| `5:1` | La **dama** | El de la torre o el del alfil | Crece o cae del cielo |
+| `5:2` | La **estampida** de ñus | — | Animales que corren hacia el personaje |
+| `5:4` | **Termiteros** | — | Más altos que un salto: **doble salto** |
+| `5:5` | La **hierba alta** | — | Lo que viene se ve tarde |
+| `6:1` | Troncos que **se hunden** | — | Saltar antes de mojarse |
+| `6:2` | **Nenúfares** | — | Rebotar de hoja en hoja sobre el agua |
+| `6:4` | La **niebla** | — | Lo de delante no se ve, las galletas sí |
+| `6:5` | La **torre cañonera** | Se echa atrás antes de tirar | La bala baja se salta; la **alta no** |
+
+Ocho de los 23 son poderes de pieza y, además, en la antesala las piezas usan lo ya conocido **del 35 al 70 %** de las veces (antes, del 20
+al 50 %). Lo de siempre (vacíos, setas, huecos seguidos, piezas que tiran, ráfagas, burbujas, tocones, bajadas) sigue en el repertorio; de
+lo de antes quedan de fondo, en su zona, las balas de heno, las rocas que se desmoronan, las estalactitas y lo que vuela bajo. Las piezas que
+tiran lo suyo ya no son caballos ni torres: esos tienen su propio poder (el herradurero y la cañonera).
 
 ### Cada zona lo viste a su manera (`rendering/world-hazards.ts`)
 
-La regla es la misma en todo el mapa (lo que resbala no deja saltar, lo que vuela a media altura no se salta…); el dibujo, de la zona:
-
 | Cosa | Pradera | Selva | Cañón | Sabana | Pantano | Guarida |
 |---|---|---|---|---|---|---|
-| Resbala | charco | musgo mojado | escarcha | charca de lodo | lama | brea brillante |
-| Barro | — | — | — | — | barro | brea |
-| Viento | — | — | — | polvo | bruma | ascuas |
+| Vacío | madriguera | — | — | — | — | — |
+| Valla | — | — | valla de rancho | — | — | verja de sombra |
+| Termitero | — | — | — | termitero | — | túmulo de sombra |
+| Burbuja | — | — | — | — | nenúfar | — |
 | Vuela | golondrina | guacamayo | murciélago | buitre | libélula | cuervo de sombra |
 | Rama baja | — | liana | arco de roca | rama de acacia | rama con musgo | cadena |
 | Rueda | bala de heno | tronco | tronco | tronco | tronco con musgo | barril |
@@ -272,12 +279,14 @@ La regla es la misma en todo el mapa (lo que resbala no deja saltar, lo que vuel
 
 ### Cómo se arma un nivel
 
-- **El tramo** (hasta la antesala) se arma con trozos del catálogo de cada cosa, de 2 a 4 según la puerta y lo avanzado del mapa, hasta
-  12 s. **Lo que estrena el nivel va siempre primero**, y en la primera puerta en su versión más amable. Lo demás se sortea: pesa ×3 lo de
-  la propia zona, ×1,6 lo de la anterior y ×1 lo de antes (en la Guarida, cada portal tira ×4 de la zona que repasa).
+- **El tramo** (hasta la antesala) se arma con trozos del catálogo de cada cosa, 2 (3 desde la tercera puerta), hasta 12 s: lo que manda
+  son las piezas. **Lo que estrena el nivel va siempre primero**, y en la primera puerta en su versión más amable. Lo demás se sortea: pesa
+  ×4 lo de la propia zona, ×1,2 lo de la anterior y ×0,6 lo de antes; las piezas que tiran (herradurero y cañonera), ×2 en cualquier sitio
+  (en la Guarida, cada portal tira ×5 de la zona que repasa).
 - **Tres escalones** por cosa (`tier`): suben con el mapa y con la puerta (más ancho, más seguido, mezclado con un vacío…).
-- **Las piezas de la antesala** (todas las del ejercicio) reciben movimientos: la del nivel siempre en la primera puerta (75 % después), las
-  ya conocidas con un 20–50 % según lo avanzado del mapa. Antes del caballo que salta, la pieza anterior deja más hueco.
+- **Las piezas de la antesala** (todas las del ejercicio) reciben poderes: el del nivel siempre en la primera puerta (80 % después), los
+  ya conocidos con un 35–70 % según lo avanzado del mapa. Antes del caballo que salta, la pieza anterior deja más hueco; antes del peón que
+  avanza y de la torre que crece, también (lo pone el motor), y tras la torre, el de aterrizar del doble salto.
 - **Al fallar** una puerta, el reintento llega por un tramo corto y tranquilo.
 
 ### Cómo se midió
@@ -287,28 +296,70 @@ tramo. Todas las puertas se pueden pasar. Los tramos generados quedan **80–100
 aprieta de zona en zona es la antesala (más piezas con movimientos y más velocidad): toda la carrera limpia pasa de ~60–90 % en la Pradera
 y la Selva a ~20–30 % en el Pantano y la Guarida para el jugador torpe.
 
-❓ Para Jheison: jugarlo en vivo (la medición no sabe si se **entiende** que lo de media altura no se salta o que el charco no deja saltar).
+⚠️ Esa medición es de **antes de la reforma del 2026-12-06** (poderes con aviso, vallas, rejas, termiteros, nenúfares; sin charco, barro ni
+viento): no se ha vuelto a medir. ❓ Para Jheison: jugarlo en vivo y decir si los avisos se leen a tiempo en el móvil.
 
 ## Los jefes: tiran en el compás
 
 > **Estado (2026-12-06):** hecho en código y medido. Responde a «los jefes siempre tiran una cosa» y, después, a «la ardilla antes tiraba
 > constantemente y ya casi no: la quiero como antes».
 
-En la batalla salen **todas las piezas del ejercicio** (✅ decidido por Jheison) y el jefe **tira entre ellas, en el compás**
-(`bossBattle` en `levels/runner-level.util.ts`): tras cada pieza en las rondas de un tiro y cada dos o tres en las de dos o tres, y también **durante los
-tramos de galletas** (partidos cada 1,4 s, `BOSS_RIBBON_PART`). Lo que tira llega justo donde llegaría la siguiente pieza (`volleyPlan` en
-`utils/runner-engine.util.ts`), con un respiro de 0,25 s antes (`VOLLEY_BREATH`) y el hueco medio del nivel después, así que nunca coincide
-con una pieza. Cada jefe enseña una lectura distinta (`BOSS_ATTACKS` en `config/runner.config.ts`):
+**Con huecos** (✅ 2026-12-06, «en los jefes no me he topado con huecos»): los vacíos del tramo que se saltan con un salto normal se quedan
+(de 2 a 3 por ronda; si faltan, se añaden: `battleHole`, `BOSS_MIN_HOLES`, `BOSS_MAX_HOLES`) y se reparten entre las piezas, **cada uno en el
+lugar de un turno del jefe**: el jefe tira antes o después, nunca mientras se cruza. La tabla de medida de abajo es de antes de los huecos.
 
-| Jefe | Lo que tira | Lo que hay que leer |
-|---|---|---|
-| Ardilla (Bosque) | Lluvia de bellotas | Caen donde marca la sombra y ruedan: saltar al llegar |
-| Conejo (Pradera) | Zanahorias que botan | Las bajas llegan tocando el suelo (saltar); las altas, en lo alto del bote (quieto) |
-| Mono (Selva) | Cáscaras y plátanos altos | La cáscara se queda en el suelo (saltar); el plátano pasa por arriba (**no** saltar) |
-| Caballo (Cañón) | Herraduras | La que rueda se salta; la dorada brilla y salta en L justo antes (quieto) |
-| Elefante (Sabana) | Pisotones y masa | La onda corre por el suelo (la pantalla tiembla); la masa cae del cielo |
-| Tortuga (Pantano) | Caparazones | Lentos y rápidos; se pueden **pisar** (saltito y galletas) |
-| Rey (`7:9`) | Peones de sombra y, en sombra, los ataques de los seis | Todo lo anterior, mezclado |
+**Más corta, sin ratos muertos** (✅ 2026-12-06, «se queda un periodo de tiempo sin mostrar piezas y eso lo hace más largo, acórtalo»): del
+tramo generado ya no quedan las cintas de galletas (eran unos 12 s del jefe tirando sin ninguna pieza al empezar), el jefe se planta en
+1,6 s (`BOSS_ENTRY`), tira **cada dos piezas como poco** y la batalla no lleva los respiros de la antesala (cada seis piezas). Visto en vivo en
+el `2:8` con 16 piezas: la primera pieza a los 2,9 s, nunca más de 3,4 s sin una pieza y la puerta a los 36 s.
+
+En la batalla salen **todas las piezas del ejercicio** (✅ decidido por Jheison) y el jefe **tira entre ellas, en el compás**
+(`bossBattle` en `levels/runner-level.util.ts`): cada dos piezas (cada tres en las rondas de tres tiros). Lo que tira llega justo donde llegaría la siguiente pieza (`volleyPlan` en
+`utils/runner-engine.util.ts`), con un respiro de 0,25 s antes (`VOLLEY_BREATH`) y el hueco medio del nivel después, así que nunca coincide
+con una pieza. **Cada jefe se juega distinto** (✅ 2026-12-06, «los jefes siempre son lo mismo… ponlos que sean únicos»; «la tortuga debería
+tirar caparazones, el elefante chorros de agua por la trompa»): cada uno tiene **su verbo** y dos cosas que se leen al revés, como el Conejo
+(`BOSS_ATTACKS` en `config/runner.config.ts`; cada cosa se dibuja distinta en `rendering/hazards.ts` y el anuncio de la batalla dice el truco,
+`CHESS_RUNNER.bossFight.tip`):
+
+| Jefe | Su cacharro | Su verbo | Lo que tira | Lo que hay que leer |
+|---|---|---|---|---|
+| Ardilla (Bosque) | Bellotamóvil: carrito de madera con catapulta | **Salta alto** | Bellotas y troncos | La bellota cae con su sombra y rueda (saltar); el **tronco** cae de pie con una sombra grande y se queda clavado, alto (`trunkDrop`, 44 px: un salto en su punto o el doble) |
+| Conejo (Pradera) | Pogo saltarín con muelle (bota sin parar) | **El bote** | Zanahorias que botan | Las bajas llegan tocando el suelo (saltar); las altas, en lo alto del bote (quieto) |
+| Mono (Selva) | Platanoneta: patinete con forma de plátano y cesta | **El amague** | Plátano bumerán, cáscaras y cocos | El **plátano** viene a ras de suelo, se da la vuelta ya delante, se aleja y vuelve más rápido (`boomerang`, `feint`): hay que saltarlo **a la vuelta**. Las cáscaras se quedan en el suelo, **en hilera** desde la ronda 2 (dos pegadas: un salto largo y justo, o el doble). El **coco** rueda más deprisa que el suelo (`coconutRoll`): llega antes de lo que parece |
+| Caballo (Cañón) | Carruaje… con motor, chimenea y humo | **La L** | Herraduras | La gris rueda (saltar); la **dorada** sube en L justo antes (quieto); la **roja** llega alta y baja en L al suelo a 66 px (`shoeDrop`, `dropAt`: saltar **tarde**). Flechita arriba o abajo encima |
+| Elefante (Sabana) | Bañera con ruedas, espuma y patito | **La trompa** | Chorros de agua **que salen de la trompa** | El **bajo** es largo y corre por el suelo (un salto justo cuando llega: si sale antes o después, se moja); el **alto** pasa a media altura (quieto) |
+| Tortuga (Pantano) | Patineta con cohetes | **Pisar** | Caparazones de tortuga (verdes) | Los lisos se pueden **pisar** (saltito y galletas), lentos y rápidos; los de **pinchos** no (`shellSpiky`: saltar limpio) |
+| Rey (`7:9`) | Alfombra voladora | Todo | Peones de sombra y lo más difícil de cada jefe | Todo lo anterior, mezclado |
+
+**Montados en un cacharro** (✅ 2026-12-06, «que los jefes se mostraran como corriendo pero con aparatos ingeniosos (con diseño simple)…
+creativos y humorísticos»; «el agua que lanza el elefante debe salir de la trompa»): cada jefe huye por delante del perrito en su invento
+(`rendering/boss-rides.ts`, dibujado con código, sin archivos) y tira hacia atrás, de espaldas. Las ruedas giran con el suelo, traquetea, deja
+polvo o humo, y lo que tira **sale del cacharro** (la catapulta, la cesta, la chimenea, los cohetes; el agua, de la punta de la trompa, con un
+hilo que la une al chorro). El Elefante y la Tortuga ya no usan su tira de lanzar (sostenía la bola de masa y la concha de antes): se echan
+atrás y lanzan con el cacharro. ❓ Para Jheison: si algún cacharro no se entiende de lejos en el móvil.
+
+**Más difícil ronda a ronda, combinando** (✅ 2026-12-06, «el Mono, lo que va poniendo, es muy simple de sortear, y que se vaya incrementando
+de dificultad en cada nivel del jefe, puede ser combinándose»): la ronda 1 enseña las dos cosas del jefe por separado; la 2 y la 3 las
+juntan de dos en dos, cada vez más pegadas; la 4 y la 5, de tres en tres, mezcladas. De jefe en jefe, los huecos dentro de una andanada se
+acortan (la Ardilla deja 1,25–1,4 s; el Elefante y la Tortuga bajan a 0,55–1 s en sus combinaciones). El tronco de la Ardilla bajó de 66 a
+44 px: con el doble salto exacto casi nadie lo pasaba, y es el primer jefe.
+
+**Medida** (2026-12-06, banco temporal con el motor real y el jugador que reacciona de `tools/runner-playtest/player.ts`; posición de
+ejemplo 3 de `FENS`, 12 intentos por ronda; «vivo» = sin que lo tumbe lo del jefe, que es morir; «limpio» = sin ningún choque). El jugador
+lee perfecto: no mide lo que engaña a la vista (el amague, la herradura que cambia de altura), solo lo justo del tiempo. Todas las rondas se
+pueden pasar sin un choque (jugador perfecto).
+
+| Jefe | Vivo, normal (σ 0,08 s), ronda 1 → 5 | Vivo, torpe (σ 0,12 s), ronda 1 → 5 | Antes (normal) |
+|---|---|---|---|
+| Ardilla (`1:8`) | 100 · 100 · 100 · 100 · 100 | 100 · 100 · 92 · 92 · 92 | el tronco tumbaba casi siempre (0–25 %) |
+| Conejo (`2:8`) | 100 · 100 · 100 · 83 · 92 | 100 · 92 · 100 · 50 · 67 | 100 en todas: no tumbaba nunca |
+| Mono (`3:8`) | 100 · 83 · 67 · 67 · 67 | 100 · 83 · 58 · 42 · 58 | 75–100, casi sin golpes suyos |
+| Caballo (`4:8`) | 100 · 100 · 92 · 75 · 58 | 100 · 100 · 58 · 50 · 58 | 75–100 |
+| Elefante (`5:7`) | 100 · 100 · 83 · 100 · 100 | 100 · 100 · 58 · 100 · 100 | 50–100 |
+| Tortuga (`6:7`) | 83 · 58 · 92 · 42 · 58 | 67 · 58 · 42 · 58 · 42 | 25–50 limpio |
+
+El Elefante sale más fácil de lo que es: el jugador del banco no lee el chorro alto (a veces lo salta por encima, y por eso sus huecos van algo
+más anchos), y en el móvil el chorro bajo, largo, es lo más exigente. La medida anterior, de antes de los cacharros, queda abajo.
 
 **Medida** (2026-12-06, posición de prueba con 32 piezas, 4 intentos por ronda; jugador que reacciona con error de 0,08 s, «normal», y de
 0,12 s, «torpe»; limpio = toda la ronda sin un choque). Cada ronda dura 2–2,5 min con 32 piezas; con posiciones normales, bastante menos:
@@ -334,7 +385,7 @@ después), la misma medición daba 0–25 % para el torpe en casi todas las rond
 
 | | Igual para todos | Cambia con cada monstruo |
 |---|---|---|
-| **Lo que estrena** | La novedad del nivel (el charco en `2:2`, los guacamayos en la Selva…) sale siempre, de primera | — |
+| **Lo que estrena** | La novedad del nivel (las madrigueras en `2:2`, la torre que crece en `3:5`…) sale siempre, de primera | — |
 | **La dificultad de la carrera** | Va con el punto del mapa y la puerta: la misma velocidad y el mismo escalón de exigencia | — |
 | **El tramo** | Del mismo repertorio (lo desbloqueado hasta ese punto) | **La mezcla**: qué obstáculos ya conocidos vuelven, en qué orden y cuáles de las piezas se mueven (la semilla es el ejercicio) |
 | **La antesala** | Todas las piezas del ejercicio | **Otro ejercicio, otras piezas**: otra posición, otra fila de piezas |
@@ -369,4 +420,4 @@ plan real del animal al vencer a su jefe.
 2. ❓ El **poder de estrella** de cada monstruo en la carrera (hoy solo en el laboratorio).
 3. ❓ Luna y NG se despiden en `5:6` y `6:6`: ¿se mantiene ahora que una de ellas es la protagonista del principio?
 4. ❓ Las batallas con tableros muy llenos (más de 25 piezas) duran ~2 minutos por ronda: ¿se hacen largas?
-5. ❓ Jugar en vivo lo nuevo de las zonas 2 a 7 y decir si se **entiende** sin explicarlo (lo de media altura no se salta, el charco no deja saltar).
+5. ❓ Jugar en vivo lo nuevo de las zonas 2 a 7 y decir si se **entiende** sin explicarlo (lo de media altura no se salta, el caballo que se agacha pasa por encima, la torre que crece pide el doble salto).

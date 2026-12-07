@@ -25,7 +25,9 @@ P = dict(
     plastron=C('#ecdc94'), plastron_dk=C('#c8b468'),
     van=C('#f6e2b4'), van_dk=C('#e0c48c'), choc=C('#7a4628'), choc_hi=C('#94603a'), rim=C('#5a3220'), rim_hi=C('#a8743e'),
     glasses=C('#d8a83a'), lens=C('#e8f4f4'),
-    pupil=C('#2a1a14'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#f4a090'),
+    pupil=C('#2a1a14'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#7cc05a'),
+    helmet=C('#e0483c'), helmet_dk=C('#a82a24'), helmet_hi=C('#ff8a7a'), stripe=C('#fff4e4'), visor=C('#2e3a4a'),
+    shell_g=C('#3f8f3a'), shell_hi=C('#7cc46a'), shell_rim=C('#c9b56a'),
     mouth=C('#5a2a24'), tongue=C('#ff8f78'),
     concha=C('#e0a860'), concha_dk=C('#b87a3a'), sugar=C('#ffe6ee'), sugar_dk=C('#e8b8c8'),
     star=C('#ffd24a'), pad=C('#c8c080'), sweat=C('#9fd8ff'),
@@ -36,15 +38,13 @@ RELEASE = bk.RELEASE
 
 
 def projectile(phase=0):
-    """Concha de 12×10: el pan redondo con la costra de azúcar rosa rayada como una concha de mar."""
+    """Un caparazón verde de 12×10 (lo que lanza), con sus placas claras que giran."""
     im = layer(12, 10)
     d = ImageDraw.Draw(im)
-    ell(d, 6, 6, 5, 3, P['concha'])
-    d.line([(1, 8), (10, 8)], fill=P['concha_dk'])
-    ell(d, 6, 4, 5, 3, P['sugar'])
-    rays = ((2, 5), (4, 3), (6, 2), (8, 3), (10, 5)) if phase == 0 else ((3, 4), (5, 2), (7, 2), (9, 4))
-    for x, y in rays:
-        d.line([(6, 7), (x, y)], fill=P['sugar_dk'])
+    d.chord([1, 1, 11, 17], 180, 360, fill=P['shell_g'])
+    d.line([(1, 8), (10, 8)], fill=P['shell_rim'])
+    for x, y in (((3, 5), (6, 3)) if phase == 0 else ((5, 3), (8, 5))):
+        d.rectangle([x, y, x + 1, y + 1], fill=P['shell_hi'])
     return bk.finish(im, P)
 
 
@@ -66,6 +66,19 @@ def shell(d, cx, base, rx, ry):
     d.line([(cx - rx + 1, base - 1), (cx + rx - 1, base - 1)], fill=P['rim_hi'])
 
 
+def _helmet(d, cx, cy, k=1.0):
+    """El casco de carreras (pilota la patineta con cohetes): cúpula roja con una franja blanca y las gafas subidas."""
+    s = lambda v: round(v * k)
+    edge = cy - s(5)
+    d.chord([cx - s(13), cy - s(15), cx + s(13), edge + (edge - (cy - s(15)))], 180, 360, fill=P['helmet'])
+    d.line([(cx - s(12), edge), (cx + s(12), edge)], fill=P['helmet_dk'], width=2)
+    d.line([(cx - s(4), cy - s(14)), (cx - s(5), edge - 1)], fill=P['stripe'], width=max(1, s(2)))
+    d.line([(cx - s(8), cy - s(11)), (cx - s(6), cy - s(13))], fill=P['helmet_hi'])
+    for gx in (s(3), s(9)):
+        ell(d, cx + gx, cy - s(10), s(2) + 1, s(2), P['outline'])
+        ell(d, cx + gx, cy - s(10), s(2), max(1, s(2) - 1), P['visor'])
+
+
 def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False, neck=True):
     """Cabeza verde y redonda con gafas redondas, cejitas tranquilas y una sonrisa de oreja a oreja."""
     s = lambda v: round(v * k)
@@ -76,15 +89,8 @@ def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False, neck=True):
     for x in (cx - s(9), cx - s(6), cx + s(6)):
         d.point([(x, cy - s(3))], fill=P['coat_dark'])           # pequitas de piel de tortuga
     le, re = (cx - s(7), cy - s(4), s(6), s(7)), (cx + s(2), cy - s(5), s(7), s(8))
+    _helmet(d, cx, cy, k)
     bk.eye_pair(d, P, le, re, eyes)
-    if eyes == 'open':
-        # cejitas tranquilas (la de quien piensa despacio), por encima de la montura
-        for x, y, w, h in (le, re):
-            d.line([(x, y - 3), (x + w - 1, y - 4)], fill=P['coat_dark'])
-    # gafas redondas (montura dorada)
-    for x, y, w, h in (le, re):
-        d.ellipse([x - 2, y - 2, x + w + 1, y + h + 1], outline=P['glasses'], width=1)
-    d.line([(le[0] + le[2] + 1, le[1] + 2), (re[0] - 2, re[1] + 3)], fill=P['glasses'])
     ell(d, cx - s(9), cy + s(5), s(2), 1, P['blush'])
     ell(d, cx + s(10), cy + s(4), s(2), 1, P['blush'])
     mx, my = cx + s(2), cy + s(6)

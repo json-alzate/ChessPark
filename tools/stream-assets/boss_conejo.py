@@ -24,7 +24,8 @@ P = dict(
     coat=C('#f4f0ea'), coat_mid=C('#fffaf4'), coat_dark=C('#c4b8b4'),
     cream=C('#f8d8d0'), cream_shade=C('#dcb4ac'), tooth=C('#fffaf0'),
     ear_in=C('#ff9cc0'), ear_in_dk=C('#e07aa0'), antler=C('#c8956a'), antler_hi=C('#ecd0a4'),
-    pupil=C('#3a1a24'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#ffb0c4'),
+    pupil=C('#3a1a24'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#f4f0ea'),
+    mask=C('#2e2a3a'), lid=C('#2e2a3a'),
     nose=C('#ff7aa8'), mouth=C('#8a4a5a'), tongue=C('#ff8f78'), whisker=C('#a89c98'),
     apron=C('#6fa8e0'), apron_dk=C('#4a7cb8'), apron_hi=C('#a8d0f4'), whisk=C('#d8dce4'),
     carrot=C('#ff8a2b'), carrot_dk=C('#c8601a'), leaf=C('#5cbc4a'), leaf_dk=C('#3a8a30'),
@@ -79,6 +80,14 @@ def _antlers(d, cx, cy, k=1.0):
         ell(d, bx + side * s(7), cy - s(3), 1, 1, P['antler_hi'])
 
 
+def _mask(d, cx, cy, k=1.0):
+    """El antifaz de bandido, sobre los ojos, con las dos cintas anudadas atrás."""
+    s = lambda v: round(v * k)
+    d.rounded_rectangle([cx - s(14), cy - s(6) - 1, cx + s(13), cy + s(3)], radius=max(2, s(4)), fill=P['mask'])
+    for dy in (0, s(3)):
+        d.line([(cx - s(14), cy - s(2)), (cx - s(19), cy + dy)], fill=P['mask'], width=2)
+
+
 def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False, perk=0, flop=0):
     """Cabeza blanca y redonda con las orejas largas, los cuernitos, ojos grandes, nariz rosa, bigotes y dos paletas."""
     s = lambda v: round(v * k)
@@ -89,9 +98,8 @@ def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False, perk=0, flop=0
     _antlers(d, cx, cy - s(8), k)
     ell(d, cx - s(3), cy - s(8), s(6), s(2), P['coat_mid'])
     ell(d, cx + s(1), cy + s(6), s(9), s(5), P['coat_mid'])
+    _mask(d, cx, cy, k)
     bk.eye_pair(d, P, (cx - s(11), cy - s(5), s(7), s(8)), (cx + s(3), cy - s(6), s(8), s(9)), eyes)
-    ell(d, cx - s(12), cy + s(5), s(2), 1, P['blush'])
-    ell(d, cx + s(12), cy + s(5), s(2), 1, P['blush'])
     nx, ny = cx, cy + s(3)
     d.rectangle([nx - 1, ny, nx + 1, ny + 1], fill=P['nose'])
     for side in (-1, 1):                                    # bigotes

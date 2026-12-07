@@ -13,6 +13,20 @@ import { STREAK_EXCLUDED_THEMES } from '@features/streak/utils/streak.util';
  * lo graba). Sin él, de un tema al azar. El runner no toca el ELO del usuario (es un calentamiento), así que el ELO
  * que recibe ya trae aplicada la rampa del bloque.
  */
+/** Cuántas piezas hay en el tablero de un FEN (cada una es un obstáculo de la carrera). */
+export function pieceCount(fen: string): number {
+  return (fen.split(' ')[0].match(/[pnbrqk]/gi) ?? []).length;
+}
+
+/**
+ * La cuarta parte de los ejercicios con más piezas (al menos uno): para los jefes, cuya carrera dura lo que tarden en pasar
+ * todas las piezas del ejercicio.
+ */
+export function mostPieces(puzzles: readonly Puzzle[]): Puzzle[] {
+  const ranked = [...puzzles].sort((a, b) => pieceCount(b.fen) - pieceCount(a.fen));
+  return ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 4)));
+}
+
 @Injectable({ providedIn: 'root' })
 export class RunnerPuzzleService {
   private puzzlesProvider = inject(PuzzlesProvider);
@@ -39,7 +53,8 @@ export class RunnerPuzzleService {
     elo: number,
     played: Set<string>,
     random: () => number = Math.random,
-    theme?: string
+    theme?: string,
+    options: { manyPieces?: boolean } = {}
   ): Promise<Puzzle | null> {
     const attempts = theme
       ? [elo, elo - 150, elo + 150].map((attemptElo) => ({ theme, elo: attemptElo }))
@@ -61,7 +76,8 @@ export class RunnerPuzzleService {
         });
         const fresh = puzzles.filter((puzzle) => !played.has(puzzle.uid));
         if (fresh.length > 0) {
-          return fresh[Math.floor(random() * fresh.length)];
+          const pool = options.manyPieces ? mostPieces(fresh) : fresh;
+          return pool[Math.floor(random() * pool.length)];
         }
       } catch (error) {
         console.warn('Error pidiendo un ejercicio para el runner:', error);

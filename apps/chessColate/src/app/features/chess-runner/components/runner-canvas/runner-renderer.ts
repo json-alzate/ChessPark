@@ -1,12 +1,13 @@
-import { COOKIE_SIZE, PIECE_BEHAVIOR, PIECE_DRAW_SIZE, SHOT_SCALE, SHOTS, SPRING } from '../../config/runner.config';
-import { CONTACT_X, groundPatch, moveWarning, PIECE_MOVE_DASH } from '../../utils/runner-engine.util';
-import { COOKIE_DRAW_H, COOKIE_DRAW_W, drawCookieArt, drawPixelArt, POWER_STAR_ART, POWER_STAR_PALETTE } from '../../rendering/pixel-art';
+import { COOKIE_SIZE, OBSTACLE_SHAPES, PIECE_BEHAVIOR, PIECE_DRAW_SIZE, SHOT_SCALE, SHOT_STYLES, SHOTS, SPRING } from '../../config/runner.config';
+import { arrivalShift, CONTACT_X, MoveWarning, moveWarning } from '../../utils/runner-engine.util';
+import { COOKIE_DRAW_H, COOKIE_DRAW_W, drawCookieArt, drawPixelArt, MILK_BOTTLE_ART, MILK_BOTTLE_PALETTE } from '../../rendering/pixel-art';
 import { drawGround, drawScenery, FEET_Y, GROUND_Y, RUNNER_HEIGHT, Sprites } from '../../rendering/scenery';
 import { RunnerPowerId, RunnerWorld } from '../../campaign/runner-curriculum';
 import { drawDogGear } from '../../rendering/dog-gear';
 import { drawDoor } from '../../rendering/door';
 import { drawStyledShot } from '../../rendering/hazards';
-import { drawPatch, drawTallGrass, drawWorldShot } from '../../rendering/world-hazards';
+import { BOSS_RIDES, RIDE_SHIFT, RideView } from '../../rendering/boss-rides';
+import { drawBurrowRims, drawLilyPad, drawTallGrass, drawWorldShot } from '../../rendering/world-hazards';
 import { drawPiece, drawRim, RIM_DARKNESS, rimSilhouette } from '../../rendering/stage';
 import { RunnerCookie, RunnerObstacle, RunnerShot, RunnerSpring, RunnerState, RunnerThrower } from '../../models/runner.model';
 import { RunnerPieceSet } from '../../services/runner-pieces.service';
@@ -158,9 +159,6 @@ export class RunnerRenderer {
       this.drawArena();
     }
     this.drawHoles(state);
-    for (const patch of state.patches ?? []) {
-      drawPatch(this.ctx, patch, state.time, this.zone, this.width);
-    }
     this.drawSlopes(state);
     this.drawPlatforms(state);
     this.drawSprings(state);
@@ -243,6 +241,9 @@ export class RunnerRenderer {
         ctx.scale(-1, 1);
         ctx.drawImage(edge.image, 0, 0);
         ctx.restore();
+        if (this.zone === 2) {
+          drawBurrowRims(ctx, x, w, GROUND_Y);
+        }
         continue;
       }
       ctx.fillStyle = '#17131f';
@@ -253,6 +254,9 @@ export class RunnerRenderer {
       ctx.fillRect(x + w, GROUND_Y, 1, 6);
       ctx.fillStyle = '#2c2438';
       ctx.fillRect(x + 2, GROUND_Y + 10, w - 4, 2);
+      if (this.zone === 2) {
+        drawBurrowRims(ctx, x, w, GROUND_Y);
+      }
     }
   }
 
@@ -425,6 +429,11 @@ export class RunnerRenderer {
       }
       const since = spring.sprungAt === null ? Infinity : state.time - spring.sprungAt;
       if (spring.bubble) {
+        // En el Pantano las burbujas son nenúfares que flotan sobre el agua
+        if (this.zone === 6 && !spring.popped) {
+          drawLilyPad(ctx, x + SPRING.width / 2, FEET_Y - (spring.height ?? 0) + 8, state.time, spring.id);
+          continue;
+        }
         this.drawBubble(spring, x, since, state.time);
         continue;
       }
@@ -505,7 +514,7 @@ export class RunnerRenderer {
   private drawThrowers(state: RunnerState): void {
     const { ctx } = this;
     for (const thrower of state.throwers) {
-      if (thrower.boss && this.drawBossThrower(thrower, state.time)) {
+      if (thrower.boss && this.drawBossThrower(thrower, state)) {
         continue;
       }
       const image = this.pieces.get(pieceKey(thrower.piece, 'b'));
@@ -540,8 +549,23 @@ export class RunnerRenderer {
         ctx.fillRect(centerX + 4, top - 3, 2, 2);
       }
     }
+    // Lo del jefe sale de su cacharro (la catapulta, la cesta, la trompa…): no se ve hasta que pasa por ahí
+    const boss = state.throwers.find((t) => t.boss && BOSS_RIDES[t.boss]);
+    const ride = boss?.boss ? BOSS_RIDES[boss.boss] : null;
+    const muzzleX = boss && ride ? Math.round(boss.x + PIECE_DRAW_SIZE / 2 + RIDE_SHIFT + ride.muzzle) : null;
     for (const flying of state.shots) {
-      this.drawShot(flying, state.time);
+      // (lo que cae del cielo no: se ve caer donde cae; y lo que ya salió tampoco asoma por detrás del cacharro, como la cola del chorro)
+      const fromRide = muzzleX !== null && flying.boss && !(flying.style && SHOT_STYLES[flying.style].hang);
+      if (fromRide) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, muzzleX, RUNNER_HEIGHT);
+        ctx.clip();
+        this.drawShot(flying, state.time);
+        ctx.restore();
+      } else {
+        this.drawShot(flying, state.time);
+      }
     }
   }
 
@@ -566,9 +590,11 @@ export class RunnerRenderer {
    * El jefe del nivel saliendo a tirar cosas: entra quieto (`idle`), coge impulso y lanza (`throw`) y se va. Mira hacia el personaje (a
    * la izquierda) y se dibuja algo más pequeño que su tira para que quepa. Devuelve `false` si no hay tiras (sale una pieza en su lugar).
    */
-  private drawBossThrower(thrower: RunnerThrower, time: number): boolean {
+  private drawBossThrower(thrower: RunnerThrower, state: RunnerState): boolean {
+    const time = state.time;
     const kit = this.bossKit;
-    const throwing = thrower.phase === 'wind' || thrower.phase === 'toss';
+    const ride = thrower.boss ? BOSS_RIDES[thrower.boss] : undefined;
+    const throwing = (thrower.phase === 'wind' || thrower.phase === 'toss') && (ride?.throwSprite ?? true);
     const sprite = kit?.get(throwing ? 'boss-throw' : 'boss-idle');
     if (!sprite) {
       return false;
@@ -577,18 +603,41 @@ export class RunnerRenderer {
     const scale = BOSS_THROWER_SCALE;
     const w = Math.round(sprite.frameW * scale);
     const h = Math.round(sprite.frameH * scale);
-    const centerX = Math.round(thrower.x + PIECE_DRAW_SIZE / 2);
+    const centerX = Math.round(thrower.x + PIECE_DRAW_SIZE / 2 + (ride ? RIDE_SHIFT : 0));
     let frame = Math.floor(time * sprite.fps) % sprite.frames;
-    if (thrower.phase === 'wind') frame = 0;
-    if (thrower.phase === 'toss') frame = Math.min(sprite.frames - 1, 1 + Math.floor(thrower.timer * 8));
-    this.drawShadow(centerX, w * 0.4, 1);
+    if (throwing && thrower.phase === 'wind') frame = 0;
+    if (throwing && thrower.phase === 'toss') frame = Math.min(sprite.frames - 1, 1 + Math.floor(thrower.timer * 8));
+    // Va montado en su cacharro (`BOSS_RIDES`): se dibuja detrás y delante de él, y lo sube
+    const view: RideView = {
+      cx: centerX,
+      gy: FEET_Y + 1,
+      time,
+      distance: state.distance,
+      action: thrower.phase === 'wind' || thrower.phase === 'toss' ? thrower.phase : null,
+      timer: thrower.timer,
+      shots: state.shots.filter((shot) => shot.boss),
+    };
+    const lift = ride ? ride.lift(view) : 0;
+    this.drawShadow(centerX, ride ? 64 : w * 0.4, 1);
+    if (ride?.back) {
+      ctx.save();
+      ride.back(ctx, view, lift);
+      ctx.restore();
+    }
     const left = centerX - Math.round(w / 2);
-    const top = FEET_Y + 2 - h;
+    // Sin tira de lanzar (el Elefante, la Tortuga), se echa un poco hacia atrás al coger impulso y da un saltito al tirar
+    const nudge = ride && !ride.throwSprite ? (thrower.phase === 'wind' ? 1 : thrower.phase === 'toss' ? -2 : 0) : 0;
+    const top = FEET_Y + 2 - h - lift + nudge;
     ctx.save();
     ctx.translate(centerX * 2, 0);
     ctx.scale(-1, 1);
     ctx.drawImage(sprite.image, frame * sprite.frameW, 0, sprite.frameW, sprite.frameH, left, top, w, h);
     ctx.restore();
+    if (ride) {
+      ctx.save();
+      ride.front(ctx, view, lift);
+      ctx.restore();
+    }
     return true;
   }
 
@@ -729,21 +778,22 @@ export class RunnerRenderer {
   }
 
   /**
-   * El poder del fantasma: donde llegará de verdad una pieza que se desliza o salta (es el sitio donde estaría si fuera quieta),
-   * como una silueta tenue en el suelo. Se salta cuando la pieza llega a su fantasma.
+   * El poder del fantasma: donde llegará de verdad una pieza que se desliza o tiene un poder (el sitio donde estaría si fuera quieta; el
+   * peón que avanza, más adelante; el rey que se aparta, más atrás), como una silueta tenue en el suelo. Se salta cuando la pieza llega a
+   * su fantasma.
    */
   private drawGhosts(state: RunnerState): void {
     const { ctx } = this;
     for (const obstacle of state.obstacles) {
       const behavior = PIECE_BEHAVIOR[obstacle.kind];
-      if (obstacle.hit || obstacle.cleared || (behavior.slide <= 1 && behavior.lunge <= 0)) {
+      if (obstacle.hit || obstacle.cleared || (behavior.slide <= 1 && !obstacle.move)) {
         continue;
       }
       const image = this.pieces.get(pieceKey(obstacle.kind, obstacle.color));
       if (!image || obstacle.plan > this.width) {
         continue;
       }
-      const centerX = obstacle.plan + obstacle.width / 2;
+      const centerX = obstacle.plan + arrivalShift(obstacle, state.speed) + obstacle.width / 2;
       ctx.globalAlpha = 0.28;
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(
@@ -763,11 +813,13 @@ export class RunnerRenderer {
    * hora a la que llega de verdad, no donde se ve).
    */
   private drawTapCue(state: RunnerState): void {
-    const next = state.obstacles.find((o) => !o.hit && !o.cleared && o.plan > CONTACT_X - 4);
+    // (el caballo que salta alto no se salta: no cuenta)
+    const arrives = (o: RunnerObstacle) => o.plan + arrivalShift(o, state.speed);
+    const next = state.obstacles.find((o) => !o.hit && !o.cleared && o.move !== 'hop' && arrives(o) > CONTACT_X - 4);
     if (!next || state.dog.y > 0) {
       return;
     }
-    const toContact = (next.plan - CONTACT_X) / Math.max(state.speed, 1);
+    const toContact = (arrives(next) - CONTACT_X) / Math.max(state.speed, 1);
     if (toContact < 0.1 || toContact > 0.3) {
       return;
     }
@@ -857,7 +909,7 @@ export class RunnerRenderer {
     );
   }
 
-  /** La estrella: gira un poco (late) y brilla. */
+  /** La estrella del juego, dibujada como una botella de leche: flota, late y brilla (no usa la `star` de las piezas de nivel). */
   private drawPowerStar(cookie: RunnerCookie, time: number): void {
     const { ctx } = this;
     const pulse = 0.5 + 0.5 * Math.sin(time * 6);
@@ -867,13 +919,7 @@ export class RunnerRenderer {
     ctx.beginPath();
     ctx.arc(cx, cy, 8 + pulse * 2, 0, Math.PI * 2);
     ctx.fill();
-    const star = this.kit?.get('star');
-    if (star) {
-      const frame = Math.floor(time * star.fps) % star.frames;
-      ctx.drawImage(star.image, frame * star.frameW, 0, star.frameW, star.frameH, Math.round(cx - star.frameW / 2), Math.round(cy - star.frameH / 2 + Math.sin(time * 5)), star.frameW, star.frameH);
-      return;
-    }
-    drawPixelArt(ctx, POWER_STAR_ART, POWER_STAR_PALETTE, Math.round(cookie.x), Math.round(FEET_Y - cookie.y - COOKIE_SIZE) + Math.round(Math.sin(time * 5) * 1));
+    drawPixelArt(ctx, MILK_BOTTLE_ART, MILK_BOTTLE_PALETTE, cx - 4, cy - 6 + Math.round(Math.sin(time * 5)));
   }
 
   /** Mientras dura la estrella: un resplandor dorado que parpadea al acabarse, chispas y una barrita de lo que queda. */
@@ -962,44 +1008,110 @@ export class RunnerRenderer {
       return;
     }
     const behavior = PIECE_BEHAVIOR[obstacle.kind];
-    // La torre se desliza (y la que embiste, al embestir): una estela detrás para verla llegar
-    const dashing = obstacle.move === 'charge' && (obstacle.plan - CONTACT_X) / Math.max(1, state.speed) < PIECE_MOVE_DASH;
-    if (((behavior.slide > 1 && !obstacle.move) || dashing) && obstacle.x < this.width) {
+    // La torre se desliza: una estela detrás para verla llegar
+    if (behavior.slide > 1 && !obstacle.move && obstacle.x < this.width) {
       this.drawTrail(obstacle);
     }
-    // El aviso de lo que va a hacer: tiembla antes de embestir; se agacha (con un «!») antes de saltar alto
+    // El aviso de su poder, desde que asoma hasta que lo hace (`moveWarning`): cada uno con su gesto y su señal encima
     const warning = obstacle.move ? moveWarning(obstacle, state.speed) : null;
+    const blink = Math.floor(state.time * 8) % 2 === 0;
     const jitter = warning === 'shake' ? (Math.floor(state.time * 30) % 2 === 0 ? -1 : 1) : 0;
     const squash = warning === 'crouch' ? 0.8 : 1;
-    if (warning === 'crouch' && Math.floor(state.time * 8) % 2 === 0) {
-      ctx.fillStyle = '#ffd54a';
-      const ex = Math.round(obstacle.x + obstacle.width / 2);
-      ctx.fillRect(ex - 1, FEET_Y - PIECE_DRAW_SIZE - 10, 3, 6);
-      ctx.fillRect(ex - 1, FEET_Y - PIECE_DRAW_SIZE - 2, 3, 2);
+    // El peón se echa hacia el perrito; el rey se tambalea
+    const tilt = warning === 'lean' ? -0.22 : warning === 'wobble' ? Math.sin(state.time * 18) * 0.14 : 0;
+    // La torre que crece se sube a sus ladrillos (lo que crece su caja de choque)
+    const grown = obstacle.move === 'tower' && obstacle.count === 1 ? Math.max(0, obstacle.height - OBSTACLE_SHAPES[obstacle.kind].height) : 0;
+    const flying = Math.max(0, obstacle.y);
+    const lifted = flying + grown;
+    if (warning === 'drop') {
+      // El alfil que cae del cielo: una marca roja donde aterrizará (late, siempre a la vista)
+      ctx.fillStyle = blink ? '#ff8a7a' : '#ff5a46';
+      ctx.fillRect(Math.round(obstacle.plan + obstacle.width / 2) - 1, FEET_Y - 6, 3, 4);
     }
-    // La sombra se queda en el suelo aunque la pieza flote o salte
-    const lifted = Math.max(0, obstacle.y);
     // En las zonas oscuras las piezas negras llevan filo claro: si no, se pierden contra el fondo
     const rim = this.rimmed && obstacle.color === 'b' ? rimSilhouette(image, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE) : null;
     for (let i = 0; i < obstacle.count; i++) {
       const pieceX = obstacle.x + i * obstacle.spacing;
       const centerX = pieceX + (obstacle.width - (obstacle.count - 1) * obstacle.spacing) / 2;
-      this.drawShadow(centerX, PIECE_DRAW_SIZE * 0.5, 1 - Math.min(0.5, lifted / 60));
+      // La sombra se queda en el suelo aunque la pieza flote o salte; la del alfil que cae, donde aterrizará
+      const shadowX = obstacle.move === 'leap' ? obstacle.plan + obstacle.width / 2 : centerX;
+      this.drawShadow(shadowX, PIECE_DRAW_SIZE * 0.5, 1 - Math.min(0.5, flying / 60));
 
       // Un obstáculo con el que ya se chocó se queda atrás, apagado
       ctx.globalAlpha = obstacle.hit ? 0.35 : 1;
+      if (grown > 0) {
+        this.drawBricks(Math.round(centerX) + jitter, grown);
+      }
       // El set de piezas es vectorial: se dibuja suavizado para que no salga con dientes de sierra
       ctx.imageSmoothingEnabled = true;
       const drawW = Math.round(PIECE_DRAW_SIZE * (squash < 1 ? 1.1 : 1));
       const drawH = Math.round(PIECE_DRAW_SIZE * squash);
       const left = Math.round(centerX - drawW / 2) + jitter;
       const top = Math.round(FEET_Y + PIECE_FOOT_PADDING - lifted - drawH);
+      ctx.save();
+      // Gira sobre su base (el peón que se echa hacia delante, el rey que se tambalea)
+      ctx.translate(left + drawW / 2, top + drawH);
+      ctx.rotate(tilt);
       if (rim) {
-        drawRim(ctx, rim, [0, 0, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE], left, top, drawW, drawH);
+        drawRim(ctx, rim, [0, 0, PIECE_DRAW_SIZE, PIECE_DRAW_SIZE], -drawW / 2, -drawH, drawW, drawH);
       }
-      ctx.drawImage(image, left, top, drawW, drawH);
+      ctx.drawImage(image, -drawW / 2, -drawH, drawW, drawH);
+      ctx.restore();
       ctx.imageSmoothingEnabled = false;
       ctx.globalAlpha = 1;
+      if (warning && !obstacle.hit) {
+        this.drawWarningSign(warning, Math.round(centerX), top - 12, blink);
+      }
+    }
+  }
+
+  /**
+   * La señal del poder que viene, encima de la pieza: «!» (el caballo salta alto: no saltar), ««» celeste, que no se confunda con las
+   * galletas (el peón avanza: saltar antes), «?» (el
+   * rey se aparta: esperar) y «↑» (la torre crece: doble salto). El alfil que cae avisa con su marca en el suelo.
+   */
+  private drawWarningSign(warning: MoveWarning, cx: number, top: number, bright: boolean): void {
+    const { ctx } = this;
+    const rects: [number, number, number, number][] =
+      warning === 'crouch'
+        ? [[-1, 0, 3, 6], [-1, 8, 3, 2]]
+        : warning === 'wobble'
+          ? [[-2, 0, 5, 2], [1, 2, 2, 2], [-1, 4, 3, 2], [-1, 8, 3, 2]]
+          : warning === 'lean'
+            ? [[-4, 4, 2, 2], [-2, 2, 2, 2], [-2, 6, 2, 2], [1, 4, 2, 2], [3, 2, 2, 2], [3, 6, 2, 2]]
+            : warning === 'shake'
+              ? [[-1, 0, 3, 1], [-2, 1, 5, 1], [-3, 2, 7, 1], [-1, 3, 3, 7]]
+              : [];
+    // Siempre a la vista (en un móvil la pieza se ve menos de un segundo); late entre su color y uno más claro
+    const color = warning === 'shake' ? (bright ? '#ff8a7a' : '#ff5a46') : warning === 'lean' ? (bright ? '#c4f4ff' : '#6fe3ff') : bright ? '#fff0a0' : '#ffd54a';
+    // Con su sombra oscura detrás, para que se lea sobre cualquier cielo
+    for (const [fill, dx] of [['rgba(30, 20, 14, 0.85)', 1], [color, 0]] as const) {
+      ctx.fillStyle = fill;
+      for (const [x, y, w, h] of rects) {
+        ctx.fillRect(cx + x + dx, top + y + dx, w, h);
+      }
+    }
+  }
+
+  /** La columna de ladrillos sobre la que sube la torre que crece. */
+  private drawBricks(cx: number, height: number): void {
+    const { ctx } = this;
+    const w = 16;
+    const left = cx - w / 2;
+    const bottom = FEET_Y + 1;
+    ctx.fillStyle = '#2a1d14';
+    ctx.fillRect(left - 1, bottom - height - 1, w + 2, height + 1);
+    for (let row = 0; row * 5 < height; row++) {
+      const h = Math.min(5, height - row * 5);
+      const yy = bottom - row * 5 - h;
+      ctx.fillStyle = row % 2 === 0 ? '#a0522d' : '#8c4526';
+      ctx.fillRect(left, yy, w, h - 1);
+      // Las juntas, alternadas como en un muro
+      ctx.fillStyle = '#d9b48a';
+      const offset = row % 2 === 0 ? 4 : 0;
+      for (let x = left + offset; x < left + w; x += 8) {
+        ctx.fillRect(x, yy, 1, h - 1);
+      }
     }
   }
 
@@ -1061,19 +1173,6 @@ export class RunnerRenderer {
     }
 
     this.drawShadow(dog.x + 2, 30, 1 - Math.min(0.6, dog.y / 120));
-    // Sobre el charco resbala (rayas bajo las patas); en el barro salpica
-    const underfoot = groundPatch(state);
-    if (underfoot) {
-      ctx.fillStyle = underfoot.kind === 'slick' ? 'rgba(255, 255, 255, 0.85)' : 'rgba(120, 84, 48, 0.9)';
-      const t = Math.floor(state.time * 16) % 3;
-      if (underfoot.kind === 'slick') {
-        ctx.fillRect(Math.round(dog.x - 14 - t * 3), FEET_Y - 2, 6, 1);
-        ctx.fillRect(Math.round(dog.x - 8 - t * 2), FEET_Y - 4, 4, 1);
-      } else {
-        ctx.fillRect(Math.round(dog.x - 10 - t), FEET_Y - 4 - t, 2, 2);
-        ctx.fillRect(Math.round(dog.x + 6 + t), FEET_Y - 3 - t, 2, 2);
-      }
-    }
 
     // Mientras es invulnerable parpadea, para que se vea que no puede chocar
     const blinking = dog.stumble > 0 && Math.floor(dog.stumble * 12) % 2 === 0;

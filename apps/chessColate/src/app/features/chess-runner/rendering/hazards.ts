@@ -4,7 +4,7 @@ import { FEET_Y } from './scenery';
 
 /**
  * Lo que tiran los jefes y lo que rueda o cae en el mundo, dibujado con código (pixel art a mano, sin archivos): troncos, rocas, barriles,
- * piñas, cocos, estalactitas, y la onda del pisotón. Lo que cuelga se avisa con su sombra en el suelo, que se hace más oscura y más
+ * piñas, cocos, estalactitas, la onda del pisotón y lo propio de cada jefe (el tronco, la cáscara, los chorros, los caparazones…). Lo que cuelga se avisa con su sombra en el suelo, que se hace más oscura y más
  * pequeña a medida que cae: así se ve **dónde** va a caer antes de que caiga.
  */
 
@@ -18,7 +18,7 @@ export interface BossProjectile {
 }
 
 /** Los que se lanzan al cielo y caen: mientras van por arriba no se ven, solo su sombra (y un aviso parpadeante en lo alto). */
-const SKY_STYLES: readonly ShotStyleId[] = ['acornRain', 'doughDrop', 'shadowDrop'];
+const SKY_STYLES: readonly ShotStyleId[] = ['acornRain', 'doughDrop', 'shadowDrop', 'trunkDrop'];
 
 const OUTLINE = '#2a1d14';
 
@@ -178,18 +178,193 @@ function drawWave(ctx: CanvasRenderingContext2D, x: number, w: number, h: number
   }
 }
 
-/** Un caparazón (la concha de pan dulce de la Tortuga) sin su tira: media cúpula con rayas. */
-function drawShell(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+/** Los colores de una herradura: de hierro (rueda), dorada (sube en L) o roja (baja en L). */
+const HORSESHOE_METAL = { iron: ['#b8bcc8', '#e8ebf2'], gold: ['#ffd24a', '#fff2a8'], red: ['#e0533a', '#ffb19a'] } as const;
+
+/** Una herradura (la del caballo herradurero): una U de hierro, dorada si sube en L o roja si baja en L; gira al rodar. */
+function drawHorseshoe(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, time: number, metalOf: keyof typeof HORSESHOE_METAL): void {
+  const [metal, light] = HORSESHOE_METAL[metalOf];
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.rotate(-spin4(time, 8) * (Math.PI / 2));
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(-6, -6, 12, 4);
+  ctx.fillRect(-6, -6, 4, 12);
+  ctx.fillRect(2, -6, 4, 12);
+  ctx.fillStyle = metal;
+  ctx.fillRect(-5, -5, 10, 2);
+  ctx.fillRect(-5, -5, 2, 10);
+  ctx.fillRect(3, -5, 2, 10);
+  ctx.fillStyle = light;
+  ctx.fillRect(-4, -5, 3, 1);
+  ctx.restore();
+}
+
+/** Una bala de cañón de la torre cañonera: hierro con brillo; la alta deja humo detrás. */
+function drawCannonball(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, smoke: boolean): void {
+  if (smoke) {
+    ctx.fillStyle = 'rgba(220, 220, 220, 0.5)';
+    ctx.fillRect(x + s + 1, y + 3, 6, 3);
+    ctx.fillRect(x + s + 8, y + 2, 4, 3);
+  }
   ctx.fillStyle = OUTLINE;
   ctx.beginPath();
-  ctx.ellipse(x + w / 2, y + h, w / 2 + 1, h + 1, 0, Math.PI, 0);
+  ctx.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#e7b56a';
+  ctx.fillStyle = '#3a3a44';
   ctx.beginPath();
-  ctx.ellipse(x + w / 2, y + h, w / 2, h, 0, Math.PI, 0);
+  ctx.arc(x + s / 2, y + s / 2, s / 2 - 1, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#b77a35';
-  for (let i = 1; i < 4; i++) ctx.fillRect(Math.round(x + (w * i) / 4), y + 3, 1, h - 3);
+  ctx.fillStyle = '#8a8a9a';
+  ctx.fillRect(x + 2, y + 2, 2, 2);
+}
+
+/** La reja del Cañón: barrotes de hierro con puntas abajo; mientras cuelga, de su cadena. */
+function drawGate(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, hanging: boolean, time: number): void {
+  if (hanging) {
+    // La cadena hasta arriba, que tintinea
+    ctx.fillStyle = '#5d5866';
+    const sway = Math.floor(time * 10) % 2;
+    for (let cy = 0; cy < y; cy += 4) {
+      ctx.fillRect(x + Math.floor(w / 2) - 1 + ((cy / 4) % 2 === 0 ? sway : 0), cy, 2, 3);
+    }
+  }
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(x - 1, y - 1, w + 2, h - 2);
+  ctx.fillStyle = '#4a4652';
+  ctx.fillRect(x, y, w, 2);
+  ctx.fillRect(x, y + Math.round(h / 2) - 2, w, 2);
+  // Barrotes
+  ctx.fillStyle = '#8f8aa0';
+  for (let bx = x; bx < x + w; bx += 4) {
+    ctx.fillRect(bx, y + 2, 2, h - 5);
+    // La punta
+    ctx.fillRect(bx, y + h - 3, 2, 1);
+    ctx.fillStyle = '#cfcadc';
+    ctx.fillRect(bx, y + h - 2, 1, 2);
+    ctx.fillStyle = '#8f8aa0';
+  }
+}
+
+
+/** El tronco de la Ardilla, clavado de pie: alto (un salto en su punto o el doble). Anillos arriba y corteza con vetas. */
+function drawTrunk(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(x - 1, y, w + 2, h);
+  ctx.fillStyle = '#7a4a22';
+  ctx.fillRect(x, y + 1, w, h - 1);
+  ctx.fillStyle = '#5a3416';
+  for (let row = 6; row < h - 2; row += 9) {
+    ctx.fillRect(x + 2 + (row % 2), y + row, 2, 5);
+    ctx.fillRect(x + w - 4, y + row + 4, 2, 4);
+  }
+  // La cara de arriba, con sus anillos
+  ctx.fillStyle = '#e0b072';
+  ctx.fillRect(x, y + 1, w, 3);
+  ctx.fillStyle = '#a8703a';
+  ctx.fillRect(x + 3, y + 2, w - 6, 1);
+  // Una hoja que aún le cuelga
+  ctx.fillStyle = '#4d7a2a';
+  ctx.fillRect(x + w, y + 10, 3, 2);
+}
+
+/** La cáscara del Mono: plana en el suelo, con sus tres tiras abiertas (no es el plátano entero que viene y vuelve). */
+function drawPeel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+  const cx = Math.round(x + w / 2);
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(x, y + h - 3, w, 3);
+  ctx.fillRect(cx - 3, y, 6, h);
+  ctx.fillStyle = '#ffe066';
+  ctx.fillRect(x + 1, y + h - 2, 4, 1);
+  ctx.fillRect(x + w - 5, y + h - 2, 4, 1);
+  ctx.fillRect(cx - 2, y + 1, 4, h - 2);
+  ctx.fillStyle = '#c99a1e';
+  ctx.fillRect(cx - 1, y, 2, 1);
+}
+
+/** Un chorro de agua de la trompa del Elefante: un chorro largo con espuma delante y gotas que saltan. */
+function drawWaterJet(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, time: number): void {
+  const wobble = Math.round(Math.sin(time * 28));
+  // El chorro, en trozos que ondulan y se hacen más finos y transparentes hacia la cola (sale de la trompa, a la derecha)
+  const step = 4;
+  for (let at = 0; at < w; at += step) {
+    const tail = at / w;
+    const thick = Math.max(2, Math.round((h - 1) * (1 - 0.55 * tail)));
+    const dy = Math.round(Math.sin(time * 18 - at * 0.35) * 1.2 * tail) + wobble;
+    const top = y + Math.round((h - thick) / 2) + dy;
+    ctx.fillStyle = `rgba(30, 90, 170, ${(0.9 - 0.4 * tail).toFixed(2)})`;
+    ctx.fillRect(x + at, top, step, thick);
+    ctx.fillStyle = `rgba(90, 170, 240, ${(0.95 - 0.4 * tail).toFixed(2)})`;
+    ctx.fillRect(x + at, top + 1, step, Math.max(1, thick - 2));
+  }
+  ctx.fillStyle = 'rgba(220, 245, 255, 0.9)';
+  for (let i = 0; i < w - 6; i += 7) {
+    ctx.fillRect(x + 3 + ((i + Math.floor(time * 40)) % (w - 6)), y + 3 + wobble, 3, 1);
+  }
+  // La cabeza del chorro, redonda y con espuma
+  ctx.fillStyle = 'rgba(220, 245, 255, 0.95)';
+  ctx.beginPath();
+  ctx.arc(x + 2, y + h / 2 + wobble, h / 2 + 1, 0, Math.PI * 2);
+  ctx.fill();
+  // Gotas que salpican por detrás
+  ctx.fillStyle = 'rgba(120, 190, 250, 0.9)';
+  for (let i = 0; i < 3; i++) {
+    const t = (time * 2.5 + i / 3) % 1;
+    ctx.fillRect(Math.round(x + w * (0.3 + 0.25 * i)), Math.round(y - 6 * Math.sin(t * Math.PI)), 2, 2);
+  }
+}
+
+/** Un caparazón de la Tortuga: verde, con sus placas; el de pinchos lleva tres pinchos grises encima (ese no se pisa). */
+function drawTurtleShell(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, spiky: boolean): void {
+  const dome = spiky ? h - 4 : h;
+  const base = y + h;
+  ctx.fillStyle = OUTLINE;
+  ctx.beginPath();
+  ctx.ellipse(x + w / 2, base, w / 2 + 1, dome + 1, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#3f8f3a';
+  ctx.beginPath();
+  ctx.ellipse(x + w / 2, base, w / 2, dome, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#7cc46a';
+  ctx.fillRect(Math.round(x + w / 2 - 2), base - dome + 2, 4, 3);
+  ctx.fillRect(Math.round(x + 3), base - Math.round(dome / 2), 3, 2);
+  ctx.fillRect(Math.round(x + w - 6), base - Math.round(dome / 2), 3, 2);
+  // El borde de abajo
+  ctx.fillStyle = '#c9b56a';
+  ctx.fillRect(x, base - 2, w, 2);
+  if (spiky) {
+    // Tres pinchos grandes, con la punta roja: se ven de lejos
+    for (const at of [0.2, 0.5, 0.8]) {
+      const sx = Math.round(x + w * at);
+      const foot = Math.round(base - dome * (at === 0.5 ? 1 : 0.75));
+      ctx.fillStyle = OUTLINE;
+      ctx.beginPath();
+      ctx.moveTo(sx - 3, foot + 1);
+      ctx.lineTo(sx + 3, foot + 1);
+      ctx.lineTo(sx, foot - 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#e6e9ef';
+      ctx.beginPath();
+      ctx.moveTo(sx - 2, foot);
+      ctx.lineTo(sx + 2, foot);
+      ctx.lineTo(sx, foot - 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ff5a46';
+      ctx.fillRect(sx, foot - 5, 1, 2);
+    }
+  }
+}
+
+/** Una flechita que parpadea encima de algo: hacia arriba (`up`) o hacia abajo. */
+function drawArrow(ctx: CanvasRenderingContext2D, cx: number, y: number, up: boolean, color: string, time: number): void {
+  if (Math.floor(time * 5) % 2 !== 0) return;
+  ctx.fillStyle = color;
+  const rows = up ? [1, 3, 5] : [5, 3, 1];
+  rows.forEach((width, i) => ctx.fillRect(Math.round(cx - (width - 1) / 2), y + i, width, 1));
+  ctx.fillRect(Math.round(cx), up ? y + 3 : y - 2, 1, 2);
 }
 
 /** Lo que tira un jefe con su propia tira (bellota, zanahoria…), girando, ajustado a la caja de su estilo. */
@@ -215,7 +390,7 @@ export function drawStyledShot(ctx: CanvasRenderingContext2D, shot: RunnerShot, 
   const sky = SKY_STYLES.includes(styleId);
 
   if (style.hang && !shot.resting && shot.y > 0) {
-    drawDropShadow(ctx, x + w / 2, shot.y, w, time);
+    drawDropShadow(ctx, x + w / 2, shot.y, styleId === 'trunkDrop' ? w * 2 : w, time);
     if (sky && shot.hang) {
       // Va por el cielo: un aviso que parpadea en lo alto, encima de su sombra
       if (Math.floor(time * 6) % 2 === 0) {
@@ -225,7 +400,7 @@ export function drawStyledShot(ctx: CanvasRenderingContext2D, shot: RunnerShot, 
       }
       return;
     }
-  } else if (!style.float || styleId === 'bananaHigh') {
+  } else if (!style.float || styleId === 'bananaHigh' || styleId === 'shoeDrop' || styleId === 'waterHigh') {
     // Su sombra en el suelo (dice dónde está si va por el aire)
     const air = Math.min(1, shot.y / 60);
     ctx.fillStyle = `rgba(0, 0, 0, ${(0.32 - air * 0.18).toFixed(2)})`;
@@ -261,6 +436,52 @@ export function drawStyledShot(ctx: CanvasRenderingContext2D, shot: RunnerShot, 
     }
   }
 
+  // Lo propio de cada jefe que no es su tira de siempre: se dibuja a mano, para que cada cosa se lea distinta de lejos
+  switch (styleId) {
+    case 'trunkDrop':
+      drawTrunk(ctx, x, top, w, h);
+      return;
+    case 'peel':
+      drawPeel(ctx, x, top, w, h);
+      return;
+    case 'coconutRoll': {
+      // El coco del Mono rueda deprisa: gira (sus tres ojitos dan la vuelta) y levanta polvo
+      drawCoconut(ctx, x, top, w);
+      const turn = spin4(time, 16);
+      ctx.fillStyle = OUTLINE;
+      ctx.fillRect(x + 3 + (turn % 2) * 5, top + 3 + (turn > 1 ? 4 : 0), 2, 2);
+      ctx.fillStyle = 'rgba(214, 190, 150, 0.6)';
+      ctx.fillRect(x + w, FEET_Y - 3, 3, 2);
+      ctx.fillRect(x + w + 4, FEET_Y - 5, 2, 2);
+      return;
+    }
+    case 'waterLow':
+    case 'waterHigh':
+      drawWaterJet(ctx, x, top, w, h, time);
+      return;
+    case 'shell':
+    case 'shellFast':
+    case 'shellSpiky':
+      drawTurtleShell(ctx, x, top, w, h, styleId === 'shellSpiky');
+      return;
+    case 'shoeDrop':
+      drawHorseshoe(ctx, x, top, w, h, time, 'red');
+      if (!shot.popped) drawArrow(ctx, x + w / 2, top - 8, false, '#ff7a5c', time);
+      return;
+    case 'shoeL':
+      if (!shot.popped) drawArrow(ctx, x + w / 2, top - 8, true, '#ffd24a', time);
+      break;
+    case 'boomerang': {
+      // El bumerán deja una estela curva: de ida, detrás; volviendo hacia el jefe, delante
+      const back = shot.turn !== undefined && shot.turn > 0;
+      ctx.fillStyle = 'rgba(255, 236, 140, 0.5)';
+      for (let i = 1; i <= 3; i++) {
+        ctx.fillRect(back ? x - 4 * i : x + w + 4 * (i - 1), top + Math.floor(h / 2) - 1 + (i % 2), 3, 2);
+      }
+      break;
+    }
+  }
+
   if (projectile && shot.boss) {
     drawProjectile(ctx, projectile, x, top, w, h, time);
     return;
@@ -288,9 +509,16 @@ export function drawStyledShot(ctx: CanvasRenderingContext2D, shot: RunnerShot, 
     case 'shadowDrop':
       drawSpike(ctx, x, top, w, h, styleId === 'icicle');
       return;
-    case 'shell':
-    case 'shellFast':
-      drawShell(ctx, x, top, w, h);
+    case 'shoeRoll':
+    case 'shoeL':
+      drawHorseshoe(ctx, x, top, w, h, time, styleId === 'shoeL' ? 'gold' : 'iron');
+      return;
+    case 'cannonLow':
+    case 'cannonHigh':
+      drawCannonball(ctx, x, top, w, styleId === 'cannonHigh');
+      return;
+    case 'gate':
+      drawGate(ctx, x, top, w, h, !!shot.hang, time);
       return;
     default:
       // Sin tira: un bloque con su color (zanahoria naranja, cáscara amarilla, peón de sombra…)
@@ -306,6 +534,7 @@ const FALLBACK_COLOR: Partial<Record<ShotStyleId, string>> = {
   carrotHopHigh: '#ff8a2a',
   peel: '#ffe066',
   bananaHigh: '#ffe066',
+  boomerang: '#ffe066',
   shoeRoll: '#b8bcc8',
   shoeL: '#ffd24a',
   shadowPawn: '#3a2c52',

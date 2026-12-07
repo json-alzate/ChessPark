@@ -236,36 +236,66 @@ export function levelProblems(def: RunnerLevelDef): string[] {
 
 /**
  * La carrera de una ronda de la batalla con el jefe: **todas las piezas del ejercicio**, como siempre (la esencia del juego: saltarlas
- * antes de verlas en el tablero), y el jefe plantado desde el principio que **no para de tirar**: tras cada pieza (con andanadas de dos
- * o tres cosas, cada dos o tres) le toca a él (`volley`) y su andanada (`BOSS_ATTACKS`: cada jefe se
- * juega distinto y cada ronda le da una vuelta) llega **en el compás** de las piezas, en el hueco donde iría la siguiente: nunca a
- * destiempo. En los tramos de galletas también tira (cada `BOSS_RIBBON_PART` s). Sin vacíos, plataformas ni setas.
+ * antes de verlas en el tablero), y el jefe plantado desde el principio que **no para de tirar**: cada `every` piezas (al menos dos;
+ * con andanadas de tres cosas, cada tres) le toca a él (`volley`) y su andanada (`BOSS_ATTACKS`: cada jefe se juega distinto y cada
+ * ronda le da una vuelta) llega **en el compás** de las piezas, en el hueco donde iría la siguiente: nunca a destiempo.
+ *
+ * **Sin ratos muertos** (✅ Jheison: «se queda un periodo de tiempo sin mostrar piezas y eso lo hace más largo, acórtalo»): del tramo
+ * generado no quedan las cintas de galletas (antes eran unos 12 s del jefe tirando sin ninguna pieza al empezar), las piezas
+ * empiezan a llegar en cuanto él se planta (`BOSS_ENTRY` s), no tira tras cada pieza y no quedan los respiros de la antesala.
+ *
+ * **Con huecos** (✅ Jheison: «en los jefes no me he topado con huecos»): los vacíos del tramo que se saltan con un salto normal (entre
+ * `BOSS_MIN_HOLES` y `BOSS_MAX_HOLES`; si faltan, se añaden) se reparten **entre las piezas**, cada uno en el
+ * lugar de un turno del jefe (cuenta en el compás como su andanada: él tira antes o después, nunca mientras se cruza, y no se suman las dos
+ * esperas). Sin plataformas ni setas.
  */
-/** En la batalla, cada trozo de cinta de galletas (s) tras el que le toca tirar al jefe. */
-const BOSS_RIBBON_PART = 1.4;
+/** Lo que tarda el jefe en plantarse antes de que llegue la primera pieza (s). */
+const BOSS_ENTRY = 1.6;
+/** Vacíos que lleva como poco y como mucho cada ronda de una batalla. */
+const BOSS_MIN_HOLES = 2;
+const BOSS_MAX_HOLES = 3;
+
+/** Un vacío del tramo que vale en la batalla: uno suelto o un tramo armado que solo lleva vacíos de un salto. */
+function battleHole(span: RunnerPiece['span']): boolean {
+  if (span?.kind === 'hole') return span.width <= HOLE_WIDTH.long;
+  if (span?.kind !== 'set') return false;
+  const onlyHoles = !span.platforms?.length && !span.springs?.length && !span.drops?.length && (span.holes?.length ?? 0) > 0;
+  return onlyHoles && (span.holes ?? []).every((h) => !h.double && h.width <= HOLE_WIDTH.long);
+}
 
 export function bossBattle(sequence: RunnerPiece[], boss: string, round: number): RunnerPiece[] {
-  const kept = sequence.filter((piece) => !piece.span || piece.span.kind === 'cookies');
   const attack = bossRound(boss, round);
   const items = attack && attack.volleys.length > 0 ? attack.volleys.reduce((sum, v) => sum + v.length, 0) / attack.volleys.length : 1;
-  const every = Math.max(1, Math.round(items));
+  const every = Math.max(2, Math.round(items));
   const turn: RunnerPiece = { kind: 'pawn', color: 'w', span: { kind: 'volley' } };
-  const out: RunnerPiece[] = [{ kind: 'pawn', color: 'w', span: { kind: 'thrower', seconds: 2.4, piece: 'queen', boss, stay: true, scripted: true, round } }];
-  let pieces = 0;
-  for (const piece of kept) {
-    if (piece.span?.kind === 'cookies') {
-      // En los tramos de galletas (sin piezas) tampoco para: la cinta se parte en trozos y tras cada uno le toca a él
-      const parts = Math.max(1, Math.ceil(piece.span.seconds / BOSS_RIBBON_PART));
-      for (let i = 0; i < parts; i++) {
-        out.push({ ...piece, span: { ...piece.span, seconds: piece.span.seconds / parts, star: piece.span.star && i === 0 } }, turn);
-      }
-      continue;
-    }
+  // Sin los respiros de la antesala (`rest`, cada seis piezas): en la batalla el respiro son los turnos del jefe
+  const pieces = sequence.filter((piece) => !piece.span).map((piece) => ({ ...piece, rest: undefined }));
+  const holes = sequence.filter((piece) => battleHole(piece.span)).slice(0, BOSS_MAX_HOLES);
+  while (holes.length < BOSS_MIN_HOLES) {
+    holes.push({ kind: 'pawn', color: 'w', span: { kind: 'hole', width: HOLE_WIDTH.normal } });
+  }
+  // Tras qué piezas le toca al jefe (tras la última no: asoma la puerta). Un vacío **ocupa uno de esos turnos** (repartidos a partes
+  // iguales): así no se suman la espera de la andanada y la del vacío. Si hay más vacíos que turnos, el resto va repartido entre las piezas
+  const turns = pieces.map((_, index) => index + 1).filter((after) => after % every === 0 && after < pieces.length);
+  const evenly = (slots: number[], n: number): number[] => Array.from({ length: n }, (_, i) => slots[Math.floor(((i + 0.5) * slots.length) / n)]);
+  const inTurns = Math.min(holes.length, turns.length);
+  const holeAfter = [
+    ...evenly(turns, inTurns),
+    ...evenly(
+      pieces.map((_, index) => index + 1),
+      holes.length - inTurns
+    ),
+  ];
+  const out: RunnerPiece[] = [{ kind: 'pawn', color: 'w', span: { kind: 'thrower', seconds: BOSS_ENTRY, piece: 'queen', boss, stay: true, scripted: true, round } }];
+  pieces.forEach((piece, index) => {
     out.push(piece);
-    if (!piece.span && ++pieces % every === 0) {
+    const after = index + 1;
+    const here = holes.filter((_, i) => holeAfter[i] === after);
+    if (here.length > 0) {
+      out.push(...here);
+    } else if (turns.includes(after)) {
       out.push(turn);
     }
-  }
-  // Si quedó un turno al final, sobra (asoma la puerta): fuera
-  return out[out.length - 1] === turn ? out.slice(0, -1) : out;
+  });
+  return out;
 }

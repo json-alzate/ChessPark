@@ -1,5 +1,4 @@
-import { PieceMove, RunnerPiece, RunnerPieceKind, RunnerSpan, SetCookie } from '../models/runner.model';
-import { MUD_JUMP } from '../config/runner.config';
+import { PieceMove, RunnerPiece, RunnerPieceKind, RunnerSpan, ShotStyleId } from '../models/runner.model';
 import { hashString, seededRandom } from '../utils/runner-sequence.util';
 import { LevelKind } from './runner-level.model';
 import { ZONE_PLANS } from './runner-level-points';
@@ -10,21 +9,18 @@ import {
   cookies,
   doubleGap,
   drops,
-  JUMP_VY,
   king,
   pits,
   px,
   reach,
   roll,
   secret,
-  set,
   shade,
   slope,
   springChain,
   star,
   stumpSpring,
   thrower,
-  trail,
 } from './runner-track-parts';
 import { homeZone, isPieceFeature, MOVE_PIECE, PieceFeature, unlockedAt, UNLOCKS, WorldFeature } from './runner-unlocks';
 
@@ -58,14 +54,17 @@ export interface WorldTrackRequest {
 const MAX_SECONDS = 12;
 /** Qué zona repasa cada portal de la zona 7 (por su orden): lo de esa zona pesa mucho más. */
 const PORTAL_ZONE: Readonly<Record<number, number>> = { 1: 1, 2: 2, 4: 3, 5: 4, 7: 5, 8: 6 };
-/** Las piezas que tiran cosas en cada zona: primero las que tiran despacio, luego las rápidas o con trayectoria rara. */
+/**
+ * Las piezas que tiran lo de su pieza en cada zona: primero las que tiran despacio, luego las rápidas o con trayectoria rara. El caballo y
+ * la torre no: ellos tienen su propio poder de tirar (el herradurero, `kick`, y la cañonera, `cannon`).
+ */
 const THROWER_PIECES: Readonly<Record<number, readonly RunnerPieceKind[]>> = {
-  2: ['pawn', 'king', 'rook'],
-  3: ['pawn', 'rook', 'knight'],
-  4: ['rook', 'knight', 'bishop'],
-  5: ['knight', 'bishop', 'queen'],
-  6: ['rook', 'bishop', 'queen', 'king'],
-  7: ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'],
+  2: ['pawn', 'king'],
+  3: ['pawn', 'bishop'],
+  4: ['pawn', 'bishop', 'king'],
+  5: ['bishop', 'queen'],
+  6: ['bishop', 'queen', 'king'],
+  7: ['pawn', 'bishop', 'queen', 'king'],
 };
 /** Lo que cambia cómo se ve (la cueva, la niebla, la hierba alta): envuelve a la siguiente cosa del tramo. */
 const SHADES: Readonly<Partial<Record<WorldFeature, 'dark' | 'fog' | 'grass'>>> = { dark: 'dark', fog: 'fog', grass: 'grass' };
@@ -84,37 +83,11 @@ const pick = <T>(list: readonly T[], random: () => number): T => list[Math.floor
 type Chunk = (v: number, tier: number, zone: number, random: () => number) => RunnerSpan[];
 
 /**
- * El charco que resbala: encima no se puede saltar. Primero, solo (se cruza resbalando y hay tiempo para saltar lo de después); luego, al
- * borde de un vacío: hay que saltar **desde antes** del charco. Las galletas dibujan ese salto.
+ * Una pieza plantada que tira lo suyo por turnos (`styles`) `limit` veces, cada `every` s: el caballo herradurero (la herradura que rueda se
+ * salta; la dorada salta en L y no) o la torre cañonera (la bala baja se salta; la alta pasa por encima). El tramo sigue detrás al acabar.
  */
-function slickTrap(v: number, slick: number, hole: number): RunnerSpan {
-  const r = reach(v);
-  const lead = px(v, 0.45);
-  const s = Math.round(slick * r);
-  const h = Math.round(hole * r);
-  const takeoff = lead - Math.round(0.16 * r);
-  return set(lead + s + h + 30, {
-    patches: [{ at: lead, width: s, kind: 'slick' }],
-    holes: [{ at: lead + s, width: h }],
-    cookies: trail(v, takeoff, JUMP_VY, Math.round(r * 0.95), 18, 18),
-  });
-}
-
-/** El barro: el salto que sale de él es bajo (`MUD_JUMP`); los vacíos dentro, cortos. Las galletas, a la altura de ese salto. */
-function mudPit(v: number, holes: readonly number[], length: number): RunnerSpan {
-  const r = reach(v);
-  const width = px(v, length);
-  const list = holes.map((at, i) => ({ at: px(v, at), width: Math.round((i === 0 ? 0.32 : 0.34) * r) }));
-  const path: SetCookie[] = list.flatMap((hole) => trail(v, hole.at - Math.round(0.14 * r), JUMP_VY * MUD_JUMP, Math.round(0.7 * r), 16, 16));
-  return set(width, { patches: [{ at: 0, width, kind: 'mud' }], holes: list, cookies: path });
-}
-
-/** El viento sobre un vacío: de espaldas (`wind` < 0) el salto llega más lejos; de cara (`wind` > 0), menos. */
-function windGap(v: number, wind: number, hole: number): RunnerSpan {
-  const r = reach(v);
-  const lead = px(v, 0.7);
-  const h = Math.round(hole * r);
-  return set(lead + h + Math.round(0.8 * r), { patches: [{ at: 0, width: lead + h + Math.round(0.8 * r), kind: 'wind', wind }], holes: [{ at: lead, width: h }] });
+function styledBarrage(piece: RunnerPieceKind, styles: readonly ShotStyleId[], limit: number, every: number): RunnerSpan {
+  return { kind: 'thrower', seconds: Math.round((limit * (every + 0.75) + 0.6) * 10) / 10, piece, stay: true, every, limit, styles };
 }
 
 const CHUNKS: Readonly<Record<WorldFeature, Chunk>> = {
@@ -134,15 +107,37 @@ const CHUNKS: Readonly<Record<WorldFeature, Chunk>> = {
   bubbles: (v, t) => [bubbles(v, 2 + Math.min(t, 1), t > 0)],
   stump: (v, t) => [t === 0 ? stumpSpring(v) : stumpSpring(v, { holeWidth: px(v, 0.9), high: { at: 90 + px(v, 0.55), width: px(v, 0.7), height: 56 } })],
   slope: (v, t) => [slope(px(v, 3 + 0.3 * t)), cookies(0.8), pits([0.4, 0.42, 0.45].slice(0, 1 + t).map((f) => f * reach(v)), [px(v, 0.62)])],
-  slick: (v, t) =>
-    t === 0
-      ? [set(px(v, 0.45) + Math.round(0.6 * reach(v)), { patches: [{ at: px(v, 0.45), width: Math.round(0.6 * reach(v)), kind: 'slick' }] }), cookies(0.7), pits([0.4 * reach(v)], [0])]
-      : t === 1
-        ? [slickTrap(v, 0.3, 0.36)]
-        : [slickTrap(v, 0.32, 0.38), cookies(0.8), slickTrap(v, 0.34, 0.38)],
+  roller: (v, t) => [[roll('log', 1.6)], [roll('log', 1.15), roll('log', 1.6)], [roll('log', 1.05), roll('log', 1.05), roll('log', 1.6)]][t],
+  // Las madrigueras de la Pradera: huecos en fila, cada vez más seguidos (se dibujan con su tierra removida)
+  burrows: (v, t) => {
+    const r = reach(v);
+    const widths = [[0.34, 0.34], [0.34, 0.38, 0.34], [0.36, 0.4, 0.36, 0.4]][t].map((f) => f * r);
+    return [pits(widths, [px(v, [0.62, 0.55, 0.5][t])])];
+  },
+  // El caballo herradurero: la herradura que rueda se salta; la dorada salta en L justo antes de llegar y no se salta
+  kick: (v, t) =>
+    [
+      [styledBarrage('knight', ['shoeRoll', 'shoeL'], 2, 1.5)],
+      [styledBarrage('knight', ['shoeL', 'shoeRoll', 'shoeL'], 3, 1.35)],
+      [styledBarrage('knight', ['shoeRoll', 'shoeL', 'shoeL', 'shoeRoll'], 4, 1.25)],
+    ][t],
+  // La torre cañonera: la bala baja se salta; la alta vuela a media altura y no se salta
+  cannon: (v, t) =>
+    [
+      [styledBarrage('rook', ['cannonLow', 'cannonHigh'], 2, 1.5)],
+      [styledBarrage('rook', ['cannonHigh', 'cannonLow', 'cannonLow'], 3, 1.35)],
+      [styledBarrage('rook', ['cannonLow', 'cannonHigh', 'cannonLow', 'cannonHigh'], 4, 1.25)],
+    ][t],
+  // Las vallas del Cañón: la baja se salta; la alta solo con el doble salto
+  fence: (v, t) => [[roll('fence', 1.3)], [roll('fence', 1.05), roll('fence', 1.4)], [roll('fence', 1.35), roll('fenceHigh', 1.8)]][t],
+  // La reja: cuelga, cae al acercarse (su sombra avisa) y se queda clavada: se salta
+  gate: (v, t) => [drops(v, 'gate', 1 + t, 1.3)],
+  // El termitero de la Sabana: más alto que un salto, pide el doble
+  mound: (v, t) => [[roll('mound', 1.8)], [roll('mound', 1.7), pits([0.4 * reach(v)], [0])], [roll('mound', 1.75), roll('mound', 1.8)]][t],
+  // Los nenúfares del Pantano: burbujas sobre el agua (se rebota en ellas)
+  lily: (v, t) => [bubbles(v, 2 + Math.min(t, 1), true)],
   birdMid: (v, t) =>
     t === 0 ? [roll('birdMid', 1.6)] : t === 1 ? [roll('birdMid', 1.1), pits([0.42 * reach(v)], [0])] : [pits([0.42 * reach(v)], [0]), cookies(0.5), roll('birdMid', 0.9), pits([0.45 * reach(v)], [0])],
-  roller: (v, t) => [[roll('log', 1.6)], [roll('log', 1.15), roll('log', 1.6)], [roll('log', 1.05), roll('log', 1.05), roll('log', 1.6)]][t],
   branch: (v, t) =>
     t === 0 ? [roll('branch', 1.5)] : t === 1 ? [roll('branch', 1.05), pits([0.42 * reach(v)], [0])] : [pits([0.42 * reach(v)], [0]), cookies(0.4), roll('branch', 1.05), roll('log', 1.6)],
   drops: (v, t) => [drops(v, 'coconut', 1 + t, 1.25)],
@@ -161,9 +156,6 @@ const CHUNKS: Readonly<Record<WorldFeature, Chunk>> = {
   fog: () => [],
   grass: () => [],
   stampede: (v, t) => Array.from({ length: 2 + t }, (_, i) => roll('stampede', i === 1 + t ? 1.6 : [1.3, 1.15, 1.05][t])),
-  wind: (v, t) =>
-    t === 0 ? [windGap(v, -0.3, 0.8)] : t === 1 ? [windGap(v, 0.35, 0.36)] : [windGap(v, 0.35, 0.36), cookies(0.7), windGap(v, -0.3, 0.85)],
-  mud: (v, t) => [t === 0 ? mudPit(v, [0.7], 1.5) : t === 1 ? mudPit(v, [0.55], 1.4) : mudPit(v, [0.5, 1.35], 2.2)],
   sink: (v, t) => [bridge(2 + t, px(v, [0.9, 0.6, 0.6][t]), px(v, [0.4, 0.32, 0.3][t]), 30, { sink: 26 + 2 * t, ground: t === 0 })],
 };
 
@@ -222,14 +214,17 @@ export function generateWorldTrack(request: WorldTrackRequest): RunnerSpan[] {
   const { world } = unlockedAt(id);
   const fresh = UNLOCKS[id];
   const newWorld = fresh && !isPieceFeature(fresh) ? fresh : null;
-  // Cuánto se mezcla y lo exigente que sale: sube con el mapa y con la puerta
+  // Cuánto se mezcla y lo exigente que sale: sube con el mapa y con la puerta. Pocas cosas del mundo: lo que manda son las piezas (sus
+  // poderes en la antesala)
   const top = Math.min(2, Math.floor(p * 2.2 + door * 0.6));
-  const count = 2 + (door >= 1 ? 1 : 0) + (door >= 1 && p >= 0.5 ? 1 : 0);
+  const count = 2 + (door >= 2 ? 1 : 0);
   const portal = kind === 'door' ? PORTAL_ZONE[order] : undefined;
+  // Cada zona tira sobre todo de lo suyo (y de las piezas que tiran, que valen en cualquier sitio)
   const weight = (feature: WorldFeature): number => {
     const home = homeZone(feature);
-    if (portal !== undefined) return home === portal ? 4 : 1;
-    return home === zone ? 3 : home === zone - 1 ? 1.6 : 1;
+    if (feature === 'kick' || feature === 'cannon') return 2;
+    if (portal !== undefined) return home === portal ? 5 : 0.7;
+    return home === zone ? 4 : home === zone - 1 ? 1.2 : 0.6;
   };
 
   const slots: { feature: WorldFeature; tier: number }[] = [];
@@ -295,10 +290,11 @@ export function generateWorldTrack(request: WorldTrackRequest): RunnerSpan[] {
 // ------------------------------------------------------------------ lo que hacen las piezas del ejercicio
 
 /**
- * Reparte por la antesala lo que hacen las piezas (`PieceMove`): **ninguna pieza sale ni se quita**, solo cambia cómo llegan algunas. Lo que
- * estrena el nivel lo hacen todas las de su tipo en la primera puerta (para aprenderlo) y casi todas después; lo ya conocido, unas pocas, más
- * cuanto más avanzado el mapa. La falange (piezas en fila) no hace nada: ya pide el doble salto. Antes del caballo que salta alto queda un
- * hueco largo: hay que estar en el suelo cuando pasa por encima.
+ * Reparte por la antesala los poderes de las piezas (`PieceMove`): **ninguna pieza sale ni se quita**, solo cambia cómo llegan algunas. Lo
+ * que estrena el nivel lo hacen todas las de su tipo en la primera puerta (para aprenderlo) y casi todas después; lo ya conocido, bastantes
+ * (del 35 al 70 % según lo avanzado del mapa): las piezas son lo que manda. La falange (piezas en fila) no hace nada: ya pide el doble
+ * salto. Antes del caballo que salta alto queda un hueco largo: hay que estar en el suelo cuando pasa por encima. (El hueco de más que piden
+ * el peón que avanza y la torre que crece lo pone el motor al sacar la pieza de antes, `leadInFor`.)
  */
 export function assignMoves(sequence: readonly RunnerPiece[], request: Pick<WorldTrackRequest, 'id' | 'zone' | 'order' | 'door' | 'seed'>): RunnerPiece[] {
   const { pieces } = unlockedAt(request.id);
@@ -308,15 +304,15 @@ export function assignMoves(sequence: readonly RunnerPiece[], request: Pick<Worl
   const random = seededRandom(hashString(`moves|${request.id}|${request.door}|${request.seed}`));
   const fresh = UNLOCKS[request.id];
   const p = progress(request.zone, request.order);
-  const others = Math.min(0.5, 0.2 + 0.35 * p);
+  const others = Math.min(0.7, 0.35 + 0.35 * p);
   const out = [...sequence];
   out.forEach((piece, index) => {
     if (piece.span || (piece.wall ?? 1) > 1) return;
     const feature = pieces.find((f: PieceFeature) => MOVE_PIECE[f] === piece.kind);
     if (!feature) return;
-    const rate = feature === fresh ? (request.door === 0 ? 1 : 0.75) : others;
+    const rate = feature === fresh ? (request.door === 0 ? 1 : 0.8) : others;
     if (random() >= rate) return;
-    const move: PieceMove = feature === 'queen' ? (random() < 0.5 ? 'charge' : 'leap') : feature;
+    const move: PieceMove = feature === 'queen' ? (random() < 0.5 ? 'tower' : 'leap') : feature;
     out[index] = { ...piece, move };
     const before = out[index - 1];
     if (move === 'hop' && before && !before.span) {

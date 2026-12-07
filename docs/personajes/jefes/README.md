@@ -1,7 +1,7 @@
 # Jefes de zona (M11)
 
 > Los seis jefes medios del Chess Runner, uno por plan de ChessColate y por zona del mapa ([`../HISTORIA.md`](../HISTORIA.md), «Mapa»).
-> Son **monstruos-animales amables y graciosos** (las reglas de la manada: [`../nannukk-monstruo.md`](../nannukk-monstruo.md#reglas-de-diseño-de-los-monstruos-para-toda-la-manada)),
+> Eran **monstruos-animales amables y graciosos** (desde 2026-12-06 tienen **cara de jefe**: ver abajo) (las reglas de la manada: [`../nannukk-monstruo.md`](../nannukk-monstruo.md#reglas-de-diseño-de-los-monstruos-para-toda-la-manada)),
 > más grandes que la manada, reconocibles como su animal, con **un giro de monstruo**, **una exageración** y **una pista del panadero sin explicarla**.
 > Las piezas y los jefes **tiran cosas**, como en Mario. El jefe final, el **Rey de las Sombras**, es un búho con forma de rey de ajedrez
 > ([ficha](./rey.md)): usa el mismo kit, con su zona 7 y tres animaciones más para la historia.
@@ -17,6 +17,23 @@
 | 5 Sabana | [Elefante](./elefante.md) | Rápida+ · 20 min | orejazas | mechones de lana de mamut | bolas de masa enharinadas | la masa | ocre apagado `#5c4e2e`, peltre |
 | 6 Costa y pantano | [Tortuga](./tortuga.md) | Clásica · 30 min | caparazón enorme | caparazón de galleta de damero, gafas | conchas (pan dulce) | la galleta y las conchas | azul de noche `#1c3e50`, plata |
 | 7 Guarida (final) | [Rey de las Sombras](./rey.md) (búho) | — (sin plan) | cejas enormes | forma de rey de ajedrez: corona con cruz, armiño, base | peones de sombra | miga de galleta en el pico | violeta casi negro `#2a1f40`, peltre violeta, coronita en vez de reloj |
+
+## Cara de jefe y su equipo (✅ 2026-12-06)
+
+> «Rehaz también los jefes como tal, que sigan siendo los mismos animales pero que se vean diferente, más acordes a lo que se ha hecho y que
+> se vean como jefes realmente.»
+
+Siguen siendo los mismos animales (cuerpo, exageración, giro de monstruo y pista del panadero), pero ya **no son tiernos**:
+- **Ojos de jefe** (`boss_kit.mean_eye`, por `eye_pair` en el estado `open`): claros, con la pupila pequeña mirando hacia dentro, el párpado
+  caído en diagonal hacia la nariz y una ceja gruesa que baja al centro. El choque, el mareo y el contento siguen como los de la manada.
+- **Sin colorete** (el `blush` de cada uno va del color de su moflete).
+- **Su equipo de piloto**, a juego con el cacharro en el que corre en la batalla (`rendering/boss-rides.ts` en la app): la Ardilla, gafas
+  de aviadora en la frente (la bellotamóvil); el Conejo, antifaz de bandido (el pogo); el Mono, pañuelo pirata rojo con lunares y un diente de
+  oro (la platanoneta); el Caballo, chistera de cochero con el cuernito atravesándola y bigote de manubrio (el carruaje con motor); el
+  Elefante, gorra de capitán con ancla (la bañera con ruedas); la Tortuga, casco de carreras rojo con las gafas subidas, en vez de sus
+  gafas redondas (la patineta con cohetes). El Rey ya tenía cara de jefe y no cambia.
+- **Lo que tiran**, como en la batalla: el Elefante, una bola de agua (antes, de masa); la Tortuga, un caparazón verde (antes, una concha de
+  pan dulce).
 
 ## Assets
 

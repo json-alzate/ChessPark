@@ -5,7 +5,7 @@ import { addIcons } from 'ionicons';
 import { pause, play, refreshOutline } from 'ionicons/icons';
 
 import { PackCharacter } from '../../models/pack.model';
-import { drawCookieArt, drawPixelArt, POWER_STAR_ART, POWER_STAR_PALETTE } from '../../rendering/pixel-art';
+import { drawCookieArt, drawPixelArt, MILK_BOTTLE_ART, MILK_BOTTLE_PALETTE } from '../../rendering/pixel-art';
 import { demoFor, POWER_COUNTER, POWER_GROUND_Y, POWER_STAGE_H, POWER_STAGE_W, PowerFrame, PowerProp } from '../../utils/pack-lab-power.util';
 import { frameAt } from '../../utils/pack-lab.util';
 
@@ -285,7 +285,7 @@ export class PackLabPowerComponent implements AfterViewInit, OnChanges, OnDestro
     const g = POWER_GROUND_Y;
     switch (p.kind) {
       case 'star':
-        drawPixelArt(ctx, POWER_STAR_ART, POWER_STAR_PALETTE, Math.round(p.x - 4), Math.round(g - p.y - 9 + Math.sin(this.time * 6) * 2));
+        drawPixelArt(ctx, MILK_BOTTLE_ART, MILK_BOTTLE_PALETTE, Math.round(p.x - 4), Math.round(g - p.y - 12 + Math.sin(this.time * 6) * 2));
         break;
       case 'tower': {
         // Tres ladrillos apilados

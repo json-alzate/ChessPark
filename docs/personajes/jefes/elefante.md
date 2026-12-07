@@ -9,7 +9,7 @@
   detrás de los ojos: entre la oreja y la cara quedan 3–4 px de gris (la «×» y las espirales se ven enteras).
 - **Territorio:** 💡 sabana seca (zona 5). 💡 Su nivel: obstáculos enormes y pesados que piden saltar con tiempo.
 - **Plan:** ✅ **Rápida+, 20 minutos**.
-- **Qué tira / hace:** 💡 **bolas de masa enharinadas**; al lanzar levanta la trompa (barrita).
+- **Qué tira / hace:** ✅ **chorros de agua por la trompa** (en la batalla) y una bola de agua en su tira de lanzar; antes, bolas de masa. Va en su **bañera con ruedas** con **gorra de capitán**.
 - **Pista del panadero:** 💡 la **masa** misma (y la harina que suelta).
 - **Paleta:** gris `#a4aab4` (luz `#bcc2cc`, sombra `#7a808c`), oreja por dentro `#e8b0b8`, lana `#b89a7c`, colmillos `#fff6e4`, masa `#f6ead2`.
   Escudo: campo ocre apagado `#5c4e2e` (la sabana al anochecer), borde de peltre (sombra `#7e7860`), reloj de 11 px.

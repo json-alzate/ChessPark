@@ -167,19 +167,25 @@ export const STAR_ART: PixelArt = [
 export const STAR_PALETTE: Palette = { Y: '#ffd24a' };
 export const STAR_EMPTY_PALETTE: Palette = { Y: 'rgba(255, 255, 255, 0.22)' };
 
-/** La estrella que hace imparable al perrito (9×9): `X` borde, `Y` cuerpo y `h` brillo. */
-export const POWER_STAR_ART: PixelArt = [
-  '....X....',
-  '...XYX...',
-  'XXXXhXXXX',
-  'XYYYhYYYX',
-  '.XYYYYYX.',
-  '..XYYYX..',
-  '..XYXYX..',
-  '.XYX.XYX.',
-  '.XX...XX.',
+/**
+ * La botella de leche que hace imparable al perrito (9×12; en el juego, «la estrella»): `C` tapa, `X` borde del vidrio, `w` leche,
+ * `h` brillo, `s` sombra y `L` etiqueta.
+ */
+export const MILK_BOTTLE_ART: PixelArt = [
+  '..CCCCC..',
+  '..CCCCC..',
+  '...XwX...',
+  '..XwwwX..',
+  '.XhwwwsX.',
+  'XhwwwwwsX',
+  'XhwwwwwsX',
+  'XLLLLLLLX',
+  'XLLhLLLLX',
+  'XhwwwwwsX',
+  'XwwwwwwsX',
+  '.XXXXXXX.',
 ];
-export const POWER_STAR_PALETTE: Palette = { X: '#b86a00', Y: '#ffd24a', h: '#fff3b0' };
+export const MILK_BOTTLE_PALETTE: Palette = { C: '#e2453c', X: '#5f7f99', w: '#f4f8fb', h: '#ffffff', s: '#cdddea', L: '#3f8de0' };
 
 // ---------------------------------------------------------------------------------- globos con dibujitos
 // La historia se cuenta sin palabras: sobre los personajes salen globos con dibujitos (el frasco, el rey, una flecha…).

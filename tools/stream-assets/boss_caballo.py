@@ -25,7 +25,8 @@ P = dict(
     cream=C('#e8c094'), cream_shade=C('#c89c6c'), tooth=C('#fffaf0'), blaze=C('#fff4e4'),
     mane=C('#4a2c1a'), mane_hi=C('#6e4428'), hoof=C('#4a3a34'), hoof_hi=C('#6e5a50'),
     horn=C('#fff0c8'), horn_dk=C('#e0c080'),
-    pupil=C('#2a1a14'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#f09a80'),
+    pupil=C('#2a1a14'), shine=C('#fffaf0'), eye_white=C('#fffaf0'), outline=bk.LINE, blush=C('#a8683c'),
+    hat=C('#2e2a36'), hat_hi=C('#4a4458'), hat_band=C('#c8303a'), stache=C('#3a2214'),
     nostril=C('#6a3a24'), mouth=C('#5a2418'), tongue=C('#ff8f78'),
     scarf=C('#fbf6ee'), scarf_stripe=C('#5a8ad0'), scarf_dk=C('#c8c0b4'),
     shoe=C('#b8c0cc'), shoe_hi=C('#e8eef4'), shoe_dk=C('#7a8492'),
@@ -55,6 +56,24 @@ def projectile(phase=0):
     return bk.finish(im, P)
 
 
+def _top_hat(d, cx, base, k=1.0):
+    """La chistera del cochero (conduce el carruaje): ala ancha, copa alta y cinta roja; un poco ladeada hacia atrás."""
+    s = lambda v: round(v * k)
+    d.rounded_rectangle([cx - s(11), base - 2, cx + s(10), base + 1], radius=1, fill=P['hat'])
+    d.polygon([(cx - s(8), base - 1), (cx + s(7), base - 1), (cx + s(6), base - s(13)), (cx - s(9), base - s(12))], fill=P['hat'])
+    d.line([(cx - s(8), base - s(4)), (cx + s(7), base - s(4))], fill=P['hat_band'], width=3)
+    d.line([(cx - s(7), base - s(11)), (cx - s(7), base - s(6))], fill=P['hat_hi'])
+
+
+def _moustache(d, mx, y, k=1.0):
+    """El bigote de manubrio, con las puntas enroscadas hacia arriba."""
+    s = lambda v: round(v * k)
+    for side in (-1, 1):
+        ell(d, mx + side * s(3), y, s(3), max(1, s(1)), P['stache'])
+        d.line([(mx + side * s(6), y), (mx + side * s(8), y - s(2))], fill=P['stache'], width=1)
+    d.point([(mx, y)], fill=P['stache'])
+
+
 def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False, mane=True):
     """La cabeza de perfil a tres cuartos: cráneo redondo con las orejas y el cuernito, la cara larguísima hacia delante y
     abajo con el lucero y el hocico claro, y la crin en mechones por detrás. (cx, cy) es el centro del cráneo."""
@@ -68,7 +87,9 @@ def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False, mane=True):
     for ex, lean in ((-5, -2), (3, 1)):
         bk.tube(d, [(cx + s(ex), cy - s(7), s(3)), (cx + s(ex) + lean, cy - s(14), s(2)), (cx + s(ex) + lean, cy - s(16), 1)],
                 P['coat_dark'], P['coat'])
-    # cuernito romo de unicornio, con su espiral
+    if mane:
+        _top_hat(d, cx - s(3), cy - s(8), k)
+    # cuernito romo de unicornio, con su espiral (atraviesa la chistera)
     hb = (cx + s(2), cy - s(9))
     bk.tube(d, [(hb[0], hb[1], s(3)), (hb[0] + s(3), hb[1] - s(6), s(2)), (hb[0] + s(5), hb[1] - s(10), 1)], P['horn_dk'], P['horn'])
     d.point([(hb[0] + s(1), hb[1] - s(3)), (hb[0] + s(3), hb[1] - s(6))], fill=P['horn_dk'])
@@ -101,6 +122,8 @@ def head(d, cx, cy, k=1.0, eyes='open', mouth='smile', rim=False, mane=True):
         d.line([(mx - s(5), my), (mx - s(2), my - 1), (mx + 1, my + 1), (mx + s(4), my - 1)], fill=P['mouth'])
     else:
         d.line([(mx - s(6), my - 1), (mx - s(2), my + 1), (mx + s(3), my + 1), (mx + s(6), my - 1)], fill=P['mouth'])
+    if mouth not in ('open',):
+        _moustache(d, mx, my - s(3), k)
         if mouth == 'grin':
             d.rectangle([mx - s(3), my, mx + s(2), my + 1], fill=P['tooth'])
 

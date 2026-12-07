@@ -19,10 +19,6 @@ import {
   FIRST_GAP,
   HOLE_EDGE,
   HOLE_WIDTH,
-  LUNGE_HOP,
-  LUNGE_START,
-  LUNGE_TIME,
-  MUD_JUMP,
   OBSTACLE_SHAPES,
   PIECE_MOVES,
   PERFECT_COOKIES,
@@ -51,6 +47,7 @@ import {
   STAR_SECONDS,
   STAR_SLOWDOWN,
   STAR_SPEEDUP,
+  TALL_HEIGHT,
   THROWER,
   WALL_COUNT,
   WALL_MIN_SPACING,
@@ -63,7 +60,6 @@ import {
   RunnerEvents,
   RunnerGoal,
   RunnerObstacle,
-  RunnerPatch,
   RunnerPiece,
   RunnerPieceKind,
   RunnerPlatform,
@@ -100,10 +96,10 @@ const BOSS_SHOT_KINDS: readonly RunnerPieceKind[] = ['rook', 'queen', 'knight'];
 export const CONTACT_X = P.dogX + DOG_BOX.dx + DOG_BOX.width;
 
 /** La altura que tiene que alcanzar el perrito al cruzar una pieza para que el salto sea perfecto. */
-export function perfectHeight(obstacle: Pick<RunnerObstacle, 'count'>, mods: Pick<RunnerModifiers, 'doubleJumpVelocity'>): number {
+export function perfectHeight(obstacle: Pick<RunnerObstacle, 'count' | 'move'>, mods: Pick<RunnerModifiers, 'doubleJumpVelocity'>): number {
   const single = P.jumpVelocity ** 2 / (2 * P.gravity);
-  // Las falanges piden el doble salto: lo más alto es la cima del segundo
-  const peak = obstacle.count > 1 ? single + mods.doubleJumpVelocity ** 2 / (2 * P.gravity) : single;
+  // Las falanges y la torre que crece piden el doble salto: lo más alto es la cima del segundo
+  const peak = obstacle.count > 1 || obstacle.move === 'tower' ? single + mods.doubleJumpVelocity ** 2 / (2 * P.gravity) : single;
   return peak * PERFECT_RATIO;
 }
 
@@ -153,7 +149,8 @@ export function createRun(
   width: number,
   difficulty: RunnerDifficulty = difficultyForLevel(1),
   mods: RunnerModifiers = BASE_MODIFIERS,
-  goal: RunnerGoal = 'exit'
+  goal: RunnerGoal = 'exit',
+  star = true
 ): RunnerState {
   return {
     phase: 'running',
@@ -194,6 +191,7 @@ export function createRun(
     cookies: 0,
     starTime: 0,
     starSpawned: false,
+    noStar: !star,
     starsTaken: 0,
     perfects: 0,
     smashed: 0,
@@ -319,35 +317,52 @@ export function boxesOverlap(a: RunnerBox, b: RunnerBox): boolean {
 }
 
 /**
- * Coloca una pieza según su `plan` (donde estaría si fuera quieta) y su forma de moverse: la torre se
- * acerca más rápido, el caballo y la dama avanzan de un salto en L poco antes de llegar y el alfil flota.
- * Todas coinciden con el plan justo cuando llegan al perrito, así que la hora de saltar no cambia.
+ * Coloca una pieza según su `plan` (donde estaría si fuera quieta) y su forma de moverse: la torre se acerca más rápido y el alfil flota.
+ * Sin poder, todas coinciden con el plan justo cuando llegan al perrito; con poder (`PieceMove`), lo suyo: el peón que avanza llega antes,
+ * el rey que se aparta, después, y la torre que crece se hace alta.
  */
 export function placeObstacle(obstacle: RunnerObstacle, speed: number): RunnerObstacle {
   const behavior = PIECE_BEHAVIOR[obstacle.kind];
   if (obstacle.move) {
     const { dx, dy } = moveOffset(obstacle, speed);
-    return { ...obstacle, x: obstacle.plan + dx, y: behavior.lift + dy };
+    const base = OBSTACLE_SHAPES[obstacle.kind].height;
+    const height = obstacle.move === 'tower' && obstacle.count === 1 ? base + (TALL_HEIGHT - base) * towerGrowth(obstacle, speed) : obstacle.height;
+    return { ...obstacle, x: obstacle.plan + dx, y: behavior.lift + dy, height };
   }
   const ahead = obstacle.plan - CONTACT_X;
-  let x = CONTACT_X + behavior.slide * ahead;
-  let hop = 0;
-  if (behavior.lunge > 0 && ahead > 0) {
-    const toContact = ahead / Math.max(speed, 1);
-    const progress = Math.min(Math.max((LUNGE_START - toContact) / LUNGE_TIME, 0), 1);
-    x += behavior.lunge * (1 - progress);
-    hop = progress > 0 && progress < 1 ? LUNGE_HOP * Math.sin(Math.PI * progress) : 0;
-  }
-  return { ...obstacle, x, y: behavior.lift + hop };
+  return { ...obstacle, x: CONTACT_X + behavior.slide * ahead, y: behavior.lift };
 }
 
-/** Cuándo embiste la pieza que embiste (s antes de llegar): desde ahí se dibuja su estela. */
-export const PIECE_MOVE_DASH = PIECE_MOVES.charge.dash;
+/** Lo que ha crecido la torre (0 a 1): sus ladrillos salen de `tower.from` a `tower.to` s de llegar. */
+export function towerGrowth(obstacle: Pick<RunnerObstacle, 'plan'>, speed: number): number {
+  const { from, to } = PIECE_MOVES.tower;
+  return easeInOut((from - arrivalIn(obstacle, speed)) / (from - to));
+}
+
+/**
+ * Cuánto más adelante (negativo) o más atrás de su `plan` llega de verdad una pieza con poder (px): el peón que avanza, `march.ahead` s
+ * antes; el rey que se aparta, lo que se aparta. Para los poderes de ayuda (el fantasma, la huella).
+ */
+export function arrivalShift(obstacle: Pick<RunnerObstacle, 'move' | 'stepBack'>, speed: number): number {
+  if (obstacle.move === 'march') return -PIECE_MOVES.march.ahead * speed;
+  if (obstacle.move === 'step') return obstacle.stepBack ?? PIECE_MOVES.step.delay * speed;
+  return 0;
+}
+
+/**
+ * Lo que una pieza con poder pide que le deje de más la de antes (s): el peón que avanza llega antes (así el hueco que se ve es el de
+ * siempre más su avance) y la torre que crece pide saltar antes (el doble salto sale antes).
+ */
+export function leadInFor(move: RunnerPiece['move']): number {
+  return move === 'march' ? PIECE_MOVES.march.ahead : move === 'tower' ? PIECE_MOVES.tower.leadIn : 0;
+}
 
 /** Cuánto le falta (s) a una pieza quieta en su sitio para llegar al perrito: el reloj de lo que hacen las piezas (`PIECE_MOVES`). */
 export const arrivalIn = (obstacle: Pick<RunnerObstacle, 'plan'>, speed: number): number => (obstacle.plan - CONTACT_X) / Math.max(1, speed);
 
-const easeInOut = (p: number): number => (p <= 0 ? 0 : p >= 1 ? 1 : p * p * (3 - 2 * p));
+function easeInOut(p: number): number {
+  return p <= 0 ? 0 : p >= 1 ? 1 : p * p * (3 - 2 * p);
+}
 
 /**
  * Dónde está, respecto a su sitio de pieza quieta, una pieza que hace algo de pronto (`PieceMove`): `dx` px más lejos y `dy` px más alta.
@@ -357,29 +372,21 @@ export function moveOffset(obstacle: Pick<RunnerObstacle, 'plan' | 'move' | 'ste
   const t = arrivalIn(obstacle, speed);
   switch (obstacle.move) {
     case 'march': {
-      // Dos pasos de golpe, como el peón que sale dos casillas: entre paso y paso, quieto en su sitio del suelo
-      const { dist, steps, stepTime, hop } = PIECE_MOVES.march;
-      let dx = dist;
-      let dy = 0;
-      steps.forEach((at) => {
-        const p = (at - t) / stepTime;
-        dx -= (dist / steps.length) * easeInOut(p);
-        if (p > 0 && p < 1) dy = hop * Math.sin(Math.PI * p);
-      });
-      return { dx, dy };
-    }
-    case 'charge': {
-      const { dist, dash } = PIECE_MOVES.charge;
-      return { dx: t >= dash ? dist : dist * Math.max(t, 0) / dash, dy: 0 };
+      // Dos casillas de golpe, como el peón que sale: de su sitio de pieza quieta a `ahead` s por delante
+      const { at, time, ahead, hop } = PIECE_MOVES.march;
+      const p = (at - t) / time;
+      return { dx: -ahead * speed * easeInOut(p), dy: p > 0 && p < 1 ? hop * Math.sin(Math.PI * p) : 0 };
     }
     case 'hop': {
       const { half, height } = PIECE_MOVES.hop;
       return { dx: 0, dy: Math.abs(t) < half ? height * (1 - (t / half) ** 2) : 0 };
     }
     case 'leap': {
-      const { dist, from, to, height } = PIECE_MOVES.leap;
+      // Cae del cielo en diagonal, cada vez más deprisa, hasta su sitio del suelo
+      const { from, to, dx, dy } = PIECE_MOVES.leap;
       const p = Math.min(Math.max((from - t) / (from - to), 0), 1);
-      return { dx: dist * (1 - p), dy: 4 * height * p * (1 - p) };
+      const left = 1 - p * p;
+      return { dx: dx * left, dy: dy * left };
     }
     case 'step': {
       const { at, time, hop } = PIECE_MOVES.step;
@@ -392,25 +399,29 @@ export function moveOffset(obstacle: Pick<RunnerObstacle, 'plan' | 'move' | 'ste
   }
 }
 
-/** El aviso de lo que va a hacer una pieza (para dibujarlo): la torre tiembla antes de embestir y el caballo se agacha antes de saltar. */
-export function moveWarning(obstacle: Pick<RunnerObstacle, 'plan' | 'move'>, speed: number): 'shake' | 'crouch' | null {
+/**
+ * El aviso de lo que va a hacer una pieza con poder (para dibujarlo), desde que asoma hasta que lo hace: el peón se echa hacia delante
+ * (`lean`, «»»), la torre tiembla (`shake`), el caballo se agacha (`crouch`, «!»), el alfil marca con su sombra dónde cae (`drop`) y el rey
+ * se tambalea (`wobble`, «?»).
+ */
+export type MoveWarning = 'lean' | 'shake' | 'crouch' | 'drop' | 'wobble';
+
+export function moveWarning(obstacle: Pick<RunnerObstacle, 'plan' | 'move'>, speed: number): MoveWarning | null {
   const t = arrivalIn(obstacle, speed);
-  if (obstacle.move === 'charge' && t < PIECE_MOVES.charge.shake && t >= PIECE_MOVES.charge.dash) return 'shake';
-  if (obstacle.move === 'hop' && t < PIECE_MOVES.hop.crouch && t >= PIECE_MOVES.hop.half) return 'crouch';
-  return null;
-}
-
-/** El trozo de suelo (charco, barro, viento) que hay bajo el perrito, si hay alguno. */
-export function patchAt(patches: readonly RunnerPatch[] | undefined, x: number): RunnerPatch | undefined {
-  return patches?.find((p) => x >= p.x && x <= p.x + p.width);
-}
-
-/** El perrito está pisando suelo que resbala (no puede saltar) o barro (salta bajo): para dibujarlo. */
-export function groundPatch(state: Pick<RunnerState, 'dog' | 'patches'>): RunnerPatch | undefined {
-  const { dog } = state;
-  if (!onGround(dog) || (dog.floor ?? 0) > 0) return undefined;
-  const patch = patchAt(state.patches, dog.x);
-  return patch && patch.kind !== 'wind' ? patch : undefined;
+  switch (obstacle.move) {
+    case 'march':
+      return t >= PIECE_MOVES.march.at ? 'lean' : null;
+    case 'tower':
+      return t >= PIECE_MOVES.tower.from ? 'shake' : null;
+    case 'hop':
+      return t >= PIECE_MOVES.hop.half ? 'crouch' : null;
+    case 'leap':
+      return t >= PIECE_MOVES.leap.to ? 'drop' : null;
+    case 'step':
+      return t >= PIECE_MOVES.step.at ? 'wobble' : null;
+    default:
+      return null;
+  }
 }
 
 /**
@@ -428,14 +439,8 @@ export function jump(state: RunnerState): {
   }
   const { dog } = state;
   if (onGround(dog)) {
-    // En el charco que resbala no se puede saltar; del barro sale un salto bajo
-    const patch = groundPatch(state);
-    if (patch?.kind === 'slick') {
-      return { state, jumped: false, double: false };
-    }
-    const vy = P.jumpVelocity * (patch?.kind === 'mud' ? MUD_JUMP : 1);
     return {
-      state: { ...state, dog: { ...dog, vy, jumps: 1, floor: 0, on: undefined }, jumpBuffer: 0 },
+      state: { ...state, dog: { ...dog, vy: P.jumpVelocity, jumps: 1, floor: 0, on: undefined }, jumpBuffer: 0 },
       jumped: true,
       double: false,
     };
@@ -462,8 +467,21 @@ export function jump(state: RunnerState): {
 /** Lo que tarda en caer al suelo algo lanzado desde `y` con velocidad vertical `vy`. */
 const airTime = (y: number, vy: number): number => (vy + Math.sqrt(vy * vy + 2 * P.gravity * y)) / P.gravity;
 
+/**
+ * Lo que tarda en llegar al perrito algo que amaga (`feint`) y está a `distance` px de él sin haber amagado: hasta el amague, lo que se
+ * aleja y la vuelta.
+ */
+function feintArrival(style: ShotStyle, distance: number, speed: number): number {
+  const f = style.feint as NonNullable<ShotStyle['feint']>;
+  const before = Math.max(0, distance - f.dist) / Math.max(1, speed + style.extraSpeed);
+  return before + f.back + (Math.min(distance, f.dist) + f.away * f.back) / Math.max(1, speed + f.comeback);
+}
+
 /** Lo menos que puede tardar en llegar al perrito algo de este estilo tirado desde `bossX`. */
 function soonestArrival(style: ShotStyle, bossX: number, speed: number): number {
+  if (style.feint) {
+    return feintArrival(style, bossX - CONTACT_X, speed);
+  }
   const fromBoss = (bossX - CONTACT_X) / Math.max(1, speed + (style.hang || style.rest ? 0 : style.extraSpeed));
   // Lo que cae del cielo tiene que aterrizar `DROP_LEAD` s antes de llegar (se ve caer y rodar); lo que se queda, aterrizar antes
   return style.hang ? Math.max(fromBoss, Math.sqrt((2 * style.launchY) / P.gravity) + DROP_LEAD) : style.rest ? fromBoss + 0.35 : fromBoss;
@@ -480,12 +498,16 @@ export function volleyLaunches(attack: BossRound, volley: readonly BossShot[], b
   return volley.map((item) => {
     const style = SHOT_STYLES[item.style];
     const at = base + (item.after ?? 0);
-    // Lo que cae del cielo baja con el suelo; lo que se queda vuela un rato a su paso y luego al del suelo; lo demás, a su paso todo el rato
-    const x = style.hang
-      ? CONTACT_X + at * speed
-      : style.rest
-        ? CONTACT_X + at * speed + airTime(style.launchY, style.launchVy) * style.extraSpeed
-        : CONTACT_X + at * (speed + style.extraSpeed);
+    // Lo que amaga sale de donde, con su ida y vuelta, llega a tiempo; lo que cae del cielo baja con el suelo; lo que se queda vuela un
+    // rato a su paso y luego al del suelo; lo demás, a su paso todo el rato
+    const f = style.feint;
+    const x = f
+      ? CONTACT_X + f.dist + (speed + style.extraSpeed) * Math.max(0, at - f.back - (f.dist + f.away * f.back) / Math.max(1, speed + f.comeback))
+      : style.hang
+        ? CONTACT_X + at * speed
+        : style.rest
+          ? CONTACT_X + at * speed + airTime(style.launchY, style.launchVy) * style.extraSpeed
+          : CONTACT_X + at * (speed + style.extraSpeed);
     return { item, style, x, at };
   });
 }
@@ -493,6 +515,11 @@ export function volleyLaunches(attack: BossRound, volley: readonly BossShot[], b
 /** Lo que tarda (s) en llegar al perrito algo que ya va por el aire o por el suelo (negativo si ya pasó). Aproximado: a su paso de ahora. */
 export function shotArrival(shot: RunnerShot, speed: number): number {
   const style = shot.style ? SHOT_STYLES[shot.style] : null;
+  if (style?.feint) {
+    const distance = shot.x - CONTACT_X;
+    if (shot.turn === undefined) return feintArrival(style, distance, speed);
+    return shot.turn + (distance + style.feint.away * shot.turn) / Math.max(1, speed + style.feint.comeback);
+  }
   const extra = !style
     ? SHOTS[shot.kind].extraSpeed
     : shot.hang || shot.resting || style.rest
@@ -524,6 +551,9 @@ function volleyPlan(boss: RunnerThrower, speed: number): { first: number; last: 
   };
 }
 
+/** Lo que mide esto o más pide un salto en su punto justo o el doble salto (el tronco de la Ardilla): cuenta como lo que pasa por encima. */
+const OVERHEAD_TALL = 50;
+
 /** El hueco de más alrededor de lo que el jefe tira por encima (s). */
 const OVERHEAD_EXTRA = 0.2;
 
@@ -533,8 +563,12 @@ export function awkwardGap(at: number, other: number, overhead = false): boolean
   return gap > (overhead ? -1 : BOSS_CLEARANCE.together) && gap < BOSS_CLEARANCE.apart;
 }
 
-/** Lo que pasa por encima del perrito (el plátano, la zanahoria alta, la herradura dorada): no se salta, así que nada puede llegar cerca. */
-export const passesOverhead = (style: ShotStyle | null): boolean => !!style && ((style.float && style.launchY > 0) || style.hopAt === 'apex' || !!style.pop);
+/**
+ * Lo que pasa por encima del perrito (el plátano, la zanahoria alta, la herradura dorada, el chorro alto) y lo alto que pide un salto en su
+ * punto o el doble (el tronco de la Ardilla, la valla alta): nada puede llegar cerca y se le deja un poco más de hueco.
+ */
+export const passesOverhead = (style: ShotStyle | null): boolean =>
+  !!style && ((style.float && style.launchY > 0) || style.hopAt === 'apex' || !!style.pop || style.h >= OVERHEAD_TALL);
 
 /**
  * El impulso del primer bote de algo que bota con `hop` (desde el suelo) para que, a `arrive` segundos, esté en lo alto de un bote
@@ -577,12 +611,27 @@ export function moveShot(shot: RunnerShot, speed: number, dt: number): RunnerSho
   if (resting) {
     return { ...shot, x: shot.x - speed * dt };
   }
+  if (style.feint) {
+    // El bumerán: viene; a `dist` px se da la vuelta y se aleja `back` s; luego vuelve de verdad, más deprisa
+    let turn = shot.turn;
+    if (turn === undefined && shot.x - CONTACT_X <= style.feint.dist) {
+      turn = style.feint.back;
+    }
+    if (turn !== undefined && turn > 0) {
+      return { ...shot, x: shot.x + style.feint.away * dt, turn: Math.max(0, turn - dt) };
+    }
+    return { ...shot, x: shot.x - (speed + (turn === 0 ? style.feint.comeback : style.extraSpeed)) * dt, turn };
+  }
+  if (style.dropAt && !popped && shot.x - CONTACT_X <= style.dropAt) {
+    // La herradura roja: deja de volar y cae en L al suelo
+    popped = true;
+  }
   if (style.pop && !popped && y <= 0 && shot.x - CONTACT_X <= style.pop.dist) {
     // La herradura dorada salta en L
     vy = style.pop.vy;
     popped = true;
   }
-  if (!style.float) {
+  if (!style.float || (style.dropAt && popped)) {
     vy -= P.gravity * dt;
     y += vy * dt;
     if (y <= 0) {
@@ -623,9 +672,7 @@ export function stepRun(
   let poppedBubble: number | null = null;
   if (!onGround(dog)) {
     const before = dog.y;
-    // Sobre el viento, la gravedad cambia: de cara, el salto se acorta; de espaldas, se alarga
-    const wind = patchAt(state.patches, dog.x);
-    dog.vy -= P.gravity * (1 + (wind?.kind === 'wind' ? (wind.wind ?? 0) : 0)) * dt;
+    dog.vy -= P.gravity * dt;
     dog.y += dog.vy * dt;
     if (dog.doubleQueued && dog.vy <= DOUBLE_AT_VY) {
       // El segundo toque se dio subiendo: en la cima, el segundo impulso
@@ -681,7 +728,6 @@ export function stepRun(
     .map((p) => movePlatform({ ...p, x: p.x - scroll }, state.time, dog.on === p.id && onGround(dog)))
     .filter((p) => p.x + p.width > DESPAWN_X);
   let slopes = (state.slopes ?? []).map((sl) => ({ ...sl, x: sl.x - scroll })).filter((sl) => sl.x + sl.width > DESPAWN_X);
-  let patches = (state.patches ?? []).map((pa) => ({ ...pa, x: pa.x - scroll })).filter((pa) => pa.x + pa.width > DESPAWN_X);
   // La oscuridad o la niebla cambian cuando su marca llega al perrito
   let shade = state.shade ?? 'clear';
   let shadeSince = state.shadeSince ?? -10;
@@ -776,9 +822,6 @@ export function stepRun(
       for (const c of span.cookies ?? []) {
         pickups = [...pickups, { id: nextId++, x: plan + c.at, y: c.y }];
       }
-      for (const pa of span.patches ?? []) {
-        patches = [...patches, { id: nextId++, x: plan + pa.at, width: pa.width, kind: pa.kind, ...(pa.wind ? { wind: pa.wind } : {}) }];
-      }
       // Lo que cuelga en lo alto: cae cuando el personaje se acerca
       for (const d of span.drops ?? []) {
         const style = SHOT_STYLES[d.style];
@@ -806,7 +849,21 @@ export function stepRun(
     } else if (span.kind === 'thrower') {
       throwers = [
         ...throwers,
-        { id: nextId++, piece: span.piece ?? 'pawn', boss: span.boss, stay: span.stay, every: span.every, limit: span.limit, round: span.round, scripted: span.scripted, throws: 0, x: plan, phase: 'enter', timer: 0 },
+        {
+          id: nextId++,
+          piece: span.piece ?? 'pawn',
+          boss: span.boss,
+          stay: span.stay,
+          every: span.every,
+          limit: span.limit,
+          round: span.round,
+          scripted: span.scripted,
+          ...(span.styles ? { styles: span.styles } : {}),
+          throws: 0,
+          x: plan,
+          phase: 'enter',
+          timer: 0,
+        },
       ];
       untilSpawn = queue.length > 0 ? span.seconds * state.speed : 0;
     } else if (span.kind === 'roll') {
@@ -816,10 +873,11 @@ export function stepRun(
       untilSpawn = queue.length > 0 ? span.seconds * state.speed : 0;
     } else {
       const length = span.seconds * state.speed;
-      const made = ribbon(plan, length, nextId, span.shape ?? 0, span.star === true);
+      const withStar = span.star === true && !state.noStar;
+      const made = ribbon(plan, length, nextId, span.shape ?? 0, withStar);
       nextId = made.nextId;
       pickups = [...pickups, ...made.cookies];
-      state.starSpawned = state.starSpawned || span.star === true;
+      state.starSpawned = state.starSpawned || withStar;
       untilSpawn = queue.length > 0 ? length : 0;
     }
     spawnedUntil =
@@ -877,17 +935,23 @@ export function stepRun(
     );
     queue = queue.slice(1);
     const restPx = queue.length > 0 ? (piece.rest ?? 0) * state.speed : 0;
+    // La torre que crece pide el doble salto: tras ella, el hueco para aterrizar de una falange
+    const tall = count > 1 || (piece.move === 'tower' && count === 1);
+    // Lo que tiene un poder que adelanta el salto (el peón que avanza, la torre que crece) pide más hueco antes
+    const leadIn = queue.length > 0 && !queue[0].span ? leadInFor(queue[0].move) * state.speed : 0;
     const gapPx =
       queue.length > 0
         ? gapTimeAfter(state.difficulty, piece.beat) * state.speed +
-          (count > 1 ? width + WALL_RECOVERY * state.speed : 0) +
+          (count > 1 ? width : 0) +
+          (tall ? WALL_RECOVERY * state.speed : 0) +
           restPx +
-          stepBack
+          stepBack +
+          leadIn
         : 0;
     untilSpawn = gapPx;
     spawnedUntil = born.plan + width + stepBack;
-    // La estrella sale en el primer respiro de la carrera
-    const star = restPx > 0 && !state.starSpawned;
+    // La estrella sale en el primer respiro de la carrera (en las batallas con un jefe, nunca)
+    const star = restPx > 0 && !state.starSpawned && !state.noStar;
     const extra = cookiesFor(born, gapPx, nextId, restPx, gapPx / state.speed, star);
     nextId = extra.nextId;
     pickups = [...pickups, ...extra.cookies];
@@ -1047,6 +1111,13 @@ export function stepRun(
             }
             return { ...t, phase: 'toss' as const, timer: 0, throws: (t.throws ?? 0) + 1 };
           }
+          // El caballo herradurero y la torre cañonera tiran lo suyo por turnos (`styles`)
+          const styled = t.styles?.length ? t.styles[(t.throws ?? 0) % t.styles.length] : null;
+          if (styled) {
+            const style = SHOT_STYLES[styled];
+            shots = [...shots, { id: nextId++, kind: t.piece, style: styled, x: t.x, y: style.launchY, vy: style.launchVy }];
+            return { ...t, phase: 'toss' as const, timer: 0, throws: (t.throws ?? 0) + 1 };
+          }
           // Sin ataque propio, varía cómo vuela lo que tira: rodando a ras de suelo, en arco o botando alto
           const kind = t.stay && t.boss ? BOSS_SHOT_KINDS[(t.throws ?? 0) % BOSS_SHOT_KINDS.length] : t.piece;
           shots = [...shots, { id: nextId++, kind, boss: t.boss, x: t.x, y: SHOTS[kind].launchY, vy: SHOTS[kind].launchVy }];
@@ -1193,7 +1264,6 @@ export function stepRun(
     platforms,
     springs,
     slopes,
-    patches,
     shade,
     shadeSince,
     shadeMarks,

@@ -109,14 +109,43 @@ def eye(d, pal, x, y, w, h, state):
     mk.eye(d, pal, x, y, w, h, st)
 
 
+def mean_eye(d, pal, x, y, w, h, inner_right):
+    """El ojo de jefe: claro, con la pupila pequeña mirando hacia dentro, el párpado caído en diagonal hacia la nariz (`inner_right`:
+    la nariz queda a la derecha de este ojo) y una ceja gruesa que baja hacia el centro. Se lee «enfadado» a 1×."""
+    ell(d, x + w // 2, y + h // 2, w // 2, h // 2, pal.get('eye_mean', pal['eye_white']))
+    px = x + round(w * (0.62 if inner_right else 0.38))
+    py = y + round(h * 0.6)
+    ell(d, px, py, max(1, round(w * 0.22)), max(1, round(h * 0.26)), pal['pupil'])
+    d.point([(px - 1 if inner_right else px + 1, py - 1)], fill=pal['shine'])
+    lid = pal.get('lid', pal['coat'])
+    hi, lo = y + round(h * 0.15), y + round(h * 0.55)
+    outer_y, inner_y = (hi, lo) if inner_right else (lo, hi)
+    left_y, right_y = (hi, lo) if inner_right else (lo, hi)
+    d.polygon([(x - 1, y - 2), (x + w, y - 2), (x + w, right_y), (x - 1, left_y)], fill=lid)
+    d.line([(x - 1, left_y), (x + w, right_y)], fill=pal['outline'])
+    # la ceja: gruesa, separada 1 px del párpado y más baja junto a la nariz
+    bl, br = (left_y - 4, right_y - 2) if inner_right else (left_y - 2, right_y - 4)
+    d.line([(x - 2, bl), (x + w + 1, br)], fill=pal.get('brow', pal['outline']), width=2)
+
+
 def eye_pair(d, pal, left, right, state):
-    """Dos ojos: (x, y, w, h) del de atrás y del de adelante. En el choque, «> <» (el de atrás «>», el de adelante «<»)."""
+    """Dos ojos: (x, y, w, h) del de atrás y del de adelante. Abiertos, de jefe (`mean_eye`: párpado caído y ceja enfadada). En
+    el choque, «> <» (el de atrás «>», el de adelante «<»); cerrados y mareados, como los de la manada."""
     if state == 'x':
         mk.eye(d, pal, *left, 'gt')
         mk.eye(d, pal, *right, 'lt')
+    elif state == 'open':
+        mean_eye(d, pal, *left, True)
+        mean_eye(d, pal, *right, False)
     else:
         eye(d, pal, *left, state)
         eye(d, pal, *right, state)
+
+
+def fang(d, pal, x, y, size=2):
+    """Un colmillo que asoma bajo el labio (la sonrisa de jefe): blanco, de `size` px de ancho y una punta."""
+    d.rectangle([x, y, x + size - 1, y + 1], fill=pal['tooth'])
+    d.point([(x + (size - 1) // 2, y + 2)], fill=pal['tooth'])
 
 
 def chain(pts, step=1.0):

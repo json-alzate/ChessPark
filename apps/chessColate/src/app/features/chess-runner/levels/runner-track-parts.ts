@@ -1,5 +1,5 @@
 import { bossRound, RUNNER_PHYSICS, SPRING, SPRING_PEAK, springVelocity } from '../config/runner.config';
-import { RunnerPieceKind, RunnerShade, RunnerSpan, SetCookie, SetDrop, SetHole, SetPatch, SetPlatform, SetSpring, ShotStyleId } from '../models/runner.model';
+import { RunnerPieceKind, RunnerShade, RunnerSpan, SetCookie, SetDrop, SetHole, SetPlatform, SetSpring, ShotStyleId } from '../models/runner.model';
 
 /**
  * Las piezas con las que se arman los tramos de las zonas 2 a 7 (`runner-level-world.ts`): vacíos en ritmo, setas en cadena, el doble
@@ -34,7 +34,7 @@ export const slope = (width: number): RunnerSpan => ({ kind: 'slope', width: Mat
 export const shade = (to: RunnerShade): RunnerSpan => ({ kind: 'shade', shade: to });
 export const set = (
   width: number,
-  parts: { holes?: SetHole[]; platforms?: SetPlatform[]; springs?: (number | SetSpring)[]; cookies?: SetCookie[]; drops?: SetDrop[]; patches?: SetPatch[] }
+  parts: { holes?: SetHole[]; platforms?: SetPlatform[]; springs?: (number | SetSpring)[]; cookies?: SetCookie[]; drops?: SetDrop[] }
 ): RunnerSpan => ({
   kind: 'set',
   width: Math.round(width),
