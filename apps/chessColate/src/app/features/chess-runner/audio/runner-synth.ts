@@ -1,3 +1,5 @@
+import { preferPlaybackAudioSession } from '@core/app/audio-session.util';
+
 import { RunnerLayer, RunnerSong, RunnerVoice, RunnerWave } from './runner-songs';
 import { JINGLES, JingleId, SFX, SfxId, SfxLayer } from './runner-sfx';
 
@@ -189,8 +191,11 @@ function frequency(midi: number): number {
 /** Cuánto se programa por delante y cada cuánto se mira. */
 const LOOKAHEAD_S = 0.12;
 const TICK_MS = 25;
-/** El volumen general (lo demás son proporciones). */
-const MASTER = 0.22;
+/**
+ * El volumen general (lo demás son proporciones). Con 0,22 el efecto de prueba quedaba unas 40 veces por debajo de los sonidos de
+ * las piezas (mp3 con Howler) y en el altavoz del iPhone casi no se oía; el compresor de la salida contiene los picos.
+ */
+const MASTER = 0.5;
 
 /** Cuánto suena cada capa en cada intensidad (0 = arranque suave, 1 = completa, 2 = el tramo final). */
 const INTENSITY_MIX: Readonly<Record<0 | 1 | 2, Readonly<Record<RunnerLayer, number>>>> = {
@@ -522,7 +527,9 @@ export class RunnerAudio {
   private duck = 1;
   private noise: AudioBuffer | null = null;
   private waves = new Map<RunnerWave, PeriodicWave>();
-  private unlockListener: (() => void) | null = null;
+  private unlockListener: ((event?: Event) => void) | null = null;
+  /** Si ya sonó un búfer mudo dentro de un gesto (lo que de verdad desbloquea el audio en iOS). */
+  private primed = false;
   private readonly kitFn = (): AudioKit | null => this.kit();
 
   /** La música (el mapa o la carrera) y el fondo de las cinemáticas; se crean al primer uso. */
@@ -650,23 +657,35 @@ export class RunnerAudio {
   /** Lo reanuda. Si el navegador aún no deja sonar (sin un toque del usuario), espera al primer toque. */
   resume(): void {
     const ctx = this.context();
-    if (!ctx || ctx.state === 'running') return;
+    if (!ctx) return;
+    preferPlaybackAudioSession();
+    // Si ya estamos dentro de un toque (un botón que llama aquí), se aprovecha para desbloquear
+    if (!this.primed && (globalThis.navigator as Navigator & { userActivation?: { isActive: boolean } })?.userActivation?.isActive) {
+      this.primeSilence(ctx);
+    }
+    if (ctx.state === 'running' && this.primed) return;
     void ctx.resume().catch(() => undefined);
     if (!this.unlockListener && typeof document !== 'undefined') {
       // Safari (iPhone) solo deja arrancar el audio en un gesto que «activa» la página: `touchend`, `click` o una tecla, no
       // `pointerdown`/`touchstart`. Se escucha todo y solo se deja de escuchar cuando el audio ya corre de verdad
       const events = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
       const stop = () => {
-        for (const name of events) document.removeEventListener(name, this.unlockListener as () => void, true);
+        for (const name of events) document.removeEventListener(name, this.unlockListener as (event?: Event) => void, true);
         this.unlockListener = null;
       };
-      this.unlockListener = () => {
+      // En iOS, `resume()` puede dejar el estado en «running» sin que salga sonido: hace falta además arrancar un nodo dentro de un
+      // gesto que active la página (lo mismo que hace Howler). Por eso se toca un búfer mudo y no se deja de escuchar hasta un gesto válido
+      this.unlockListener = (event?: Event) => {
         const current = this.ctx;
-        if (!current || current.state === 'running') return stop();
+        if (!current) return stop();
+        preferPlaybackAudioSession();
+        const activating = event?.type !== 'pointerdown';
+        if (activating) this.primeSilence(current);
+        if (current.state === 'running' && this.primed) return stop();
         current
           .resume()
           .then(() => {
-            if (current.state === 'running') stop();
+            if (current.state === 'running' && this.primed) stop();
           })
           .catch(() => undefined);
       };
@@ -675,6 +694,20 @@ export class RunnerAudio {
   }
 
   // ------------------------------------------------------------------ interno
+
+  /** Toca una muestra muda (dentro de un gesto): en iOS es lo que deja sonar al contexto de verdad. */
+  private primeSilence(ctx: AudioContext): void {
+    try {
+      const source = ctx.createBufferSource();
+      source.buffer = ctx.createBuffer(1, 1, 22050);
+      source.connect(ctx.destination);
+      source.start(0);
+      source.onended = () => source.disconnect();
+      this.primed = true;
+    } catch {
+      /* sin WebAudio utilizable */
+    }
+  }
 
   private kit(): AudioKit | null {
     const ctx = this.context();
