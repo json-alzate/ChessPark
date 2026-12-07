@@ -147,6 +147,12 @@ body.cc-board-resizing {
     opacity: 0.8;
 }
 
+// Casilla que se está nombrando (Topo: la voz dicta la posición): el color primario del tema
+.cm-chessboard .markers .marker.marker-square-highlight {
+    fill: var(--color-primary);
+    opacity: 0.65;
+}
+
 .cm-chessboard .markers .marker.marker-dot-green {
     fill: green;
     opacity: 0.2;

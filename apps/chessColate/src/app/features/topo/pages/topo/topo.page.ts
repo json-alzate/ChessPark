@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { IonContent, IonIcon, ViewWillEnter, ViewWillLeave } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonHeader, IonIcon, IonModal, IonTitle, IonToolbar, ViewWillEnter, ViewWillLeave } from '@ionic/angular/standalone';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import {
@@ -12,12 +12,16 @@ import {
   checkmarkCircle,
   closeCircle,
   closeOutline,
+  createOutline,
   flagOutline,
   helpCircleOutline,
+  mic,
   micOutline,
+  stop,
   refreshOutline,
   sendOutline,
   settingsOutline,
+  sparklesOutline,
   stopCircleOutline,
   timeOutline,
   volumeHighOutline,
@@ -37,7 +41,7 @@ import { BlindRound } from '../../utils/blind-round.util';
 import { REWRITABLE_FACTS } from '../../utils/topo-llm-prompt.util';
 import { clampSpeechRate, TOPO_SPEECH_RATE_MAX, TOPO_SPEECH_RATE_MIN, TopoVoiceLike } from '../../utils/topo-voice.util';
 import { parseIntents } from '../../utils/blind-intent.util';
-import { phraseFor, toSpeech } from '../../utils/blind-phrases.util';
+import { phraseFor, SpokenSquareCue, toSpeechWithSquares } from '../../utils/blind-phrases.util';
 import { pieceLimit } from '../../utils/topo-difficulty.util';
 
 type TopoStatus = 'loading' | 'playing' | 'finished' | 'error';
@@ -60,6 +64,9 @@ interface TopoMessage {
 /** La voz espera a la reescritura como mucho esto; si tarda más, lee la plantilla (la pantalla se actualiza igual). */
 const VOICE_WAIT_MS = 1500;
 
+/** Sin casillas resaltadas (siempre el mismo arreglo: el tablero solo se repinta si cambia). */
+const NO_SQUARES: string[] = [];
+
 /** Tablero sin piezas: lo que se ve mientras se juega a ciegas. */
 const EMPTY_BOARD_FEN = '8/8/8/8/8/8/8/8';
 
@@ -68,13 +75,27 @@ const EMPTY_BOARD_FEN = '8/8/8/8/8/8/8/8';
  * («¿qué hay en c5?», «¿dónde estaba el rey blanco?») y contesta con la jugada del rival.
  *
  * Sesión sin fin, como el entrenamiento continuo: un ejercicio tras otro hasta que el usuario sale.
- * El ELO de Topo marca cuántas piezas hay que retener. Nada suena aquí salvo la voz, y solo si el
- * usuario la activa.
+ * El ELO de Topo marca cuántas piezas hay que retener. Nada suena aquí salvo la voz (encendida por defecto; se apaga en
+ * los ajustes). Mientras dicta, la casilla que nombra se resalta en el tablero vacío.
  */
 @Component({
   selector: 'app-topo',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoPipe, IonContent, IonIcon, FenBoardComponent, BoardResizeHandleComponent, TopoMessageTextComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TranslocoPipe,
+    IonContent,
+    IonIcon,
+    IonModal,
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonButton,
+    FenBoardComponent,
+    BoardResizeHandleComponent,
+    TopoMessageTextComponent,
+  ],
   templateUrl: './topo.page.html',
   styleUrls: ['./topo.page.scss'],
 })
@@ -99,6 +120,10 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
   overLimit = false;
   showSettings = false;
   canListen = false;
+  /** Campo de texto a la vista (con micrófono, se abre con el lápiz; sin micrófono, siempre). */
+  showKeyboard = false;
+  /** Casilla que está nombrando la voz ahora (se resalta en el tablero). */
+  spokenSquares: string[] = [];
   micError: string | null = null;
 
   voiceEnabled = false;
@@ -119,9 +144,16 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
   private recorded = false;
   private loadToken = 0;
 
+  get isDesktop(): boolean {
+    return window.innerWidth >= 1024;
+  }
+
   constructor() {
     addIcons({
       arrowForwardOutline,
+      createOutline,
+      mic,
+      stop,
       chatbubblesOutline,
       stopCircleOutline,
       volumeHighOutline,
@@ -134,6 +166,7 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
       refreshOutline,
       sendOutline,
       settingsOutline,
+      sparklesOutline,
       timeOutline,
     });
   }
@@ -204,6 +237,8 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     this.result = null;
     this.recorded = false;
     this.messages = [];
+    this.speech.lastHeard.set('');
+    this.speech.listenError.set(null);
 
     const excluded = new Set([...this.storage.recentUids, ...this.playedThisSession]);
     const pick = await this.puzzles.getPuzzle(this.storage.elo, this.storage.snapshot.solved, excluded);
@@ -345,9 +380,31 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     }
     this.scrollToEnd();
     if (this.voiceEnabled) {
-      const waited = Promise.race([Promise.all(pending), new Promise((resolve) => setTimeout(resolve, VOICE_WAIT_MS))]);
-      void waited.then(() => this.speech.speak(messages.map((m) => toSpeech(m.text, lang)).join(' '), lang, this.speechRate, this.voiceURI));
+      const speak = () => {
+        const { text, cues } = toSpeechWithSquares(messages.map((m) => m.text), lang);
+        this.spokenSquares = [];
+        return this.speech.speak(text, lang, this.speechRate, this.voiceURI, true, (at) => this.highlightAt(cues, at));
+      };
+      if (!pending.length) {
+        // Sin nada que esperar se habla ya, dentro del mismo toque: iOS es más estricto con la voz que empieza fuera de un gesto
+        void speak();
+      } else {
+        const waited = Promise.race([Promise.all(pending), new Promise((resolve) => setTimeout(resolve, VOICE_WAIT_MS))]);
+        void waited.then(speak);
+      }
     }
+  }
+
+  /** Resalta la casilla que la voz está diciendo (o ninguna, entre casillas y al terminar). */
+  private highlightAt(cues: SpokenSquareCue[], at: number): void {
+    const cue = at < 0 ? undefined : cues.find((c) => at >= c.at && at < c.until);
+    const next = cue ? [cue.square] : [];
+    if (next[0] !== this.spokenSquares[0]) this.spokenSquares = next;
+  }
+
+  /** Lo que se resalta en el tablero: solo mientras la voz habla y se juega. */
+  get highlightedSquares(): string[] {
+    return this.status === 'playing' && this.speech.speaking() ? this.spokenSquares : NO_SQUARES;
   }
 
   private clearChoices(): void {
@@ -366,16 +423,40 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
 
   // ---------------------------------------------------------------- voz
 
-  async micDown(event: Event): Promise<void> {
-    event.preventDefault();
+  /**
+   * El micrófono: un toque empieza a escuchar y otro lo envía. También se envía solo cuando el usuario hace una pausa
+   * (o el navegador corta la escucha).
+   */
+  async toggleMic(): Promise<void> {
+    if (this.speech.listening()) {
+      const text = await this.speech.stopListening();
+      if (text) void this.submit('voice', text);
+      return;
+    }
     this.micError = null;
-    const error = await this.speech.startListening(this.lang);
+    const error = await this.speech.startListening(this.lang, (text) => {
+      if (text) void this.submit('voice', text);
+    });
     if (error) this.micError = this.transloco.translate(`TOPO.mic.${error}`);
   }
 
-  async micUp(): Promise<void> {
-    const text = await this.speech.stopListening();
-    if (text) this.submit('voice', text);
+  /** Por qué no se pudo escuchar (el error al empezar o el de la última escucha), ya traducido; `null` si nada. */
+  get micMessage(): string | null {
+    if (this.micError) return this.micError;
+    const error = this.speech.listenError();
+    return error ? this.transloco.translate(`TOPO.mic.${error}`) : null;
+  }
+
+  /** El botón del altavoz: si la voz habla, la corta; si no, repite la posición. */
+  speakerTap(): void {
+    if (this.speech.speaking()) this.stopVoice();
+    else this.quick('repeat');
+  }
+
+  /** El lápiz: abre (y enfoca) o cierra el campo de texto. */
+  toggleKeyboard(): void {
+    this.showKeyboard = !this.showKeyboard;
+    if (this.showKeyboard) setTimeout(() => document.querySelector<HTMLInputElement>('[data-testid=topo-input]')?.focus());
   }
 
   // ---------------------------------------------------------------- ajustes
@@ -402,8 +483,12 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     this.speech.stopSpeaking();
   }
 
-  /** El primer toque en la pantalla desbloquea la voz en iOS (ahí solo suena tras un gesto del usuario). */
-  @HostListener('document:pointerdown')
+  /**
+   * El primer toque en la pantalla desbloquea la voz en iOS (ahí solo suena tras un gesto del usuario). Tiene que ser al levantar el
+   * dedo (`touchend`) o un clic: iOS no cuenta `pointerdown` como gesto y la voz se quedaba muda.
+   */
+  @HostListener('document:touchend')
+  @HostListener('document:click')
   unlockVoice(): void {
     if (this.voiceEnabled) this.speech.unlock();
   }

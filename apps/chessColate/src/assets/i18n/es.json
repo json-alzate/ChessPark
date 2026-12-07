@@ -2157,6 +2157,7 @@
     "exerciseElo": "Ejercicio {{elo}}",
     "boardLabel": "Tablero vacío: toca una casilla para preguntar qué hay",
     "whatAtSquare": "¿Qué hay en {{square}}?",
+    "keyboard": "Escribir",
     "placeholder": "Pregunta o di tu jugada (Cf3, ¿qué hay en c5?)",
     "send": "Enviar",
     "yes": "Sí",
@@ -2180,10 +2181,12 @@
       "retry": "Reintentar"
     },
     "mic": {
-      "hold": "Mantén pulsado para hablar",
+      "start": "Hablar",
+      "stop": "Enviar lo que dije",
       "listening": "Te escucho…",
       "unsupported": "Este dispositivo no reconoce la voz: escribe tu jugada.",
       "denied": "Sin permiso de micrófono: escribe tu jugada.",
+      "noSpeech": "No te oí. Toca el micrófono y habla cerca del teléfono.",
       "failed": "No pude escucharte. Prueba otra vez o escribe.",
       "stopVoice": "Parar la voz",
       "hear": "Toca para escuchar (el navegador bloqueó la voz)"
@@ -2194,6 +2197,7 @@
     },
     "settings": {
       "title": "Ajustes de Topo",
+      "close": "Cerrar",
       "voice": "Leer en voz alta",
       "voiceHint": "La IA dice la posición y las respuestas",
       "confirm": "Confirmar jugadas dichas",

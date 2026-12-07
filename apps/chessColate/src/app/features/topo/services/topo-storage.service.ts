@@ -20,7 +20,7 @@ const DEFAULT_PROGRESS: TopoProgress = {
   elo: TOPO_INITIAL_ELO,
   recentUids: [],
   llmEnabled: false,
-  voiceEnabled: false,
+  voiceEnabled: true,
   confirmVoiceMoves: true,
   voiceURI: null,
   speechRate: 1,

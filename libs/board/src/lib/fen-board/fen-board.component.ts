@@ -8,6 +8,9 @@ import { Markers } from 'cm-chessboard/src/extensions/markers/Markers.js';
 import { Puzzle } from '@chesspark/models';
 import { UidGeneratorService } from '@chesspark/common-utils';
 
+/** Marcador de `highlightSquares` (un único objeto: cm-chessboard compara el tipo por referencia al quitarlo). */
+const HIGHLIGHT_MARKER = { class: 'marker-square-highlight', slice: 'markerSquare' };
+
 @Component({
   selector: 'lib-fen-board',
   standalone: true,
@@ -25,6 +28,8 @@ export class FenBoardComponent implements OnInit, AfterViewInit, OnChanges {
   @Input() orientation: 'w' | 'b' = 'w';
   /** Si se activa, tocar una casilla emite `squareSelect` con su nombre (p. ej. `e4`). */
   @Input() squareSelectable = false;
+  /** Casillas resaltadas (p. ej. la que nombra la voz en Topo). Se repintan al cambiar el arreglo. */
+  @Input() highlightSquares: readonly string[] = [];
   @Output() onPuzzleShowSolution = new EventEmitter<Puzzle>();
   @Output() squareSelect = new EventEmitter<string>();
 
@@ -46,6 +51,9 @@ export class FenBoardComponent implements OnInit, AfterViewInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes['orientation'] && !changes['orientation'].firstChange && this.board) {
       this.board.setOrientation(this.orientation);
+    }
+    if (changes['highlightSquares'] && !changes['highlightSquares'].firstChange && this.board) {
+      this.syncHighlights();
     }
     if (changes['squareSelectable'] && !changes['squareSelectable'].firstChange && this.board) {
       this.syncSquareSelect();
@@ -70,9 +78,21 @@ export class FenBoardComponent implements OnInit, AfterViewInit, OnChanges {
       extensions: [{ class: Markers }],
     });
     this.syncSquareSelect();
+    this.syncHighlights();
 
     if (this.firstMoveSquaresHighlight && this.firstMoveSquaresHighlight.length >= 2) {
       this.showLastMove(this.firstMoveSquaresHighlight[0], this.firstMoveSquaresHighlight[1]);
+    }
+  }
+
+  /** Pinta `highlightSquares` (y quita las de antes), sin tocar los demás marcadores. */
+  private syncHighlights() {
+    if (!this.board) {
+      return;
+    }
+    this.board.removeMarkers(HIGHLIGHT_MARKER);
+    for (const square of this.highlightSquares ?? []) {
+      this.board.addMarker(HIGHLIGHT_MARKER, square);
     }
   }
 

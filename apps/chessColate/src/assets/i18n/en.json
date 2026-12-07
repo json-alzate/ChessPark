@@ -2157,6 +2157,7 @@
     "exerciseElo": "Exercise {{elo}}",
     "boardLabel": "Empty board: tap a square to ask what is on it",
     "whatAtSquare": "What is on {{square}}?",
+    "keyboard": "Type",
     "placeholder": "Ask or say your move (Nf3, what is on c5?)",
     "send": "Send",
     "yes": "Yes",
@@ -2180,10 +2181,12 @@
       "retry": "Retry"
     },
     "mic": {
-      "hold": "Hold to talk",
+      "start": "Talk",
+      "stop": "Send what I said",
       "listening": "Listening…",
       "unsupported": "This device can't recognize speech: type your move.",
       "denied": "No microphone permission: type your move.",
+      "noSpeech": "I didn't hear you. Tap the mic and speak close to the phone.",
       "failed": "I couldn't hear you. Try again or type.",
       "stopVoice": "Stop voice",
       "hear": "Tap to listen (the browser blocked the voice)"
@@ -2194,6 +2197,7 @@
     },
     "settings": {
       "title": "Topo settings",
+      "close": "Close",
       "voice": "Read aloud",
       "voiceHint": "The AI reads the position and the answers",
       "confirm": "Confirm spoken moves",

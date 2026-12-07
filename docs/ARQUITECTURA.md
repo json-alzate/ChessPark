@@ -308,14 +308,19 @@ texto o voz ─► parseIntent (reglas es/en) ──unknown──► TopoLlmServ
                                                          │
                                        TopoLlmService.rewrite (opcional) ─► verifyPhrase ─ falla ─► plantilla
                                                          ▼
-                                              pantalla + speechSynthesis (si la voz está activada)
+                                              pantalla + speechSynthesis (voz encendida por defecto)
+                                                         │ onboundary (palabra a palabra)
+                                                         ▼
+                                              casilla nombrada resaltada en el tablero vacío
 ```
 
 `TopoPuzzleService` pide un puzzle a la vez a `PuzzlesProvider` (archivo exacto del ELO de Topo) y lo filtra por
 **número de piezas**: el tope sale del ELO de Topo y de los ejercicios resueltos (`topo-difficulty.util.ts`). La primera
 jugada del puzzle es «la que se acaba de jugar»; se acepta la de la solución o cualquier mate. El ELO va al perfil
 (`elos.topoTotal`, vía `calculateEloPuzzlePlan(…, 'topo', …, 800)`) si hay sesión y siempre al dispositivo. Sin fin: uno
-tras otro. La voz entra por `@capacitor-community/speech-recognition` (nativo) o la API web, pulsando un botón.
+tras otro. La voz entra por `@capacitor-community/speech-recognition` (nativo) o la API web: un toque en el micrófono empieza a
+escuchar y otro (o una pausa al hablar) envía. En iOS la voz se desbloquea al levantar el dedo o con un clic, y el audio
+pide la sesión «playback» (`core/app/audio-session.util.ts`) para que el interruptor de silencio no la calle.
 El modelo local (`@huggingface/transformers`, importación dinámica) solo se descarga si el usuario lo activa.
 Detalle: [`implementado/TOPO_FLOW.md`](./implementado/TOPO_FLOW.md).
 

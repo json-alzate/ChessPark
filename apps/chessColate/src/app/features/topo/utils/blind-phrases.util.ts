@@ -375,3 +375,40 @@ export function spokenSquare(square: string, lang: BlindLang): string {
 export function toSpeech(text: string, lang: BlindLang): string {
   return text.replace(/\b([a-h])([1-8])\b/g, (sq) => spokenSquare(sq, lang)).replace(/[«»"]/g, '');
 }
+
+/** Dónde se nombra una casilla en el texto que lee la voz: desde `at` (incluido) hasta `until` (excluido). */
+export interface SpokenSquareCue {
+  square: string;
+  at: number;
+  until: number;
+}
+
+/**
+ * Como `toSpeech`, pero para varios mensajes seguidos (unidos con un espacio) y apuntando dónde queda cada casilla en el texto
+ * hablado. Cada casilla «dura» hasta la siguiente casilla o el siguiente punto, punto y coma o dos puntos: así, al leer
+ * «peones en ge dos y hache cinco», ge dos sigue resaltada hasta que se dice hache cinco.
+ */
+export function toSpeechWithSquares(texts: readonly string[], lang: BlindLang): { text: string; cues: SpokenSquareCue[] } {
+  let spoken = '';
+  const cues: SpokenSquareCue[] = [];
+  for (const raw of texts) {
+    if (spoken) spoken += ' ';
+    const clean = raw.replace(/[«»"]/g, '');
+    let cursor = 0;
+    for (const match of clean.matchAll(/\b([a-h])([1-8])\b/g)) {
+      const index = match.index ?? 0;
+      spoken += clean.slice(cursor, index);
+      cues.push({ square: match[0], at: spoken.length, until: -1 });
+      spoken += spokenSquare(match[0], lang);
+      cursor = index + match[0].length;
+    }
+    spoken += clean.slice(cursor);
+  }
+  for (let i = 0; i < cues.length; i++) {
+    const nextCue = cues[i + 1]?.at ?? spoken.length;
+    const rest = spoken.slice(cues[i].at);
+    const stop = rest.search(/[.;:]/);
+    cues[i].until = Math.min(nextCue, stop === -1 ? spoken.length : cues[i].at + stop);
+  }
+  return { text: spoken, cues };
+}

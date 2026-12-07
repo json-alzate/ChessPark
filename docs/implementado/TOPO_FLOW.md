@@ -62,7 +62,7 @@ Todo en `apps/chessColate/src/app/features/topo/`:
 flowchart TD
   UI["pages/topo · TopoPage"] --> PUZ["TopoPuzzleService · qué ejercicio (piezas ≤ límite)"]
   UI --> STO["TopoStorageService · progreso, ELO, preferencias"]
-  UI --> SPK["TopoSpeechService · pulsar para hablar + leer en voz alta"]
+  UI --> SPK["TopoSpeechService · tocar para hablar + leer en voz alta"]
   UI --> LLM["TopoLlmService · modelo local opcional"]
   UI --> ROUND["BlindRound · una ronda"]
   ROUND --> POS["BlindPosition · oráculo sobre chess.js"]
@@ -98,15 +98,18 @@ flowchart TD
 6. Al resolver, fallar o rendirse: se revela el tablero (desde el lado del jugador), se mueve el ELO una sola vez y aparece
    «Siguiente».
 
-## Voz (pulsar para hablar)
+## Voz (tocar para hablar)
 
 `TopoSpeechService` ofrece la misma interfaz en el móvil y en la web:
 
 - **Entrada:** `@capacitor-community/speech-recognition` en Capacitor (permiso al primer uso, resultados parciales) y
-  `SpeechRecognition`/`webkitSpeechRecognition` en el navegador. Solo escucha **mientras se mantiene pulsado** el micrófono;
-  antes de escuchar se corta la voz de la IA (sin eco). El botón solo aparece si hay reconocimiento.
-- **Salida:** `speechSynthesis`, en el idioma de la app, solo con «Leer en voz alta» activado. Mientras habla aparece una **barra roja «Parar la voz»** sobre la entrada de texto (y la tecla **Esc** hace lo mismo): `stopVoice()` corta lo que suena sin apagar «Leer en voz alta». Al cambiar de frase, el aviso de final de la frase cancelada se ignora (cada frase solo apaga su propio estado).
-- **iOS (Safari y Chrome, que usa su motor WebKit):** `speechSynthesis` no suena hasta que una frase haya empezado **dentro de un toque del usuario**; y Topo habla desde código asíncrono al cargar el ejercicio. Por eso: el primer toque en la pantalla (y el interruptor «Leer en voz alta») **desbloquean** la voz (`TopoSpeechService.unlock()`, una frase muda); si una frase no empieza en 1,5 s se marca `blocked` y aparece el botón **«Toca para escuchar»**, que desbloquea y repite el dictado; y los ajustes traen **«Probar la voz»** con el número de voces del dispositivo. Sin voces listadas, el idioma de respaldo es `es-MX`/`en-US` (`es-CO` puede no existir en iOS). La preferencia «Leer en voz alta» se guarda **por dispositivo** (`localStorage`): en un teléfono nuevo empieza apagada. Pendiente: confirmar en un iPhone real (el reconocimiento de voz tampoco existe en iOS fuera de Safari).
+  `SpeechRecognition`/`webkitSpeechRecognition` en el navegador. El micrófono es el botón grande del centro de la barra de
+  control: **un toque empieza a escuchar** (se pone rojo y late) y otro toque envía; también se envía solo tras 1,4 s de pausa
+  al hablar o si el navegador corta la escucha. Antes de escuchar se corta la voz de la IA (sin eco) y la sesión de audio
+  vuelve a «auto». El micrófono y el lápiz (abre el campo de texto) solo aparecen si hay reconocimiento; si no, el campo de
+  texto está siempre a la vista.
+- **Salida:** `speechSynthesis`, en el idioma de la app, con «Leer en voz alta» (**encendido por defecto**). A la izquierda del micrófono está el **altavoz**: repite la posición y, mientras la voz habla, se vuelve «parar» (la tecla **Esc** hace lo mismo): `stopVoice()` corta lo que suena sin apagar «Leer en voz alta». Mientras dicta, la casilla que nombra se **resalta en el tablero** con el color primario: `toSpeechWithSquares` apunta dónde queda cada casilla en el texto hablado y el `onboundary` de cada palabra dice cuál toca (las voces de red que no avisan palabra a palabra hablan sin resaltar). Al cambiar de frase, el aviso de final de la frase cancelada se ignora (cada frase solo apaga su propio estado).
+- **iOS (Safari y Chrome, que usa su motor WebKit):** `speechSynthesis` no suena hasta que una frase haya empezado **dentro de un toque del usuario**; y Topo habla desde código asíncrono al cargar el ejercicio. Por eso: el primer toque en la pantalla (al levantar el dedo o con un clic: `pointerdown` no cuenta como gesto en iOS) y el interruptor «Leer en voz alta» **desbloquean** la voz (`TopoSpeechService.unlock()`, una frase muda); si una frase no empieza en 1,5 s se marca `blocked` y aparece el botón **«Toca para escuchar»**, que desbloquea y repite el dictado; y los ajustes traen **«Probar la voz»**. Sin voces listadas, el idioma de respaldo es `es-MX`/`en-US` (`es-CO` puede no existir en iOS). Solo se cancela una frase propia que siga sonando (cancelar «por si acaso» cortaba la frase muda del desbloqueo) y, tras cortar, la siguiente espera 120 ms (WebKit perdía la frase pegada al `cancel`); si una voz elegida no arranca o falla, se repite una vez con la del sistema. La voz y el sintetizador del Chess Runner piden la sesión de audio «playback» (`core/app/audio-session.util.ts`) para que el interruptor de silencio del iPhone no los calle. La preferencia «Leer en voz alta» se guarda **por dispositivo** (`localStorage`). Confirmado en un iPhone real (Chrome) el 2026-12-07.
 - Las jugadas dichas por voz piden «¿Caballo blanco de g1 a f3? Di sí o no» (se puede quitar en ajustes).
 - Permisos nativos: `NSMicrophoneUsageDescription` y `NSSpeechRecognitionUsageDescription` (iOS), `RECORD_AUDIO` (Android).
   Hace falta `npx cap sync` antes de compilar.
@@ -114,7 +117,7 @@ flowchart TD
 ## IA local (opcional)
 
 `TopoLlmService` con `onnx-community/Qwen2.5-0.5B-Instruct` vía `@huggingface/transformers` (**importación dinámica**: no
-pesa en la app hasta que se activa). «Activar IA local» en los ajustes de la página descarga el modelo con progreso; queda en
+pesa en la app hasta que se activa). «Activar IA local» en la hoja de ajustes (el engranaje de la barra superior; se cierra con la X, deslizando hacia abajo o tocando fuera) descarga el modelo con progreso; queda en
 la Cache API del navegador (`transformers-cache`), se pide `navigator.storage.persist()`, **se carga solo** al volver si ya
 estaba y se puede borrar.
 
