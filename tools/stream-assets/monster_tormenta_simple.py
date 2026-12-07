@@ -1,7 +1,8 @@
 """
 Tormenta, versión **simple** (reforma 2026-12-06, ver `monster_simple.py`). La anterior sigue en `monster_tormenta_min.py`.
 
-Bolita canela con la barriga clara y una sonrisa de loca. **Su rasgo: el pelo de punta**, una cresta de cuatro picos como recién
+Bolita de **un solo color**, el amarillo crema que antes era su barriga (2026-12-07: todo el cuerpo de ese tono, sin parche), con una
+sonrisa de loca. **Su rasgo: el pelo de punta**, una cresta de cuatro picos como recién
 salida de un torbellino. Collar negro. Trae además `spin` (el torbellino) y `dizzy` (queda mareada).
 """
 import monster_simple as ms
@@ -11,9 +12,10 @@ from pixel import C
 W, H = 50, 41
 COLLAR = '#2a2a31'
 META = {'id': 'tormenta_monstruo', 'name': 'Tormenta (monstruo)', 'size': 'M', 'cell': (54, 43), 'collar': COLLAR, 'style': 'minimalista',
-        'notes': 'simple: bolita canela de cresta en picos y sonrisa loca; collar negro'}
+        'notes': 'simple: bolita amarilla crema de un solo color, cresta en picos y sonrisa loca; collar negro'}
 
-P = dict(body=C('#c98a4b'), shade=C('#9a6532'), light=C('#f2dcb6'))
+# Un solo color: el cuerpo, la cresta, las manos y los pies son del amarillo crema; la sombra (abajo) es el mismo tono más oscuro
+P = dict(body=C('#f2dcb6'), shade=C('#cfab74'), light=C('#f2dcb6'), hand=C('#e3c38f'))
 
 
 def _back(d, g):
@@ -23,12 +25,6 @@ def _back(d, g):
         x = g['cx'] + s(dx)
         base = g['top'] + s(4 + abs(dx) // 3)
         tri(d, [(x - s(2), base), (x + s(2), base), (x + s(lean) + (wob if i % 2 else -wob), base - s(h))], P['body'])
-
-
-def _patch(d, g):
-    if g['pose']['back_view']:
-        return
-    ell(d, g['fx'] - g['s'](1), g['cy'] + g['s'](8), g['s'](10), g['s'](8), P['light'])
 
 
 def _mouth(d, g, state):
@@ -42,7 +38,7 @@ def _mouth(d, g, state):
 
 
 SPEC = dict(W=W, H=H, rx=14, ry=12, cx=23, feet_h=4, foot_w=7, band=(3, 3), arm_r=3, face_dx=5, eye_dy=-3, eye_gap=9, eye_size=((3, 4), (2, 3)),
-            mouth_dy=5, collar_dy=7, collar_w=2, collar_curve=3, P=P, collar=C(COLLAR), back=_back, patch=_patch, mouth_fn=_mouth,
+            mouth_dy=5, collar_dy=7, collar_w=2, collar_curve=3, P=P, collar=C(COLLAR), back=_back, mouth_fn=_mouth,
             mouth='grin')
 
 
