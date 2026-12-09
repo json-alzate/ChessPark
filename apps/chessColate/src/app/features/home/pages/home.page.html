@@ -8,9 +8,9 @@
       <!--
         Grid 2-col × 2-row en desktop:
           Col1 Row1: menú de entrenamiento   |  Col2 Row1: tarjeta de entrenamiento continuo
-          Col1 Row2: retos (333, racha…)     |  Col2 Row2: donación (solo nativo)
+          Col1 Row2: retos (333, racha…)     |  Col2 Row2: banner del Chess Runner (+ donación en nativo)
         El grid equaliza la altura de cada fila, alineando menú y tarjeta perfectamente.
-        En mobile: 1 columna (menú → puzzle → donación → retos).
+        En mobile: 1 columna (menú → puzzle → banner del Chess Runner → donación → retos).
       -->
       <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-[5fr_4fr] lg:gap-x-3 lg:gap-y-2 lg:px-4 xl:px-6 lg:mt-2">
 
@@ -111,12 +111,12 @@
 
         <!-- ===== CELDA 2: Retos (desktop: row2 col1) =====
              Un reto = una fila compacta que se toca entera. Los retos nuevos (p. ej. Chess Runner)
-             se suman como otra fila: la cuadrícula los acomoda sola. -->
+             se suman como otra fila: la cuadrícula los acomoda sola. En web van los cuatro seguidos en una fila. -->
         <div class="order-4 mt-5 px-3 pb-6 lg:col-start-1 lg:row-start-2 lg:mt-2 lg:px-0 lg:pb-0">
           <div class="px-0 pb-2 lg:px-1">
             <h2 class="text-2xl font-extrabold tracking-tight">{{ 'HOME.challenges' | transloco }}</h2>
           </div>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:gap-3">
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3">
             @if (isLoadingReto333) {
             <ng-container [ngTemplateOutlet]="reto333Skeleton"></ng-container>
             } @else {
@@ -345,8 +345,13 @@
           }
         </div>
 
-        <!-- ===== CELDA 4: Donación (solo nativo; en web queda vacía) ===== -->
-        <div class="order-3 lg:col-start-2 lg:row-start-2 lg:relative">
+        <!-- ===== CELDA 4: Banner del Chess Runner + donación (solo nativo) (desktop: row2 col2) =====
+             Mobile: va justo debajo del entrenamiento continuo. Desktop: llena la columna derecha a la altura de los retos. -->
+        <div class="order-3 flex flex-col lg:col-start-2 lg:row-start-2 lg:mt-2">
+
+          <div class="mt-4 px-2 lg:mt-0 lg:flex lg:flex-1 lg:px-0">
+            <app-chess-runner-banner class="lg:flex-1"></app-chess-runner-banner>
+          </div>
 
           @if (isNativePlatform) {
           <!-- NATIVO: tarjeta de donación -->
@@ -365,7 +370,7 @@
           </a>
           <!-- Desktop -->
           <a [routerLink]="['/donation']"
-            class="hidden lg:absolute lg:inset-0 lg:top-2 lg:flex items-center gap-3 px-5 bg-base-100 rounded-xl shadow-sm border border-base-200">
+            class="hidden lg:mt-2 lg:flex items-center gap-3 px-5 py-3 bg-base-100 rounded-xl shadow-sm border border-base-200">
             <div class="w-10 h-10 rounded-xl bg-error/10 flex items-center justify-center flex-shrink-0">
               <ion-icon name="heart" class="text-error text-2xl"></ion-icon>
             </div>

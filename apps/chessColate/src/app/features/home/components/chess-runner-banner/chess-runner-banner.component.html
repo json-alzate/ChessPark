@@ -1,0 +1,45 @@
+@let w = world();
+<a class="runner-banner group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm transition-colors hover:border-primary/40 active:scale-[0.99] lg:flex-row-reverse"
+  [routerLink]="['/chess-runner']" data-testid="chess-runner-banner"
+  [attr.aria-label]="('CHESS_RUNNER.title' | transloco) + ': ' + ('HOME.runnerBanner.tagline' | transloco)">
+
+  <!-- Escena del juego enmarcada como el mapa: el mundo, su jefe y la manada esquivando lo que lanza -->
+  <div class="scene relative m-1.5 overflow-hidden rounded-xl lg:flex-1" aria-hidden="true">
+    <div class="world" [class.world--fading]="fading()">
+      <div class="layer layer-sky" [style.background-image]="layer(w, 'sky')"></div>
+      <div class="layer layer-far" [style.background-image]="layer(w, 'far')"></div>
+      <div class="layer layer-near" [style.background-image]="layer(w, 'near')"></div>
+      <div class="boss" [style.background-image]="bossImage(w, 'idle')" [style.--boss-w]="w.bossW + 'px'"
+        [style.--boss-h]="w.bossH + 'px'" [style.--boss-sink]="w.bossSink + 'px'"></div>
+      <div class="layer layer-ground" [style.background-image]="layer(w, 'ground')"></div>
+      <div class="projectile" [style.background-image]="bossImage(w, 'projectile')"></div>
+    </div>
+
+    @for (r of runners; track r.id) {
+    <div class="runner" [style.right.px]="r.right" [style.--jump-delay]="r.jumpAt - 0.25 + 's'">
+      <div class="runner-sprite" [style.--cell-w]="r.cellW + 'px'" [style.--cell-h]="r.cellH + 'px'"
+        [style.background-image]="'url(assets/images/pack/pack-' + r.id + '-run.png)'"></div>
+    </div>
+    }
+
+    <!-- Igual que la etiqueta del mapa del juego: «Selva · zona 3 de 7» -->
+    <div class="absolute left-2 top-2 z-10 rounded-md bg-black/60 px-2 py-0.5 text-[11px] text-white/70 transition-opacity duration-300"
+      [class.opacity-0]="fading()">
+      <span class="font-bold text-white">{{ 'CHESS_RUNNER.world.zoneNames.' + w.zone | transloco }}</span>
+      · {{ 'CHESS_RUNNER.world.zoneOf' | transloco: { n: w.zone, total: totalWorlds } }}
+    </div>
+  </div>
+
+  <!-- Datos: mismo lenguaje que la tarjeta del juego (rótulo pequeño, título y «Jugar» naranja) -->
+  <div class="flex items-center gap-3 px-3 pb-3 pt-1 lg:w-[13.5rem] lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-center lg:gap-1.5 lg:py-1.5 lg:pl-4 lg:pr-1.5">
+    <div class="min-w-0 flex-1 lg:flex-none">
+      <div class="text-[10px] font-semibold uppercase tracking-wider text-base-content/50">{{ 'HOME.runnerBanner.kicker' | transloco }}</div>
+      <h2 class="text-lg font-bold leading-tight">{{ 'CHESS_RUNNER.title' | transloco }}</h2>
+      <p class="mt-0.5 line-clamp-2 text-xs leading-snug text-base-content/60">{{ 'HOME.runnerBanner.tagline' | transloco }}</p>
+    </div>
+    <span class="btn btn-primary btn-sm shrink-0 gap-1.5 rounded-xl px-4 font-bold group-hover:brightness-110">
+      <ion-icon name="play" aria-hidden="true"></ion-icon>
+      {{ 'HOME.runnerBanner.cta' | transloco }}
+    </span>
+  </div>
+</a>

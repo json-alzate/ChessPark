@@ -1082,7 +1082,12 @@
     }
   },
   "HOME": {
-    "challenges": "Challenges"
+    "challenges": "Challenges",
+    "runnerBanner": {
+      "kicker": "Tactics adventure",
+      "tagline": "Run with the pack, jump the pieces and beat the bosses.",
+      "cta": "Play"
+    }
   },
   "DOWNLOAD": {
     "stores": {

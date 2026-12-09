@@ -1,0 +1,207 @@
+// Escena del banner a escala real del juego (pixel art 1:1, sin suavizado). Las capas siguen
+// assets/images/runner-zones/zones.json: todas apoyadas abajo (cielo 256×148, montes 256×96, árboles 256×72,
+// suelo 128×22) y cada una corre a su ritmo (cielo 0,02 · montes 0,1 · árboles 0,25 · suelo 0,55): con el suelo
+// a 140 px/s, un mosaico tarda 50 s, 10 s, 4 s y 0,91 s.
+$ground-h: 22px;
+$feet: $ground-h - 3px; // las patas pisan 3 px dentro del suelo, como en la carrera
+
+// Un lanzamiento del jefe dura $cycle: el proyectil sale de su mano, cae en el camino y rueda hacia la
+// manada; cada monstruo salta cuando le pasa por debajo (su momento lo da `jumpAt` en el componente).
+$cycle: 2.8s;
+
+:host {
+  display: block;
+}
+
+.scene {
+  height: 8.5rem; // celular: la escena arriba y los datos debajo
+  background-color: #8ec5ea; // tono del cielo mientras cargan las capas
+
+  @media (min-width: 1024px) {
+    height: auto; // desktop: la altura la pone la fila de los retos
+    min-height: 6.5rem;
+  }
+}
+
+.world {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.3s ease;
+}
+
+.world--fading {
+  opacity: 0;
+}
+
+.layer {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  background-repeat: repeat-x;
+  background-position: 0 bottom;
+  image-rendering: pixelated;
+  animation: scroll linear infinite;
+}
+
+.layer-sky {
+  top: 0;
+  --tile: 256px;
+  animation-duration: 50s;
+}
+
+.layer-far {
+  height: 96px;
+  --tile: 256px;
+  animation-duration: 10s;
+}
+
+.layer-near {
+  height: 72px;
+  --tile: 256px;
+  animation-duration: 4s;
+}
+
+.layer-ground {
+  height: $ground-h;
+  --tile: 128px;
+  animation-duration: 0.91s;
+}
+
+@keyframes scroll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: calc(var(--tile) * -1);
+  }
+}
+
+// El jefe, mirando a la manada (las hojas miran a la derecha: se voltea, como en el prólogo del juego).
+// Va detrás del pasto: el Rey es alto y se hunde un poco para que no se le corte la corona.
+.boss {
+  position: absolute;
+  right: 10px;
+  bottom: calc(#{$feet} - var(--boss-sink));
+  width: var(--boss-w);
+  height: var(--boss-h);
+  background-repeat: no-repeat;
+  background-size: calc(var(--boss-w) * 2) var(--boss-h);
+  image-rendering: pixelated;
+  transform: scaleX(-1);
+  transform-origin: center bottom;
+  animation:
+    boss-idle 0.7s steps(2) infinite,
+    boss-throw $cycle ease-out infinite;
+}
+
+@keyframes boss-idle {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: calc(var(--boss-w) * -2);
+  }
+}
+
+// Un amago al lanzar: se encoge y se estira hacia la manada.
+@keyframes boss-throw {
+  0%,
+  100% {
+    transform: scaleX(-1);
+  }
+  4% {
+    transform: scaleX(-1) scale(1.06, 0.94);
+  }
+  9% {
+    transform: scaleX(-1) translateX(4px) scale(0.97, 1.04);
+  }
+  16% {
+    transform: scaleX(-1);
+  }
+}
+
+// Lo que lanza el jefe: sale de su mano, cae al camino y rueda hasta salir por la izquierda.
+.projectile {
+  position: absolute;
+  right: 110px;
+  bottom: $feet + 2px;
+  width: 30px;
+  height: 15px;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation: throw $cycle linear infinite;
+}
+
+@keyframes throw {
+  0% {
+    opacity: 1;
+    transform: translate(0, -42px) rotate(0deg);
+  }
+  6% {
+    transform: translate(-22px, -30px) rotate(-120deg);
+  }
+  12% {
+    transform: translate(-40px, 0) rotate(-240deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-300px, 0) rotate(-1080deg);
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: translate(-300px, 0) rotate(-1080deg);
+  }
+}
+
+// Los monstruos: cada uno corre en su sitio y salta el proyectil cuando le llega.
+.runner {
+  position: absolute;
+  bottom: $feet;
+  animation: jump $cycle ease-in-out infinite;
+  animation-delay: var(--jump-delay);
+}
+
+.runner-sprite {
+  width: var(--cell-w);
+  height: var(--cell-h);
+  background-repeat: no-repeat;
+  background-size: calc(var(--cell-w) * 4) var(--cell-h);
+  image-rendering: pixelated;
+  animation: run 0.34s steps(4) infinite;
+}
+
+@keyframes run {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: calc(var(--cell-w) * -4);
+  }
+}
+
+@keyframes jump {
+  0%,
+  18%,
+  100% {
+    transform: translateY(0);
+  }
+  9% {
+    transform: translateY(-26px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .boss,
+  .runner,
+  .runner-sprite {
+    animation: none;
+  }
+
+  .projectile {
+    display: none;
+  }
+}

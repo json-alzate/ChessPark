@@ -205,7 +205,7 @@ ruta está en `features/<funcionalidad>/pages/`.
 
 | Ruta | Funcionalidad | Servicios principales |
 |---|---|---|
-| `home` | `home` (menú de rutinas en `containers/training-menu`) | `BlockService`, `PlanService`, `InfinityPuzzlePoolService`, `StreakStorageService`, `Reto333StorageService` |
+| `home` | `home` (menú de rutinas en `containers/training-menu`; banner del Chess Runner en `components/chess-runner-banner`, que solo usa imágenes del juego y enlaza a `/chess-runner`) | `BlockService`, `PlanService`, `InfinityPuzzlePoolService`, `StreakStorageService`, `Reto333StorageService` |
 | `puzzles/training` | `training` · **Entrenamiento (rutina)** | ver flujo 5.1 |
 | `puzzles/plan-played` | `training` · Resumen de la rutina | `PlanFacadeService`, `PlanStorageService` |
 | `puzzles/plans-history` | `training` · Historial | `PlanStorageService` |

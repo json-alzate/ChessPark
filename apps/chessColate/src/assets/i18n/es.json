@@ -1082,7 +1082,12 @@
     }
   },
   "HOME": {
-    "challenges": "Retos"
+    "challenges": "Retos",
+    "runnerBanner": {
+      "kicker": "Aventura de táctica",
+      "tagline": "Corre con la manada, salta las piezas y vence a los jefes.",
+      "cta": "Jugar"
+    }
   },
   "DOWNLOAD": {
     "stores": {

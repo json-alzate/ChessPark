@@ -37,6 +37,7 @@ import { AppService } from '@core/app/app.service';
 // Components
 import { NavbarComponent } from '@shared/components/navbar/navbar.component';
 import { TrainingMenuComponent } from '../containers/training-menu/training-menu.component';
+import { ChessRunnerBannerComponent } from '../components/chess-runner-banner/chess-runner-banner.component';
 import { OnboardingModalComponent, ONBOARDING_SEEN_KEY } from '@shared/components/onboarding-modal/onboarding-modal.component';
 import { BoardPuzzleComponent, BoardPuzzleSolutionComponent } from '@chesspark/board';
 import { PlanChartComponent } from '../../training/components/plan-chart/plan-chart.component';
@@ -56,6 +57,7 @@ import { KingImagePipe } from '@shared/pipes/king-image.pipe';
     TranslocoPipe,
     NavbarComponent,
     TrainingMenuComponent,
+    ChessRunnerBannerComponent,
     BoardPuzzleComponent,
     PlanChartComponent,
   ],
