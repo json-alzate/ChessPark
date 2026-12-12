@@ -10,7 +10,8 @@ test.describe.configure({ timeout: 90_000 });
 /**
  * Chess Runner (/chess-runner): el perrito corre y, con un toque, salta las piezas del ejercicio (las del set
  * que el usuario eligió); al superarlas aparece el tablero con su reloj. Al resolverlo, confeti y la
- * siguiente carrera arranca sola. Es una campaña de patrones con historia, lecciones, corazones y récord.
+ * siguiente carrera arranca sola. Es una campaña de patrones con historia, lecciones, corazones y galletas (sin metros
+ * ni récord de distancia).
  * Ver docs/implementado/CHESS_RUNNER_FLOW.md.
  *
  * El CDN de pruebas solo sirve los 3 ejercicios de los fixtures y la sesión no repite ninguno: al
@@ -73,9 +74,16 @@ async function sembrarCampana(page: Page, cambios: Record<string, unknown> = {})
   await page.addInitScript((datos) => localStorage.setItem('chessColate_runner_campaign', JSON.stringify(datos)), campana);
 }
 
-/** Quien ya jugó entra al panel: «Jugar» empieza la partida. */
+/** Lo jugado de los tres primeros temas: el ataque doble cuesta (es el flojo) y la pieza colgada está dominada. */
+const REPASO_SEMBRADO = {
+  hangingPiece: { solved: 5, failed: 0, lastSeen: 4 },
+  mateIn1: { solved: 5, failed: 0, lastSeen: 10 },
+  fork: { solved: 5, failed: 4, lastSeen: 15 },
+};
+
+/** Quien ya jugó entra a la pantalla inicial: un toque en «Play» empieza la partida. */
 async function darleAJugar(page: Page) {
-  await el(page, 'play-again').click();
+  await el(page, 'start-play').click();
 }
 
 /** El lienzo escucha toques y teclas cuando ya cargó los sprites y las piezas: se espera a que la carrera exista. */
@@ -231,26 +239,35 @@ test.describe('Chess Runner · la carrera', () => {
     await expect(el(page, 'game-over')).toBeVisible({ timeout: 60_000 });
 
     await expect(el(page, 'game-over-reason')).toHaveText('You ran out of hearts.');
-    await expect(el(page, 'new-record')).toBeVisible();
+    // Lo que cuenta es lo entrenado: ni metros ni récord de distancia
+    await expect(el(page, 'game-over-solved')).toHaveText('0');
+    await expect(el(page, 'game-over-cookies')).toBeVisible();
+    await expect(el(page, 'game-over-meters')).toHaveCount(0);
+    await expect(el(page, 'new-record')).toHaveCount(0);
+    await expect(el(page, 'game-over')).not.toContainText(/\d+ m\b/);
     await expect(el(page, 'runner-canvas')).toHaveCount(0);
-    // El camino hasta el Rey de las Sombras, con el perrito en el primer guardián
-    await expect(el(page, 'map-node')).toHaveCount(20);
-    await expect(el(page, 'map-node').first()).toHaveAttribute('data-state', 'current');
-    await expect(el(page, 'map-node').last()).toHaveAttribute('data-state', 'locked');
+    // El mapa hasta el Rey de las Sombras: las siete zonas, con el perrito en el primer punto de la primera
+    await expect(el(page, 'world-zone')).toHaveCount(7);
+    await expect(el(page, 'world-node').first()).toHaveAttribute('data-state', 'current');
+    await expect(el(page, 'world-node').last()).toHaveAttribute('data-state', 'locked');
   });
 
-  test('el récord de distancia se guarda en el dispositivo y «Play again» empieza una partida nueva', async ({ page }) => {
+  test('no se guarda ningún récord de distancia y «Play again» empieza una partida nueva, sin metros a la vista', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('chessColate_runner_best_m', '700'));
     await page.goto('/chess-runner');
     await expect(el(page, 'game-over')).toBeVisible({ timeout: 60_000 });
-    const record = await page.evaluate(() => Number(localStorage.getItem('chessColate_runner_best_m')));
-    expect(record).toBeGreaterThan(0);
+    // El récord viejo se borra del dispositivo; la campaña sigue ahí
+    expect(await page.evaluate(() => localStorage.getItem('chessColate_runner_best_m'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('chessColate_runner_campaign'))).not.toBeNull();
 
     await el(page, 'play-again').click();
 
     await expect(el(page, 'runner-canvas')).toBeVisible();
     await expect(el(page, 'pattern')).toContainText('Hanging Piece');
     await expect(el(page, 'hearts').locator('[data-full=true]')).toHaveCount(3);
-    await expect(el(page, 'record')).toContainText(`${record} m`);
+    await expect(el(page, 'meters')).toHaveCount(0);
+    await expect(el(page, 'record')).toHaveCount(0);
+    await expect(el(page, 'stats')).not.toContainText(/\d+ m\b/);
   });
 
   test('dos toques seguidos hacen el doble salto; no hay triple', async ({ page }) => {
@@ -337,12 +354,10 @@ test.describe('Chess Runner · la historia, la lección y los poderes', () => {
     await expect(el(page, 'runner-canvas')).toHaveCount(0);
     await el(page, 'story-skip').click();
 
-    // El camino hasta el frasco: los veinte guardianes
-    await expect(el(page, 'journey-title')).toBeVisible();
-    await expect(el(page, 'map-node')).toHaveCount(20);
-    await el(page, 'card-continue').click();
-
-    // La lección del patrón: el tablero pequeño, el nombre del patrón y las frases que lo explican
+    // Sin tarjeta del camino de por medio: directo a la lección del patrón,
+    // con el tablero pequeño, el nombre del patrón y las frases que lo explican
+    await expect(el(page, 'card')).toHaveCount(0);
+    await expect(el(page, 'journey-title')).toHaveCount(0);
     await expect(el(page, 'lesson-canvas')).toBeVisible();
     await expect(el(page, 'lesson-pattern')).toHaveText('Hanging Piece');
     await expect(el(page, 'lesson-idea')).toHaveText('An undefended piece can be captured for free');
@@ -356,7 +371,6 @@ test.describe('Chess Runner · la historia, la lección y los poderes', () => {
   test('lo visto no se repite: al volver a entrar va directo a la carrera', async ({ page }) => {
     await page.goto('/chess-runner');
     await el(page, 'story-skip').click();
-    await el(page, 'card-continue').click();
     await el(page, 'lesson-continue').click();
     await expect(el(page, 'runner-canvas')).toBeVisible();
 
@@ -414,9 +428,10 @@ test.describe('Chess Runner · la historia, la lección y los poderes', () => {
     await expect(el(page, 'rating-change')).toBeVisible();
     await expect(el(page, 'story-canvas')).toBeVisible({ timeout: 10_000 });
     await el(page, 'story-skip').click();
-    // El poder nuevo se explica: nombre y qué hace
+    // El poder nuevo se explica: nombre y qué hace. Tocar la tarjeta sigue (y si no, sigue sola tras un momento)
     await expect(el(page, 'power-name')).toHaveText('Nose');
     await expect(el(page, 'power-desc')).toContainText('cookies');
+    await expect(el(page, 'card-auto')).toBeVisible();
     await el(page, 'card-continue').click();
     // Sigue el mundo siguiente: un repaso del patrón anterior, o su lección o la carrera
     await expect(el(page, 'lesson-canvas').or(el(page, 'runner-canvas')).or(el(page, 'story-canvas'))).toBeVisible();
@@ -562,6 +577,26 @@ test.describe('Chess Runner · el ejercicio', () => {
   });
 });
 
+test.describe('Chess Runner · la carga nunca deja la pantalla vacía', () => {
+  test('con el catálogo colgado se ve el spinner y, pasado el tiempo máximo, el error con «Try again», que lo arregla', async ({ page }) => {
+    await sembrarCampana(page);
+    // El CDN de los ejercicios no responde nunca (la petición se queda abierta hasta que la app la corta)
+    const colgado = () => undefined;
+    await page.route(/cdn\.jsdelivr\.net/, colgado);
+    await page.goto('/chess-runner');
+
+    await expect(el(page, 'loading')).toBeVisible();
+    await expect(el(page, 'loading').locator('.loading-spinner')).toBeVisible();
+    await expect(el(page, 'error')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: "We couldn't fetch the exercise" })).toBeVisible();
+
+    // Vuelve la red: «Try again» trae el ejercicio y la carrera
+    await page.unroute(/cdn\.jsdelivr\.net/, colgado);
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(el(page, 'runner-canvas')).toBeVisible({ timeout: 15_000 });
+  });
+});
+
 test.describe('Chess Runner · salidas', () => {
   test('la equis lleva al inicio', async ({ page }) => {
     await sembrarCampana(page);
@@ -571,24 +606,71 @@ test.describe('Chess Runner · salidas', () => {
     // A mitad de partida la equis lleva al panel; desde el panel, al inicio
     await el(page, 'exit').click();
     await expect(el(page, 'game-over')).toBeVisible();
-    await expect(el(page, 'game-over-reason')).toHaveText('You left the game: your distance is saved.');
+    await expect(el(page, 'game-over-reason')).toHaveText('You left the game: your progress is saved.');
     await el(page, 'exit').click();
 
     await expect(page).toHaveURL(/\/home$/);
   });
 
-  test('al volver a entrar se ve el panel, no la partida que se dejó', async ({ page }) => {
-    await sembrarCampana(page, { chapter: 3, puzzles: 20, powers: ['nose', 'spring'], stars: [3, 3, 3] });
+  test('al volver a entrar se ve la pantalla inicial, no la partida que se dejó', async ({ page }) => {
+    await sembrarCampana(page, {
+      chapter: 3,
+      puzzles: 20,
+      powers: ['nose', 'spring'],
+      stars: [3, 2, 1],
+      mastery: REPASO_SEMBRADO,
+    });
     await page.goto('/chess-runner');
 
-    await expect(el(page, 'game-over-title')).toHaveText('Chess Runner');
+    await expect(el(page, 'start')).toBeVisible();
+    await expect(el(page, 'game-over')).toHaveCount(0);
     await expect(el(page, 'runner-canvas')).toHaveCount(0);
-    await expect(el(page, 'power-item')).toHaveCount(2);
-    // Las piezas del set se ven ya en el panel: el logo de la barra y los guardianes del camino
+    // Lo que sigue: el tema táctico del capítulo 4, presentado por el monstruo líder (que respira)
+    await expect(el(page, 'start-next-theme')).toHaveText(/pin/i);
+    await expect(el(page, 'leader')).toBeVisible();
+    // El mapa, compacto, abre en la zona del perrito (capítulo 4 = zona 2) y sin selector de zonas
+    await expect(el(page, 'world-zone-name')).toContainText('Praderas');
+    await expect(el(page, 'world-zone')).toHaveCount(0);
+    // Qué conviene repasar: el tema flojo y uno dominado
+    await expect(el(page, 'start-review')).toHaveCount(2);
+    await expect(el(page, 'start-review').first()).toHaveAttribute('data-kind', 'weak');
+    // Las piezas del set se ven ya (el logo de la barra); los poderes quedan más abajo
     await expect(page.locator('.navbar img').first()).toBeVisible();
-    await expect(page.locator('[data-testid=map-node] img:not([data-testid=map-power])')).toHaveCount(20);
-    await el(page, 'play-again').click();
+    await expect(el(page, 'power-item')).toHaveCount(2);
+    // Poderes y armario, cada uno con su título; cada pelaje dice al lector de pantalla cuál es y cómo está
+    await expect(el(page, 'powers').getByRole('heading', { name: 'Powers' })).toBeVisible();
+    await expect(el(page, 'skin').first()).toHaveAttribute('aria-label', 'Chocolate: worn');
+
+    // Un solo toque para jugar, a la vista sin hacer scroll en un móvil de 393×852
+    await page.setViewportSize({ width: 393, height: 852 });
+    const boton = await el(page, 'start-play').boundingBox();
+    expect(boton).not.toBeNull();
+    expect(boton!.y + boton!.height).toBeLessThanOrEqual(852);
+    expect(boton!.height).toBeGreaterThanOrEqual(44);
+    // La equis de la barra también se toca bien con el dedo
+    const salir = await el(page, 'exit').boundingBox();
+    expect(Math.round(salir!.height)).toBeGreaterThanOrEqual(44);
+
+    await el(page, 'start-play').click();
     await expect(el(page, 'runner-canvas')).toBeVisible();
+  });
+
+  test('tocar un tema para repasar abre su lección y se vuelve a la pantalla inicial', async ({ page }) => {
+    await sembrarCampana(page, {
+      chapter: 3,
+      puzzles: 20,
+      stars: [3, 2, 1],
+      mastery: REPASO_SEMBRADO,
+    });
+    await page.goto('/chess-runner');
+
+    await el(page, 'start-review').first().click();
+    await expect(el(page, 'lesson-modal-title')).toHaveText(/fork/i);
+    await expect(el(page, 'lesson-canvas')).toBeVisible();
+    await el(page, 'lesson-modal-close').click();
+    await expect(el(page, 'lesson-modal')).toHaveCount(0);
+    await expect(el(page, 'start')).toBeVisible();
+    await expect(el(page, 'runner-canvas')).toHaveCount(0);
   });
 
   test('aparece en el menú lateral, en Práctica', async ({ page }) => {

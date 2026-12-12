@@ -2,10 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideTranslocoTesting } from '@tests/support/transloco-testing';
 
-import { RunnerStoryComponent } from '@features/chess-runner/components/runner-story/runner-story.component';
+import { RunnerStoryComponent, sceneChapter } from '@features/chess-runner/components/runner-story/runner-story.component';
 import { StageFrame } from '@features/chess-runner/rendering/stage';
 import { RunnerPiecesService } from '@features/chess-runner/services/runner-pieces.service';
-import { RunnerSprite, RunnerSpritesService } from '@features/chess-runner/services/runner-sprites.service';
+import { RunnerSprite, RunnerSpritesService, RunnerZoneBackdrop } from '@features/chess-runner/services/runner-sprites.service';
 import { StoryScene } from '@features/chess-runner/story/story-scenes';
 
 // La librería del tablero arrastra cm-chessboard, que Jest no carga: el servicio de piezas solo usa su tabla
@@ -44,7 +44,7 @@ function spritesFalsos() {
 describe('RunnerStoryComponent', () => {
   let fixture: ComponentFixture<RunnerStoryComponent>;
   let ctx: ReturnType<typeof contextoFalso>;
-  const sprites = { load: jest.fn() };
+  const sprites = { load: jest.fn(), loadZoneForChapter: jest.fn() };
   const piezas = { load: jest.fn() };
   let terminadas = 0;
   let fallos = 0;
@@ -71,8 +71,10 @@ describe('RunnerStoryComponent', () => {
     fixture.componentInstance.failed.subscribe(() => fallos++);
     Object.defineProperty(fixture.nativeElement, 'clientWidth', { value: ancho, configurable: true });
     fixture.detectChanges();
-    await Promise.resolve();
-    await Promise.resolve();
+    // Los dibujos (y el fondo de la zona) llegan tras unas vueltas de microtareas, con su tiempo máximo de por medio
+    for (let i = 0; i < 6; i++) {
+      await Promise.resolve();
+    }
   }
 
   beforeEach(async () => {
@@ -84,6 +86,7 @@ describe('RunnerStoryComponent', () => {
     ctx = contextoFalso();
     jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
     sprites.load.mockResolvedValue(spritesFalsos());
+    sprites.loadZoneForChapter.mockResolvedValue(null);
     piezas.load.mockResolvedValue({ images: new Map(), urls: new Map() });
     await TestBed.configureTestingModule({
       imports: [RunnerStoryComponent],
@@ -165,6 +168,60 @@ describe('RunnerStoryComponent', () => {
     expect(fallos).toBe(1);
   });
 
+  it('mientras llegan los dibujos se ve un spinner, nunca un hueco vacío', async () => {
+    const pendientes = new Promise<Map<string, RunnerSprite>>(() => undefined);
+    sprites.load.mockReturnValue(pendientes);
+
+    await iniciar();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid=story-loading] .loading-spinner')).not.toBeNull();
+    expect(canvas().classList).toContain('hidden');
+  });
+
+  it('cuando llegan los dibujos se quita el spinner y se ve el lienzo', async () => {
+    await iniciar();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid=story-loading]')).toBeNull();
+    expect(canvas().classList).not.toContain('hidden');
+  });
+
+  it('si los dibujos se quedan colgados, a los 6 s avisa con «failed» (la pantalla sigue sin la escena)', async () => {
+    sprites.load.mockReturnValue(new Promise(() => undefined));
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await iniciar();
+    avanzar(5_900);
+    await Promise.resolve();
+    expect(fallos).toBe(0);
+
+    avanzar(100);
+    for (let i = 0; i < 4; i++) {
+      await Promise.resolve();
+    }
+
+    expect(fallos).toBe(1);
+    expect(terminadas).toBe(0);
+  });
+
+  it('si le cambian la escena en el mismo lienzo, la nueva empieza desde el principio y vuelve a avisar al terminar', async () => {
+    await iniciar();
+    avanzar(3200);
+    expect(terminadas).toBe(1);
+
+    // Otra escena detrás de la primera, sin destruir el componente (lo que hace la pantalla al encadenar dos escenas)
+    tiempos.length = 0;
+    fixture.componentRef.setInput('scene', { ...escena, id: 'epilogue' });
+    fixture.detectChanges();
+    avanzar(100);
+
+    expect(tiempos.length).toBeGreaterThan(0);
+    expect(tiempos[0]).toBeLessThan(0.1);
+    avanzar(3200);
+    expect(terminadas).toBe(2);
+  });
+
   it('al destruirse deja de pintar y no avisa', async () => {
     await iniciar();
     avanzar(300);
@@ -175,5 +232,62 @@ describe('RunnerStoryComponent', () => {
 
     expect(tiempos.length).toBe(pintados);
     expect(terminadas).toBe(0);
+  });
+
+  describe('el fondo de la zona del mapa', () => {
+    const zona = (id: string): RunnerZoneBackdrop => ({
+      id,
+      name: id,
+      points: 8,
+      darkness: 0,
+      clouds: false,
+      layers: [{ name: 'sky', image: { zona: id } as unknown as CanvasImageSource, w: 256, h: 148, y: 0, speed: 0.02 }],
+    });
+    const zonasPintadas = () =>
+      (ctx['drawImage'] as jest.Mock).mock.calls.map(([imagen]) => (imagen as { zona?: string }).zona).filter(Boolean);
+
+    it('la escena de un capítulo se ve en la zona de ese capítulo, la misma que la carrera que viene después', async () => {
+      sprites.loadZoneForChapter.mockImplementation(async (chapter: number) => zona(`del capítulo ${chapter}`));
+
+      await iniciar({ ...escena, chapter: 3 });
+      avanzar(40);
+
+      expect(sprites.loadZoneForChapter).toHaveBeenCalledWith(3, 20);
+      expect(zonasPintadas()).toContain('del capítulo 3');
+    });
+
+    it('el prólogo va en la primera zona y el epílogo en la última (la guarida)', () => {
+      expect(sceneChapter({ ...escena, id: 'prologue', chapter: undefined })).toBe(0);
+      expect(sceneChapter({ ...escena, id: 'epilogue', chapter: undefined })).toBe(20);
+    });
+
+    it('sin fondo (falla o tarda) la escena sigue, con el escenario de siempre', async () => {
+      sprites.loadZoneForChapter.mockRejectedValue(new Error('sin red'));
+
+      await iniciar();
+      avanzar(3200);
+
+      expect(fallos).toBe(0);
+      expect(terminadas).toBe(1);
+      expect(zonasPintadas()).toEqual([]);
+    });
+
+    it('si la siguiente escena es de otro capítulo, cambia al fondo de su zona', async () => {
+      sprites.loadZoneForChapter.mockImplementation(async (chapter: number) => zona(`del capítulo ${chapter}`));
+      await iniciar({ ...escena, chapter: 3 });
+      avanzar(3200);
+
+      fixture.componentRef.setInput('scene', { ...escena, chapter: 4 });
+      fixture.detectChanges();
+      for (let i = 0; i < 6; i++) {
+        await Promise.resolve();
+      }
+      (ctx['drawImage'] as jest.Mock).mockClear();
+      avanzar(100);
+
+      expect(sprites.loadZoneForChapter).toHaveBeenLastCalledWith(4, 20);
+      expect(zonasPintadas()).toContain('del capítulo 4');
+      expect(zonasPintadas()).not.toContain('del capítulo 3');
+    });
   });
 });

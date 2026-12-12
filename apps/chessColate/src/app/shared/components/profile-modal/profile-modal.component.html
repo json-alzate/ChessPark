@@ -1,0 +1,99 @@
+<div class="bg-base-100 text-base-content p-5 pb-6">
+
+  <!-- Cabecera -->
+  <div class="flex items-start justify-between gap-2 mb-4">
+    <div>
+      <h2 class="text-xl font-bold">
+        {{ (firstTime ? 'USER_PROFILE.welcomeTitle' : 'USER_PROFILE.editTitle') | transloco }}
+      </h2>
+      <p class="text-sm text-base-content/70 mt-1">
+        {{ (firstTime ? 'USER_PROFILE.welcomeDesc' : 'USER_PROFILE.editDesc') | transloco }}
+      </p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm btn-circle -mr-2 -mt-1"
+      [attr.aria-label]="'COMMON.actions.close' | transloco" (click)="close()">
+      <ion-icon name="close-outline" class="text-2xl"></ion-icon>
+    </button>
+  </div>
+
+  <!-- Foto -->
+  <div class="flex flex-col items-center gap-2 mb-5">
+    <button type="button" class="relative rounded-full" (click)="pickPhoto()" [disabled]="saving"
+      [attr.aria-label]="'USER_PROFILE.changePhoto' | transloco">
+      @if (photoPreview) {
+        <img [src]="photoPreview" alt="" referrerpolicy="no-referrer" (error)="onPhotoError()"
+          class="w-24 h-24 rounded-full object-cover ring-2 ring-primary ring-offset-2 ring-offset-base-100" />
+      } @else {
+        <div class="w-24 h-24 rounded-full bg-primary text-primary-content flex items-center justify-center">
+          <span class="text-4xl font-bold">{{ initial }}</span>
+        </div>
+      }
+      <span class="absolute bottom-0 right-0 btn btn-circle btn-sm btn-neutral border-2 border-base-100 pointer-events-none">
+        <ion-icon name="camera-outline" class="text-base"></ion-icon>
+      </span>
+    </button>
+    <button type="button" class="btn btn-link btn-sm no-underline" (click)="pickPhoto()" [disabled]="saving">
+      {{ 'USER_PROFILE.changePhoto' | transloco }}
+    </button>
+    <input #photoInput type="file" accept="image/*" class="hidden" (change)="onPhotoSelected($event)" />
+  </div>
+
+  <!-- Apodo -->
+  <label class="block mb-4">
+    <span class="text-sm font-semibold mb-1 block">{{ 'USER_PROFILE.nickname' | transloco }}</span>
+    <div class="input w-full flex items-center gap-1"
+      [class.input-error]="nicknameStatus === 'invalid' || nicknameStatus === 'taken'"
+      [class.input-success]="nicknameStatus === 'available'">
+      <span class="text-base-content/60">&#64;</span>
+      <input type="text" class="grow" maxlength="20" autocomplete="nickname" autocapitalize="off"
+        autocorrect="off" spellcheck="false" [placeholder]="'USER_PROFILE.nicknamePlaceholder' | transloco"
+        [ngModel]="nickname" (ngModelChange)="onNicknameChange($event)" [disabled]="saving" />
+      @if (nicknameStatus === 'checking') {
+        <span class="loading loading-spinner loading-xs"></span>
+      } @else if (nicknameStatus === 'available') {
+        <ion-icon name="checkmark-circle" class="text-success text-lg"></ion-icon>
+      }
+    </div>
+    <span class="text-xs mt-1 block min-h-4" [class]="nicknameHintClass">
+      @switch (nicknameStatus) {
+        @case ('invalid') { {{ 'USER_PROFILE.nicknameInvalid' | transloco }} }
+        @case ('taken') { {{ 'USER_PROFILE.nicknameTaken' | transloco }} }
+        @case ('available') { {{ 'USER_PROFILE.nicknameAvailable' | transloco }} }
+        @case ('checking') { {{ 'USER_PROFILE.nicknameChecking' | transloco }} }
+        @case ('error') { {{ 'USER_PROFILE.errors.nicknameCheckFailed' | transloco }} }
+        @default { {{ 'USER_PROFILE.nicknameHint' | transloco }} }
+      }
+    </span>
+  </label>
+
+  <!-- País -->
+  <label class="block mb-5">
+    <span class="text-sm font-semibold mb-1 block">{{ 'USER_PROFILE.country' | transloco }}</span>
+    <select class="select w-full" [(ngModel)]="country" [disabled]="saving">
+      <option value="">{{ 'USER_PROFILE.countryPlaceholder' | transloco }}</option>
+      @for (option of countries; track option.code) {
+        <option [value]="option.code">{{ option.flag }} {{ option.name }}</option>
+      }
+    </select>
+  </label>
+
+  @if (errorKey) {
+    <div role="alert" class="alert alert-error alert-soft text-sm mb-4 py-2">
+      <ion-icon name="alert-circle-outline" class="text-lg"></ion-icon>
+      <span>{{ errorKey | transloco }}</span>
+    </div>
+  }
+
+  <!-- Acciones -->
+  <button type="button" class="btn btn-primary w-full" [disabled]="!canSave" (click)="save()">
+    @if (saving) {
+      <span class="loading loading-spinner loading-sm"></span>
+    }
+    {{ 'COMMON.actions.save' | transloco }}
+  </button>
+  @if (firstTime) {
+    <button type="button" class="btn btn-ghost w-full mt-2" [disabled]="saving" (click)="close()">
+      {{ 'USER_PROFILE.later' | transloco }}
+    </button>
+  }
+</div>

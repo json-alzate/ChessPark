@@ -1,0 +1,388 @@
+// Escena del banner a escala real del juego (pixel art 1:1, sin suavizado). Las capas siguen
+// assets/images/runner-zones/zones.json: todas apoyadas abajo (cielo 256×148, montes 256×96, árboles 256×72,
+// suelo 128×22) y cada una corre a su ritmo (cielo 0,02 · montes 0,1 · árboles 0,25 · suelo 0,55): con el suelo
+// a 140 px/s, un mosaico tarda 50 s, 10 s, 4 s y 0,91 s.
+$ground-h: 22px;
+$feet: $ground-h - 3px; // las patas pisan 3 px dentro del suelo, como en la carrera
+
+// Un lanzamiento dura $cycle: el proyectil cae desde la derecha, rueda hacia la manada y cada monstruo
+// salta cuando le pasa por debajo (su momento lo da `jumpAt` en el componente).
+$cycle: 2.8s;
+
+// Sombra «de videojuego» para los textos sobre la escena: dura, sin difuminar.
+$hard-shadow: 0 2px 0 rgb(0 0 0 / 0.85), 0 0 12px rgb(0 0 0 / 0.35);
+
+:host {
+  display: block;
+}
+
+.runner-banner {
+  height: 148px; // celular: la escena completa del juego
+  background-color: #1d1d1d;
+
+  @media (min-width: 1024px) {
+    height: 100%; // desktop: la altura la pone la fila de los retos
+    min-height: 7rem;
+  }
+}
+
+// ---------- Zonas ----------
+
+.zone {
+  position: absolute;
+  inset: 0;
+}
+
+// La zona nueva entra como una cortina desde la derecha, hacia donde corre la manada.
+.zone--entering {
+  animation: zone-wipe 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes zone-wipe {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.layer {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  background-repeat: repeat-x;
+  background-position: 0 bottom;
+  image-rendering: pixelated;
+  animation: scroll linear infinite;
+}
+
+.layer-sky {
+  top: 0;
+  --tile: 256px;
+  animation-duration: 50s;
+}
+
+.layer-far {
+  height: 96px;
+  --tile: 256px;
+  animation-duration: 10s;
+}
+
+.layer-near {
+  height: 72px;
+  --tile: 256px;
+  animation-duration: 4s;
+}
+
+.layer-ground {
+  height: $ground-h;
+  --tile: 128px;
+  animation-duration: 0.91s;
+}
+
+@keyframes scroll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: calc(var(--tile) * -1);
+  }
+}
+
+// ---------- La pista ----------
+
+.track {
+  position: absolute;
+  inset: 0;
+
+  @media (min-width: 1024px) {
+    right: -70px; // la manada se corre a la derecha y la portada queda a la izquierda
+  }
+}
+
+// ---------- Lo que lanzan los jefes ----------
+
+// Entra por arriba a la derecha (el jefe está fuera de cuadro), cae al camino y rueda hasta salir.
+.projectile {
+  position: absolute;
+  right: -30px;
+  bottom: $feet + 2px;
+  width: 30px;
+  height: 15px;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation: throw $cycle linear infinite;
+}
+
+@keyframes throw {
+  0% {
+    opacity: 1;
+    transform: translate(0, -70px) rotate(0deg);
+  }
+  7% {
+    transform: translate(-50px, -40px) rotate(-150deg);
+  }
+  14% {
+    transform: translate(-90px, 0) rotate(-300deg);
+  }
+  68% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0;
+    transform: translate(-480px, 0) rotate(-1200deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-480px, 0) rotate(-1200deg);
+  }
+}
+
+// ---------- La manada ----------
+
+.runner {
+  position: absolute;
+  bottom: $feet;
+  animation: jump $cycle ease-in-out infinite;
+  animation-delay: var(--jump-delay);
+}
+
+.runner-sprite {
+  width: var(--cell-w);
+  height: var(--cell-h);
+  background-repeat: no-repeat;
+  background-size: calc(var(--cell-w) * 4) var(--cell-h);
+  image-rendering: pixelated;
+  animation: run 0.34s steps(4) infinite;
+}
+
+@keyframes run {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: calc(var(--cell-w) * -4);
+  }
+}
+
+@keyframes jump {
+  0%,
+  18%,
+  100% {
+    transform: translateY(0);
+  }
+  9% {
+    transform: translateY(-28px);
+  }
+}
+
+// ---------- Portada ----------
+
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding-bottom: 1.5rem; // que el título no tape a la manada
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.25) 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+
+  // Web: a la izquierda, con la manada corriendo a la derecha
+  @media (min-width: 1024px) {
+    align-items: flex-start;
+    padding: 0 0 0 1.25rem;
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0.3) 50%, transparent 75%);
+  }
+}
+
+.intro-title {
+  font-size: 1.9rem;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-shadow: $hard-shadow;
+  transform: scale(0.6);
+  opacity: 0;
+
+  @media (min-width: 1024px) {
+    font-size: 1.75rem;
+    transform-origin: left center;
+  }
+}
+
+.intro-tagline {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.9);
+  text-shadow: $hard-shadow;
+  opacity: 0;
+}
+
+.play-btn {
+  opacity: 0;
+}
+
+.is-intro .intro {
+  opacity: 1;
+
+  .intro-title {
+    animation: title-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+  }
+
+  .intro-tagline {
+    animation: rise 0.4s ease-out 0.45s both;
+  }
+
+  .play-btn {
+    animation:
+      rise 0.4s ease-out 0.65s both,
+      pulse 1.2s ease-in-out 1.2s infinite;
+  }
+}
+
+@keyframes title-pop {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+// ---------- Recorrido ----------
+
+// Logo chico y «Jugar» arriba (abajo pasan la manada y lo que lanzan los jefes).
+.run-hud {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem 0 0.75rem;
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
+}
+
+.is-intro .run-hud {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.run-logo {
+  font-size: 0.95rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-shadow: $hard-shadow;
+}
+
+// Rótulo al entrar a cada zona, como el de un nivel nuevo.
+.zone-pop {
+  position: absolute;
+  left: 0.75rem;
+  top: 2.4rem;
+  z-index: 10;
+  animation: zone-pop 2.4s ease both;
+}
+
+.zone-pop-kicker {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: $hard-shadow;
+}
+
+.zone-pop-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: $hard-shadow;
+}
+
+@keyframes zone-pop {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  15%,
+  80% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+.is-intro .zone-pop {
+  display: none;
+}
+
+// ---------- Sin movimiento ----------
+
+// Escena quieta y solo la portada.
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .runner,
+  .runner-sprite,
+  .zone--entering {
+    animation: none;
+  }
+
+  .projectile {
+    display: none;
+  }
+
+  .is-intro .intro *,
+  .is-intro .intro .play-btn {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

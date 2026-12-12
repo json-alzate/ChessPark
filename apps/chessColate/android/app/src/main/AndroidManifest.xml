@@ -34,4 +34,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Recordatorio de entrenamiento (notificaciones locales, Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Topo: jugadas y preguntas por voz (solo mientras se mantiene pulsado el micrófono) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 </manifest>

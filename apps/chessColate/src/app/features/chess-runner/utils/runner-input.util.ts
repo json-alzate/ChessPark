@@ -23,3 +23,15 @@ export function runnerScale(cssWidth: number): number {
 export function logicalWidth(cssWidth: number): number {
   return Math.floor(cssWidth / runnerScale(cssWidth));
 }
+
+/**
+ * A qué escala se enseña el lienzo: la entera que da el ancho (`widthScale`), salvo que a lo alto no quepa en `room` px; entonces, la
+ * que quepa (puede ser fraccionaria, nunca menos de 1). `room` nulo: sin límite de alto. El lienzo se sigue dibujando a la escala
+ * entera y el navegador lo reduce sin suavizar, así que el ancho lógico (lo que se ve de carrera) no cambia.
+ */
+export function fitScale(widthScale: number, room: number | null, height: number): number {
+  if (room === null || !Number.isFinite(room)) {
+    return widthScale;
+  }
+  return Math.min(widthScale, Math.max(1, room / height));
+}

@@ -42,11 +42,12 @@ function kindsFor(level: number): MissionKind[] {
   return kinds;
 }
 
-/** La misión de una carrera (por su ejercicio y su nivel). */
-export function missionFor(seed: string, level: number): Mission {
+/**
+ * La misión de una carrera (por su ejercicio y su nivel). Sin estrella en la carrera (`hasStar`), no se pide cogerla; con `pieces`
+ * (las piezas que trae), no se pide una racha ni unos saltos perfectos que no caben en ella.
+ */
+export function missionFor(seed: string, level: number, hasStar = true, pieces = Infinity): Mission {
   const lvl = Math.max(1, Math.floor(level));
-  const kinds = kindsFor(lvl);
-  const kind = kinds[Math.floor(seededRandom(hashString(`mision-${seed}`))() * kinds.length)];
   const targets: Record<MissionKind, number> = {
     perfects: Math.min(2 + Math.floor(lvl / 6), 5),
     cookies: Math.min(25 + 3 * lvl, 80),
@@ -54,6 +55,9 @@ export function missionFor(seed: string, level: number): Mission {
     star: 1,
     clean: 1,
   };
+  const fits = (kind: MissionKind) => (kind !== 'combo' && kind !== 'perfects') || targets[kind] <= pieces;
+  const kinds = kindsFor(lvl).filter((kind) => (hasStar || kind !== 'star') && fits(kind));
+  const kind = kinds[Math.floor(seededRandom(hashString(`mision-${seed}`))() * kinds.length)];
   return { kind, target: targets[kind], reward: MISSION_REWARD_SECONDS };
 }
 

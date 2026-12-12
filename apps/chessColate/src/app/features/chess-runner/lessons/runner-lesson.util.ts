@@ -159,7 +159,8 @@ export function lessonFrame(lesson: RunnerLesson, t: number): LessonFrame {
     const piece = board.get(from);
     board.delete(from);
     if (piece) {
-      board.set(to, piece);
+      // Con una quinta letra (`b7b8q`), corona al llegar
+      board.set(to, `${piece[0]}${lesson.moves[i][4] ?? piece[1]}`);
     }
     lastDestination = to;
   }

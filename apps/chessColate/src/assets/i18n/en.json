@@ -167,7 +167,7 @@
     "loadingPuzzles": "Loading exercises…",
     "starting": "Starting training…",
     "menu": {
-      "customTrainingSlideTitle": "Your custom plans",
+      "customTrainingSlideTitle": "Your custom sessions",
       "warmup": "Warmup",
       "backToCalm": "Back to calm"
     },
@@ -175,12 +175,9 @@
       "downloadApp": "Download the app",
       "exercisesFree": "Exercises free",
       "loginToStart": "Log in to register your progress",
-      "countPlansEnded": "plans completed in the last year",
+      "countPlansEnded": "sessions completed in the last year",
       "loadingPuzzles": "Loading exercises…"
     },
-    "viewBlocks": "What you train",
-    "startRoutine": "Start session",
-    "subtitle": "Choose a mode and start solving.",
     "elo": "ELO",
     "allBlocks": "All blocks",
     "plans": {
@@ -394,8 +391,8 @@
     "deleteConfirm": {"title": "Delete session", "message": "Are you sure you want to delete this session from your history?"},
     "title": "History",
     "more": "All history",
-    "empty": "No saved plans",
-    "emptyDescription": "Plans you complete will be automatically saved here",
+    "empty": "No saved sessions",
+    "emptyDescription": "Sessions you complete will be automatically saved here",
     "viewDetails": "View details",
     "delete": "Delete",
     "puzzlesPlayed": "Exercises played",
@@ -407,8 +404,8 @@
     "day": "day",
     "today": "Today",
     "yesterday": "Yesterday",
-    "planSaved": "{{ count }} saved plan",
-    "plansSaved": "{{ count }} saved plans",
+    "planSaved": "{{ count }} saved session",
+    "plansSaved": "{{ count }} saved sessions",
     "correct": "{{ percent }}% correct",
     "types": {
       "warmup": "Warm-up",
@@ -543,6 +540,32 @@
       "board": "Board",
       "language": "Language",
       "exit": "Logout"
+    }
+  },
+  "USER_PROFILE": {
+    "section": "Profile",
+    "edit": "Edit",
+    "welcomeTitle": "Set up your profile!",
+    "welcomeDesc": "Choose how others see you on ChessColate: your photo, nickname and country.",
+    "editTitle": "Your profile",
+    "editDesc": "Change your photo, nickname or country whenever you want.",
+    "changePhoto": "Change photo",
+    "nickname": "Nickname",
+    "nicknamePlaceholder": "your_nick",
+    "nicknameHint": "3 to 20 letters, numbers or underscores.",
+    "nicknameInvalid": "Only letters without accents, numbers and underscores (3 to 20).",
+    "nicknameChecking": "Checking if it's free…",
+    "nicknameAvailable": "It's free!",
+    "nicknameTaken": "That nickname is already taken. Try another one.",
+    "country": "Country",
+    "countryPlaceholder": "Choose your country",
+    "noNickname": "No nickname yet",
+    "noCountry": "No country",
+    "later": "Not now",
+    "errors": {
+      "photoUnreadable": "We couldn't open that photo. Try another one.",
+      "saveFailed": "Couldn't save. Check your connection and try again.",
+      "nicknameCheckFailed": "We couldn't check the nickname. Check your connection."
     }
   },
   "SETTINGS": {
@@ -1084,10 +1107,17 @@
       "mobileOnly": "Donations are only available on mobile devices"
     }
   },
+  "HOME": {
+    "challenges": "Challenges",
+    "runnerBanner": {
+      "intro": "Jump with the pack!",
+      "cta": "Play"
+    }
+  },
   "DOWNLOAD": {
-    "homeCard": {
-      "title": "Coming soon on mobile",
-      "description": "ChessColate will be available on Google Play and App Store very soon.",
+    "stores": {
+      "googlePlay": "Google Play",
+      "appStore": "App Store",
       "comingSoon": "Coming soon"
     }
   },
@@ -1315,70 +1345,575 @@
     }
   },
   "CHESS_RUNNER": {
+    "devReset": {
+      "button": "Erase all progress (dev)",
+      "confirm": "Erase all Chess Runner progress and start over? (Dev only)"
+    },
+    "fell": {
+      "title": "You fell!",
+      "desc": "Back to the start of the stretch.",
+      "byBoss": {
+        "ardilla": "Zip knocked you down!",
+        "conejo": "Boing knocked you down!",
+        "mono": "Barbanana knocked you down!",
+        "caballo": "Cataclop knocked you down!",
+        "elefante": "Splash knocked you down!",
+        "tortuga": "Nitro knocked you down!",
+        "rey": "Antirex knocked you down!"
+      },
+      "breakdown": "You lose {{lost}} cookies at stake and {{cost}} from your bag",
+      "stakeLabel": "At stake",
+      "purseLabel": "From your bag",
+      "descBoss": "Dodge what {{name}} throws. Back to the start of the round."
+    },
+    "shop": {
+      "open": "Shop",
+      "openAria": "Shop: you have {{count}} cookies and {{forSale}} of the pack to free",
+      "openAriaCanBuy": "Shop: you have {{count}} cookies, enough to free one",
+      "title": "Shop",
+      "subtitle": "Spend your cookies on the pack, gear and style.",
+      "back": "Back",
+      "owned": "In the pack",
+      "hint": "New levels give more cookies. Luna runs with you from the start, and NG is freed in the story.",
+      "walletAria": "You have {{count}} cookies",
+      "tabs": {
+        "pack": "Pack",
+        "gear": "Gear",
+        "looks": "Style"
+      },
+      "gear": {
+        "wearer": "Who are you dressing?",
+        "empty": "Free someone from the pack to give them gear.",
+        "wear": "Wear",
+        "takeOff": "Take off",
+        "buyAria": "Buy for {{price}} cookies",
+        "hint": "Buy each item once; anyone in the pack can wear it.",
+        "slots": {
+          "feet": "Sneakers",
+          "head": "Headbands",
+          "wrists": "Wristbands"
+        },
+        "items": {
+          "band_red": "Red band",
+          "band_blue": "Blue band",
+          "band_green": "Green band",
+          "band_white": "Pro band",
+          "band_gold": "Gold band",
+          "wrist_red": "Red",
+          "wrist_blue": "Blue",
+          "wrist_white": "Pro",
+          "wrist_gold": "Gold",
+          "shoes_white": "Classics",
+          "shoes_red": "Red bolt",
+          "shoes_blue": "Blue turbo",
+          "shoes_black": "Night racers",
+          "shoes_neon": "Neon",
+          "shoes_gold": "Champions"
+        }
+      },
+      "looks": {
+        "pieces": "Pieces",
+        "floor": "Floor",
+        "runnerFloor": "Runner",
+        "use": "Use",
+        "used": "In use",
+        "hint": "Buy each style once. Pieces: the ones on the track and in the story. Floor: the board you run on."
+      }
+    },
+    "pack": {
+      "waitingTitle": "The rest of the pack",
+      "inStory": "In the story",
+      "unlockDesc": "Open their cage with cookies. Eight of the pack are needed at the castle gate.",
+      "unlockBuy": "Free for",
+      "unlockHave": "You have {{count}} cookies.",
+      "unlockMissing": "You have {{count}}: {{missing}} to go. Win them in levels.",
+      "unlockCage": "Caged in zone {{zone}}. Freed when you get there.",
+      "unlockClose": "Close",
+      "who": {
+        "choco": "The funniest one; chases cats.",
+        "nannukk": "The leader of the pack.",
+        "kiana": "Ever so calm and sleepy.",
+        "romeo": "Small and brave; adores Nannukk.",
+        "maryluna": "The biggest ears; scared of thunder.",
+        "tony": "Hunter and escape artist.",
+        "tormenta": "Pure chaos, a whirlwind.",
+        "zack": "The calm gentleman with a blue eye.",
+        "luna": "Tiny, fierce as a piranha and afraid of nothing.",
+        "gatita": "Curious, bouncy and nimble."
+      },
+      "rescueDescMany": "They join the pack!",
+      "bossBeaten": {"ardilla": "Zip lets you through!", "conejo": "Boing lets you through!", "mono": "Barbanana lets you through!", "caballo": "Cataclop lets you through!", "elefante": "Splash lets you through!", "tortuga": "Nitro lets you through!"},
+      "bakerTitle": "The baker is free!",
+      "bakerDesc": "The pack made it. You can now replay any level with puzzles at your current rating.",
+      "examTitle": "So close! You knocked off {{solved}} of {{needed}} armor pieces",
+      "examDesc": "You lose nothing. Train at the camp and come back for a rematch.",
+      "kind": {"rescue": "Open the cage", "boss": "Zone boss", "camp": "Camp", "door": "Portal", "king": "Antirex"},
+      "barLabel": "The pack: tap one to play with them",
+      "playingAs": "You play as {{name}}",
+      "state": {
+        "caged": "in their cage",
+        "locked": "to free with cookies",
+        "freed": "freed",
+        "road": "on the road",
+        "castle": "at the castle gate",
+        "gone": "gone"
+      },
+      "rescuePlay": "Open the cage",
+      "rescueBadge": "Free!",
+      "rescueDesc": "Joins the pack!",
+      "farewellTitle": "Farewell, {{name}}",
+      "farewell": {
+        "gatita": "One day NG didn't come back. The pack searched for her, waited by the fire and howled for her. She was never afraid of anything. Ever since, a restless little star keeps the pack company."
+      },
+      "castleTitle": "{{name}} reached the castle",
+      "castleCount": "{{count}} of 8 at the gate. It opens with eight of the pack.",
+      "castleOpen": "That makes eight: the gate opens!",
+      "castleNext": "Now it's {{name}}'s turn."
+    },
     "title": "Chess Runner",
-    "canvasLabel": "The puppy runs and jumps over the exercise's pieces",
-    "loading": "Finding an exercise…",
+    "openLab": "Pack lab",
+    "music": { "on": "Turn game sound on", "off": "Turn game sound off" },
+    "pause": { "button": "Pause", "title": "Paused", "resume": "Resume", "volume": "Volume", "quit": "Quit" },
+    "volume": { "open": "Volume", "title": "Volume", "sound": "Sound", "music": "Music", "sfx": "Effects", "up": "Turn {{name}} up", "down": "Turn {{name}} down", "done": "Done" },
+    "canvasLabel": "Run: jump over the puzzle's pieces",
+    "loading": "Getting your puzzle ready…",
     "session": "Solved: {{count}}",
     "exit": "Exit",
     "skip": "Skip the run",
-    "runClean": "A run without stumbles.",
+    "runClean": "Perfect run!",
+    "runStumble": "A run with 1 stumble.",
     "runStumbles": "A run with {{count}} stumbles.",
-    "combo": "Streak {{count}}",
-    "lessonLabel": "A small board shows the pattern",
-    "lessonContinue": "Start",
-    "lessonShow": "See the pattern",
-    "lessonClose": "Close the lesson",
+    "combo": "Combo {{count}}",
+    "lessonLabel": "A small board shows the tactical theme",
+    "lessonContinue": "Let's run!",
+    "lessonShow": "See the tactical theme",
+    "lessonClose": "Close the tactical theme",
     "storySkip": "Skip the scene",
     "map": {
-      "label": "Your path: {{done}} of {{total}} guardians defeated"
+      "label": "Your path: {{done}} of {{total}} bosses defeated"
+    },
+    "bossFight": {
+      "name": {
+        "ardilla": "Zip",
+        "conejo": "Boing",
+        "mono": "Barbanana",
+        "caballo": "Cataclop",
+        "elefante": "Splash",
+        "tortuga": "Nitro",
+        "rey": "Antirex"
+      },
+      "won": {
+        "ardilla": "You beat Zip!",
+        "conejo": "You beat Boing!",
+        "mono": "You beat Barbanana!",
+        "caballo": "You beat Cataclop!",
+        "elefante": "You beat Splash!",
+        "tortuga": "You beat Nitro!",
+        "rey": "You beat Antirex!"
+      },
+      "tool": {
+        "ardilla": "Antirex's gear is broken. You get the baker's oven mitt back.",
+        "conejo": "Antirex's gear is broken. You get the baker's apron back.",
+        "mono": "Antirex's gear is broken. You get the baker's rolling pin back.",
+        "caballo": "Antirex's gear is broken. You get the baker's scarf back.",
+        "elefante": "Antirex's gear is broken. You get the baker's sourdough back.",
+        "tortuga": "Antirex's gear is broken. You get the baker's cookie mould back.",
+        "rey": "The baker is free."
+      },
+      "tip": {
+        "ardilla": "Acorn: jump · Planted log: jump high or double jump",
+        "conejo": "Low carrot: jump · High one: run under it · Step on his spring",
+        "mono": "Banana: jump it on the way back · Peels in a row · Coconut: it comes early!",
+        "caballo": "Gold horseshoe rises: don't jump · Red one drops: jump late",
+        "elefante": "Low jet: jump · High torrent: stay down or double jump · Bubbling geyser: double jump",
+        "tortuga": "Stomp the shell to bounce · Jump the spiky one",
+        "rey": "Uses every boss's tricks"
+      },
+      "hp": "{{left}} of {{total}} armor pieces left",
+      "clock": "{{seconds}} s",
+      "start": "Dodge what {{name}} throws. Each solved puzzle knocks off an armor piece: {{seconds}} s per puzzle.",
+      "hitTitle": "Armor piece off!",
+      "hitLeft": "{{who}} has {{left}} armor pieces left.",
+      "hitLast": "{{name}} has no armor left!",
+      "who": {
+        "ardilla": "Zip",
+        "conejo": "Boing",
+        "mono": "Barbanana",
+        "caballo": "Cataclop",
+        "elefante": "Splash",
+        "tortuga": "Nitro",
+        "rey": "Antirex"
+      },
+      "hitLeftOne": "{{who}} has 1 armor piece left."
+    },
+    "replay": {
+      "title": "Replay level {{n}} of {{zone}}?",
+      "body": "Puzzles at your current rating, no hearts lost and fewer cookies.",
+      "theme": "Tactical theme",
+      "point": "Special level",
+      "accept": "Let's play!",
+      "cancel": "Cancel"
+    },
+    "comics": {
+      "title": "The Unfinished Game",
+      "open": "Pack comic",
+      "openNew": "Pack comic: new pages",
+      "back": "Back",
+      "prev": "Previous page",
+      "next": "Next page",
+      "lockedAt": "This page unlocks on the map:",
+      "atStart": "Before it all",
+      "point": "Point {{n}}",
+      "sfx": {
+        "woof": "WOOF!",
+        "tacTac": "TAP! TAP!",
+        "whistle": "whee-whoo ♪",
+        "clink": "CLINK!",
+        "bam": "BAM!",
+        "chomp": "CHOMP!",
+        "awooBig": "AWOOOO!",
+        "awooSmall": "awoo…",
+        "splat": "SPLAT!",
+        "bonk": "BONK!",
+        "ouch": "OUCH!",
+        "plop": "PLOP!",
+        "ticTac": "tick… tock…",
+        "boom": "BOOM!",
+        "hop": "HOP!",
+        "snore": "ZZZ…",
+        "splash": "SPLASH!",
+        "whirr": "WHIRRR!",
+        "zoom": "WHOOOSH!",
+        "crash": "CRASH!",
+        "bzzt": "BZZT!",
+        "haha": "HA, HA, HA!",
+        "grr": "GRRR!",
+        "wag": "wag, wag"
+      },
+      "pages": {
+        "origin": {
+          "title": "The invention",
+          "cap": "Long ago, the baker had no one to play with…",
+          "s1": "Just one more screw…",
+          "s2": "A game?",
+          "s3": "Every night!"
+        },
+        "p0": {
+          "title": "The last game",
+          "cap": "Years ago, every night…",
+          "s1": "Your move, baker.",
+          "s2": "Hmm… let me think…",
+          "s3": "Be right back!",
+          "cap2": "2,191 days later…",
+          "s4": "…IT IS STILL HIS MOVE."
+        },
+        "luna1": {
+          "title": "Giant shadow"
+        },
+        "luna2": {
+          "title": "I don't crouch",
+          "s1": "First you crouch…",
+          "s2": "I don't crouch."
+        },
+        "luna3": {
+          "title": "Pfft",
+          "s1": "Pfft."
+        },
+        "luna4": {
+          "title": "Scared? Me?",
+          "s1": "Did… did you shush it?"
+        },
+        "luna5": {
+          "title": "The hard word",
+          "s1": "…Th-thanks."
+        },
+        "luna6": {
+          "title": "Crowned",
+          "cap": "A pawn that reaches the end…",
+          "s1": "…gets crowned.",
+          "s2": "Your Majesty!"
+        },
+        "choco1": {
+          "title": "Hiding nothing",
+          "s1": "What are you hiding?",
+          "s2": "Me? Nothing.",
+          "s3": "…That's not mine."
+        },
+        "choco2": {
+          "title": "Nightmare"
+        },
+        "choco3": {
+          "title": "NG knows",
+          "s1": "I know what you did.",
+          "s2": "W-what did I do?",
+          "s3": "The key thing."
+        },
+        "choco4": {
+          "title": "Touch-move",
+          "s1": "Touch a piece, move that piece."
+        },
+        "choco5": {
+          "title": "Almost",
+          "s1": "I have to tell you something…",
+          "s2": "…Never mind."
+        },
+        "choco6": {
+          "title": "It was me",
+          "s1": "It was me. I wound him up.",
+          "s2": "Did I miss something?",
+          "s3": "What matters is the next move."
+        },
+        "ng1": {
+          "title": "You're late",
+          "s1": "You're late."
+        },
+        "ng2": {
+          "title": "I see everything",
+          "s1": "I see everything."
+        },
+        "ng3": {
+          "title": "The light"
+        },
+        "ng4": {
+          "title": "The key"
+        },
+        "nannukk1": {
+          "title": "I'm hungry",
+          "plan": "Nannukk eats every cookie on the trail. Luna stares. He offers her a crumb: \"I saved you one.\""
+        },
+        "nannukk2": {
+          "title": "Your howl",
+          "plan": "Nannukk howls huge; Romeo only manages a tiny \"awoo…\" and feels ashamed. Nannukk: \"Your howl is yours. I love it.\""
+        },
+        "nannukk3": {
+          "title": "Furry ramp",
+          "plan": "A fallen log: Nannukk lies down so the little ones can climb over… and everyone steps on his face."
+        },
+        "nannukk4": {
+          "title": "The queen",
+          "plan": "Zack: \"The queen is the strongest piece.\" \"What's all that strength for?\" \"To protect the king.\" Thunder, and Nannukk covers Tony with a paw."
+        },
+        "nannukk5": {
+          "title": "Nine pieces",
+          "plan": "The last cookie: Nannukk splits it nine ways. He gets the tiniest crumb. He smiles anyway."
+        },
+        "kiana1": {
+          "title": "The first clue",
+          "plan": "The baker left a pawn-shaped cookie as a clue. Kiana eats it. Everyone stares. \"What? I was hungry.\""
+        },
+        "kiana2": {
+          "title": "Sleep running",
+          "plan": "Kiana runs while asleep (zzz)… and gets there first."
+        },
+        "kiana3": {
+          "title": "Dig, dig",
+          "plan": "Kiana digs for no reason. Nobody gets it. She pulls out a buried rook cookie nobody had seen."
+        },
+        "kiana4": {
+          "title": "Solved asleep",
+          "plan": "Nobody can solve a chess puzzle. Kiana, asleep: \"…knight to f7… zzz.\" Zack: \"She's right.\""
+        },
+        "kiana5": {
+          "title": "The quiet move",
+          "plan": "Everyone rushes around nervous. Kiana yawns, nudges one piece one square and wins. Sometimes the best move is the quiet one."
+        },
+        "romeo1": {
+          "title": "Awoo…",
+          "plan": "Romeo tries to howl like Nannukk: out comes \"awoo…\" and a hiccup."
+        },
+        "romeo2": {
+          "title": "Higher",
+          "plan": "He climbs a rock to look big and howl louder. He falls on his head (PLOP!)."
+        },
+        "romeo3": {
+          "title": "The echo",
+          "plan": "In the Canyon his tiny bark bounces back HUGE. Everyone gets scared. So does he."
+        },
+        "romeo4": {
+          "title": "Through the gap",
+          "plan": "A crack only he fits through: he slips in and opens the door from inside. Being small helps too."
+        },
+        "romeo5": {
+          "title": "The signal",
+          "plan": "The pack gets lost in the Swamp fog. His tiny \"awoo…\" is the one everyone recognizes. They all come back."
+        },
+        "maryluna1": {
+          "title": "Radar ears",
+          "plan": "Maryluna hears a cookie drop three trees away. Nobody believes her. There it is."
+        },
+        "maryluna2": {
+          "title": "Tick… tock…",
+          "plan": "Far away she hears a tick-tock. The others hear nothing; she keeps looking that way."
+        },
+        "maryluna3": {
+          "title": "It sounds sad",
+          "plan": "At night, Antirex's tick-tock: \"It sounds… sad.\" Tony hides behind Nannukk: \"I'm not scared. I'm exploring.\""
+        },
+        "maryluna4": {
+          "title": "Listening",
+          "plan": "Someone is crying in the Savanna. Everyone covers their ears; Maryluna walks over and listens."
+        },
+        "maryluna5": {
+          "title": "He's alone",
+          "plan": "At the castle she presses her ear to the wall: \"He's not bad. He's waiting.\""
+        },
+        "tony1": {
+          "title": "Exploring",
+          "plan": "A noise: Tony hides behind Nannukk. \"I'm not scared. I'm exploring.\" \"Exploring Nannukk?\""
+        },
+        "tony2": {
+          "title": "Tiger pounce",
+          "plan": "He pounces on a leaf like a tiger. The leaf wins."
+        },
+        "tony3": {
+          "title": "I'm scared",
+          "plan": "A night storm. Tony finally says it: \"I'm scared.\" Maryluna: \"Me too.\" They sit together."
+        },
+        "tony4": {
+          "title": "Me first",
+          "plan": "A dark tunnel. Shaking, Tony goes in first. On the other side: cookies."
+        },
+        "tony5": {
+          "title": "One step",
+          "plan": "At Antirex's door, Tony steps forward. Still shaking. Still going."
+        },
+        "tormenta1": {
+          "title": "Whirlwind",
+          "plan": "Tormenta spins so fast she knocks over every piece cookie on the trail."
+        },
+        "tormenta2": {
+          "title": "Dizzy",
+          "plan": "Spin, spin… stop. The world keeps spinning. So does she."
+        },
+        "tormenta3": {
+          "title": "Slow down",
+          "plan": "Zack: \"Before you move, look at three things: checks, captures and threats.\" Tormenta looks… while spinning."
+        },
+        "tormenta4": {
+          "title": "Drying off",
+          "plan": "She falls in a puddle and dries off spinning: everyone gets soaked. \"Tormenta…\""
+        },
+        "tormenta5": {
+          "title": "Still",
+          "plan": "At last she waits, looks and thinks… and catches the cookie everyone kept missing."
+        },
+        "zack1": {
+          "title": "Is he broken?",
+          "plan": "Zack freezes while thinking. The others think he broke and shake him."
+        },
+        "zack2": {
+          "title": "Three moves",
+          "plan": "He calculates under his breath: \"If I… if he… then…\" and beats everyone through the shortcut."
+        },
+        "zack3": {
+          "title": "Touch-move",
+          "plan": "He explains the rule to Choco: touch a piece, move that piece. Choco goes pale."
+        },
+        "zack4": {
+          "title": "She's right",
+          "plan": "He's been calculating a puzzle for an hour. Kiana solves it asleep. Zack: \"…She's right.\""
+        },
+        "zack5": {
+          "title": "The next move",
+          "plan": "Choco confesses about the key. Zack: \"What matters is the next move.\""
+        }
+      },
+      "draft": "To draw · script",
+      "continue": "Keep going!"
+    },
+    "journey": {
+      "title": "The baker's trail",
+      "zone": "Zone {{n}} · {{name}}",
+      "goal": "Antirex is holding the baker in his castle workshop, at the end of the trail.",
+      "how": "Cross the 7 zones: each puzzle opens a door and each zone ends with a boss. At the castle you need the whole pack.",
+      "go": "On the trail!"
     },
     "story": {
-      "prologue": "The puppy sleeps and the Shadow King steals the cookie jar",
-      "intro": "The puppy reaches a new world and a guardian blocks the way",
-      "victory": "The puppy defeats the guardian and wins a power",
-      "epilogue": "The puppy gets the jar back and dawn breaks"
+      "comic": "A panel of a pack comic",
+      "prologue": "The baker solves a puzzle and cookies pop out; Antirex, a horned tin knight, comes down through the lightning on jets of steam, hushes everyone, takes the baker and the jar, and locks the pack in cookie tins; Choco gets caught chasing NG, and the last one comes down on Luna and NG",
+      "prologueEscape": "Luna, who fears nothing, jumps out in time; two tin pawns carry NG away in the tin, and Luna follows the baker's cookie trail",
+      "zoneIntro": "Antirex crosses the sky with the baker, who drops a cookie; in the distance the zone boss waits, grey, with one of Antirex's gears pulsing in its chest",
+      "bossFreed": "The boss's Antirex gear breaks: it sits down dizzy and gets its colour back",
+      "farewell": "The pack rests by the fire; NG wanders off to look at something and this time doesn't come back. They wait, howl for her, and a little star appears in the sky",
+      "bakery": "The bakery at night, full: the pack howls, the baker and Antirex play a game laughing, and Antirex pulls out a punched card with a new puzzle: rematch?",
+      "finale": "Antirex is checkmated and his board-brain jams; the baker gets out of his tin, dawn breaks and he gives the machine the golden cookie it never got, and Antirex laughs for the first time",
+      "intro": "The puppy reaches a new world and a boss blocks the way",
+      "victory": "The puppy defeats the boss and wins a power",
+      "epilogue": "The puppy gets the jar back and dawn breaks",
+      "door": "The door is locked: it opens by solving a puzzle"
     },
     "levelHint": {
-      "first": "Jump the exercise's pieces",
+      "first": "Jump the puzzle's pieces",
       "doubleJump": "New: two taps in a row, double jump",
-      "review": "Review",
-      "boss": "Guardian · rating {{rating}}"
+      "review": "One more lap",
+      "boss": "Boss · rating {{rating}}",
+      "holes": "Jump the gaps in the ground",
+      "discovery": "New: {{name}}",
+      "lap": "{{name}}'s version: this level changed"
+    },
+    "discoveries": {
+      "d2_1": "The pawn that moves two squares",
+      "d2_2": "Burrows",
+      "d2_3": "The king who steps aside",
+      "d2_5": "Swallows at mid height",
+      "d2_6": "The high-jumping knight",
+      "d3_1": "The bishop that falls from the sky",
+      "d3_2": "Falling coconuts",
+      "d3_3": "Low vines",
+      "d3_5": "The growing rook",
+      "d3_6": "Swinging branches",
+      "d4_1": "The horseshoe knight",
+      "d4_2": "Fences",
+      "d4_3": "Falling gates",
+      "d4_5": "Bouncing rocks",
+      "d4_6": "The dark cave",
+      "d5_1": "The queen: grows or falls from the sky",
+      "d5_2": "The wildebeest stampede",
+      "d5_4": "Termite mounds",
+      "d5_5": "Tall grass",
+      "d6_1": "Sinking logs",
+      "d6_2": "Lily pads",
+      "d6_4": "The fog",
+      "d6_5": "The cannon rook",
+      "echo": "{{boss}}'s echo",
+      "echoes": "The bosses' echoes"
     },
     "heartsLabel": "{{count}} hearts",
-    "meters": "{{count}} m",
     "cookiesHint": "Every {{count}} cookies you win back a heart",
     "strikes": "Misses: {{count}} of {{max}}",
     "legend": {
-      "touch": "Tap to jump. Two taps in a row, double jump.",
-      "keyboard": "Space or ↑ to jump; twice for a double jump"
+      "touch": "Tap to jump.",
+      "keyboard": "Space or ↑ to jump"
     },
     "result": {
-      "solved": "Well solved.",
-      "chapterDone": "Pattern mastered",
+      "solved": "That was the move.",
+      "chapterDone": "Tactical theme mastered!",
       "stars": "{{count}} of 3 stars",
-      "lastStrike": "You missed three exercises: the game is over.",
+      "lastStrike": "Three misses: game over!",
       "finish": "See result",
-      "wrong": "That's not the best move.",
-      "timeout": "Time's up.",
-      "solution": "See solution",
-      "next": "Another exercise"
+      "wrong": "There was a better move.",
+      "timeout": "The clock hit zero.",
+      "title": { "solved": "Solved!", "wrong": "Oops, not that one!", "timeout": "Time's up!" },
+      "retry": "Try it again",
+      "retryHint": "With a hint and the solution at hand",
+      "cookies": "Cookies",
+      "strikesLabel": "Misses",
+      "next": "Next run"
     },
     "gameOver": {
-      "title": "Game over",
+      "toStart": "Back to start",
+      "point": "Level",
+      "title": "Game over!",
       "hits": "You ran out of hearts.",
-      "strikes": "You missed three exercises.",
-      "quit": "You left the game: your distance is saved.",
-      "lobby": "Pick up where you left off.",
-      "play": "Play",
-      "newRecord": "New record",
-      "record": "Record: {{count}} m",
-      "level": "Chapter",
+      "strikes": "Three puzzles missed.",
+      "quit": "Your progress is saved.",
+      "level": "Level",
       "solved": "Solved",
       "cookies": "Cookies",
-      "again": "Play again"
+      "again": "Play again!"
     },
     "error": {
-      "title": "We couldn't fetch the exercise",
+      "title": "We couldn't fetch the puzzle",
       "message": "Check your connection and try again.",
       "retry": "Try again",
       "back": "Back to home"
@@ -1396,7 +1931,7 @@
       "mateIn1": {
         "idea": "Checkmate: the king has no escape",
         "see": "The black king is in the corner. Count its free squares.",
-        "play": "The queen gives check from g7, protected by our king.",
+        "play": "The queen gives check from g7, protected by your king.",
         "why": "It cannot capture the queen or flee: checkmate!",
         "tip": "Look for checks the king can neither capture nor dodge."
       },
@@ -1490,9 +2025,9 @@
       "attraction": {
         "idea": "You lure a piece (often the king) to a square where you can punish it",
         "see": "The a7 pawn is one step from promoting, but the black rook watches the 8th rank.",
-        "play": "We sacrifice the rook on e8 with check.",
+        "play": "You sacrifice the rook on e8 with check.",
         "play2": "The king captures and lands on e8...",
-        "play3": "...and the pawn promotes with check: we win.",
+        "play3": "...and the pawn promotes with check: you win.",
         "why": "The king was lured to the fatal square.",
         "tip": "A sacrifice can be bait: ask what happens if the piece captures it."
       },
@@ -1507,11 +2042,11 @@
       },
       "intermezzo": {
         "idea": "An in-between move (often a check) before the expected capture",
-        "see": "Our rook is attacked by the bishop, and the pawn could capture the black rook.",
+        "see": "Your rook is attacked by the bishop, and the pawn could capture the black rook.",
         "play": "Before capturing, check with the rook: the opponent has no time to take it.",
         "play2": "The king steps aside...",
         "play3": "...and now the pawn captures the rook.",
-        "why": "An in-between move! A check saved our rook.",
+        "why": "An in-between move! A check saved your rook.",
         "tip": "Before recapturing, look for a check or a bigger threat."
       },
       "arabianMate": {
@@ -1541,22 +2076,92 @@
         "play": "The rook checks from f8, protected by the knight.",
         "why": "The king can't capture the rook or step to h7 or f7: hook mate!",
         "tip": "The pawn protects the knight and the knight protects the rook: a chain that shuts every exit."
+      },
+      "advancedPawn": {
+        "idea": "A far-advanced pawn is worth almost as much as a queen",
+        "see": "The white pawn is one square from promoting. Check whether anyone can stop it.",
+        "play": "The pawn steps to b8 and becomes a queen.",
+        "why": "The black king is too far away to prevent it: a new queen!",
+        "tip": "Look at far-advanced pawns first: yours and your opponent's."
+      },
+      "attackingF2F7": {
+        "idea": "f7 is the weakest square at the start: only the king defends it",
+        "see": "The queen and the bishop both aim at f7.",
+        "play": "The queen takes the f7 pawn, backed by the bishop.",
+        "why": "The king can't capture her and has nowhere to go: mate!",
+        "tip": "If two of your pieces eye f7 (or f2), check whether the break-in already works."
+      },
+      "sacrifice": {
+        "idea": "Giving up a piece can pay off if what comes next wins more",
+        "see": "The black rook is the only guard of the back rank.",
+        "play": "The queen is given up on b8. The rook must take her and the other rook recaptures with check.",
+        "why": "Nobody defends the back rank now and the pawns block the king's way out: mate!",
+        "tip": "Before you reject a move for losing material, see what happens right after it."
+      },
+      "clearance": {
+        "idea": "Sometimes your own piece is in the way: move it without losing time",
+        "see": "The bishop stands on the file, between the rook and the black queen.",
+        "play": "The bishop moves off with check on h7. Once it's taken, the rook lands on e8.",
+        "why": "The check left no time to save the queen: a bishop for a queen.",
+        "tip": "When one of your pieces blocks a good line, look for a threatening square to send it to."
+      },
+      "interference": {
+        "idea": "A piece that steps in between cuts your opponent's line of defence",
+        "see": "Without the rook on a7, the queen would mate on g7. Look at the rank that links it to g7.",
+        "play": "The pawn steps to e7 and cuts that rank.",
+        "why": "The rook can't reach g7 any more: it must take the pawn, and then the queen takes it.",
+        "tip": "If a single piece guards what matters, look for a square in the middle of its line."
+      },
+      "dovetailMate": {
+        "idea": "The queen mates right next to the king, protected, while its own pieces block the way out",
+        "see": "The black rook and pawn stand behind the king: those two exits are already shut.",
+        "play": "The queen lands on e6, diagonally next to the king, protected by the knight.",
+        "why": "The queen covers every other square and can't be captured: Cozio mate!",
+        "tip": "When your opponent's pieces surround their king, you only need to shut what's left."
+      },
+      "quietMove": {
+        "idea": "The strongest move may be neither a check nor a capture",
+        "see": "If the queen reached g7 with support, it would be mate. Right now it can't.",
+        "play": "The bishop quietly settles on f6. Then the queen goes to h6 and on to g7.",
+        "why": "With no direct threat to answer, your opponent can't stop the plan: mate!",
+        "tip": "If no check works, ask which piece the attack is missing and bring it in."
+      },
+      "mateIn3": {
+        "idea": "Two rooks taking turns push the king to the edge",
+        "see": "One rook guards the rank below: the black king can't step down.",
+        "play": "One checks and the other shuts the next rank. They take turns, moving up.",
+        "why": "Three checks and the king runs out of ranks: mate in 3!",
+        "tip": "Count the ranks the king has left: it tells you how many checks you need."
+      },
+      "mateIn4": {
+        "idea": "When every move is a check, calculating far ahead gets easier",
+        "see": "The black king sits in the corner behind its pawns, and the queen is looking at g8.",
+        "play": "The knight checks again and again, then the queen gives herself up on g8: the rook has to take.",
+        "why": "The rook blocks its own king's escape and the knight gives the last check. Mate in 4!",
+        "tip": "Start by calculating checks: they leave few replies and the line stays clear."
+      },
+      "mateIn5": {
+        "idea": "A long mate is many simple steps in a row",
+        "see": "The g6 pawn takes squares from the black king, and the h-file is about to open.",
+        "play": "Both rooks give themselves up on h8, one after the other, to clear the way for the queen.",
+        "why": "Every check forces the reply, so there are no branches to calculate: mate in 5!",
+        "tip": "Don't try to see it all at once: check one forced move after another."
       }
     },
     "popup": {
-      "perfect": "Perfect!",
-      "star": "Unstoppable!",
-      "record": "New record!"
+      "perfect": "Perfect jump! +{{count}}",
+      "star": "Unstoppable!"
     },
     "powers": {
+      "title": "Powers",
       "new": "New power",
       "nose": {
         "name": "Nose",
-        "desc": "Pulls cookies in: it picks them up from farther away."
+        "desc": "Grab cookies from farther away."
       },
       "spring": {
         "name": "Spring",
-        "desc": "The second jump goes higher: piece walls get easier."
+        "desc": "Your double jump goes higher."
       },
       "shield": {
         "name": "Shield",
@@ -1564,15 +2169,15 @@
       },
       "trail": {
         "name": "Trail",
-        "desc": "A flash under the paws marks the perfect moment to tap."
+        "desc": "A flash shows when to tap."
       },
       "ghost": {
         "name": "Ghost",
-        "desc": "Shows where each sliding or leaping piece will really land."
+        "desc": "Shows where each sliding or leaping piece lands."
       },
       "dodge": {
         "name": "Dodge",
-        "desc": "After a hit, the pup stays safe twice as long."
+        "desc": "After a hit, you stay safe twice as long."
       },
       "heart": {
         "name": "Extra heart",
@@ -1580,25 +2185,39 @@
       },
       "net": {
         "name": "Net",
-        "desc": "Cookies bring back a heart sooner: 40 instead of 60."
+        "desc": "Win back a heart every 40 cookies instead of 60."
       },
       "cloak": {
         "name": "Cloak",
-        "desc": "A tap given a little before landing is kept for longer."
+        "desc": "Tap just before landing and the jump is kept longer."
       },
       "crown": {
         "name": "Crown",
         "desc": "Solving a puzzle heals two hearts instead of one."
       }
     },
-    "journey": {
-      "title": "The road to the jar",
-      "body": "Defeat the {{count}} guardians, one per tactical pattern, and win the cookies back."
+    "world": {
+      "chooseZone": "Choose a zone",
+      "zone": "Zone {{n}}",
+      "zoneNames": { "1": "Forest", "2": "Meadows", "3": "Jungle", "4": "Canyon", "5": "Savanna", "6": "Swamp", "7": "Lair" },
+      "locked": "Locked",
+      "level": "Level {{id}}",
+      "label": "{{zone}}: {{done}} of {{total}} levels cleared",
+      "zoneOf": "zone {{n}} of {{total}}",
+      "prevZone": "Previous zone",
+      "nextZone": "Next zone"
     },
     "continue": "Continue",
     "wardrobe": {
-      "title": "Wardrobe",
+      "title": "Choco's wardrobe",
       "wear": "Wear",
+      "aria": "{{name}}: {{state}}",
+      "state": {
+        "worn": "worn",
+        "owned": "wear it",
+        "affordable": "buy for {{price}} cookies",
+        "locked": "needs {{price}} cookies"
+      },
       "skins": {
         "choco": "Chocolate",
         "golden": "Golden",
@@ -1609,17 +2228,72 @@
       }
     },
     "dayStreak": "{{count}} days in a row",
+    "start": {
+      "needRunner": "Free another",
+      "next": "Next tactical theme",
+      "nextReview": "Tactical theme to train",
+      "point": "Level {{n}}/{{total}}",
+      "chapter": "Chapter {{n}}/{{total}}",
+      "blockLabel": "{{done}} of {{total}} solved",
+      "boss": "Boss level",
+      "play": "Play",
+      "reviewTitle": "To train",
+      "reviewAria": "See the {{theme}} tactical theme ({{why}})",
+      "weak": "needs work",
+      "mastered": "keep it fresh",
+      "streakMany": "{{count}} days in a row",
+      "goalDone": "Today's goal done",
+      "goalKeep": "Solve 1 today to keep your streak",
+      "goalStart": "Today's goal: solve 1 puzzle"
+    },
     "missions": {
       "perfects": "Perfect {{current}}/{{target}}",
       "cookies": "Cookies {{current}}/{{target}}",
-      "combo": "Streak {{current}}/{{target}}",
-      "star": "Grab the star",
+      "combo": "Combo {{current}}/{{target}}",
+      "star": "Grab the milk bottle",
       "clean": "No hits",
       "done": "Mission! +{{seconds}} s"
     },
-    "lessonTry": "Try it yourself",
-    "lessonTryHint": "Your turn: make the move. Tap the piece, then its square.",
-    "lessonTryWrong": "Not that one. Look at what is highlighted and try again."
+    "lessonTry": "Your turn",
+    "lessonTryHint": "Tap the piece, then its square.",
+    "lessonTryWrong": "Not that one. Check what's highlighted and try again.",
+    "openLevel": "Play level {{id}} (dev)",
+    "quotes": {
+      "0": "Think before you move; win after.",
+      "1": "A pawn can become a queen too.",
+      "2": "Look for checks, captures and threats.",
+      "3": "Every mistake is a lesson on the board.",
+      "4": "Patience gives checkmate too.",
+      "5": "A good plan beats a thousand moves.",
+      "6": "Grandmasters started just like this.",
+      "7": "A loose piece is a piece in danger.",
+      "8": "Today a level, tomorrow a tournament.",
+      "9": "Control the center and the game is yours.",
+      "10": "A safe king lets you attack in peace.",
+      "11": "Pieces work better together.",
+      "12": "Found a good move? Look for a better one.",
+      "13": "Every game makes you stronger."
+    },
+    "level": {
+      "done": "Level {{id}} cleared",
+      "medal": "{{count}} of 3 stars",
+      "desc": "The door opens and the path goes on.",
+      "descReplay": "Another lap cleared!",
+      "descCastle": "The path ends at the castle.",
+      "descLast": "This is as far as their path goes.",
+      "purse": "{{cookies}} of {{max}} possible cookies in this level."
+    },
+    "stake": {
+      "label": "at stake",
+      "banked": "+{{count}} cookies to your bag",
+      "lost": "You lose the {{count}} cookies at stake",
+      "bannedHint": "Solve the puzzle to keep this run's cookies"
+    },
+    "hud": {
+      "place": "{{zone}} · Level {{n}}",
+      "solved": "{{count}} solved",
+      "stakeAria": "{{count}} cookies at stake"
+    }
   },
   "KNIGHT_TOUR": {
     "title": "Knight tour",
@@ -1648,5 +2322,246 @@
     "rule2": "The knight moves in an L shape",
     "rule3": "You cannot revisit squares",
     "rule4": "Complete all 64 squares to win"
+  },
+  "PACK_LAB": {
+    "title": "Pack lab",
+    "subtitle": "Test screen to review the pack, map and boss sprites with their crests. It reads pack.json, map.json and bosses.json as they are.",
+    "back": "Back to Chess Runner",
+    "reload": "Reload the manifests",
+    "missing": "Could not read: {{files}}.",
+    "broken": "These images do not load: {{files}}.",
+    "power": {
+      "title": "Milk powers",
+      "hint": "Each one grabs the milk bottle and uses its power on the level. It is only a preview: the game does not use them yet.",
+      "empty": "There are no power demos for the characters in the manifest yet.",
+      "choose": "Choose a character",
+      "stage": "Milk power demo",
+      "play": "Play",
+      "pause": "Pause",
+      "resume": "Resume",
+      "loop": "Loop",
+      "demos": {
+        "nannukk_monstruo": { "name": "Tower breaker", "desc": "With the milk it runs through and breaks towers: +5 cookies each." },
+        "zack_monstruo": { "name": "Calm frost", "desc": "With the milk it freezes the pieces' projectiles into flakes and collects them: +2 cookies each." },
+        "kiana_monstruo": { "name": "Cookie digger", "desc": "With the milk it sniffs the path and digs up cookies hidden under the ground: +1 each, and the cookies on the path come to it on their own." },
+        "choco_monstruo": {
+          "name": "Cat chase",
+          "desc": "With the milk a bonus cat shows up and crosses the level, and Chocolate chases it like crazy: +10 cookies if he catches it."
+        }
+      }
+    },
+    "characters": {
+      "title": "Characters",
+      "count": "{{count}} of {{total}}",
+      "all": "All",
+      "empty": "There are no characters in pack.json yet.",
+      "none": "Pick at least one character to see it.",
+      "howl": "Pack howl ({{count}})"
+    },
+    "play": {
+      "title": "Animation",
+      "tour": "Tour",
+      "pause": "Pause",
+      "resume": "Resume",
+      "step": "Step",
+      "speed": "Speed",
+      "zoom": "Zoom",
+      "background": "Background"
+    },
+    "backgrounds": {
+      "none": "No background",
+      "runner": "Runner floor",
+      "zone": "Zone {{n}}",
+      "noZones": "Zone scenes will show up here once they exist."
+    },
+    "pack": {
+      "title": "The pack to scale",
+      "hint": "All at once and at the same zoom. The line marks the floor and the ruler goes every 10 logical px (20 at 1×); next to each name, its cell height (cellH − 1)."
+    },
+    "data": {
+      "title": "Character data",
+      "cell": "Cell",
+      "height": "Cell height",
+      "visible": "Visible height (run)",
+      "collar": "Collar",
+      "family": "Family",
+      "broken": "Missing: {{files}}"
+    },
+    "race": {
+      "title": "Little race",
+      "auto": "Jump on their own",
+      "jump": "Everybody jump!"
+    },
+    "comic": {
+      "title": "Pack comic",
+      "hint": "Each character has their own story in short strips that will show up after finishing some regular points (never bosses or camps). Pick a character, tap a point to move them there and press \"Finish the point\" to see how it shows up. Not in the game yet.",
+      "hero": "With:",
+      "at": "{{name}} is at",
+      "hasStrip": "strip here",
+      "finish": "Finish the point",
+      "noStrip": "No strip at that point: moved on to the next one.",
+      "end": "Reached the end of their path.",
+      "count": "Their story: {{count}} strips ({{drawn}} drawn)"
+    },
+    "scenes": {
+      "title": "Cutscenes",
+      "hint": "In story order. Pick who runs and tap a scene to watch it with sound.",
+      "hero": "Runner:",
+      "zone": "Zone:",
+      "prologue": "Prologue",
+      "escape": "Escape",
+      "door": "First door",
+      "rescue": "{{name}} freed",
+      "zoneIntro": "Zone arrival",
+      "bossFreed": "Boss freed",
+      "farewell": "{{name}}'s farewell",
+      "finale": "Ending",
+      "bakery": "Epilogue and rematch",
+      "replay": "Replay",
+      "ended": "Finished"
+    },
+    "bosses": {
+      "title": "Bosses and coats of arms",
+      "empty": "There are no bosses in bosses.json yet.",
+      "emptyHint": "Run export_bosses.py to generate them.",
+      "hint": "The six zone bosses, one per ChessColate plan, and the final boss, Antirex (with his story animations: fly, shush and happy). Each with its crest for the Home cards and, next to it, the current plan icon.",
+      "animation": "Boss animation",
+      "zone": "Zone {{n}}",
+      "plan": "Plan {{plan}} ({{minutes}} min)",
+      "throws": "throws: {{what}}",
+      "crestLarge": "Crest (64×72)",
+      "crestSmall": "Small crest (1× and 2×)",
+      "planIcon": "Current plan icon",
+      "portrait": "Portrait",
+      "noAnim": "This boss has no “{{name}}” animation."
+    },
+    "map": {
+      "title": "Map by zones",
+      "empty": "There are no zones yet.",
+      "emptyHint": "They will show up here as soon as they are exported to map.json.",
+      "chooseZone": "Choose zone",
+      "zone": "Zone {{n}}",
+      "boss": "boss: {{boss}}",
+      "info": "{{points}} points · {{ambient}} animations · darkness {{darkness}}",
+      "nodeState": "Point state",
+      "states": {
+        "locked": "Locked",
+        "open": "Open",
+        "current": "Current",
+        "done1": "1 star",
+        "done2": "2 stars",
+        "done3": "3 stars"
+      },
+      "ambient": "Ambient animations",
+      "open": "Zone open",
+      "noScene": "No scene yet"
+    },
+    "paper": {
+      "title": "Paper map",
+      "empty": "There is no paper map yet.",
+      "progress": "Progress: {{n}} of {{total}} checkpoints",
+      "openAll": "Open all",
+      "closeAll": "Close all",
+      "stopHint": "Tap a stop to open or close its zone.",
+      "stop": "{{boss}} stop",
+      "goldHint": "The gold cookie at the end of each zone is just a lab convention to show it: the game may use it elsewhere."
+    },
+    "underground": {
+      "title": "Underground",
+      "hint": "What can show up buried under the run, now and then (weighted: the rarest show up less).",
+      "names": {
+        "dino": "T-rex skeleton",
+        "brachio": "Long-neck dinosaur skeleton",
+        "lazy-skeleton": "Resting skeleton",
+        "dog-bone": "Dog bone",
+        "skull-worm": "Skull with a worm",
+        "pirate-chest": "Pirate chest",
+        "amphora": "Amphora",
+        "knight-armor": "Helmet and sword",
+        "king-statue": "King statue",
+        "bottle": "Message in a bottle",
+        "anchor": "Anchor"
+      }
+    }
+  },
+  "TOPO": {
+    "title": "Topo",
+    "subtitle": "Blindfold chess",
+    "homeCard": "Blindfold: I read you the position",
+    "loading": "Finding an exercise with up to {{pieces}} pieces…",
+    "pieces": "{{count}} pieces",
+    "youPlayWhite": "You play White",
+    "youPlayBlack": "You play Black",
+    "exerciseElo": "Exercise {{elo}}",
+    "boardLabel": "Empty board: tap a square to ask what is on it",
+    "whatAtSquare": "What is on {{square}}?",
+    "keyboard": "Type",
+    "placeholder": "Ask or say your move (Nf3, what is on c5?)",
+    "send": "Send",
+    "yes": "Yes",
+    "no": "No",
+    "next": "Next",
+    "quick": {
+      "repeat": "Repeat",
+      "lastMove": "Last move",
+      "help": "Help",
+      "giveUp": "Give up"
+    },
+    "result": {
+      "solved": "Solved blindfold!",
+      "failed": "That wasn't the move",
+      "gaveUp": "You gave up",
+      "questions": "{{count}} questions"
+    },
+    "error": {
+      "title": "No exercise",
+      "message": "I couldn't download exercises. Check your connection and try again.",
+      "retry": "Retry"
+    },
+    "mic": {
+      "start": "Talk",
+      "stop": "Send what I said",
+      "listening": "Listening…",
+      "unsupported": "This device can't recognize speech: type your move.",
+      "denied": "No microphone permission: type your move.",
+      "noSpeech": "I didn't hear you. Tap the mic and speak close to the phone.",
+      "failed": "I couldn't hear you. Try again or type.",
+      "stopVoice": "Stop voice",
+      "hear": "Tap to listen (the browser blocked the voice)"
+    },
+    "chat": {
+      "show": "Show chat (dev aid)",
+      "hide": "Hide chat"
+    },
+    "settings": {
+      "title": "Topo settings",
+      "close": "Close",
+      "voice": "Read aloud",
+      "voiceHint": "The AI reads the position and the answers",
+      "confirm": "Confirm spoken moves",
+      "confirmHint": "Asks \"Knight to f3?\" before playing what it heard",
+      "voiceChoice": "Voice",
+      "voiceAuto": "Recommended",
+      "voiceCount": "{{ count }} voices on this device",
+      "testVoice": "Test voice",
+      "noVoice": "This device has no English voice: Topo continues in text.",
+      "rate": "Speed"
+    },
+    "stats": {
+      "solved": "Solved",
+      "streak": "Streak",
+      "bestStreak": "Best streak"
+    },
+    "llm": {
+      "title": "Local AI",
+      "hint": "A small model on your device understands free-form phrases and answers more naturally. Always checked against the board.",
+      "enable": "Enable local AI",
+      "downloading": "Downloading model… {{progress}} %",
+      "loading": "Loading model…",
+      "ready": "Local AI ready",
+      "error": "Couldn't load the local AI; using the rules instead.",
+      "remove": "Delete model",
+      "size": "One-time download of about {{size}} MB"
+    }
   }
 }

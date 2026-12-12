@@ -10,7 +10,7 @@ import {
 } from '@features/chess-runner/components/runner-canvas/runner-canvas.component';
 import { RunnerPiece, RunnerState, RunnerStats } from '@features/chess-runner/models/runner.model';
 import { RunnerPiecesService } from '@features/chess-runner/services/runner-pieces.service';
-import { RunnerSprite, RunnerSpritesService } from '@features/chess-runner/services/runner-sprites.service';
+import { RunnerSprite, RunnerSpritesService, RunnerZoneBackdrop } from '@features/chess-runner/services/runner-sprites.service';
 
 // La librería del tablero arrastra cm-chessboard, que Jest no carga: el lienzo solo usa su tabla de piezas
 jest.mock('@chesspark/board', () => ({
@@ -24,7 +24,7 @@ jest.mock('@chesspark/board', () => ({
  * dibuja) y el reloj es el de Jest, así que se puede avanzar la carrera a mano.
  */
 
-type Interno = { state: RunnerState };
+type Interno = { state: RunnerState; renderer: { backdrop: RunnerZoneBackdrop | null } | null };
 
 /** Contexto 2D falso: acepta cualquier llamada de dibujo y se puede inspeccionar. */
 function contextoFalso() {
@@ -84,7 +84,7 @@ describe('RunnerCanvasComponent', () => {
   let fixture: ComponentFixture<RunnerCanvasComponent>;
   let lienzo: RunnerCanvasComponent;
   let ctx: ReturnType<typeof contextoFalso>;
-  const sprites = { load: jest.fn() };
+  const sprites = { load: jest.fn(), loadZoneForChapter: jest.fn() };
   const piezas = { load: jest.fn() };
 
   const eventos: RunnerEventName[] = [];
@@ -111,8 +111,10 @@ describe('RunnerCanvasComponent', () => {
     lienzo.finished.subscribe((s) => terminadas.push(s));
     lienzo.failed.subscribe(() => fallos++);
     fixture.detectChanges();
-    await Promise.resolve();
-    await Promise.resolve();
+    // Los dibujos llegan tras unas vueltas de microtareas (con su tiempo máximo de por medio)
+    for (let i = 0; i < 6; i++) {
+      await Promise.resolve();
+    }
   }
 
   /** Avanza el reloj de Jest, que mueve el `requestAnimationFrame`. */
@@ -142,6 +144,7 @@ describe('RunnerCanvasComponent', () => {
     ctx = contextoFalso();
     jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
     sprites.load.mockResolvedValue(spritesFalsos());
+    sprites.loadZoneForChapter.mockResolvedValue(null);
     piezas.load.mockResolvedValue(piezasFalsas());
     await TestBed.configureTestingModule({
       imports: [RunnerCanvasComponent],
@@ -189,8 +192,9 @@ describe('RunnerCanvasComponent', () => {
       lienzo.maxWidth = 640;
       Object.defineProperty(elemento(), 'clientWidth', { value: 1400, configurable: true });
       fixture.detectChanges();
-      await Promise.resolve();
-      await Promise.resolve();
+      for (let i = 0; i < 6; i++) {
+        await Promise.resolve();
+      }
 
       expect(canvas().style.width).toBe('639px');
     });
@@ -201,6 +205,24 @@ describe('RunnerCanvasComponent', () => {
 
       await iniciar();
       avanzar(200);
+
+      expect(fallos).toBe(1);
+      expect(estado()).toBeUndefined();
+    });
+
+    it('si los dibujos se quedan colgados, a los 10 s lo avisa igual (la pantalla pasa al ejercicio, no se queda en blanco)', async () => {
+      sprites.load.mockReturnValue(new Promise(() => undefined));
+      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      await iniciar();
+      avanzar(9_900);
+      await Promise.resolve();
+      expect(fallos).toBe(0);
+
+      avanzar(100);
+      for (let i = 0; i < 4; i++) {
+        await Promise.resolve();
+      }
 
       expect(fallos).toBe(1);
       expect(estado()).toBeUndefined();
@@ -229,6 +251,53 @@ describe('RunnerCanvasComponent', () => {
       await iniciar();
 
       expect(canvas().getAttribute('aria-label')).toBe('El perrito corre y salta');
+    });
+
+    describe('el fondo de la zona del mapa', () => {
+      const zona = (id: string, darkness = 0): RunnerZoneBackdrop => ({
+        id,
+        name: id,
+        points: 8,
+        darkness,
+        clouds: true,
+        layers: [{ name: 'sky', image: { zona: id } as unknown as CanvasImageSource, w: 256, h: 148, y: 0, speed: 0.02 }],
+      });
+      const fondo = () => (lienzo as unknown as Interno).renderer?.backdrop?.id ?? null;
+
+      it('corre con el fondo de la zona de su capítulo (solo pide esa)', async () => {
+        sprites.loadZoneForChapter.mockResolvedValue(zona('2'));
+
+        await iniciar([PEON], { chapter: 3 });
+        expect(sprites.loadZoneForChapter).toHaveBeenCalledWith(3, 20);
+        expect(fondo()).toBe('2');
+        avanzar(40);
+        expect((ctx['drawImage'] as jest.Mock).mock.calls.map(([imagen]) => imagen)).toContainEqual({ zona: '2' });
+      });
+
+      it('sin fondo (no cargó o falló) corre igual, con el escenario de siempre', async () => {
+        sprites.loadZoneForChapter.mockRejectedValue(new Error('sin red'));
+
+        await iniciar([PEON], { chapter: 3 });
+
+        expect(fallos).toBe(0);
+        expect(estado().total).toBe(1);
+        expect(fondo()).toBeNull();
+      });
+
+      it('si el fondo se queda colgado, a los 4 s arranca sin él', async () => {
+        sprites.loadZoneForChapter.mockReturnValue(new Promise(() => undefined));
+
+        await iniciar([PEON], { chapter: 3 });
+        expect(estado()).toBeUndefined();
+        avanzar(4_000);
+        for (let i = 0; i < 6; i++) {
+          await Promise.resolve();
+        }
+
+        expect(fallos).toBe(0);
+        expect(estado().total).toBe(1);
+        expect(fondo()).toBeNull();
+      });
     });
 
     it('si el navegador no da contexto 2D también lo avisa', async () => {

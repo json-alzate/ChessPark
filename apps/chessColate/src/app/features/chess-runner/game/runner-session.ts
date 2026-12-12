@@ -12,17 +12,15 @@ export const DEFAULT_RULES: SessionRules = { maxHearts: MAX_HEARTS, cookiesPerHe
 
 /**
  * Una partida del Chess Runner: la cadena de carreras y ejercicios hasta perder. Lleva la cuenta de los corazones
- * (uno por choque), los ejercicios fallidos, los metros y las galletas. Sin Angular: la pantalla la usa y la prueba
+ * (uno por choque), los ejercicios fallidos, los resueltos y las galletas. Sin Angular: la pantalla la usa y la prueba
  * no necesita pantalla.
  */
 export class RunnerSession {
   hearts: number;
   strikes = 0;
   solved = 0;
-  /** Metros de las carreras ya terminadas (la carrera en curso va aparte). */
-  meters = 0;
   cookies = 0;
-  /** Galletas que llevan hacia el próximo corazón. */
+  /** Antes, galletas hacia el próximo corazón (cada `cookiesPerHeart`, uno). Ya no se usa: las galletas solo se suman. */
   cookieStreak = 0;
 
   constructor(public rules: SessionRules = DEFAULT_RULES) {
@@ -42,22 +40,19 @@ export class RunnerSession {
     return this.hearts - before;
   }
 
-  /** Suma galletas; cada `cookiesPerHeart` devuelven un corazón. Devuelve los corazones recuperados. */
+  /**
+   * Suma galletas a las de la partida: se van acumulando (ya no hay un contador que, al llegar a un tope, se vacía y cura un corazón;
+   * los corazones se recuperan resolviendo ejercicios). Devuelve los corazones recuperados: siempre 0.
+   */
   addCookies(count: number): number {
     this.cookies += count;
-    this.cookieStreak += count;
-    let healed = 0;
-    while (this.cookieStreak >= this.rules.cookiesPerHeart) {
-      this.cookieStreak -= this.rules.cookiesPerHeart;
-      healed += this.heal();
-    }
-    return healed;
+    return 0;
   }
 
-  /** Un choque hace saltar parte de las galletas que se llevaban hacia el próximo corazón. Devuelve cuántas se perdieron. */
+  /** Un choque hace caer algunas de las galletas que se llevan. Devuelve cuántas se perdieron. */
   scatterCookies(max = SCATTER_COOKIES): number {
-    const lost = Math.min(this.cookieStreak, max);
-    this.cookieStreak -= lost;
+    const lost = Math.min(this.cookies, max);
+    this.cookies -= lost;
     return lost;
   }
 

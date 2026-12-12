@@ -10,6 +10,7 @@ import {
   COOKIE_ARC_Y,
   COOKIE_HIGH_Y,
   COOKIE_SIZE,
+  HOLE_COOKIE_ARC,
   RUNNER_PHYSICS as P,
   STAR_Y,
 } from '../config/runner.config';
@@ -102,6 +103,18 @@ export function ribbon(
     middle.kind = 'star';
     middle.y = STAR_Y;
   }
+  return { cookies, nextId };
+}
+
+/** El arco de galletas sobre un vacío que nace en `x` (borde izquierdo): marca dónde despegar y la altura del salto. */
+export function holeCookies(x: number, width: number, firstId: number): { cookies: RunnerCookie[]; nextId: number } {
+  const cookies: RunnerCookie[] = [];
+  let nextId = firstId;
+  const center = x + width / 2 - COOKIE_SIZE / 2;
+  const middle = (HOLE_COOKIE_ARC.length - 1) / 2;
+  HOLE_COOKIE_ARC.forEach((y, i) => {
+    cookies.push({ id: nextId++, x: center + (i - middle) * COOKIE_SPACING, y });
+  });
   return { cookies, nextId };
 }
 

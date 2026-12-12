@@ -504,6 +504,7 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
     this.modalController
       .create({
         component: LoginComponent,
+        cssClass: 'login-modal',
         componentProps: {
           segmentEmailPassword: 'login',
         },

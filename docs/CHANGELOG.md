@@ -18,6 +18,25 @@ y el versionado sigue [SemVer](https://semver.org/lang/es/) para `versionName`.
 ## [Sin publicar]
 
 ### Añadido
+- **Topo: ajedrez a ciegas** (nueva tarjeta en Retos, pantalla `/topo`): el tablero está vacío y la IA te dicta la posición, responde
+  «¿qué hay en c5?», «¿dónde estaba el rey blanco?», «piezas negras», «última jugada»… y contesta con la jugada del rival cuando dices la
+  tuya («caballo f3», «Cf3», «torre toma g4», «enroque corto»; en español o inglés). Tocar una casilla pregunta qué hay. Sin límite: un
+  ejercicio tras otro, preguntar no penaliza. Tiene **su propio ELO**, que empieza en 800 y decide **cuántas piezas** hay que retener
+  (6 al principio, más a medida que subes). Voz opcional (leer en voz alta y **mantener pulsado para hablar**; requiere `npx cap sync` y
+  permisos de micrófono nuevos en iOS/Android) e **IA local opcional** que se descarga una vez (~0,5–0,8 GB) para entender frases libres y
+  responder con más naturalidad; todo lo que dice se comprueba contra el tablero.
+- **Chess Runner: la primera zona (el Bosque) con niveles hechos a mano, al estilo de los mundos de Mario.** Cada nivel enseña una cosa,
+  la pone a prueba y le da una vuelta, sin controles nuevos (sigue siendo un solo toque para saltar): `1:2` estrena los **tocones** (plataformas
+  que se pisan; primero de regalo, luego sobre un vacío), `1:3` los **dos caminos** (arriba con galletas, abajo con saltos) y el primer
+  **puente de tocones** sobre un barranco, `1:5` las **setas saltarinas** (doradas: al pasar por encima lanzan solas por encima de un
+  barranco o hasta un tronco alto lleno de galletas), `1:6` lo combina en un **gran barranco**, el **campamento** (`1:7`) es de verdad un
+  descanso y el jefe, **la Ardilla** (`1:8`), repasa el Bosque entero y acaba con piezas que tiran bellotas. Las galletas en el aire dibujan
+  el camino. Cada tramo se midió con un banco de pruebas que juega con el motor real (todos se pueden pasar y la dificultad sube poco a poco).
+- **Chess Runner: base de los niveles y primer nivel (`1:1`, Bosque, pieza colgada)**: cada punto del mapa pasa a ser un nivel de tres puertas (tramo con
+  galletas y vacíos → piezas del ejercicio → ejercicio como llave). Nuevos vacíos en el suelo que se saltan con un salto normal (caer cuesta un corazón),
+  la estrella en el segundo tramo y una bandera final con medalla de 1 a 3 estrellas y galletas. Se abre con `?nivel=1:1` o con el atajo de desarrollo
+  de la barra y, sobre todo, **tocando el punto en el mapa de la pantalla inicial**, que ahora se desplaza y tiene flechas para ver las demás zonas y volver a jugar un nivel ya superado; la campaña de capítulos sigue igual. Al final de cada tramo el perrito llega a una **puerta** y se para ante ella; la primera vez, una cinemática explica que las puertas se abren resolviendo
+  ejercicios. Los ejercicios de las puertas se piden **antes** (al ver el mapa y mientras se corre la puerta anterior), sin pantalla de «Buscando ejercicio». Los niveles son datos (`features/chess-runner/levels/`): un nivel nuevo es una definición nueva.
 - **Catálogo de Partidas completo**: ya están los 22 campeones del mundo (de Steinitz a Gukesh, con los de FIDE 1999–2006), en orden
   cronológico de reinado. Antes solo había tres (Alekhine, Anand y Petrosian). No requiere versión nueva: el catálogo se descarga.
 - **Ejercicios propios con PGN en el Pájaro Carpintero**: en la configuración del set, la pestaña «Mi PGN» deja elegir un archivo `.pgn`
@@ -121,6 +140,17 @@ y el versionado sigue [SemVer](https://semver.org/lang/es/) para `versionName`.
   bloque, historial, caballo y menú.
 
 ### Cambiado
+- **Chess Runner: se empieza con Luna o con NG, un prólogo con historia, todas las piezas en la carrera y caer cuesta caro.** Al empezar se elige Luna o NG (la otra espera en su jaula del camino) y los ocho de la manada, Choco incluido, se compran con galletas. El prólogo cuenta la historia completa: el panadero y sus galletas, la tormenta, el Rey de las Sombras que se lo lleva junto al frasco, las jaulas y la huida de Luna y NG tras el rastro de galletas. Antes de cada puerta salen **todas** las piezas del ejercicio (antes solo algunas). Caer a un hueco es morir: se repite el tramo y cuesta 5 galletas. Las galletas son ahora el logo de ChessColate en pixel art.
+- **Chess Runner: cuesta más liberar monstruos, los huecos asustan y las piezas tiran cosas.** Cada monstruo tiene su precio en la tienda (de 120 a 420 galletas) y cada nivel da un máximo de galletas (la bandera dice cuántas se guardaron de las que da); repasar da pocas. Los huecos del suelo son más anchos, vienen seguidos en los niveles avanzados y al caer el personaje se hunde en ellos. Ya no hay un personaje violeta tirando bellotas: tiran cosas las piezas de ajedrez, cada una lo suyo (piedritas, bala de cañón, herradura, rayo, joya, corona). En desarrollo hay un botón para borrar el progreso y probar como alguien nuevo.
+- **Chess Runner: Choco corre como monstruo y el final de partida es más sencillo.** Choco ya no es el perrito de siempre: corre con su monstruo, como el resto de la manada. Al acabar una partida se ve el monstruo, cómo quedó (punto, ELO, resueltos y galletas), «Jugar otra vez» y «Volver al inicio», sin poderes, armario ni mapa repetido.
+- **Chess Runner: pantalla inicial más limpia y tienda de monstruos.** El inicio lleva la barra de la app con el menú (como las demás pantallas) y ya no enseña los poderes, el armario de Choco ni la meta del día; el mapa ocupa el espacio libre de la pantalla (sus niveles se tocan sin rótulo que lo explique), los temas para repasar van en una fila y, junto a «Jugar», un botón abre la **tienda**, donde se ven los diez monstruos y se liberan con galletas (tocar a uno con candado en la barra de la manada también lleva a su ficha en la tienda).
+- **Chess Runner: toda la manada en el estilo nuevo.** Romeo, Maryluna, Tony, Tormenta, Luna y NG se rehicieron como Nannukk, Zack, Kiana y Choco (monstruos minimalistas, cada uno con su exageración), y así corren en el juego; sus caritas del mapa se ajustaron a los diseños nuevos (también la de Choco).
+- **Chess Runner: se empieza con un solo personaje y los demás se liberan con galletas.** Al empezar se elige uno de los ocho; los otros siete se liberan desde la pantalla inicial (barra con candados y sección «La manada que falta», con una hoja que enseña al personaje, su precio y cuántas galletas faltan). El precio sube con cada uno (150 a 900) y quien se libera recorre el mapa entero desde el principio. Luna y NG siguen liberándose en la historia, en sus jaulas, y el castillo sigue pidiendo a los ocho. Quien ya tenía partida conserva a los suyos; los que seguían en jaulas pasan a liberarse con galletas.
+- **Inicio rediseñado, menos cargado**: las tarjetas de rutina ponen al animal como protagonista (duración y ELO arriba, nombre y una línea de apoyo abajo) y se tocan enteras;
+  «Personalizado» y «Público» cuelgan justo bajo ellas. Racha, Pájaro carpintero y el reto de los 333 ejercicios (que ahora se llama «333», ya no «Survival») pasan a una sección
+  «Retos» de filas compactas, lista para sumar más retos. El naranja queda para la acción principal.
+- **Tiendas en la web**: los logos de Google Play y App Store van en el toolbar y abren la ficha de la app; mientras no esté publicada avisan «Próximamente». Se quita la tarjeta «Próximamente en móvil» del inicio en móvil (queda la de escritorio).
+- **Tarjetas de rutina del menú**: sin botones de ojo ni de play ni panel «Qué entrenas»; toda la tarjeta se toca para empezar la sesión.
 - Reorganización interna del código por funcionalidad y suite de pruebas ampliada (unitarias y
   E2E con Playwright). No cambia nada visible.
 

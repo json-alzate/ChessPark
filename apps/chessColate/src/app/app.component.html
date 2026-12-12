@@ -12,7 +12,7 @@
         <div class="avatar">
           @if (photoURL) {
           <div class="w-12 rounded-full">
-            <img [alt]="displayName || displayEmail" [src]="photoURL" />
+            <img [alt]="displayName || displayEmail" [src]="photoURL" referrerpolicy="no-referrer" (error)="onPhotoError()" />
           </div>
           } @else {
           <div class="w-12 h-12 rounded-full bg-primary text-primary-content flex items-center justify-center">
@@ -22,7 +22,7 @@
         </div>
         <div class="overflow-hidden">
           <h3 class="font-bold truncate" [title]="displayName || ('APP.user.user' | transloco)">
-            {{ displayName || ('APP.user.user' | transloco) }}
+            @if (countryFlag) {<span class="mr-1">{{ countryFlag }}</span>}{{ displayName || ('APP.user.user' | transloco) }}
           </h3>
           <p class="text-sm opacity-70 truncate" [title]="displayEmail">
             {{ displayEmail }}

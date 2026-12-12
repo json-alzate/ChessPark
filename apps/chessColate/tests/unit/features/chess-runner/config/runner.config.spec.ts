@@ -208,11 +208,13 @@ describe('assets y traducciones del Chess Runner', () => {
   ...['solved', 'wrong', 'timeout'].map((r) => `CHESS_RUNNER.result.${r}`),
   // El cartel de cada carrera y el motivo del fin de partida se eligen en tiempo de ejecución
   ...['first', 'doubleJump', 'review', 'boss'].map((h) => `CHESS_RUNNER.levelHint.${h}`),
-  ...['hits', 'strikes', 'quit', 'lobby'].map((r) => `CHESS_RUNNER.gameOver.${r}`),
+  ...['hits', 'strikes', 'quit'].map((r) => `CHESS_RUNNER.gameOver.${r}`),
   // Cada misión se pide por su tipo
   ...['perfects', 'cookies', 'combo', 'star', 'clean'].map((k) => `CHESS_RUNNER.missions.${k}`),
   // Los pelajes del armario se piden por su identificador
   ...DOG_SKINS.map((skin) => `CHESS_RUNNER.wardrobe.skins.${skin.id}`),
+  // y lo que el lector de pantalla dice de cada uno, por su estado
+  ...['worn', 'owned', 'affordable', 'locked'].map((s) => `CHESS_RUNNER.wardrobe.state.${s}`),
   // El nombre y la explicación de cada poder se piden por su identificador
   ...POWER_IDS.flatMap((id) => [`CHESS_RUNNER.powers.${id}.name`, `CHESS_RUNNER.powers.${id}.desc`]),
   // La etiqueta accesible del mapa y de cada escena de la historia

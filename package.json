@@ -21,6 +21,7 @@
     "ios:run": "cd apps/chessColate && npx cap run ios",
     "firebase:init": "firebase init hosting",
     "firebase:deploy": "firebase deploy",
+    "firebase:deploy:rules": "firebase deploy --only firestore:rules,storage",
     "firebase:status": "firebase projects:list",
     "build:extension": "nx run chess-extension:build"
   },
@@ -37,6 +38,7 @@
     "@angular/service-worker": "^20.3.0",
     "@capacitor-community/in-app-review": "^7.1.0",
     "@capacitor-community/keep-awake": "^7.1.0",
+    "@capacitor-community/speech-recognition": "^7.0.1",
     "@capacitor-firebase/analytics": "^7.5.0",
     "@capacitor-firebase/authentication": "^7.4.0",
     "@capacitor-firebase/crashlytics": "^7.5.0",
@@ -47,6 +49,7 @@
     "@capacitor/ios": "^7.4.2",
     "@capacitor/local-notifications": "^7.0.7",
     "@capacitor/splash-screen": "^7.0.0",
+    "@huggingface/transformers": "^4.3.2",
     "@ionic/angular": "^8.6.5",
     "@ionic/angular-toolkit": "^12.2.0",
     "@jsverse/transloco": "^8.1.0",

@@ -1,11 +1,13 @@
 export interface User {
     uid: string;
+    /** Apodo público (nickname), único entre usuarios: lo reserva `nickNames/{apodo en minúsculas}`. */
     name?: string;
     elo: number;
     eloPuzzles?: number;
     numberPuzzlesPlayed?: number;
     scoreCoordinatesW?: number;
     scoreCoordinatesB?: number;
+    /** País elegido por el usuario, código ISO 3166-1 alfa-2 en mayúsculas («CO»). */
     country?: string;
     elos?: {
         warmupTotal?: number;
@@ -106,6 +108,14 @@ export interface User {
         };
         backToCalmMaxTotal?: number;
         backToCalmMax?: {
+            [key: string]: number;
+        };
+        topoTotal?: number;
+        topo?: {
+            [key: string]: number;
+        };
+        topoMaxTotal?: number;
+        topoMax?: {
             [key: string]: number;
         };
         infinityTotal?: number;

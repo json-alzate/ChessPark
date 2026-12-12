@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 
-import { CHESSBOARD_ASSETS_URL, PIECES_FILES, getChessboardAppearance } from '@chesspark/board';
+import { CHESSBOARD_ASSETS_URL, PIECES_FILES } from '@chesspark/board';
 import { PiecesStyle } from '@chesspark/models';
+
+import { DEFAULT_FLOOR, DEFAULT_PIECES } from '../campaign/runner-looks';
 
 /** Las doce piezas del set elegido: cada una como imagen para el lienzo y como URL para las plantillas. */
 export interface RunnerPieceSet {
@@ -14,7 +16,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const XLINK_NS = 'http://www.w3.org/1999/xlink';
 
 /**
- * Las piezas del Chess Runner son las del set que el usuario eligió en Ajustes, las mismas del tablero.
+ * Las piezas del Chess Runner son las del set comprado y elegido en su tienda (`campaign.pieces`; ver `campaign/runner-looks.ts`), no
+ * las de Ajustes. La página copia aquí el set y el piso elegidos (`choose`) cada vez que cambian, y así los que dibujan (la carrera,
+ * las escenas, las lecciones) los ven sin que nadie se los pase.
  * El set viene en un solo SVG (el sprite de cm-chessboard, con un `<g id="wk">` por pieza): aquí se parte
  * en doce imágenes sueltas. Cada set se descarga una vez; las carreras siguientes lo reutilizan.
  */
@@ -22,8 +26,17 @@ const XLINK_NS = 'http://www.w3.org/1999/xlink';
 export class RunnerPiecesService {
   private cache = new Map<PiecesStyle, Promise<RunnerPieceSet>>();
 
-  /** El set que el usuario tiene elegido ahora. */
-  load(style: PiecesStyle = getChessboardAppearance().pieces): Promise<RunnerPieceSet> {
+  /** El set de piezas y el piso que se usan en el Chess Runner. */
+  style: PiecesStyle = DEFAULT_PIECES;
+  floor = DEFAULT_FLOOR;
+
+  choose(style: PiecesStyle, floor: string): void {
+    this.style = style;
+    this.floor = floor;
+  }
+
+  /** El set elegido ahora (u otro, si se pide). */
+  load(style: PiecesStyle = this.style): Promise<RunnerPieceSet> {
     let loading = this.cache.get(style);
     if (!loading) {
       loading = this.fetchSet(style).catch((error) => {

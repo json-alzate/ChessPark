@@ -24,4 +24,14 @@ export interface Profile extends User {
     theme?: AppTheme;
     /** Récords sincronizados entre dispositivos. */
     records?: UserRecords;
+    /**
+     * Foto de perfil: la que subió el usuario (Firebase Storage, `avatars/{uid}/…`)
+     * o, si nunca subió una, la de su cuenta de Google.
+     */
+    photoURL?: string;
+    /**
+     * Ya se le mostró la ventanita de «arma tu perfil» tras iniciar sesión
+     * (la completara o no); no se vuelve a abrir sola.
+     */
+    profileSetupSeen?: boolean;
 }

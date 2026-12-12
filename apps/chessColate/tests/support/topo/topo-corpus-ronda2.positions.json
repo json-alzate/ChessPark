@@ -1,0 +1,4739 @@
+[
+ {
+  "id": "enroque-blancas",
+  "note": "Las blancas acaban de enrocar corto; juegan las negras. 32 piezas, dos torres y dos caballos de cada color.",
+  "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5",
+  "moves": "e1g1 f6e4 f1e1 d7d5",
+  "played": 0,
+  "playerColor": "b",
+  "askFen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQ1RK1 b kq - 2 5",
+  "pieceCount": 32,
+  "history": [
+   {
+    "uci": "e1g1",
+    "san": "O-O"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "f6e4",
+    "san": "Nxe4",
+    "from": "f6",
+    "to": "e4"
+   },
+   {
+    "uci": "f1e1",
+    "san": "Re1",
+    "from": "f1",
+    "to": "e1"
+   },
+   {
+    "uci": "d7d5",
+    "san": "d5",
+    "from": "d7",
+    "to": "d5"
+   }
+  ],
+  "truth": {
+   "lastMove": "e1g1",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "a8",
+     "origin": "a8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "c8",
+     "origin": "c8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d8",
+     "origin": "d8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "e8",
+     "origin": "e8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "h8",
+     "origin": "h8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a7",
+     "origin": "a7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b7",
+     "origin": "b7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "d7",
+     "origin": "d7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "c6",
+     "origin": "c6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "f6",
+     "origin": "f6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "c5",
+     "origin": "c5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "e5",
+     "origin": "e5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c4",
+     "origin": "c4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "e4",
+     "origin": "e4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "c3",
+     "origin": "c3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "f3",
+     "origin": "f3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "d2",
+     "origin": "d2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "b1",
+     "origin": "b1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c1",
+     "origin": "c1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d1",
+     "origin": "d1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "g1",
+     "origin": "e1",
+     "previous": "e1",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "f1",
+     "origin": "h1",
+     "previous": "h1",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "enroque-largo-negras",
+  "note": "Las negras acaban de enrocar largo; juegan las blancas.",
+  "fen": "r3kbnr/pppqpppp/2n5/3p1b2/3P1B2/2N1P3/PPPQ1PPP/R3KBNR b KQkq - 0 5",
+  "moves": "e8c8 e1c1 e7e6",
+  "played": 0,
+  "playerColor": "w",
+  "askFen": "2kr1bnr/pppqpppp/2n5/3p1b2/3P1B2/2N1P3/PPPQ1PPP/R3KBNR w KQ - 1 6",
+  "pieceCount": 32,
+  "history": [
+   {
+    "uci": "e8c8",
+    "san": "O-O-O"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "e1c1",
+    "san": "O-O-O",
+    "from": "e1",
+    "to": "c1"
+   },
+   {
+    "uci": "e7e6",
+    "san": "e6",
+    "from": "e7",
+    "to": "e6"
+   }
+  ],
+  "truth": {
+   "lastMove": "e8c8",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "d8",
+     "origin": "a8",
+     "previous": "a8",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "c8",
+     "origin": "e8",
+     "previous": "e8",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "f8",
+     "origin": "f8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "g8",
+     "origin": "g8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "h8",
+     "origin": "h8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a7",
+     "origin": "a7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b7",
+     "origin": "b7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d7",
+     "origin": "d7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "e7",
+     "origin": "e7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "c6",
+     "origin": "c6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "d5",
+     "origin": "d5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "f5",
+     "origin": "f5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "d4",
+     "origin": "d4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "f4",
+     "origin": "f4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "c3",
+     "origin": "c3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "e3",
+     "origin": "e3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "c2",
+     "origin": "c2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d2",
+     "origin": "d2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "f1",
+     "origin": "f1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "g1",
+     "origin": "g1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "h1",
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "al-paso-blancas",
+  "note": "Las blancas acaban de comer al paso en f6 (el peón negro estaba en f5); juegan las negras.",
+  "fen": "rnbqkbnr/1pppp1pp/p7/4Pp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3",
+  "moves": "e5f6 g7f6 d2d4 e7e6",
+  "played": 0,
+  "playerColor": "b",
+  "askFen": "rnbqkbnr/1pppp1pp/p4P2/8/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3",
+  "pieceCount": 31,
+  "history": [
+   {
+    "uci": "e5f6",
+    "san": "exf6"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "g7f6",
+    "san": "gxf6",
+    "from": "g7",
+    "to": "f6"
+   },
+   {
+    "uci": "d2d4",
+    "san": "d4",
+    "from": "d2",
+    "to": "d4"
+   },
+   {
+    "uci": "e7e6",
+    "san": "e6",
+    "from": "e7",
+    "to": "e6"
+   }
+  ],
+  "truth": {
+   "lastMove": "e5f6",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "a8",
+     "origin": "a8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "b8",
+     "origin": "b8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "c8",
+     "origin": "c8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d8",
+     "origin": "d8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "e8",
+     "origin": "e8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "f8",
+     "origin": "f8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "g8",
+     "origin": "g8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "h8",
+     "origin": "h8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b7",
+     "origin": "b7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "d7",
+     "origin": "d7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "e7",
+     "origin": "e7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a6",
+     "origin": "a6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f6",
+     "origin": "e5",
+     "previous": "e5",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": null,
+     "origin": "f5",
+     "previous": null,
+     "capturedAt": "f5",
+     "movedLastPly": false,
+     "capturedLastPly": true
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "c2",
+     "origin": "c2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "d2",
+     "origin": "d2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "b1",
+     "origin": "b1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c1",
+     "origin": "c1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d1",
+     "origin": "d1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "f1",
+     "origin": "f1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "g1",
+     "origin": "g1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "h1",
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "al-paso-negras",
+  "note": "Las negras acaban de comer al paso en e3 (el peón blanco estaba en e4); juegan las blancas.",
+  "fen": "rnbqkbnr/ppp1pppp/8/8/3pP3/5NP1/PPPP1P1P/RNBQKB1R b KQkq e3 0 3",
+  "moves": "d4e3 f2e3 e7e5",
+  "played": 0,
+  "playerColor": "w",
+  "askFen": "rnbqkbnr/ppp1pppp/8/8/8/4pNP1/PPPP1P1P/RNBQKB1R w KQkq - 0 4",
+  "pieceCount": 31,
+  "history": [
+   {
+    "uci": "d4e3",
+    "san": "dxe3"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "f2e3",
+    "san": "fxe3",
+    "from": "f2",
+    "to": "e3"
+   },
+   {
+    "uci": "e7e5",
+    "san": "e5",
+    "from": "e7",
+    "to": "e5"
+   }
+  ],
+  "truth": {
+   "lastMove": "d4e3",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "a8",
+     "origin": "a8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "b8",
+     "origin": "b8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "c8",
+     "origin": "c8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d8",
+     "origin": "d8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "e8",
+     "origin": "e8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "f8",
+     "origin": "f8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "g8",
+     "origin": "g8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "h8",
+     "origin": "h8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a7",
+     "origin": "a7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b7",
+     "origin": "b7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "e7",
+     "origin": "e7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "e3",
+     "origin": "d4",
+     "previous": "d4",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": null,
+     "origin": "e4",
+     "previous": null,
+     "capturedAt": "e4",
+     "movedLastPly": false,
+     "capturedLastPly": true
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "f3",
+     "origin": "f3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g3",
+     "origin": "g3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "c2",
+     "origin": "c2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "d2",
+     "origin": "d2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "b1",
+     "origin": "b1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c1",
+     "origin": "c1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d1",
+     "origin": "d1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "f1",
+     "origin": "f1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "h1",
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "corona-dama-jaque",
+  "note": "El peón blanco de b7 come en a8 y corona dama con jaque; la única dama blanca es la coronada. Juegan las negras.",
+  "fen": "r5k1/1P3pp1/7p/8/8/8/5PPP/6K1 w - - 0 1",
+  "moves": "b7a8q g8h7 a8e4 h7g8",
+  "played": 0,
+  "playerColor": "b",
+  "askFen": "Q5k1/5pp1/7p/8/8/8/5PPP/6K1 b - - 0 1",
+  "pieceCount": 9,
+  "history": [
+   {
+    "uci": "b7a8q",
+    "san": "bxa8=Q+"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "g8h7",
+    "san": "Kh7",
+    "from": "g8",
+    "to": "h7"
+   },
+   {
+    "uci": "a8e4",
+    "san": "Qe4+",
+    "from": "a8",
+    "to": "e4"
+   },
+   {
+    "uci": "h7g8",
+    "san": "Kg8",
+    "from": "h7",
+    "to": "g8"
+   }
+  ],
+  "truth": {
+   "lastMove": "b7a8q",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": null,
+     "origin": "a8",
+     "previous": null,
+     "capturedAt": "a8",
+     "movedLastPly": false,
+     "capturedLastPly": true
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "g8",
+     "origin": "g8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "a8",
+     "origin": "b7",
+     "previous": "b7",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h6",
+     "origin": "h6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "g1",
+     "origin": "g1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "subcorona-caballo",
+  "note": "El peón negro de g2 come la torre de h1 y corona caballo; juegan las blancas. Pocas piezas.",
+  "fen": "8/8/8/8/8/2k5/6p1/4K2R b K - 0 1",
+  "moves": "g2h1n e1f1 h1g3 f1f2",
+  "played": 0,
+  "playerColor": "w",
+  "askFen": "8/8/8/8/8/2k5/8/4K2n w - - 0 2",
+  "pieceCount": 3,
+  "history": [
+   {
+    "uci": "g2h1n",
+    "san": "gxh1=N"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "e1f1",
+    "san": "Kf1",
+    "from": "e1",
+    "to": "f1"
+   },
+   {
+    "uci": "h1g3",
+    "san": "Ng3+",
+    "from": "h1",
+    "to": "g3"
+   },
+   {
+    "uci": "f1f2",
+    "san": "Kf2",
+    "from": "f1",
+    "to": "f2"
+   }
+  ],
+  "truth": {
+   "lastMove": "g2h1n",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "k",
+     "square": "c3",
+     "origin": "c3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "h1",
+     "origin": "g2",
+     "previous": "g2",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": null,
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": "h1",
+     "movedLastPly": false,
+     "capturedLastPly": true
+    }
+   ]
+  }
+ },
+ {
+  "id": "jaque-primera",
+  "note": "La primera jugada es un jaque (Ab4+); juegan las blancas.",
+  "fen": "r1bqk2r/pppp1ppp/2n2n2/2b5/2BPP3/5N2/PP3PPP/RNBQK2R b KQkq - 0 6",
+  "moves": "c5b4 c1d2 b4d2 b1d2 d7d5",
+  "played": 0,
+  "playerColor": "w",
+  "askFen": "r1bqk2r/pppp1ppp/2n2n2/8/1bBPP3/5N2/PP3PPP/RNBQK2R w KQkq - 1 7",
+  "pieceCount": 30,
+  "history": [
+   {
+    "uci": "c5b4",
+    "san": "Bb4+"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "c1d2",
+    "san": "Bd2",
+    "from": "c1",
+    "to": "d2"
+   },
+   {
+    "uci": "b4d2",
+    "san": "Bxd2+",
+    "from": "b4",
+    "to": "d2"
+   },
+   {
+    "uci": "b1d2",
+    "san": "Nbxd2",
+    "from": "b1",
+    "to": "d2"
+   },
+   {
+    "uci": "d7d5",
+    "san": "d5",
+    "from": "d7",
+    "to": "d5"
+   }
+  ],
+  "truth": {
+   "lastMove": "c5b4",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "a8",
+     "origin": "a8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "c8",
+     "origin": "c8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d8",
+     "origin": "d8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "e8",
+     "origin": "e8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "h8",
+     "origin": "h8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a7",
+     "origin": "a7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b7",
+     "origin": "b7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "d7",
+     "origin": "d7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "c6",
+     "origin": "c6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "f6",
+     "origin": "f6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "b4",
+     "origin": "c5",
+     "previous": "c5",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c4",
+     "origin": "c4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "d4",
+     "origin": "d4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "e4",
+     "origin": "e4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "f3",
+     "origin": "f3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "b1",
+     "origin": "b1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c1",
+     "origin": "c1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d1",
+     "origin": "d1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "h1",
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "jaque-primera-tras-2",
+  "note": "La misma, tras Ad2 Axd2+: historia de 3 jugadas, alfil blanco recién capturado y «caballo toma d2» ambiguo.",
+  "fen": "r1bqk2r/pppp1ppp/2n2n2/2b5/2BPP3/5N2/PP3PPP/RNBQK2R b KQkq - 0 6",
+  "moves": "c5b4 c1d2 b4d2 b1d2 d7d5",
+  "played": 1,
+  "playerColor": "w",
+  "askFen": "r1bqk2r/pppp1ppp/2n2n2/8/2BPP3/5N2/PP1b1PPP/RN1QK2R w KQkq - 0 8",
+  "pieceCount": 29,
+  "history": [
+   {
+    "uci": "c5b4",
+    "san": "Bb4+"
+   },
+   {
+    "uci": "c1d2",
+    "san": "Bd2"
+   },
+   {
+    "uci": "b4d2",
+    "san": "Bxd2+"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "b1d2",
+    "san": "Nbxd2",
+    "from": "b1",
+    "to": "d2"
+   },
+   {
+    "uci": "d7d5",
+    "san": "d5",
+    "from": "d7",
+    "to": "d5"
+   }
+  ],
+  "truth": {
+   "lastMove": "b4d2",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "a8",
+     "origin": "a8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "c8",
+     "origin": "c8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d8",
+     "origin": "d8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "e8",
+     "origin": "e8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "h8",
+     "origin": "h8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a7",
+     "origin": "a7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b7",
+     "origin": "b7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "d7",
+     "origin": "d7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "c6",
+     "origin": "c6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "f6",
+     "origin": "f6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "d2",
+     "origin": "c5",
+     "previous": "b4",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c4",
+     "origin": "c4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "d4",
+     "origin": "d4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "e4",
+     "origin": "e4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "f3",
+     "origin": "f3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "b1",
+     "origin": "b1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": null,
+     "origin": "c1",
+     "previous": null,
+     "capturedAt": "d2",
+     "movedLastPly": false,
+     "capturedLastPly": true
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d1",
+     "origin": "d1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "h1",
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "rey-peon",
+  "note": "Final de rey y peón: 3 piezas; juegan las negras.",
+  "fen": "8/8/8/4k3/8/8/4P3/4K3 w - - 0 1",
+  "moves": "e2e4 e5e4",
+  "played": 0,
+  "playerColor": "b",
+  "askFen": "8/8/8/4k3/4P3/8/8/4K3 b - - 0 1",
+  "pieceCount": 3,
+  "history": [
+   {
+    "uci": "e2e4",
+    "san": "e4"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "e5e4",
+    "san": "Kxe4",
+    "from": "e5",
+    "to": "e4"
+   }
+  ],
+  "truth": {
+   "lastMove": "e2e4",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "k",
+     "square": "e5",
+     "origin": "e5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "e4",
+     "origin": "e2",
+     "previous": "e2",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "apertura-llena",
+  "note": "Ruy López cerrada, 32 piezas, los dos ya enrocados (fuera de la historia); juegan las negras.",
+  "fen": "r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N2/PP1P1PPP/RNBQR1K1 w - - 1 9",
+  "moves": "h2h3 c6a5 b3c2 c7c5",
+  "played": 0,
+  "playerColor": "b",
+  "askFen": "r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N1P/PP1P1PP1/RNBQR1K1 b - - 0 9",
+  "pieceCount": 32,
+  "history": [
+   {
+    "uci": "h2h3",
+    "san": "h3"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "c6a5",
+    "san": "Na5",
+    "from": "c6",
+    "to": "a5"
+   },
+   {
+    "uci": "b3c2",
+    "san": "Bc2",
+    "from": "b3",
+    "to": "c2"
+   },
+   {
+    "uci": "c7c5",
+    "san": "c5",
+    "from": "c7",
+    "to": "c5"
+   }
+  ],
+  "truth": {
+   "lastMove": "h2h3",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "a8",
+     "origin": "a8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "c8",
+     "origin": "c8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d8",
+     "origin": "d8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "f8",
+     "origin": "f8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "g8",
+     "origin": "g8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "e7",
+     "origin": "e7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a6",
+     "origin": "a6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "c6",
+     "origin": "c6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "d6",
+     "origin": "d6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "f6",
+     "origin": "f6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b5",
+     "origin": "b5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "e5",
+     "origin": "e5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "e4",
+     "origin": "e4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "b3",
+     "origin": "b3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "c3",
+     "origin": "c3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "f3",
+     "origin": "f3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "d2",
+     "origin": "d2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h3",
+     "origin": "h2",
+     "previous": "h2",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "b1",
+     "origin": "b1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c1",
+     "origin": "c1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d1",
+     "origin": "d1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "g1",
+     "origin": "g1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "capturas-historia",
+  "note": "El caballo blanco come en d4; tras Cf6 Cc3 hay historia de 3 jugadas y dos caballos blancos movidos.",
+  "fen": "rnbqkbnr/ppp2ppp/3p4/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4",
+  "moves": "f3d4 g8f6 b1c3 f8e7 f1c4 e8g8",
+  "played": 1,
+  "playerColor": "b",
+  "askFen": "rnbqkb1r/ppp2ppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+  "pieceCount": 30,
+  "history": [
+   {
+    "uci": "f3d4",
+    "san": "Nxd4"
+   },
+   {
+    "uci": "g8f6",
+    "san": "Nf6"
+   },
+   {
+    "uci": "b1c3",
+    "san": "Nc3"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "f8e7",
+    "san": "Be7",
+    "from": "f8",
+    "to": "e7"
+   },
+   {
+    "uci": "f1c4",
+    "san": "Bc4",
+    "from": "f1",
+    "to": "c4"
+   },
+   {
+    "uci": "e8g8",
+    "san": "O-O",
+    "from": "e8",
+    "to": "g8"
+   }
+  ],
+  "truth": {
+   "lastMove": "b1c3",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "a8",
+     "origin": "a8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "b8",
+     "origin": "b8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "c8",
+     "origin": "c8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d8",
+     "origin": "d8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "e8",
+     "origin": "e8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "f8",
+     "origin": "f8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "f6",
+     "origin": "g8",
+     "previous": "g8",
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "h8",
+     "origin": "h8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a7",
+     "origin": "a7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b7",
+     "origin": "b7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "d6",
+     "origin": "d6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": null,
+     "origin": "d4",
+     "previous": null,
+     "capturedAt": "d4",
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "e4",
+     "origin": "e4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "d4",
+     "origin": "f3",
+     "previous": "f3",
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "c2",
+     "origin": "c2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "c3",
+     "origin": "b1",
+     "previous": "b1",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c1",
+     "origin": "c1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d1",
+     "origin": "d1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "f1",
+     "origin": "f1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "h1",
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "dos-caballos-dos-torres",
+  "note": "Dos torres y dos caballos blancos: «caballo e4» es ambiguo, «torre d1» no. Juegan las blancas.",
+  "fen": "4k3/p6p/8/8/8/2N3N1/8/R3K2R b KQ - 0 1",
+  "moves": "e8d7 a1d1 d7e7 c3d5",
+  "played": 0,
+  "playerColor": "w",
+  "askFen": "8/p2k3p/8/8/8/2N3N1/8/R3K2R w KQ - 1 2",
+  "pieceCount": 8,
+  "history": [
+   {
+    "uci": "e8d7",
+    "san": "Kd7"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "a1d1",
+    "san": "Rd1+",
+    "from": "a1",
+    "to": "d1"
+   },
+   {
+    "uci": "d7e7",
+    "san": "Ke7",
+    "from": "d7",
+    "to": "e7"
+   },
+   {
+    "uci": "c3d5",
+    "san": "Nd5+",
+    "from": "c3",
+    "to": "d5"
+   }
+  ],
+  "truth": {
+   "lastMove": "e8d7",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "k",
+     "square": "d7",
+     "origin": "e8",
+     "previous": "e8",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a7",
+     "origin": "a7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "c3",
+     "origin": "c3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "g3",
+     "origin": "g3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "h1",
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "dos-damas",
+  "note": "Corona una segunda dama blanca con jaque: hay dos damas blancas (d2 y b8). Juegan las negras.",
+  "fen": "6k1/1P3pp1/7p/8/8/8/3Q1PPP/6K1 w - - 0 1",
+  "moves": "b7b8q g8h7 d2d3 g7g6",
+  "played": 0,
+  "playerColor": "b",
+  "askFen": "1Q4k1/5pp1/7p/8/8/8/3Q1PPP/6K1 b - - 0 1",
+  "pieceCount": 10,
+  "history": [
+   {
+    "uci": "b7b8q",
+    "san": "b8=Q+"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "g8h7",
+    "san": "Kh7",
+    "from": "g8",
+    "to": "h7"
+   },
+   {
+    "uci": "d2d3",
+    "san": "Qd3+",
+    "from": "d2",
+    "to": "d3"
+   },
+   {
+    "uci": "g7g6",
+    "san": "g6",
+    "from": "g7",
+    "to": "g6"
+   }
+  ],
+  "truth": {
+   "lastMove": "b7b8q",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "k",
+     "square": "g8",
+     "origin": "g8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "b8",
+     "origin": "b7",
+     "previous": "b7",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h6",
+     "origin": "h6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d2",
+     "origin": "d2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "g1",
+     "origin": "g1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "corona-jugador",
+  "note": "El usuario (blancas) tiene un peón en e7 que puede coronar; la solución es subcoronar a caballo con jaque.",
+  "fen": "8/4P3/2k5/8/8/8/8/4K3 b - - 0 1",
+  "moves": "c6d6 e7e8n d6e7 e8g7",
+  "played": 0,
+  "playerColor": "w",
+  "askFen": "8/4P3/3k4/8/8/8/8/4K3 w - - 1 2",
+  "pieceCount": 3,
+  "history": [
+   {
+    "uci": "c6d6",
+    "san": "Kd6"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "e7e8n",
+    "san": "e8=N+",
+    "from": "e7",
+    "to": "e8"
+   },
+   {
+    "uci": "d6e7",
+    "san": "Ke7",
+    "from": "d6",
+    "to": "e7"
+   },
+   {
+    "uci": "e8g7",
+    "san": "Ng7",
+    "from": "e8",
+    "to": "g7"
+   }
+  ],
+  "truth": {
+   "lastMove": "c6d6",
+   "pieces": [
+    {
+     "color": "w",
+     "type": "p",
+     "square": "e7",
+     "origin": "e7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "d6",
+     "origin": "c6",
+     "previous": "c6",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "r2-enroque-largo-blancas",
+  "note": "Las blancas enrocan largo, el usuario (negras) también y las blancas juegan e3: historia de 3 jugadas.",
+  "fen": "r3kbnr/pppqpppp/2n5/3p1b2/3P1B2/2N5/PPPQPPPP/R3KBNR w KQkq - 6 5",
+  "moves": "e1c1 e8c8 e2e3 e7e6",
+  "played": 1,
+  "playerColor": "b",
+  "askFen": "2kr1bnr/pppqpppp/2n5/3p1b2/3P1B2/2N1P3/PPPQ1PPP/2KR1BNR b - - 0 6",
+  "pieceCount": 32,
+  "history": [
+   {
+    "uci": "e1c1",
+    "san": "O-O-O"
+   },
+   {
+    "uci": "e8c8",
+    "san": "O-O-O"
+   },
+   {
+    "uci": "e2e3",
+    "san": "e3"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "e7e6",
+    "san": "e6",
+    "from": "e7",
+    "to": "e6"
+   }
+  ],
+  "truth": {
+   "lastMove": "e2e3",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "d8",
+     "origin": "a8",
+     "previous": "a8",
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "c8",
+     "origin": "e8",
+     "previous": "e8",
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "f8",
+     "origin": "f8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "g8",
+     "origin": "g8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "h8",
+     "origin": "h8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a7",
+     "origin": "a7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b7",
+     "origin": "b7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d7",
+     "origin": "d7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "e7",
+     "origin": "e7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "c6",
+     "origin": "c6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "d5",
+     "origin": "d5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "f5",
+     "origin": "f5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "d4",
+     "origin": "d4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "f4",
+     "origin": "f4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "c3",
+     "origin": "c3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "c2",
+     "origin": "c2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d2",
+     "origin": "d2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "e3",
+     "origin": "e2",
+     "previous": "e2",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "d1",
+     "origin": "a1",
+     "previous": "a1",
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "c1",
+     "origin": "e1",
+     "previous": "e1",
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "f1",
+     "origin": "f1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "g1",
+     "origin": "g1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "h1",
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "r2-subcorona-torre",
+  "note": "El peón blanco corona TORRE en b8 con jaque; juegan las negras (usuario). No hay dama en el tablero.",
+  "fen": "4k3/1P6/8/8/8/8/8/K7 w - - 0 1",
+  "moves": "b7b8r e8d7 b8b7 d7c6",
+  "played": 0,
+  "playerColor": "b",
+  "askFen": "1R2k3/8/8/8/8/8/8/K7 b - - 0 1",
+  "pieceCount": 3,
+  "history": [
+   {
+    "uci": "b7b8r",
+    "san": "b8=R+"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "e8d7",
+    "san": "Kd7",
+    "from": "e8",
+    "to": "d7"
+   },
+   {
+    "uci": "b8b7",
+    "san": "Rb7+",
+    "from": "b8",
+    "to": "b7"
+   },
+   {
+    "uci": "d7c6",
+    "san": "Kc6",
+    "from": "d7",
+    "to": "c6"
+   }
+  ],
+  "truth": {
+   "lastMove": "b7b8r",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "k",
+     "square": "e8",
+     "origin": "e8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "b8",
+     "origin": "b7",
+     "previous": "b7",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "r2-negras-en-jaque",
+  "note": "Fried Liver: Cxf7 Rxf7 Df3+; el usuario lleva negras y está en jaque. Caballo blanco capturado en f7.",
+  "fen": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
+  "moves": "g5f7 e8f7 d1f3 f7e6 b1c3",
+  "played": 1,
+  "playerColor": "b",
+  "askFen": "r1bq1b1r/ppp2kpp/2n5/3np3/2B5/5Q2/PPPP1PPP/RNB1K2R b KQ - 1 7",
+  "pieceCount": 28,
+  "history": [
+   {
+    "uci": "g5f7",
+    "san": "Nxf7"
+   },
+   {
+    "uci": "e8f7",
+    "san": "Kxf7"
+   },
+   {
+    "uci": "d1f3",
+    "san": "Qf3+"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "f7e6",
+    "san": "Ke6",
+    "from": "f7",
+    "to": "e6"
+   },
+   {
+    "uci": "b1c3",
+    "san": "Nc3",
+    "from": "b1",
+    "to": "c3"
+   }
+  ],
+  "truth": {
+   "lastMove": "d1f3",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "a8",
+     "origin": "a8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "c8",
+     "origin": "c8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d8",
+     "origin": "d8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "f7",
+     "origin": "e8",
+     "previous": "e8",
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "f8",
+     "origin": "f8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "h8",
+     "origin": "h8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a7",
+     "origin": "a7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b7",
+     "origin": "b7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": null,
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": "f7",
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "c6",
+     "origin": "c6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "d5",
+     "origin": "d5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "e5",
+     "origin": "e5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": null,
+     "origin": "g5",
+     "previous": null,
+     "capturedAt": "f7",
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c4",
+     "origin": "c4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "c2",
+     "origin": "c2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "d2",
+     "origin": "d2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "b1",
+     "origin": "b1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c1",
+     "origin": "c1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "f3",
+     "origin": "d1",
+     "previous": "d1",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "h1",
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "r2-clavada",
+  "note": "Nimzoindia: Ab4 clava el caballo de c3; juegan las blancas.",
+  "fen": "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3",
+  "moves": "f8b4 d1c2 e8g8 a2a3 b4c3 c2c3",
+  "played": 0,
+  "playerColor": "w",
+  "askFen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+  "pieceCount": 32,
+  "history": [
+   {
+    "uci": "f8b4",
+    "san": "Bb4"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "d1c2",
+    "san": "Qc2",
+    "from": "d1",
+    "to": "c2"
+   },
+   {
+    "uci": "e8g8",
+    "san": "O-O",
+    "from": "e8",
+    "to": "g8"
+   },
+   {
+    "uci": "a2a3",
+    "san": "a3",
+    "from": "a2",
+    "to": "a3"
+   },
+   {
+    "uci": "b4c3",
+    "san": "Bxc3+",
+    "from": "b4",
+    "to": "c3"
+   },
+   {
+    "uci": "c2c3",
+    "san": "Qxc3",
+    "from": "c2",
+    "to": "c3"
+   }
+  ],
+  "truth": {
+   "lastMove": "f8b4",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "r",
+     "square": "a8",
+     "origin": "a8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "b8",
+     "origin": "b8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "c8",
+     "origin": "c8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "q",
+     "square": "d8",
+     "origin": "d8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "e8",
+     "origin": "e8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "b",
+     "square": "b4",
+     "origin": "f8",
+     "previous": "f8",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "r",
+     "square": "h8",
+     "origin": "h8",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "a7",
+     "origin": "a7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "b7",
+     "origin": "b7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "c7",
+     "origin": "c7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "d7",
+     "origin": "d7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f7",
+     "origin": "f7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g7",
+     "origin": "g7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h7",
+     "origin": "h7",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "e6",
+     "origin": "e6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "n",
+     "square": "f6",
+     "origin": "f6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "c4",
+     "origin": "c4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "d4",
+     "origin": "d4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "c3",
+     "origin": "c3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "a2",
+     "origin": "a2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "b2",
+     "origin": "b2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "e2",
+     "origin": "e2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f2",
+     "origin": "f2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g2",
+     "origin": "g2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h2",
+     "origin": "h2",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "a1",
+     "origin": "a1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "c1",
+     "origin": "c1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "q",
+     "square": "d1",
+     "origin": "d1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e1",
+     "origin": "e1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "b",
+     "square": "f1",
+     "origin": "f1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "n",
+     "square": "g1",
+     "origin": "g1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "r",
+     "square": "h1",
+     "origin": "h1",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "r2-final-peones",
+  "note": "Final de peones con historia de 5 jugadas (dos del usuario con negras); reyes que se han movido dos veces.",
+  "fen": "8/5pk1/6p1/7p/7P/6P1/5PK1/8 w - - 0 1",
+  "moves": "f2f4 f7f6 g2f3 g7f7 f3e4 f7e6 g3g4 h5g4",
+  "played": 2,
+  "playerColor": "b",
+  "askFen": "8/5k2/5pp1/7p/4KP1P/6P1/8/8 b - - 3 3",
+  "pieceCount": 8,
+  "history": [
+   {
+    "uci": "f2f4",
+    "san": "f4"
+   },
+   {
+    "uci": "f7f6",
+    "san": "f6"
+   },
+   {
+    "uci": "g2f3",
+    "san": "Kf3"
+   },
+   {
+    "uci": "g7f7",
+    "san": "Kf7"
+   },
+   {
+    "uci": "f3e4",
+    "san": "Ke4"
+   }
+  ],
+  "solution": [
+   {
+    "uci": "f7e6",
+    "san": "Ke6",
+    "from": "f7",
+    "to": "e6"
+   },
+   {
+    "uci": "g3g4",
+    "san": "g4",
+    "from": "g3",
+    "to": "g4"
+   },
+   {
+    "uci": "h5g4",
+    "san": "hxg4",
+    "from": "h5",
+    "to": "g4"
+   }
+  ],
+  "truth": {
+   "lastMove": "f3e4",
+   "pieces": [
+    {
+     "color": "b",
+     "type": "p",
+     "square": "f6",
+     "origin": "f7",
+     "previous": "f7",
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "k",
+     "square": "f7",
+     "origin": "g7",
+     "previous": "g7",
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "g6",
+     "origin": "g6",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "b",
+     "type": "p",
+     "square": "h5",
+     "origin": "h5",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "h4",
+     "origin": "h4",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "g3",
+     "origin": "g3",
+     "previous": null,
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "p",
+     "square": "f4",
+     "origin": "f2",
+     "previous": "f2",
+     "capturedAt": null,
+     "movedLastPly": false,
+     "capturedLastPly": false
+    },
+    {
+     "color": "w",
+     "type": "k",
+     "square": "e4",
+     "origin": "g2",
+     "previous": "f3",
+     "capturedAt": null,
+     "movedLastPly": true,
+     "capturedLastPly": false
+    }
+   ]
+  }
+ }
+]

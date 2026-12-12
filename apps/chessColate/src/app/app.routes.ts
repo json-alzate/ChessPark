@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 import { CustomPlansGuard } from './features/training/guards/custom-plans.guard';
 import { AuthGuard } from './core/guards/auth.guard';
@@ -108,6 +109,11 @@ export const routes: Routes = [
       import('./features/streak/pages/streak.page').then((m) => m.StreakPage),
   },
   {
+    path: 'topo',
+    loadComponent: () =>
+      import('./features/topo/pages/topo/topo.page').then((m) => m.TopoPage),
+  },
+  {
     path: 'woodpecker',
     loadComponent: () =>
       import('./features/woodpecker/pages/woodpecker/woodpecker.page').then(
@@ -127,6 +133,13 @@ export const routes: Routes = [
       import('./features/chess-runner/pages/chess-runner/chess-runner.page').then(
         (m) => m.ChessRunnerPage
       ),
+  },
+  {
+    // Laboratorio de la manada: pantalla de prueba de los assets; solo existe en desarrollo (en producción la ruta no casa y lleva a la de por defecto)
+    path: 'chess-runner/laboratorio',
+    canMatch: [() => isDevMode()],
+    loadComponent: () =>
+      import('./features/chess-runner/pages/pack-lab/pack-lab.page').then((m) => m.PackLabPage),
   },
   {
     path: 'coordinates',

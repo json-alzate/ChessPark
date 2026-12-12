@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Reglas de Storage del proyecto chesspark-53bce. El repo es la fuente de verdad:
+// se despliegan con `npm run firebase:deploy:rules`, no se editan en la consola
+// (un despliegue reemplaza todo lo que haya allá).
+//
+// Ojo: las reglas se suman. Si el bloque general dejara escribir, cualquiera con
+// sesión podría pisar la foto de otro aunque `avatars` lo prohíba; por eso el
+// general solo deja leer. Lo que se sube a mano desde la consola no pasa por reglas.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    match /{allPaths=**} {
+      allow read: if request.auth != null;
+    }
+
+    // Fotos de perfil: avatars/{uid}/{marca de tiempo}.jpg (AvatarRepository)
+    match /avatars/{uid}/{file} {
+      // Pública para poder mostrarla a otros jugadores más adelante
+      allow read: if true;
+
+      // Solo en la carpeta propia, solo imágenes y de menos de 1 MB
+      // (la app las sube de 256 px, unos 20-30 KB)
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 1 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+
+      // Va aparte: al borrar no hay request.resource y la regla de tamaño fallaría
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

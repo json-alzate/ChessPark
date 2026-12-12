@@ -1,46 +1,56 @@
 <ion-content [fullscreen]="true">
   <div class="main-container">
 
-    <!-- Barra superior: nombre, resueltos de la sesión y salida -->
-    <div class="navbar bg-base-100 shadow-sm">
-      <div class="flex-1">
-        <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-primary/15">
-            @if (pieceUrl({ kind: 'knight', color: 'w' }); as logo) {
-            <img [src]="logo" alt="" class="h-8 w-8" />
-            }
-          </div>
-          <div class="flex flex-col leading-none">
-            <span class="text-lg font-extrabold">{{ 'CHESS_RUNNER.title' | transloco }}</span>
-            <span class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-base-content/60" data-testid="session">
-              {{ 'CHESS_RUNNER.session' | transloco: { count: solvedCount } }}
-              @if (campaign.round > 0) {
-              <span data-testid="round-chip"> · {{ 'CHESS_RUNNER.round' | transloco: { count: campaign.round + 1 } }}</span>
-              }
-            </span>
-          </div>
-        </div>
-      </div>
-      <div class="flex flex-none items-center gap-2">
-        <!-- Días seguidos jugando -->
-        @if (dayStreak >= 2) {
-        <span class="badge badge-warning gap-1 font-bold tabular-nums" data-testid="day-streak"
-          [attr.aria-label]="'CHESS_RUNNER.dayStreak' | transloco: { count: dayStreak }">
-          <ion-icon name="flame"></ion-icon>{{ dayStreak }}
+    @if (menuScreen) {
+    <!-- En las pantallas de menú (inicio, tienda, elegir) la barra es la de la app, con el menú, como en las demás pantallas -->
+    <app-navbar></app-navbar>
+    } @else {
+    <!-- Durante la partida, una barra propia de una sola línea: salir, dónde se juega, lo resuelto y el ELO -->
+    <div class="flex h-14 items-center gap-2 border-b border-base-content/10 bg-base-100 px-2" data-testid="game-bar">
+      <button class="btn btn-circle btn-ghost btn-sm h-10 w-10" (click)="exit()" [attr.aria-label]="'CHESS_RUNNER.exit' | transloco"
+        data-testid="exit">
+        <ion-icon name="close-outline" class="h-6 w-6"></ion-icon>
+      </button>
+      <div class="flex min-w-0 flex-1 flex-col leading-tight">
+        <span class="truncate text-sm font-extrabold" data-testid="game-place">{{ hudPlace }}</span>
+        <!-- Lo de la partida (en la pantalla inicial aún no hay partida) -->
+        @if (status !== 'start') {
+        <span class="flex items-center gap-2 text-[11px] font-semibold text-base-content/60" data-testid="session">
+          <span class="flex items-center gap-0.5"><ion-icon name="checkmark-circle" class="h-3.5 w-3.5"></ion-icon>{{ 'CHESS_RUNNER.hud.solved' | transloco: { count: solvedCount } }}</span>
+          @if (campaign.round > 0) {
+          <span data-testid="round-chip">{{ 'CHESS_RUNNER.round' | transloco: { count: campaign.round + 1 } }}</span>
+          }
+          <!-- Días seguidos jugando -->
+          @if (dayStreak >= 2) {
+          <span class="flex items-center gap-0.5 text-warning" data-testid="day-streak"
+            [attr.aria-label]="'CHESS_RUNNER.dayStreak' | transloco: { count: dayStreak }"><ion-icon name="flame" class="h-3.5 w-3.5"></ion-icon>{{ dayStreak }}</span>
+          }
         </span>
         }
-        <!-- El ELO del perrito: sube al resolver y baja al fallar; el resto del tiempo se queda fijo a la vista -->
-        <span class="badge badge-ghost gap-1 font-bold tabular-nums" data-testid="rating"
-          [class.!badge-success]="status === 'result' && ratingChange && ratingChange.to > ratingChange.from"
-          [class.!badge-error]="status === 'result' && ratingChange && ratingChange.to < ratingChange.from">
-          {{ 'CHESS_RUNNER.rating' | transloco }} {{ shownRating }}
-        </span>
-        <button class="btn btn-square btn-ghost" (click)="exit()" [attr.aria-label]="'CHESS_RUNNER.exit' | transloco"
-          data-testid="exit">
-          <ion-icon name="close-outline" class="h-5 w-5"></ion-icon>
-        </button>
       </div>
+      <!-- El volumen (música y efectos, se recuerda): en la carrera la pausa y abre el panel -->
+      <button class="btn btn-circle btn-ghost btn-sm h-10 w-10 shrink-0" (click)="openVolume()"
+        [attr.aria-label]="'CHESS_RUNNER.volume.open' | transloco" data-testid="volume-button">
+        <ion-icon [name]="musicOn() ? 'volume-high-outline' : 'volume-mute-outline'" class="h-5 w-5"></ion-icon>
+      </button>
+      <!-- Pausar la carrera (también con P o Esc); solo mientras se corre de verdad -->
+      @if (status === 'running') {
+      <button class="pause-button btn btn-circle btn-sm h-10 w-10 shrink-0 border-2 border-primary/60 bg-primary/15 text-primary hover:bg-primary hover:text-primary-content"
+        (click)="pauseRace()" [disabled]="!canPause" [attr.aria-label]="'CHESS_RUNNER.pause.button' | transloco" data-testid="pause-button">
+        <ion-icon name="pause" class="h-5 w-5"></ion-icon>
+      </button>
+      }
+      <!-- El ELO del perrito: sube al resolver y baja al fallar; el resto del tiempo se queda fijo a la vista -->
+      <span class="badge badge-ghost h-8 shrink-0 gap-1 px-3 font-bold tabular-nums" data-testid="rating"
+        [class.!badge-success]="status === 'result' && ratingChange && ratingChange.to > ratingChange.from"
+        [class.!badge-error]="status === 'result' && ratingChange && ratingChange.to < ratingChange.from">
+        {{ 'CHESS_RUNNER.rating' | transloco }}
+        <!-- El número en el color del ELO; cuando sube o baja, en el del badge (verde o rojo) -->
+        <span [style.color]="status === 'result' && ratingChange && ratingChange.to !== ratingChange.from ? null : '#bf811c'"
+          data-testid="rating-value">{{ shownRating }}</span>
+      </span>
     </div>
+    }
 
     @switch (status) {
 
@@ -65,11 +75,34 @@
     </div>
     }
 
+    @case ('comic') {
+    <!-- El cómic de la manada: sus páginas se abren al pasar niveles -->
+    <app-runner-comic [comic]="comicShown" [open]="comicOpen" [start]="comicStart" [strip]="comicStrip" (read)="onComicRead($event)" (back)="closeComic()"></app-runner-comic>
+    }
+
+    @case ('journey') {
+    <!-- El viaje en el mapa de papel: el rastro de la panadería al castillo del Rey -->
+    <app-runner-journey (done)="endJourney()"></app-runner-journey>
+    }
+    @case ('start') {
+    <app-runner-start [campaign]="campaign" [step]="startStep" [patternName]="startName" [chapterCount]="chapterCount" [urls]="pieceImages"
+      [route]="routeView" [faces]="mapFaces" [gateOpen]="gateOpen" [members]="packMembers" [activeId]="activeId" [routeIndex]="routeIndex" [routeTotal]="routeTotal" [rescue]="startLevel?.kind === 'rescue'" (member)="selectMember($event)"
+      [names]="chapterNames" [reviews]="startReviews" [wallet]="wallet" [canBuy]="canBuy" [leaderFallback]="leaderFallback" [playable]="playableLevels"
+      [rating]="shownRating" [devTools]="devTools" [needsRunner]="needsRunner" [music]="musicOn()" (volume)="openVolume()" (lab)="openLab()" (resetAll)="resetProgress()" (comic)="openComic()" [comicEnabled]="comicInGame" [comicNew]="comicNew"
+      (play)="playRoute()" (level)="openLevel($event)" (review)="openReview($event)" (shop)="openShop($event)"></app-runner-start>
+    }
+
+    @case ('shop') {
+    <app-runner-shop [members]="packMembers" [prices]="memberPrices" [wallet]="wallet" [cagePoints]="cagePoints" [focus]="shopFocus"
+      [activeId]="activeId" [accessories]="campaign.accessories" [outfits]="campaign.outfits" [looks]="campaign"
+      (buyMember)="buyMember($event)" (buyAccessory)="buyAccessory($event)" (toggleAccessory)="toggleAccessory($event)"
+      (buyLook)="buyLook($event)" (useLook)="useLook($event)" (back)="closeShop()"></app-runner-shop>
+    }
+
     @case ('gameover') {
     @if (gameOver; as over) {
-    <app-runner-game-over [over]="over" [campaign]="campaign" [urls]="pieceImages" [names]="chapterNames" [chapterCount]="chapterCount"
-      [wardrobe]="wardrobe" [previews]="skinPreviews" [wallet]="wallet" [nextPattern]="patternName"
-      (again)="playAgain()" (exit)="goToHome()" (buy)="buySkin($event)" (wear)="wearSkin($event)"></app-runner-game-over>
+    <app-runner-game-over [over]="over" [character]="activeId" [chapterCount]="routeView ? routeTotal : chapterCount"
+      (again)="playAgain()" (exit)="showStart()"></app-runner-game-over>
     }
     }
 
@@ -77,7 +110,7 @@
     <!-- Una escena de la historia, sin palabras; tocar en cualquier parte la salta -->
     @if (scene) {
     <div class="mx-auto flex w-full max-w-[720px] flex-col items-center gap-3 pt-4" data-testid="story" (click)="skipStory()">
-      <app-runner-story [scene]="scene" [skin]="skin" (finished)="onStoryFinished()" (failed)="onStoryFailed()"></app-runner-story>
+      <app-runner-story [scene]="scene" [skin]="skin" [character]="runnerCharacter" [fitBelow]="fitWeb ? 56 : null" (finished)="onStoryFinished()" (failed)="onStoryFailed()"></app-runner-story>
       <button class="btn btn-ghost btn-sm" (click)="skipStory(); $event.stopPropagation()"
         [attr.aria-label]="'CHESS_RUNNER.storySkip' | transloco" data-testid="story-skip">
         <ion-icon name="play-forward-outline"></ion-icon>
@@ -103,125 +136,193 @@
 
     @case ('card') {
     @if (card; as current) {
-    <app-runner-card [card]="current" [urls]="pieceImages" [names]="chapterNames" [chapterCount]="chapterCount"
-      (next)="closeCard()"></app-runner-card>
+    <!-- El poder nuevo: sigue solo tras un momento; tocar la tarjeta sigue antes -->
+    <app-runner-card [card]="current" [autoMs]="current.kind === 'farewell' ? 0 : cardMs" (next)="closeCard()"></app-runner-card>
     }
     }
 
     @case ('running') {
     <!-- Cualquier toque de esta zona hace saltar: el pulgar está abajo, no sobre el lienzo -->
-    <div #zone class="running-zone mx-auto flex w-full max-w-[720px] flex-col justify-center pb-40 pt-3" data-testid="running">
-      <!-- El patrón que se entrena (con lo que lleva del bloque) y los corazones: lo que está en juego -->
-      <div class="flex items-center justify-between gap-2 px-4 pb-1" data-testid="hud">
-        <span class="badge min-w-0 flex-1 justify-start gap-1.5 font-bold" [ngClass]="bossKey ? 'badge-error' : 'badge-primary'" data-testid="pattern">
-          @if (bossKey) {
-          <ion-icon name="skull-outline" data-testid="boss-icon"></ion-icon>
-          }
-          <span class="truncate">{{ patternName }}</span>
-          <span class="ml-auto flex shrink-0 items-center gap-0.5" data-testid="block-dots" aria-hidden="true">
-            @for (slot of blockSlots; track slot) {
-            <span class="inline-block h-1.5 w-1.5 rounded-full bg-primary-content/40" [class.!bg-primary-content]="slot < step.index"
-              [class.ring-1]="slot === step.index" [class.ring-primary-content]="slot === step.index"></span>
+    <div #zone class="running-zone mx-auto flex w-full max-w-[720px] flex-col justify-center pb-3 pt-2" data-testid="running">
+      <!-- La cabecera de la carrera: el tema con su avance y los corazones; el jefe (si es su batalla); la barra de la carrera con lo que
+           está en juego -->
+      <div class="flex flex-col gap-2.5 px-4 pb-3" data-testid="hud">
+        <div class="flex items-center gap-3">
+          <div class="flex min-w-0 flex-1 items-center gap-2" data-testid="pattern">
+            @if (bossKey) {
+            <ion-icon name="skull-outline" class="h-4 w-4 shrink-0 text-error" data-testid="boss-icon"></ion-icon>
+            }
+            <span class="truncate text-base font-extrabold">{{ patternName }}</span>
+            <span class="flex shrink-0 items-center gap-1" data-testid="block-dots" aria-hidden="true">
+              @for (slot of blockSlots; track slot) {
+              <span class="inline-block h-2 w-2 rounded-full bg-base-content/20" [class.!bg-primary]="slot < step.index"
+                [class.ring-2]="slot === step.index" [class.ring-primary/60]="slot === step.index"></span>
+              }
+            </span>
+          </div>
+          <span class="flex shrink-0 items-center gap-0.5" data-testid="hearts" role="img"
+            [attr.aria-label]="'CHESS_RUNNER.heartsLabel' | transloco: { count: hearts }">
+            @for (slot of heartSlots; track slot) {
+            <ion-icon [name]="slot < hearts ? 'heart' : 'heart-outline'" class="h-5 w-5 text-error"
+              [attr.data-full]="slot < hearts"></ion-icon>
             }
           </span>
-        </span>
-        <span class="flex shrink-0 items-center gap-0.5" data-testid="hearts" role="img"
-          [attr.aria-label]="'CHESS_RUNNER.heartsLabel' | transloco: { count: hearts }">
-          @for (slot of heartSlots; track slot) {
-          <ion-icon [name]="slot < hearts ? 'heart' : 'heart-outline'" class="h-5 w-5 text-error"
-            [attr.data-full]="slot < hearts"></ion-icon>
-          }
-        </span>
-      </div>
+        </div>
 
-      <!-- Distancia, racha, récord y galletas hacia el próximo corazón -->
-      <div class="flex items-center justify-between gap-2 px-4 pb-2 text-xs font-bold text-base-content/70" data-testid="stats">
-        <span data-testid="meters">{{ 'CHESS_RUNNER.meters' | transloco: { count: meters } }}</span>
-        <span class="badge badge-sm gap-1 font-bold transition-colors" [class.badge-warning]="progress.combo >= 3"
-          [class.badge-ghost]="progress.combo < 3" data-testid="combo">
-          <ion-icon name="flame"></ion-icon>
-          {{ 'CHESS_RUNNER.combo' | transloco: { count: progress.combo } }}
-        </span>
-        <span class="flex items-center gap-1" data-testid="record">
-          <ion-icon name="trophy-outline"></ion-icon>
-          {{ 'CHESS_RUNNER.meters' | transloco: { count: bestMeters } }}
-        </span>
-        <span class="flex items-center gap-1" data-testid="cookies"
-          [attr.title]="'CHESS_RUNNER.cookiesHint' | transloco: { count: cookiesPerHeart }">
-          <span class="cookie-icon" aria-hidden="true"></span>
-          {{ cookieStreak }}/{{ session.rules.cookiesPerHeart }}
-        </span>
-      </div>
-
-      <!-- Cuánto falta de carrera, con una marca en cada respiro entre oleadas -->
-      <div class="relative mx-4 mb-2 h-2 overflow-hidden rounded-full bg-base-content/15" data-testid="run-bar" role="progressbar"
-        aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progressPercent">
-        <div class="h-full rounded-full bg-primary transition-[width] duration-300" [style.width.%]="progressPercent"></div>
-        @for (mark of waveMarks; track mark) {
-        <span class="absolute top-0 h-full w-0.5 bg-base-100" [style.left.%]="mark" data-testid="wave-mark"></span>
+        <!-- La batalla con el jefe: su retrato, su vida (cada ejercicio resuelto es un golpe) y el tiempo de su plan -->
+        @if (bossFight; as b) {
+        <div class="flex items-center gap-2.5 rounded-xl bg-error/10 px-2 py-1.5" data-testid="boss-bar">
+          <img [src]="b.portrait" alt="" class="h-8 w-8 shrink-0 [image-rendering:pixelated]" />
+          <div class="flex min-w-0 flex-1 flex-col gap-1">
+            <span class="truncate text-xs font-extrabold">{{ 'CHESS_RUNNER.bossFight.name.' + b.id | transloco }}</span>
+            <div class="flex gap-1" role="img" [attr.aria-label]="'CHESS_RUNNER.bossFight.hp' | transloco: { left: b.left, total: b.total }">
+              @for (alive of b.pips; track $index) {
+              <span class="h-2 flex-1 rounded-full transition-colors" [class.bg-error]="alive" [class.bg-base-content/15]="!alive" data-testid="boss-pip" [attr.data-alive]="alive"></span>
+              }
+            </div>
+          </div>
+        </div>
         }
+
+        <!-- Cuánto falta de carrera (con una marca en cada respiro) y, al lado, las galletas en juego: se guardan al resolver el ejercicio -->
+        <div class="flex items-center gap-3">
+          <div class="relative h-2 flex-1 overflow-hidden rounded-full bg-base-content/15" data-testid="run-bar" role="progressbar"
+            aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progressPercent">
+            <div class="h-full rounded-full bg-primary transition-[width] duration-300" [style.width.%]="progressPercent"></div>
+            @for (mark of waveMarks; track mark) {
+            <span class="absolute top-0 h-full w-0.5 bg-base-100" [style.left.%]="mark" data-testid="wave-mark"></span>
+            }
+          </div>
+          <span class="flex shrink-0 items-center gap-1 text-sm font-extrabold tabular-nums" data-testid="cookies"
+            [attr.title]="'CHESS_RUNNER.stake.bannedHint' | transloco" [attr.aria-label]="'CHESS_RUNNER.hud.stakeAria' | transloco: { count: stake }">
+            <span class="cookie-icon" aria-hidden="true"></span>{{ stake | cookies }}
+          </span>
+        </div>
       </div>
 
       <div class="relative">
-        <app-runner-canvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [gear]="campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="cookieStreak" [skin]="skin" [tapZone]="zone"
+        <app-runner-canvas #runnerCanvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [chapter]="levelDef ? levelDef.backdropChapter : campaign.chapter" [door]="levelDef !== null" [levelZone]="levelDef ? levelDef.zone : null" [levelBoss]="raceBoss" [bossArmor]="bossFight?.left ?? null" [gear]="runnerCharacter ? [] : campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="stake" [skin]="skin" [character]="runnerCharacter" [tapZone]="zone" [fitIn]="zone" [fitBelow]="40"
           (runnerEvent)="onRunnerEvent($event)" (progress)="onRunnerProgress($event)"
-          (finished)="onRunnerFinished($event)" (failed)="onRunnerFailed()"></app-runner-canvas>
+          (finished)="onRunnerFinished($event)" (failed)="onRunnerFailed()" (started)="onRunnerStarted()" [paused]="paused"></app-runner-canvas>
         <!-- Se anuncia el nivel un instante al empezar cada carrera; no recoge toques -->
         <div class="level-banner pointer-events-none absolute inset-x-0 top-6 flex flex-col items-center gap-1" aria-hidden="true"
           data-testid="level-banner">
+          @if (levelBossPortrait; as portrait) {
+          <img [src]="portrait" alt="" class="h-24 w-24 [image-rendering:pixelated]" data-testid="banner-boss" />
+          }
           <span class="rounded-xl bg-base-100/80 px-4 py-1 text-2xl font-extrabold tracking-wide" data-testid="banner-title">{{ patternName }}</span>
-          @if (bannerHint !== 'none') {
+          @if (bossFight; as b) {
+          <span class="max-w-[90%] rounded-lg bg-error px-3 py-1 text-center text-xs font-bold text-error-content" data-testid="banner-boss-hint">
+            {{ 'CHESS_RUNNER.bossFight.start' | transloco: { name: ('CHESS_RUNNER.bossFight.name.' + b.id | transloco), seconds: b.seconds ?? 60 } }}
+          </span>
+          <span class="max-w-[90%] rounded-lg bg-base-100/85 px-3 py-1 text-center text-xs font-bold" data-testid="banner-boss-tip">
+            {{ 'CHESS_RUNNER.bossFight.tip.' + b.id | transloco }}
+          </span>
+          } @else if (bannerHint !== 'none') {
           <span class="rounded-lg px-3 py-0.5 text-xs font-bold uppercase tracking-wide"
-            [ngClass]="bannerHint === 'boss' ? 'bg-error text-error-content' : 'bg-base-100/70 text-base-content/80'" data-testid="banner-hint">
-            {{ 'CHESS_RUNNER.levelHint.' + bannerHint | transloco: { rating: puzzleRating } }}
+            [ngClass]="bannerHint === 'boss' ? 'bg-error text-error-content' : bannerHint === 'discovery' || bannerHint === 'lap' ? 'bg-warning text-warning-content' : 'bg-base-100/70 text-base-content/80'" data-testid="banner-hint">
+            {{ 'CHESS_RUNNER.levelHint.' + bannerHint | transloco: { rating: puzzleRating, name: discoveryName } }}
           </span>
           }
         </div>
-        <!-- La misión de la carrera: un reto corto que, cumplido, da tiempo extra para el ejercicio -->
-        @if (mission; as m) {
-        <div class="pointer-events-none absolute left-2 top-2" data-testid="mission" [attr.data-state]="missionState">
-          <span class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-extrabold shadow"
-            [ngClass]="missionState === 'done' ? 'bg-success text-success-content' : missionState === 'failed' ? 'bg-base-300/80 text-base-content/50 line-through' : 'bg-base-100/85'">
-            <ion-icon [name]="missionState === 'done' ? 'checkmark-circle' : 'flag-outline'"></ion-icon>
-            @if (missionState === 'done') {
-            {{ 'CHESS_RUNNER.missions.done' | transloco: { seconds: m.reward } }}
-            } @else {
-            {{ 'CHESS_RUNNER.missions.' + m.kind | transloco: { current: missionCurrent, target: m.target } }}
-            }
-          </span>
-        </div>
-        }
-        <!-- Se ha pasado el récord de distancia -->
-        @if (recordBannerVisible) {
-        <div class="wall-hint pointer-events-none absolute inset-x-0 top-16 flex justify-center" data-testid="record-banner">
-          <span class="flex items-center gap-2 rounded-xl bg-warning px-4 py-1.5 text-sm font-extrabold text-warning-content shadow-lg">
-            <ion-icon name="trophy-outline"></ion-icon>
-            {{ 'CHESS_RUNNER.popup.record' | transloco }}
-          </span>
-        </div>
-        }
-        <!-- El aviso del doble salto, justo antes de la primera falange -->
-        @if (wallHintVisible) {
-        <div class="wall-hint pointer-events-none absolute inset-x-0 top-4 flex justify-center" data-testid="wall-hint">
-          <span class="flex items-center gap-2 rounded-xl bg-base-100/85 px-3 py-1.5 text-sm font-extrabold">
-            <span class="flex gap-0.5" aria-hidden="true"><span class="h-2.5 w-2.5 rounded-full bg-primary"></span><span class="h-2.5 w-2.5 rounded-full bg-primary"></span></span>
-            {{ 'CHESS_RUNNER.levelHint.doubleJump' | transloco }}
-          </span>
-        </div>
-        }
       </div>
+      <!-- Si la ventana es baja, el lienzo se encoge (`fitIn`) para dejar al menos los 40 px de tierra: la carrera no hace scroll -->
+      <!-- Debajo del suelo, una franja de tierra (con lo que hay enterrado): ocupa lo que sobra hasta 130 px, siempre menor que la carrera; tocarla también hace saltar -->
+      <app-runner-underground class="min-h-[40px] max-h-[130px] flex-1 basis-0" [source]="runnerCanvas" [levelZone]="levelDef ? levelDef.zone : null"></app-runner-underground>
 
-      <div class="flex items-center justify-between gap-3 px-4 pt-3">
-        <p class="text-sm font-semibold leading-snug text-base-content/70 lg:hidden">{{ 'CHESS_RUNNER.legend.touch' | transloco }}</p>
-        <p class="hidden text-sm font-semibold leading-snug text-base-content/70 lg:block">{{ 'CHESS_RUNNER.legend.keyboard' | transloco }}</p>
-        <button class="btn btn-ghost btn-sm shrink-0" (click)="skipRun()" data-testid="skip">
-          <ion-icon name="play-forward-outline"></ion-icon>
-          <span>{{ 'CHESS_RUNNER.skip' | transloco }}</span>
-        </button>
-      </div>
     </div>
     }
 
+    }
+
+    @if (paused || volumeOpen) {
+    <!-- La pausa de la carrera (el lienzo congelado detrás, la música baja) o, fuera de la carrera, solo el volumen -->
+    <div class="modal modal-open" role="dialog" aria-modal="true"
+      [attr.aria-label]="(paused ? 'CHESS_RUNNER.pause.title' : 'CHESS_RUNNER.volume.title') | transloco"
+      [attr.data-testid]="paused ? 'pause-menu' : 'volume-menu'">
+      <div class="pause-box modal-box relative w-[92%] max-w-sm overflow-hidden border-2 border-primary/50 p-0">
+        <div class="pause-header flex flex-col items-center gap-1 px-5 pb-4 pt-6">
+          @if (paused) {
+          <h2 class="pause-title text-5xl font-black uppercase tracking-[0.22em] text-primary">{{ 'CHESS_RUNNER.pause.title' | transloco }}</h2>
+          <span class="max-w-full truncate text-xs font-bold uppercase tracking-widest text-base-content/60">{{ patternName }}</span>
+          <!-- Cómo va la carrera: lo recorrido, lo que está en juego y los corazones -->
+          <div class="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm font-extrabold tabular-nums" data-testid="pause-stats">
+            <span class="flex items-center gap-1 rounded-full bg-base-200 px-3 py-1">
+              <ion-icon name="flag-outline" class="h-4 w-4 text-primary"></ion-icon>{{ progressPercent }}%
+            </span>
+            <span class="flex items-center gap-1 rounded-full bg-base-200 px-3 py-1">
+              <span class="cookie-icon" aria-hidden="true"></span>{{ stake | cookies }}
+            </span>
+            <span class="flex items-center gap-1 rounded-full bg-base-200 px-3 py-1">
+              <ion-icon name="heart" class="h-4 w-4 text-error"></ion-icon>{{ hearts }}
+            </span>
+          </div>
+          } @else {
+          <h2 class="pause-title text-3xl font-black uppercase tracking-[0.2em] text-primary">{{ 'CHESS_RUNNER.volume.title' | transloco }}</h2>
+          }
+        </div>
+        <div class="flex flex-col gap-3 px-5 pb-5">
+          @if (volumeOpen) {
+          <app-runner-volume></app-runner-volume>
+          }
+          @if (paused) {
+          <button type="button" class="btn btn-primary btn-lg w-full font-black uppercase tracking-wider" (click)="resumeRace()" data-testid="pause-resume">
+            <ion-icon name="play" class="h-6 w-6"></ion-icon>
+            <span>{{ 'CHESS_RUNNER.pause.resume' | transloco }}</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="btn font-extrabold" [class.btn-active]="volumeOpen" (click)="volumeOpen ? closeVolume() : openVolume()"
+              [attr.aria-expanded]="volumeOpen" data-testid="pause-volume">
+              <ion-icon name="options-outline" class="h-5 w-5"></ion-icon>
+              <span>{{ 'CHESS_RUNNER.pause.volume' | transloco }}</span>
+            </button>
+            <button type="button" class="btn btn-ghost font-extrabold text-error" (click)="quitFromPause()" data-testid="pause-quit">
+              <ion-icon name="exit-outline" class="h-5 w-5"></ion-icon>
+              <span>{{ 'CHESS_RUNNER.pause.quit' | transloco }}</span>
+            </button>
+          </div>
+          } @else {
+          <button type="button" class="btn btn-primary w-full font-extrabold" (click)="closeVolume()" data-testid="volume-done">
+            {{ 'CHESS_RUNNER.volume.done' | transloco }}
+          </button>
+          }
+        </div>
+      </div>
+      @if (!paused) {
+      <button type="button" class="modal-backdrop" (click)="closeVolume()" [attr.aria-label]="'CHESS_RUNNER.volume.done' | transloco"></button>
+      }
+    </div>
+    }
+
+    @if (confirmReplay; as replay) {
+    <!-- Antes de repetir un nivel ya pasado -->
+    <div class="modal modal-open modal-bottom sm:modal-middle" role="dialog" aria-modal="true" data-testid="replay-confirm">
+      <div class="modal-box">
+        <h3 class="text-lg font-extrabold">{{ 'CHESS_RUNNER.replay.title' | transloco: replayLabel(replay) }}</h3>
+        <!-- Lo que se va a jugar, bien a la vista: el tema táctico del punto o, si mezcla temas, lo que es (el jefe, con su retrato) -->
+        @if (replayFocus(replay); as focus) {
+        <div class="mt-3 flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-3" data-testid="replay-theme">
+          @if (focus.portrait) {
+          <img [src]="focus.portrait" alt="" class="h-11 w-11 shrink-0 [image-rendering:pixelated]" />
+          } @else {
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-content" aria-hidden="true">
+            <ion-icon name="bulb-outline" class="h-6 w-6"></ion-icon>
+          </span>
+          }
+          <div class="flex min-w-0 flex-col">
+            <span class="text-[10px] font-bold uppercase tracking-wide text-base-content/60">{{ focus.label }}</span>
+            <span class="text-xl font-extrabold leading-tight text-primary">{{ focus.name }}</span>
+          </div>
+        </div>
+        }
+        <p class="pt-3 text-sm font-semibold text-base-content/70">{{ 'CHESS_RUNNER.replay.body' | transloco }}</p>
+        <div class="modal-action">
+          <button type="button" class="btn btn-ghost" (click)="cancelReplay()" data-testid="replay-cancel">{{ 'CHESS_RUNNER.replay.cancel' | transloco }}</button>
+          <button type="button" class="btn btn-primary font-extrabold" (click)="acceptReplay()" data-testid="replay-accept">{{ 'CHESS_RUNNER.replay.accept' | transloco }}</button>
+        </div>
+      </div>
+      <button type="button" class="modal-backdrop" (click)="cancelReplay()" [attr.aria-label]="'CHESS_RUNNER.replay.cancel' | transloco"></button>
+    </div>
     }
 
     <!-- Un solo tablero para el ejercicio y su resultado: si cada uno tuviera su `@case`, al resolver se destruiría
@@ -243,6 +344,7 @@
         </div>
 
         <div class="flex flex-col gap-3 p-4 lg:w-[360px] lg:flex-shrink-0 lg:p-0 lg:pt-2">
+          <!-- La cabecera del ejercicio: el patrón con su avance y, en una partida, los fallos como cruces (como los corazones de la carrera) -->
           <div class="flex items-center justify-between gap-2 text-xs font-bold text-base-content/70">
             <span class="badge badge-primary gap-1.5 font-bold" data-testid="puzzle-pattern">
               <span class="truncate">{{ puzzlePatternName }}</span>
@@ -264,15 +366,29 @@
                 {{ puzzleRating }}
               </span>
               }
-              <span data-testid="strikes">{{ 'CHESS_RUNNER.strikes' | transloco: { count: strikes, max: maxStrikes } }}</span>
+              @if (underPressure) {
+              <span class="flex items-center gap-1" data-testid="strikes">
+                <span class="sr-only">{{ 'CHESS_RUNNER.strikes' | transloco: { count: strikes, max: maxStrikes } }}</span>
+                <span class="text-[10px] uppercase tracking-wide text-base-content/60" aria-hidden="true">{{ 'CHESS_RUNNER.result.strikesLabel' | transloco }}</span>
+                @for (slot of strikeSlots; track slot) {
+                <span class="flex h-5 w-5 items-center justify-center rounded-md border-2 border-base-content/15 text-base-content/20"
+                  [class.strike-on]="slot < strikes" [attr.data-used]="slot < strikes" aria-hidden="true">
+                  <ion-icon name="close" class="h-3.5 w-3.5"></ion-icon>
+                </span>
+                }
+              </span>
+              }
             </span>
           </div>
           @if (status === 'puzzle' && puzzleToPlay) {
-          <div class="flex items-center gap-3">
-            <img [src]="playerColor | kingImage" [alt]="playerColor" class="h-8 w-8" />
-            <div class="flex flex-col">
-              <span class="text-base font-semibold">{{ 'PUZZLES.help.yourTurn' | transloco }}</span>
-              <span class="text-sm text-base-content/80">
+          <!-- Tu turno: el rey de tu color y la misión, en una tarjeta -->
+          <div class="flex items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-base-200">
+              <img [src]="kingImage" [alt]="playerColor" class="h-9 w-9" />
+            </span>
+            <div class="flex min-w-0 flex-col">
+              <span class="text-lg font-extrabold leading-tight">{{ 'PUZZLES.help.yourTurn' | transloco }}</span>
+              <span class="text-sm font-semibold text-base-content/70">
                 @if (playerColor === 'white') {
                 {{ 'PUZZLES.help.findBestMoveWhite' | transloco }}
                 } @else {
@@ -282,68 +398,116 @@
             </div>
           </div>
           @if (runStats) {
-          <p class="text-xs text-base-content/60" data-testid="run-summary">
+          <p class="flex items-center gap-1.5 px-1 text-xs font-semibold text-base-content/60" data-testid="run-summary">
+            <ion-icon [name]="runStats.clean ? 'star' : 'flag-outline'" class="h-3.5 w-3.5" [class.text-primary]="runStats.clean"></ion-icon>
             @if (runStats.clean) {
             {{ 'CHESS_RUNNER.runClean' | transloco }}
             } @else {
-            {{ 'CHESS_RUNNER.runStumbles' | transloco: { count: runStats.stumbles } }}
+            {{ (runStats.stumbles === 1 ? 'CHESS_RUNNER.runStumble' : 'CHESS_RUNNER.runStumbles') | transloco: { count: runStats.stumbles } }}
             }
           </p>
           }
           }
 
           @if (status === 'result' && result) {
-          <!-- En móvil queda anclado abajo: los botones tienen que estar a la mano, sin hacer scroll -->
-          <div class="result-panel fixed inset-x-0 bottom-0 z-20 rounded-t-2xl border border-base-300 bg-base-100 p-4 shadow-2xl lg:static lg:rounded-xl lg:shadow-none"
-            data-testid="result">
-            <p class="flex items-center justify-between gap-2 text-base font-semibold">
-              <span data-testid="result-message">{{ 'CHESS_RUNNER.result.' + result.kind | transloco }}</span>
-              @if (ratingChange; as change) {
-              <span class="flex items-center gap-1 text-sm font-extrabold" [class.text-success]="change.to > change.from"
-                [class.text-error]="change.to < change.from" data-testid="rating-change">
-                <ion-icon [name]="change.to > change.from ? 'trending-up' : 'trending-down'"></ion-icon>
-                {{ change.to }}
-                <span class="text-xs">({{ change.to > change.from ? '+' : '' }}{{ change.to - change.from }})</span>
+          <!-- El resultado, como el final de una ronda: un sello grande, lo que cambió en fichas y una sola acción destacada.
+               En móvil queda anclado abajo: los botones tienen que estar a la mano, sin hacer scroll -->
+          <div class="result-panel fixed inset-x-0 bottom-0 z-20 rounded-t-2xl border border-base-300 bg-base-100 p-4 shadow-2xl lg:static lg:rounded-2xl lg:shadow-none"
+            [class.result-solved]="result.kind === 'solved'" [class.result-failed]="result.kind !== 'solved'" data-testid="result" [attr.data-kind]="result.kind">
+            <div class="flex items-center gap-3">
+              <span class="result-seal flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"
+                [ngClass]="result.kind === 'solved' ? 'bg-success text-success-content' : 'bg-error text-error-content'" aria-hidden="true">
+                <ion-icon [name]="result.kind === 'solved' ? 'checkmark' : result.kind === 'timeout' ? 'timer-outline' : 'close'" class="h-9 w-9"></ion-icon>
               </span>
+              <div class="flex min-w-0 flex-col">
+                <span class="text-2xl font-extrabold leading-tight" [class.text-success]="result.kind === 'solved'" [class.text-error]="result.kind !== 'solved'"
+                  data-testid="result-title">{{ 'CHESS_RUNNER.result.title.' + result.kind | transloco }}</span>
+                <span class="text-sm font-semibold text-base-content/70" data-testid="result-message">{{ 'CHESS_RUNNER.result.' + result.kind | transloco }}</span>
+              </div>
+            </div>
+
+            <!-- Lo que cambió: el ELO, el del tema y las galletas, en fichas como las del final de la partida -->
+            @if (ratingChange || themeElo || (stakeResult && stakeResult.count > 0)) {
+            <dl class="mt-3 flex gap-1.5 text-center">
+              @if (ratingChange; as change) {
+              <div class="flex-1 rounded-xl bg-base-200 px-1 py-2" data-testid="rating-change">
+                <dt class="truncate text-[10px] font-bold uppercase tracking-wide text-base-content/60">{{ 'CHESS_RUNNER.rating' | transloco }}</dt>
+                <dd class="flex items-baseline justify-center gap-1 text-lg font-extrabold leading-tight tabular-nums">
+                  <span style="color: #bf811c">{{ change.to }}</span>
+                  @if (change.to !== change.from) {
+                  <span class="flex items-center text-xs font-bold" [class.text-success]="change.to > change.from" [class.text-error]="change.to < change.from">
+                    <ion-icon [name]="change.to > change.from ? 'trending-up' : 'trending-down'" class="h-3 w-3"></ion-icon>{{ change.to > change.from ? '+' : '' }}{{ change.to - change.from }}
+                  </span>
+                  }
+                </dd>
+              </div>
               }
-            </p>
+              @if (themeElo) {
+              <div class="min-w-0 flex-1 rounded-xl bg-base-200 px-1 py-2" data-testid="theme-elo">
+                <dt class="truncate text-[10px] font-bold uppercase tracking-wide text-base-content/60">{{ puzzlePatternName }}</dt>
+                <dd class="text-lg font-extrabold leading-tight tabular-nums" style="color: #bf811c">{{ themeElo }}</dd>
+              </div>
+              }
+              <!-- La apuesta de la carrera: resuelto, a la bolsa; fallado, perdido -->
+              @if (stakeResult; as sr) {
+              @if (sr.count > 0) {
+              <div class="flex-1 rounded-xl bg-base-200 px-1 py-2" data-testid="stake-result" [attr.data-kind]="sr.kind"
+                [attr.title]="'CHESS_RUNNER.stake.' + sr.kind | transloco: { count: (sr.count | cookies) }"
+                [attr.aria-label]="'CHESS_RUNNER.stake.' + sr.kind | transloco: { count: (sr.count | cookies) }">
+                <dt class="truncate text-[10px] font-bold uppercase tracking-wide text-base-content/60">{{ 'CHESS_RUNNER.result.cookies' | transloco }}</dt>
+                <dd class="flex items-center justify-center gap-1 text-lg font-extrabold leading-tight tabular-nums"
+                  [class.text-success]="sr.kind === 'banked'" [class.text-error]="sr.kind === 'lost'">
+                  {{ sr.kind === 'banked' ? '+' : '−' }}{{ sr.count | cookies }}<span class="cookie-icon" aria-hidden="true"></span>
+                </dd>
+              </div>
+              }
+              }
+            </dl>
+            }
+
             @if (result.kind === 'solved') {
             <!-- Resuelto: sin botones, la siguiente carrera arranca sola -->
             @if (chapterDone; as done) {
-            <p class="mt-1 flex items-center gap-1 text-sm font-bold text-primary" data-testid="chapter-done">
+            <div class="mt-3 flex items-center justify-between gap-2 rounded-xl bg-primary/15 px-3 py-2 text-sm font-extrabold text-primary" data-testid="chapter-done">
               <span>{{ 'CHESS_RUNNER.result.chapterDone' | transloco }}</span>
               <span class="flex" role="img" [attr.aria-label]="'CHESS_RUNNER.result.stars' | transloco: { count: done.stars }">
                 @for (star of [1, 2, 3]; track star) {
-                <ion-icon [name]="star <= done.stars ? 'star' : 'star-outline'" class="h-4 w-4"></ion-icon>
+                <ion-icon [name]="star <= done.stars ? 'star' : 'star-outline'" class="h-5 w-5"></ion-icon>
                 }
               </span>
-            </p>
+            </div>
             }
-            <span class="loading loading-dots loading-sm mt-2 text-primary" data-testid="auto-next"></span>
+            <div class="mt-2 flex justify-center">
+              <span class="loading loading-dots loading-md text-primary" data-testid="auto-next"></span>
+            </div>
             } @else {
             @if (outOfStrikes) {
-            <p class="mt-1 text-sm font-bold text-error" data-testid="last-strike">{{ 'CHESS_RUNNER.result.lastStrike' | transloco }}</p>
+            <p class="mt-3 rounded-xl bg-error/10 px-3 py-2 text-sm font-bold text-error" data-testid="last-strike">{{ 'CHESS_RUNNER.result.lastStrike' | transloco }}</p>
             }
             <div class="mt-3 flex flex-col gap-2">
-              <button type="button" class="btn btn-outline btn-block font-bold" (click)="showSolution()" data-testid="show-solution">
-                <ion-icon name="eye"></ion-icon>
-                <span>{{ 'CHESS_RUNNER.result.solution' | transloco }}</span>
+              <!-- Lo que se quiere que se pulse: volver a intentarlo en el tablero de la solución, con pista y la solución a mano -->
+              <button type="button" class="btn btn-primary btn-lg btn-block h-auto min-h-[3.5rem] flex-col gap-0 py-2 font-extrabold" (click)="showSolution()" data-testid="show-solution">
+                <span class="flex items-center gap-2 text-base">
+                  <ion-icon name="refresh-outline" class="h-5 w-5"></ion-icon>
+                  <span>{{ 'CHESS_RUNNER.result.retry' | transloco }}</span>
+                </span>
+                <span class="text-xs font-semibold opacity-80">{{ 'CHESS_RUNNER.result.retryHint' | transloco }}</span>
               </button>
-              @if (hasPatternLesson) {
-              <button type="button" class="btn btn-ghost btn-block" (click)="showPatternLesson()" data-testid="show-lesson">
-                <ion-icon name="bulb-outline"></ion-icon>
-                <span>{{ 'CHESS_RUNNER.lessonShow' | transloco }}</span>
-              </button>
-              }
               @if (outOfStrikes) {
-              <button type="button" class="btn btn-primary btn-block font-bold" (click)="finishGame()" data-testid="finish-game">
+              <button type="button" class="btn btn-ghost btn-block font-bold" (click)="finishGame()" data-testid="finish-game">
                 <ion-icon name="trophy-outline"></ion-icon>
                 <span>{{ 'CHESS_RUNNER.result.finish' | transloco }}</span>
               </button>
               } @else {
-              <button type="button" class="btn btn-primary btn-block font-bold" (click)="retry()" data-testid="next">
+              <button type="button" class="btn btn-ghost btn-block font-bold" (click)="retry()" data-testid="next">
                 <ion-icon name="play-forward-outline"></ion-icon>
                 <span>{{ 'CHESS_RUNNER.result.next' | transloco }}</span>
+              </button>
+              }
+              @if (hasPatternLesson) {
+              <button type="button" class="btn btn-ghost btn-sm self-center font-semibold text-base-content/70" (click)="showPatternLesson()" data-testid="show-lesson">
+                <ion-icon name="bulb-outline"></ion-icon>
+                <span>{{ 'CHESS_RUNNER.lessonShow' | transloco }}</span>
               </button>
               }
             </div>

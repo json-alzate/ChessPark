@@ -157,6 +157,7 @@ export class CustomPlansListPage implements OnInit, OnDestroy {
   async openLoginModal(): Promise<void> {
     const modal = await this.modalController.create({
       component: LoginComponent,
+      cssClass: 'login-modal',
       componentProps: { segmentEmailPassword: 'login' },
     });
     await modal.present();
