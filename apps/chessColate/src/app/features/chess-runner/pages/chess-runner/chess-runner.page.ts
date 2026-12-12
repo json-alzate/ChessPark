@@ -1,4 +1,5 @@
 import { Component, HostListener, inject, OnDestroy, isDevMode, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -556,6 +557,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   private generation = 0;
 
   constructor() {
+    this.records.remoteChange.pipe(takeUntilDestroyed()).subscribe(() => this.onRemoteChange());
     addIcons({
       pause,
       play,
@@ -849,7 +851,28 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   // ---------------------------------------------------------------- ciclo
 
-  ionViewWillEnter(): void {
+  /** Cuenta cada entrada y cada salida: lo que llega tarde de la nube no arranca una pantalla que ya se dejó. */
+  private visit = 0;
+
+  async ionViewWillEnter(): Promise<void> {
+    const visit = ++this.visit;
+    // La partida puede venir de la nube (otro dispositivo, o la del dispositivo que se acaba de subir): se espera un poco
+    this.status = 'loading';
+    await this.records.ready();
+    if (visit !== this.visit) return;
+    this.enterGame();
+  }
+
+  /** Lo que se ve de la partida cambió por la de la nube (se inició sesión con el juego abierto): se vuelve a leer si no se está jugando. */
+  private onRemoteChange(): void {
+    const quiet: readonly RunnerPageStatus[] = ['start', 'loading', 'story', 'journey', 'shop', 'comic'];
+    if (quiet.includes(this.status)) {
+      this.stopEverything();
+      this.enterGame();
+    }
+  }
+
+  private enterGame(): void {
     this.played = new Set();
     this.prefetched = null;
     this.levelPrefetch.clear();
@@ -1316,6 +1339,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   }
 
   ionViewWillLeave(): void {
+    this.visit++;
     this.stopEverything();
     this.restoreAppearance();
   }
@@ -2378,7 +2402,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     }
     this.stopEverything();
     this.game.resetAll();
-    this.ionViewWillEnter();
+    void this.ionViewWillEnter();
   }
 
   openLab(): void {

@@ -389,8 +389,16 @@ el set de piezas, 8 s y se sigue sin él; los dibujos de la escena y de la carre
 a secas; y cada escena se da por terminada a su duración + 8 s aunque el lienzo no avise. Tras vencer a un guardián todo **sigue solo**
 (escena de victoria → tarjeta del poder, que se cierra sola a los 7 s o al tocarla → lo siguiente); tras el prólogo no hay tarjeta del
 camino: va directo a la lección o a la carrera. **No crea un `Plan`** y no toca el ELO del perfil.
-Lo único que guarda en el dispositivo es **la campaña (ELO, galletas, pelajes, días seguidos)** (`RunnerRecordService`, `localStorage`
-`chessColate_runner_campaign`); el antiguo récord de distancia (`chessColate_runner_best_m`) se borra al crear el servicio. Los sprites del
+Lo único que guarda es **la campaña (ELO, galletas, pelajes, días seguidos, la manada…)** (`RunnerRecordService`): siempre en el
+dispositivo (`localStorage` `chessColate_runner_campaign`, la copia con la que se juega) y, **con sesión, también en Firestore**
+(`RunnerCloudRepository`, `Users/{uid}/runner/campaign`: `{ campaign }` como texto JSON, `puzzles`, `version`, `updatedAt`). Cada guardado
+se sube unos 2 s después (y al ocultar la app). Al abrir el juego (`ionViewWillEnter` espera a `RunnerRecordService.ready()`, 2,5 s como
+mucho) o al iniciar sesión con el juego abierto (`remoteChange`, que vuelve a leer la partida si no se está jugando) se **sincroniza una vez
+por usuario**: gana la más avanzada (más `puzzles`) entre la del dispositivo y la de la nube, así que **la que solo estaba en el dispositivo
+se sube** sin perderse y en un dispositivo nuevo se recupera la de la nube. El dispositivo recuerda de quién es su copia
+(`chessColate_runner_campaign_owner`): la de otro usuario no se mezcla (se usa la de la nube del nuevo, o se empieza de cero). Borrar el
+documento en la consola reinicia al jugador (en su próximo dispositivo; en el suyo gana la copia local si va más avanzada). El antiguo récord
+de distancia (`chessColate_runner_best_m`) se borra al crear el servicio. Los sprites del
 perrito y el escenario los genera `tools/stream-assets/export_runner.py` (el mismo pipeline que el directo 24/7); el resto del arte
 (galleta, frasco, iconos, equipo, guardianes teñidos) está dibujado con código. **El fondo de la carrera es el de la zona del mapa**
 en la que cae el capítulo (bosque, praderas sin montañas, selva, cañón, sabana, pantano/costa, guarida; cada vez más oscuro):
@@ -537,8 +545,8 @@ carrera junto a la bolsa) y pasa a la bolsa al **resolver** el ejercicio de su p
 hace caer una cuarta parte (`crashLoss`) y **morir** (vacío o el jefe) pierde todo lo que estaba en juego y además un 5 % de la bolsa
 (`deathCost`, al menos 5); acabar la partida pierde lo que estaba en juego. La bandera da un premio por medalla (`flagReward`). Los monstruos
 cuestan mucho más (`MEMBER_PRICES`: de 3000 a 20 000) porque las galletas se acumulan y se pueden ganar más repitiendo niveles. En desarrollo, la
-tarjeta del tema que sigue lleva un botón para **borrar todo el progreso** (`resetProgress` → `RunnerRecordService.clearCampaign`) y probar como
-alguien nuevo.
+tarjeta del tema que sigue lleva un botón para **borrar todo el progreso** (`resetProgress` → `RunnerRecordService.clearCampaign`, en el
+dispositivo y, con sesión, en la nube) y probar como alguien nuevo.
 
 **La tienda** (`components/runner-shop`, estado `shop`): los diez monstruos con su estado (en la manada, por liberar con su precio, o «en la historia»
 para NG); tocar uno por liberar abre `components/runner-pack-unlock`. Se llega con el botón de la pantalla inicial o tocando a uno con candado
@@ -647,7 +655,7 @@ una facade). Las pantallas leen el store; los guards (`custom-plans.guard` y
 | **Historial de rutinas jugadas** | **`localStorage`** (`chessColate_plans_history`) | `PlanStorageService` |
 | Récords de Racha y Reto 333 | Dispositivo, sincronizado con el perfil | `*StorageService` + `UserRecordsService` |
 | **Set del Pájaro Carpintero** (ejercicios congelados) y **su progreso** | **`localStorage`** (`chessColate_woodpecker_set` y `chessColate_woodpecker_progress`), solo local | `WoodpeckerStorageService` |
-| **Récord de distancia y campaña del Chess Runner** (ronda y capítulo, ELO general y por tema, dominio de cada patrón, la manada con la ruta y las medallas de cada uno y quién sigue en cada jaula, poderes, estrellas, galletas y pelajes, accesorios deportivos comprados y lo que lleva puesto cada monstruo, sets de piezas y pisos comprados y los elegidos, días seguidos, lo visto de la historia) | **`localStorage`** (`chessColate_runner_best_m` y `chessColate_runner_campaign`), solo local | `RunnerRecordService` |
+| **Récord de distancia y campaña del Chess Runner** (ronda y capítulo, ELO general y por tema, dominio de cada patrón, la manada con la ruta y las medallas de cada uno y quién sigue en cada jaula, poderes, estrellas, galletas y pelajes, accesorios deportivos comprados y lo que lleva puesto cada monstruo, sets de piezas y pisos comprados y los elegidos, días seguidos, lo visto de la historia) | **`localStorage`** (`chessColate_runner_campaign` y `chessColate_runner_campaign_owner`) y, con sesión, **Firestore** (`Users/{uid}/runner/campaign`); se queda la más avanzada | `RunnerRecordService` → `RunnerCloudRepository` |
 | **Sonido del Chess Runner encendido o apagado** (música, efectos y cinemáticas) | **`localStorage`** (`chessColate_runner_music`: `'off'` si se apagó; por defecto suena), solo local | `RunnerMusicService` |
 | **Volumen del Chess Runner** (música y efectos, 0–1) | **`localStorage`** (`chessColate_runner_volume`: `{ music, sfx }`; por defecto, al máximo), solo local | `RunnerMusicService` |
 | **Progreso y preferencias de Topo** (ELO local, resueltos, rachas, últimos 300 ejercicios, voz, confirmar jugadas, IA local) | **`localStorage`** (`chessColate_topo_progress`); con sesión el ELO también en el perfil (`elos.topo*`) | `TopoStorageService` |
