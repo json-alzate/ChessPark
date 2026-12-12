@@ -31,7 +31,7 @@
         <!-- Foto del usuario si existe -->
         @if (photoURL) {
         <div class="w-10 rounded-full">
-          <img [alt]="displayName || displayEmail" [src]="photoURL" />
+          <img [alt]="displayName || displayEmail" [src]="photoURL" referrerpolicy="no-referrer" (error)="onPhotoError()" />
         </div>
         }
         <!-- Avatar con iniciales si no hay foto -->

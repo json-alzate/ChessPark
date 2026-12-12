@@ -65,7 +65,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
       if (profile) {
         this.displayName = profile.name || '';
         this.displayEmail = this.truncateEmail(profile.email);
-        this.photoURL = ''; // Firebase user photoURL puede agregarse al Profile model
+        this.photoURL = profile.photoURL || '';
       } else {
         this.displayName = '';
         this.displayEmail = '';
@@ -88,6 +88,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
       return email.substring(0, 17) + '...';
     }
     return email;
+  }
+
+  /** La foto del perfil no cargó (p. ej. la de Google caducó): se muestran las iniciales. */
+  onPhotoError(): void {
+    this.photoURL = '';
   }
 
   /**

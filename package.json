@@ -21,6 +21,7 @@
     "ios:run": "cd apps/chessColate && npx cap run ios",
     "firebase:init": "firebase init hosting",
     "firebase:deploy": "firebase deploy",
+    "firebase:deploy:rules": "firebase deploy --only firestore:rules,storage",
     "firebase:status": "firebase projects:list",
     "build:extension": "nx run chess-extension:build"
   },

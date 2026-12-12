@@ -19,6 +19,44 @@
         <h2 class="text-2xl font-bold">{{ 'SETTINGS.title' | transloco }}</h2>
       </div>
 
+      <!-- Perfil: foto, apodo y país (solo con sesión) -->
+      @if (profile) {
+        <section class="mb-8">
+          <div class="flex items-center gap-2 mb-3 opacity-80">
+            <ion-icon name="person-circle-outline" class="text-xl"></ion-icon>
+            <h2 class="text-lg font-bold">{{ 'USER_PROFILE.section' | transloco }}</h2>
+          </div>
+
+          <button type="button" (click)="editProfile()"
+            class="bg-base-100 border border-base-content/10 w-full rounded-box p-4 flex items-center gap-4 text-left">
+            @if (profile.photoURL && !photoFailed) {
+              <img [src]="profile.photoURL" alt="" referrerpolicy="no-referrer" (error)="photoFailed = true"
+                class="w-14 h-14 rounded-full object-cover shrink-0" />
+            } @else {
+              <div class="w-14 h-14 rounded-full bg-primary text-primary-content flex items-center justify-center shrink-0">
+                <span class="text-2xl font-bold">{{ profileInitial }}</span>
+              </div>
+            }
+            <div class="flex-1 min-w-0">
+              <div class="text-base font-bold truncate">
+                {{ profile.name || ('USER_PROFILE.noNickname' | transloco) }}
+              </div>
+              <div class="text-sm text-base-content/70 truncate">
+                @if (profile.country) {
+                  {{ profileFlag }} {{ profileCountryName }}
+                } @else {
+                  {{ 'USER_PROFILE.noCountry' | transloco }}
+                }
+              </div>
+            </div>
+            <span class="btn btn-sm btn-ghost gap-1 shrink-0 pointer-events-none">
+              <ion-icon name="create-outline" class="text-base"></ion-icon>
+              {{ 'USER_PROFILE.edit' | transloco }}
+            </span>
+          </button>
+        </section>
+      }
+
       <!-- Notificaciones (solo nativo: en web no hay notificaciones locales) -->
       @if (isNativePlatform) {
         <section class="mb-8">

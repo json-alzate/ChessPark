@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
-import { IonContent, IonIcon } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, ModalController } from '@ionic/angular/standalone';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import {
@@ -17,6 +17,8 @@ import {
   serverOutline,
   starOutline,
   informationCircleOutline,
+  personCircleOutline,
+  createOutline,
 } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
@@ -28,6 +30,9 @@ import { AnalyticsService } from '@core/analytics/analytics.service';
 import { PuzzleStorageService } from '@features/training/services/puzzle-storage.service';
 import { AppReviewService } from '@features/app-review/services/app-review.service';
 import { GamesService } from '@features/games/services/games.service';
+import { ProfileModalComponent } from '@shared/components/profile-modal/profile-modal.component';
+import { countryFlag, countryName } from '@core/account/countries.util';
+import { Profile } from '@chesspark/models';
 
 addIcons({
   languageOutline,
@@ -41,6 +46,8 @@ addIcons({
   serverOutline,
   starOutline,
   informationCircleOutline,
+  personCircleOutline,
+  createOutline,
 });
 
 interface LanguageOption {
@@ -70,11 +77,16 @@ export class SettingsPage implements OnInit, OnDestroy {
   private puzzleStorageService = inject(PuzzleStorageService);
   private appReviewService = inject(AppReviewService);
   private gamesService = inject(GamesService);
+  private modalController = inject(ModalController);
 
   readonly isNativePlatform = Capacitor.isNativePlatform();
 
   currentLang: SupportedLang = this.languageService.getCurrentLang();
   isAuthenticated = false;
+  /** Perfil con sesión, para la tarjeta de foto, apodo y país. */
+  profile: Profile | null = null;
+  /** La foto no cargó (p. ej. la de Google caducó): se muestra la inicial. */
+  photoFailed = false;
   /**
    * Resumen de lo descargado ("124 archivos · 18,3 MB"), ya formateado para
    * interpolarlo en la traducción. `null` mientras se calcula.
@@ -92,6 +104,10 @@ export class SettingsPage implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.profileSub = this.profileService.profile$.subscribe((profile) => {
       this.isAuthenticated = !!profile;
+      if (profile?.photoURL !== this.profile?.photoURL) {
+        this.photoFailed = false;
+      }
+      this.profile = profile;
       // Mantener sincronizado el idioma activo con el del perfil cargado
       this.currentLang = this.languageService.getCurrentLang();
     });
@@ -126,6 +142,27 @@ export class SettingsPage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.profileSub?.unsubscribe();
+  }
+
+  get profileInitial(): string {
+    return (this.profile?.name || this.profile?.email || '?').charAt(0).toUpperCase();
+  }
+
+  get profileFlag(): string {
+    return countryFlag(this.profile?.country);
+  }
+
+  get profileCountryName(): string {
+    return this.profile?.country ? countryName(this.profile.country, this.currentLang) : '';
+  }
+
+  /** Abre la ventanita para cambiar foto, apodo y país. */
+  async editProfile(): Promise<void> {
+    const modal = await this.modalController.create({
+      component: ProfileModalComponent,
+      cssClass: 'profile-modal',
+    });
+    await modal.present();
   }
 
   goToHome(): void {

@@ -298,6 +298,22 @@ ion-modal {
   }
 }
 
+/* Ventanita del perfil (foto, apodo y país): diálogo centrado y tan alto como su contenido,
+   en móvil y en desktop. `.ion-page` relativo es el truco de Ionic para que el modal mida
+   lo que su contenido y no la pantalla entera. */
+ion-modal.profile-modal {
+  --width: min(92vw, 420px);
+  --height: fit-content;
+  --border-radius: 16px;
+  --backdrop-opacity: 0.85;
+}
+
+ion-modal.profile-modal .ion-page {
+  position: relative;
+  display: block;
+  contain: content;
+}
+
 /* Modal de inicio de sesión: diálogo centrado en desktop, alto suficiente para el formulario y fondo opaco */
 @media (min-width: 1024px) {
   ion-modal.login-modal {

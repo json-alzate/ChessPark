@@ -22,6 +22,7 @@ import { User as FirebaseUser } from 'firebase/auth';
 
 // services
 import { ProfileRepository } from './profile.repository';
+import { AvatarRepository } from './avatar.repository';
 import { AppService } from '../app/app.service';
 import { LanguageService, SupportedLang } from '../app/language.service';
 import { EloCalculatorService } from '@chesspark/common-utils';
@@ -55,6 +56,7 @@ export class ProfileService implements IProfileService {
     private store: Store<AuthState>,
     private appService: AppService,
     private profileRepository: ProfileRepository,
+    private avatarRepository: AvatarRepository,
     private languageService: LanguageService,
     private eloCalculator: EloCalculatorService
   ) {
@@ -145,6 +147,11 @@ export class ProfileService implements IProfileService {
     const profile = await this.profileRepository.getProfile(dataAuth?.uid);
     if (profile) {
       await this.setProfile(profile);
+      // Perfiles de antes de la foto: la de Google queda como foto por defecto
+      // (una sola escritura; después ya viene en el perfil)
+      if (!profile.photoURL && dataAuth?.photoURL) {
+        this.requestUpdateProfile({ photoURL: dataAuth.photoURL });
+      }
     } else {
       await this.setInitialProfile(dataAuth);
     }
@@ -213,6 +220,47 @@ export class ProfileService implements IProfileService {
    */
   checkNickNameExist(_nickname: string): Promise<string[]> {
     return this.profileRepository.checkNickname(_nickname);
+  }
+
+  /** ¿El apodo está libre (o ya es de este usuario)? */
+  isNicknameAvailable(nickname: string): Promise<boolean> {
+    const uid = this.profile?.uid;
+    if (!uid) {
+      return Promise.resolve(false);
+    }
+    return this.profileRepository.isNicknameAvailable(nickname, uid);
+  }
+
+  /**
+   * Reserva el apodo y lo pone en el perfil (Firestore + store). Falla con
+   * `NicknameTakenError` si otro usuario se lo ganó.
+   */
+  async setNickname(nickname: string): Promise<void> {
+    const uid = this.profile?.uid;
+    if (!uid) {
+      throw new Error('No profile');
+    }
+    const name = nickname.trim();
+    if (name === this.profile?.name) {
+      return;
+    }
+    await this.profileRepository.claimNickname(uid, name, this.profile?.name);
+    this.store.dispatch(updateProfile({ profile: { name } }));
+  }
+
+  /**
+   * Sube la foto de perfil (ya recortada con `toAvatarJpeg`), borra la que
+   * había subido antes y guarda la URL nueva en el perfil.
+   */
+  async setPhoto(image: Blob): Promise<string> {
+    const uid = this.profile?.uid;
+    if (!uid) {
+      throw new Error('No profile');
+    }
+    const photoURL = await this.avatarRepository.upload(uid, image, this.profile?.photoURL);
+    await this.updateProfile({ photoURL });
+    this.store.dispatch(updateProfile({ profile: { photoURL } }));
+    return photoURL;
   }
 
   addNewNickName(_nickname: string, _uidUser: string): Promise<void> {
@@ -360,6 +408,10 @@ export class ProfileService implements IProfileService {
       lang: this.languageService.getCurrentLang(),
       createAt: new Date().getTime()
     };
+    // Con Google, su foto queda de entrada como foto de perfil
+    if (dataAuth.photoURL) {
+      profileForSet.photoURL = dataAuth.photoURL;
+    }
 
     await this.profileRepository.createProfile(profileForSet);
     await this.setProfile(profileForSet);
