@@ -54,7 +54,10 @@ export interface StageDog {
 export type StageProp =
   | { kind: 'pedestal'; x: number }
   | { kind: 'jar'; x: number; y: number; scale?: number; glow?: number; alpha?: number }
-  | { kind: 'piece'; key: string; x: number; y: number; scale: number; tint?: 'none' | 'shadow'; eyes?: number; alpha?: number }
+  /** `cookie`: una galleta con forma de pieza (las del rastro del panadero); `gold`: la galleta dorada. */
+  | { kind: 'piece'; key: string; x: number; y: number; scale: number; tint?: 'none' | 'shadow' | 'cookie' | 'gold'; eyes?: number; alpha?: number }
+  /** Uno de los dibujitos de los globos, suelto en la escena (una galleta-llave en el suelo, una corona…). */
+  | { kind: 'icon'; icon: BubbleIcon; x: number; y: number; scale?: number; alpha?: number }
   | { kind: 'cookie'; x: number; y: number; alpha?: number; scale?: number }
   | { kind: 'spark'; x: number; y: number; phase: number }
   | { kind: 'alert'; x: number; y: number }
@@ -65,7 +68,11 @@ export type StageProp =
   /** Una jaula con alguien dentro (solo se le ven los ojos): `x` es su centro, `y` lo que le falta para caer al suelo y `blink`, si parpadea. */
   | { kind: 'cage'; x: number; y: number; blink?: boolean; shadow?: boolean; empty?: boolean; scale?: number }
   /** Un jefe con una de sus tiras (`StageAssets.bosses`): `x` es su centro, `y` la altura de sus pies; `scale` lo encoge (el Rey es muy grande). */
-  | { kind: 'boss'; id: string; anim: string; x: number; y: number; scale: number; time: number; flip?: boolean; alpha?: number }
+  | { kind: 'boss'; id: string; anim: string; x: number; y: number; scale: number; time: number; flip?: boolean; alpha?: number; grey?: number }
+  /** El engranaje-núcleo de Antirex (el que lleva cada jefe en el pecho): gira (`angle`, en radianes) y late con un brillo ámbar (`glow`, 0–1). */
+  | { kind: 'gear'; x: number; y: number; scale?: number; angle?: number; glow?: number; alpha?: number }
+  /** La fogata del campamento: troncos y una llama que baila con `time`; `lit` (0–1) la apaga poco a poco. */
+  | { kind: 'campfire'; x: number; time: number; lit?: number }
   /** La panadería: fachada con toldo, escaparate de galletas y chimenea; `x` es su centro y `lit` (0 a 1) lo encendido de la ventana. */
   | { kind: 'bakery'; x: number; lit: number; time: number }
   /** La mesa del panadero con su tablero de ajedrez; `x` es su centro. */
@@ -82,7 +89,7 @@ export interface StageMember extends StageDog {
 
 export interface StageFrame {
   world: RunnerWorld;
-  /** Otros de la manada en escena (el prólogo: Luna y NG), además del perrito o en su lugar. */
+  /** Otros de la manada en escena (el prólogo: toda la manada), además del perrito o en su lugar. */
   members?: StageMember[];
   /** Lo que ha pasado el suelo (mueve el paralaje y las patas del perrito si corre). */
   scroll: number;
@@ -94,6 +101,11 @@ export interface StageFrame {
   flash: number;
   /** La sombra del Rey sobre el mundo (de 0 a 1): oscurece y enfría el escenario, no a los personajes. */
   gloom?: number;
+  /**
+   * Un plano de cómic: acerca la cámara (`zoom` > 1) al punto `x` del suelo, que queda en el centro; el suelo no se mueve de altura,
+   * así que lo cercano crece hacia arriba (un primer plano). `y` sube el encuadre (px lógicos sobre el suelo).
+   */
+  camera?: { x: number; zoom: number; y?: number };
 }
 
 export interface StageAssets {
@@ -135,9 +147,10 @@ function shadowed(image: CanvasImageSource, size: number): CanvasImageSource {
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.drawImage(image, 0, 0, size, size);
-      // `source-atop` solo pinta donde ya hay pieza: la silueta queda teñida y el fondo, transparente
+      // `source-atop` solo pinta donde ya hay pieza: la silueta queda teñida de hojalata (las piezas de Antirex) y el fondo,
+      // transparente
       ctx.globalCompositeOperation = 'source-atop';
-      ctx.fillStyle = 'rgba(40, 10, 70, 0.78)';
+      ctx.fillStyle = 'rgba(62, 74, 92, 0.72)';
       ctx.fillRect(0, 0, size, size);
       result = canvas;
     }
@@ -145,6 +158,38 @@ function shadowed(image: CanvasImageSource, size: number): CanvasImageSource {
     result = image;
   }
   bySize.set(size, result);
+  return result;
+}
+
+/** Las piezas-galleta: la misma silueta, horneada (o dorada). Se guardan por color y tamaño. */
+const TINTS = { cookie: 'rgba(201, 133, 66, 0.82)', gold: 'rgba(240, 190, 40, 0.8)' } as const;
+const tintCache = new WeakMap<object, Map<string, CanvasImageSource>>();
+
+function tinted(image: CanvasImageSource, size: number, tint: keyof typeof TINTS): CanvasImageSource {
+  const byKey = tintCache.get(image as object) ?? new Map<string, CanvasImageSource>();
+  tintCache.set(image as object, byKey);
+  const key = `${tint}:${size}`;
+  const cached = byKey.get(key);
+  if (cached) {
+    return cached;
+  }
+  let result: CanvasImageSource = image;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(image, 0, 0, size, size);
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = TINTS[tint];
+      ctx.fillRect(0, 0, size, size);
+      result = canvas;
+    }
+  } catch {
+    result = image;
+  }
+  byKey.set(key, result);
   return result;
 }
 
@@ -261,17 +306,17 @@ export function drawPiece(
   x: number,
   y: number,
   size: number,
-  options: { shadow?: boolean; eyes?: number; alpha?: number } = {}
+  options: { shadow?: boolean; eyes?: number; alpha?: number; tint?: 'cookie' | 'gold' } = {}
 ): void {
   const left = Math.round(x - size / 2);
   const top = Math.round(FEET_Y + 2 - y - size);
   ctx.save();
   ctx.globalAlpha = options.alpha ?? 1;
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(options.shadow ? shadowed(image, size) : image, left, top, size, size);
+  ctx.drawImage(options.shadow ? shadowed(image, size) : options.tint ? tinted(image, size, options.tint) : image, left, top, size, size);
   ctx.imageSmoothingEnabled = false;
   if ((options.eyes ?? 0) > 0) {
-    // Dos ojos rojos que brillan en la sombra
+    // Dos ojos rojos que brillan en la hojalata
     ctx.fillStyle = `rgba(255, 60, 60, ${options.eyes})`;
     const eyeY = top + Math.round(size * 0.46);
     const gap = Math.max(2, Math.round(size * 0.13));
@@ -333,43 +378,74 @@ function drawBubble(ctx: CanvasRenderingContext2D, prop: Extract<StageProp, { ki
 }
 
 /**
- * Una jaula de sombra (la del Rey): barrotes violeta oscuro con filo lila, humo que se escapa por arriba y, dentro, los ojos de quien
- * quedó atrapado (si no está vacía). `scale` la agranda (la última del prólogo cae sobre dos).
+ * Una lata-jaula de Antirex: una lata de galletas de la panadería convertida en cárcel. Cuerpo de hojalata con remaches y una
+ * banda de damero, la tapa con su **ranura** (por ahí se echan las galletas que la abren), una ventanita con barrotes donde se ven
+ * los ojos de quien quedó dentro (si no está vacía) y vapor que se escapa por arriba. `scale` la agranda (la última del prólogo cae
+ * sobre dos). Se sigue llamando `shadow` en el prop por compatibilidad.
  */
 function drawShadowCage(ctx: CanvasRenderingContext2D, x: number, y: number, blink: boolean, empty: boolean, scale: number, time: number): void {
   const w = Math.round(CAGE_W * scale);
   const h = Math.round(CAGE_H * scale);
   const left = Math.round(x - w / 2);
   const top = Math.round(FEET_Y - y - h);
-  ctx.fillStyle = 'rgba(26, 12, 44, 0.86)';
+  // cuerpo de la lata: hojalata con luz a la izquierda y sombra a la derecha
+  ctx.fillStyle = '#2a1c18';
+  ctx.fillRect(left - 1, top + 2, w + 2, h - 1);
+  ctx.fillStyle = '#a9b6c4';
   ctx.fillRect(left, top + 3, w, h - 3);
+  ctx.fillStyle = '#d4dde6';
+  ctx.fillRect(left + 1, top + 4, 2, h - 6);
+  ctx.fillStyle = '#7f8c9c';
+  ctx.fillRect(left + w - 3, top + 4, 2, h - 6);
+  // banda de damero (la panadería) abajo
+  const band = top + h - 6;
+  for (let bx = 0; bx < w; bx += 2) {
+    ctx.fillStyle = (bx / 2) % 2 === 0 ? '#5a3a24' : '#f0dcb4';
+    ctx.fillRect(left + bx, band, 2, 2);
+    ctx.fillStyle = (bx / 2) % 2 === 0 ? '#f0dcb4' : '#5a3a24';
+    ctx.fillRect(left + bx, band + 2, 2, 2);
+  }
+  // ventanita con barrotes: oscura, con los ojos de quien está dentro
+  const winW = Math.max(8, Math.round(w * 0.6));
+  const winH = Math.max(6, Math.round(h * 0.38));
+  const winL = Math.round(x - winW / 2);
+  const winT = top + Math.round(h * 0.3);
+  ctx.fillStyle = '#1a1410';
+  ctx.fillRect(winL, winT, winW, winH);
   if (!empty && !blink) {
-    const ey = top + Math.round(h * 0.5);
-    for (const ex of [Math.round(x - w * 0.16), Math.round(x + w * 0.12)]) {
+    const ey = winT + Math.round(winH / 2) - 1;
+    for (const ex of [Math.round(x - winW * 0.22), Math.round(x + winW * 0.12)]) {
       ctx.fillStyle = '#fff4d6';
       ctx.fillRect(ex - 1, ey, 3, 3);
       ctx.fillStyle = '#1a1208';
       ctx.fillRect(ex, ey + 1, 1, 2);
     }
   }
-  // barrotes con su filo claro a la izquierda (se leen sobre lo oscuro)
-  for (let bar = 0; bar <= w - 2; bar += 5) {
-    ctx.fillStyle = '#4a2a7a';
-    ctx.fillRect(left + bar, top, 2, h);
-    ctx.fillStyle = '#9a70e8';
-    ctx.fillRect(left + bar, top, 1, h);
+  for (let bar = 2; bar < winW - 1; bar += 4) {
+    ctx.fillStyle = '#6e7a88';
+    ctx.fillRect(winL + bar, winT, 1, winH);
   }
-  ctx.fillStyle = '#2e1a4e';
-  ctx.fillRect(left - 1, top, w + 2, 3);
-  ctx.fillRect(left - 1, top + h - 3, w + 2, 3);
-  ctx.fillStyle = '#b48cf0';
-  ctx.fillRect(left - 1, top, w + 2, 1);
-  // humo de sombra que sube
+  // remaches de latón
+  ctx.fillStyle = '#e0b040';
+  for (const rx of [left + 2, left + w - 3]) {
+    ctx.fillRect(rx, top + 5, 1, 1);
+    ctx.fillRect(rx, band - 2, 1, 1);
+  }
+  // tapa con su ranura
+  ctx.fillStyle = '#2a1c18';
+  ctx.fillRect(left - 2, top, w + 4, 4);
+  ctx.fillStyle = '#c4ced8';
+  ctx.fillRect(left - 1, top + 1, w + 2, 2);
+  ctx.fillStyle = '#eef3f8';
+  ctx.fillRect(left - 1, top + 1, w + 2, 1);
+  ctx.fillStyle = '#2a1c18';
+  ctx.fillRect(Math.round(x - 3), top + 1, 6, 1);
+  // vapor que se escapa por arriba
   for (let i = 0; i < 3; i++) {
     const phase = (time * 0.9 + i / 3) % 1;
-    ctx.fillStyle = `rgba(90, 50, 140, ${(0.45 * (1 - phase)).toFixed(2)})`;
+    ctx.fillStyle = `rgba(236, 240, 246, ${(0.55 * (1 - phase)).toFixed(2)})`;
     const r = 2 + Math.round(phase * 3);
-    ctx.fillRect(Math.round(x - w / 3 + (i * w) / 3 + Math.sin(time * 2 + i) * 2), Math.round(top - 2 - phase * 10), r, r);
+    ctx.fillRect(Math.round(x - w / 3 + (i * w) / 3 + Math.sin(time * 2 + i) * 2), Math.round(top - 3 - phase * 10), r, r);
   }
 }
 
@@ -502,6 +578,116 @@ function drawTable(ctx: CanvasRenderingContext2D, x: number): void {
   ctx.fillRect(left + 20, top - 5, 2, 5);
 }
 
+/** Un lienzo de trabajo para teñir de gris un cuadro de jefe (se reutiliza: un jefe por escena). */
+let greyScratch: HTMLCanvasElement | null = null;
+
+/**
+ * Un cuadro de la tira de un jefe teñido de gris hojalata (`amount`, 0–1): así se ve mientras lleva el engranaje de Antirex. Sin lienzo
+ * de trabajo, `null` y se dibuja con su color.
+ */
+function greyFrame(image: CanvasImageSource, sx: number, sw: number, sh: number, amount: number): CanvasImageSource | null {
+  try {
+    greyScratch ??= document.createElement('canvas');
+    const canvas = greyScratch;
+    canvas.width = sw;
+    canvas.height = sh;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return null;
+    }
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, sw, sh);
+    ctx.drawImage(image, sx, 0, sw, sh, 0, 0, sw, sh);
+    // `source-atop` solo pinta donde hay jefe: queda frío y apagado, con la forma de siempre
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = `rgba(120, 128, 140, ${(0.78 * amount).toFixed(2)})`;
+    ctx.fillRect(0, 0, sw, sh);
+    ctx.globalCompositeOperation = 'source-over';
+    return canvas;
+  } catch {
+    return null;
+  }
+}
+
+/** El engranaje-núcleo: una rueda dentada de latón con el centro ámbar, dibujada píxel a píxel (radio 5 a escala 1). */
+function drawGear(ctx: CanvasRenderingContext2D, prop: Extract<StageProp, { kind: 'gear' }>): void {
+  const scale = prop.scale ?? 1;
+  const angle = prop.angle ?? 0;
+  const glow = prop.glow ?? 0;
+  const cx = prop.x;
+  const cy = FEET_Y - prop.y;
+  const r = 5 * scale;
+  ctx.save();
+  ctx.globalAlpha = prop.alpha ?? 1;
+  if (glow > 0) {
+    for (let halo = r * 2.2; halo > r; halo -= scale * 1.5) {
+      ctx.fillStyle = `rgba(255, 170, 60, ${(0.08 * glow).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, halo, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const px = Math.max(1, Math.round(scale));
+  const reach = Math.ceil(r + 2 * scale);
+  for (let dy = -reach; dy <= reach; dy += px) {
+    for (let dx = -reach; dx <= reach; dx += px) {
+      const dist = Math.hypot(dx, dy);
+      const a = Math.atan2(dy, dx) - angle;
+      // ocho dientes: fuera del aro solo donde cae un diente
+      const tooth = Math.cos(a * 8) > 0.35 && dist <= r + 2 * scale;
+      if (dist > r && !tooth) continue;
+      if (dist < 1.6 * scale) {
+        ctx.fillStyle = glow > 0 ? `rgb(255, ${Math.round(150 + 80 * glow)}, 70)` : '#4a3a22';
+      } else if (dist < 2.6 * scale) {
+        ctx.fillStyle = '#6e5228';
+      } else {
+        ctx.fillStyle = dx + dy < 0 ? '#e8c46a' : '#b48a3c';
+      }
+      ctx.fillRect(Math.round(cx + dx), Math.round(cy + dy), px, px);
+    }
+  }
+  ctx.restore();
+}
+
+/** La fogata (unos 20×22): dos troncos cruzados y una llama de tres capas que baila; da una luz cálida alrededor. */
+function drawCampfire(ctx: CanvasRenderingContext2D, x: number, time: number, lit: number): void {
+  const base = FEET_Y + 1;
+  const left = Math.round(x);
+  if (lit > 0) {
+    for (let r = 46; r > 10; r -= 6) {
+      ctx.fillStyle = `rgba(255, 160, 70, ${(0.05 * lit).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(left, base - 8, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.fillStyle = '#5a3424';
+  ctx.fillRect(left - 10, base - 4, 20, 3);
+  ctx.fillStyle = '#7a4a34';
+  ctx.fillRect(left - 8, base - 6, 16, 3);
+  if (lit <= 0) {
+    return;
+  }
+  const flick = (i: number) => Math.round(Math.sin(time * (9 + i * 3) + i * 1.7) * 1.5);
+  const layers: readonly [string, number, number][] = [
+    ['#e0453c', 10, 14],
+    ['#ff9a3c', 7, 11],
+    ['#ffe07a', 4, 7],
+  ];
+  layers.forEach(([color, w, h], i) => {
+    const height = Math.round(h * lit) + flick(i);
+    ctx.fillStyle = color;
+    ctx.fillRect(left - Math.round(w / 2) + flick(i + 3), base - 5 - height, w, height);
+    ctx.fillRect(left - Math.round(w / 4) + flick(i + 5), base - 7 - height, Math.max(2, Math.round(w / 2)), 2);
+  });
+  // chispitas que suben
+  for (let i = 0; i < 3; i++) {
+    const phase = (time * 0.8 + i / 3) % 1;
+    ctx.fillStyle = `rgba(255, 220, 120, ${(lit * (1 - phase)).toFixed(2)})`;
+    ctx.fillRect(left + Math.round(Math.sin(time * 2 + i * 2) * 5), Math.round(base - 18 - phase * 22), 1, 1);
+  }
+}
+
 function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: StageProp, time = 0): void {
   switch (prop.kind) {
     case 'cage':
@@ -533,10 +719,21 @@ function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: Stag
         ctx.translate(Math.round(prop.x * 2), 0);
         ctx.scale(-1, 1);
       }
-      ctx.drawImage(sprite.image, frame * sprite.frameW, 0, sprite.frameW, sprite.frameH, left, top, w, h);
+      const grey = prop.grey && prop.grey > 0 ? greyFrame(sprite.image, frame * sprite.frameW, sprite.frameW, sprite.frameH, Math.min(1, prop.grey)) : null;
+      if (grey) {
+        ctx.drawImage(grey, 0, 0, sprite.frameW, sprite.frameH, left, top, w, h);
+      } else {
+        ctx.drawImage(sprite.image, frame * sprite.frameW, 0, sprite.frameW, sprite.frameH, left, top, w, h);
+      }
       ctx.restore();
       break;
     }
+    case 'gear':
+      drawGear(ctx, prop);
+      break;
+    case 'campfire':
+      drawCampfire(ctx, prop.x, prop.time, prop.lit ?? 1);
+      break;
     case 'pedestal': {
       const { width, height } = artSize(PEDESTAL_ART);
       drawPixelArt(ctx, PEDESTAL_ART, PEDESTAL_PALETTE, Math.round(prop.x - width / 2), FEET_Y + 4 - height);
@@ -570,6 +767,7 @@ function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: Stag
       if (image) {
         drawPiece(ctx, image, prop.x, prop.y, Math.round(PIECE_SIZE * prop.scale), {
           shadow: prop.tint === 'shadow',
+          tint: prop.tint === 'cookie' || prop.tint === 'gold' ? prop.tint : undefined,
           eyes: prop.eyes,
           alpha: prop.alpha,
         });
@@ -619,6 +817,18 @@ function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: Stag
       drawBubble(ctx, prop);
       break;
     }
+    case 'icon': {
+      const icon = BUBBLE_ICONS[prop.icon];
+      const scale = (prop.scale ?? 1) * (icon.scale ?? 1);
+      const size = artSize(icon.art);
+      ctx.save();
+      ctx.globalAlpha = prop.alpha ?? 1;
+      ctx.translate(Math.round(prop.x - (size.width * scale) / 2), Math.round(FEET_Y - prop.y - size.height * scale));
+      ctx.scale(scale, scale);
+      drawPixelArt(ctx, icon.art, icon.palette, 0, 0);
+      ctx.restore();
+      break;
+    }
     case 'door': {
       drawDoor(ctx, prop.x - DOOR_WIDTH / 2, prop.open, prop.glow ?? 0);
       break;
@@ -659,6 +869,14 @@ function drawProp(ctx: CanvasRenderingContext2D, assets: StageAssets, prop: Stag
 export function drawStage(ctx: CanvasRenderingContext2D, assets: StageAssets, width: number, time: number, frame: StageFrame): void {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, width, RUNNER_HEIGHT);
+  const camera = frame.camera;
+  ctx.save();
+  if (camera && camera.zoom !== 1) {
+    // El punto (x, suelo − y) va al centro de abajo y todo crece desde ahí
+    ctx.translate(width / 2, FEET_Y);
+    ctx.scale(camera.zoom, camera.zoom);
+    ctx.translate(-camera.x, -FEET_Y + (camera.y ?? 0));
+  }
   drawScenery(ctx, assets.sprites, { width, distance: frame.scroll, time, world: frame.world, backdrop: assets.backdrop });
   drawGround(ctx, assets.sprites, width, frame.scroll);
   // Los objetos van de más lejos a más cerca: primero los de atrás (panadería, peldaño, puerta, jaulas de madera), luego el
@@ -687,6 +905,7 @@ export function drawStage(ctx: CanvasRenderingContext2D, assets: StageAssets, wi
   for (const prop of rest) {
     drawProp(ctx, assets, prop, time);
   }
+  ctx.restore();
   if (frame.flash > 0) {
     ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, frame.flash).toFixed(2)})`;
     ctx.fillRect(0, 0, width, RUNNER_HEIGHT);

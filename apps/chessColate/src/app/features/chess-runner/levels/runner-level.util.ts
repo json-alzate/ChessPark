@@ -10,11 +10,12 @@ import { RunnerCampaign } from '../campaign/runner-campaign.model';
 import { FAIL_ELO_EASING, MAX_FAIL_EASING } from '../campaign/runner-curriculum';
 import { starsForFails } from '../campaign/runner-campaign.util';
 import { isWeak } from '../campaign/runner-start.util';
+import { failRate } from '../campaign/runner-theme-elo.util';
 import { bossRound, difficultyForLevel, HOLE_WIDTH, RunnerDifficulty } from '../config/runner.config';
 import { RunnerPiece } from '../models/runner.model';
 import { buildAntechamber } from '../utils/runner-sequence.util';
 import { generateTrack } from './runner-level-gen';
-import { assignMoves, generateWorldTrack } from './runner-level-world';
+import { assignMoves, forestRemix, generateWorldTrack, MAX_LAP } from './runner-level-world';
 import { DOOR_LEVEL_STEP, LevelDoor, LevelEvent, LevelRun, RunnerLevelDef } from './runner-level.model';
 
 /** Hueco que sigue a un vacío, de 0 (el menor) a 1: aterrizar con calma. */
@@ -45,15 +46,26 @@ export function isPlayable(def: RunnerLevelDef): boolean {
   return def.doors.length > 0;
 }
 
+/** Temas que cuestan que entran como mucho en un campamento: el resto del repaso prepara al jefe y rescata lo olvidado. */
+const CAMP_WEAK_MAX = 2;
+
 /**
- * El campamento con lo que conviene repasar: primero los temas que cuestan y luego los que hace más tiempo que no se ven, de los ya
- * jugados; si aún no hay bastantes, se completa con los de su zona. Sin repetir mientras queden temas.
+ * El campamento con lo que conviene repasar antes del jefe, de los temas ya jugados: primero los que cuestan (como mucho
+ * `CAMP_WEAK_MAX`, los que más se fallan) y luego, **alternados**, los de su zona (los que pedirá el jefe) y los de antes que hace más
+ * tiempo que no se ven (para no olvidarlos). Si aún no hay bastantes, se completa con los de su zona. Sin repetir mientras queden temas.
+ * (Antes eran solo los que costaban y los más antiguos: desde la Pradera el campamento repasaba el Bosque y nada de lo que venía.)
  */
 export function withCampThemes(def: RunnerLevelDef, campaign: RunnerCampaign): RunnerLevelDef {
   const seen = Object.keys(campaign.mastery).sort((a, b) => (campaign.mastery[a]?.lastSeen ?? 0) - (campaign.mastery[b]?.lastSeen ?? 0));
-  const ordered = [...seen.filter((theme) => isWeak(campaign, theme)), ...seen.filter((theme) => !isWeak(campaign, theme))];
-  const fallback = def.doors.map((door) => door.theme ?? def.theme);
-  const themes = [...new Set([...ordered, ...fallback])];
+  const fallback = [...new Set(def.doors.map((door) => door.theme ?? def.theme))];
+  const weak = seen
+    .filter((theme) => isWeak(campaign, theme))
+    .sort((a, b) => failRate(campaign, b) - failRate(campaign, a))
+    .slice(0, CAMP_WEAK_MAX);
+  const zone = fallback.filter((theme) => seen.includes(theme) && !weak.includes(theme));
+  const older = seen.filter((theme) => !weak.includes(theme) && !fallback.includes(theme));
+  const mixed = Array.from({ length: Math.max(zone.length, older.length) }, (_, i) => [zone[i], older[i]]).flat();
+  const themes = [...new Set([...weak, ...mixed, ...seen, ...fallback].filter((theme): theme is string => !!theme))];
   return { ...def, doors: def.doors.map((door, index) => ({ ...door, theme: themes[index % themes.length] })) };
 }
 
@@ -67,9 +79,12 @@ export function doorElo(def: RunnerLevelDef, run: LevelRun, rating: number): num
   return rating + (door?.eloOffset ?? 0) - easing;
 }
 
-/** La dificultad de la carrera de una puerta: la del nivel, algo más cada puerta. */
-export function doorDifficulty(def: RunnerLevelDef, run: LevelRun): RunnerDifficulty {
-  return difficultyForLevel(def.difficulty + run.door * DOOR_LEVEL_STEP);
+/** Lo que sube la dificultad (en niveles: ~+3 px/s) cada vuelta de otro personaje al mismo nivel. */
+export const LAP_LEVEL_STEP = 0.5;
+
+/** La dificultad de la carrera de una puerta: la del nivel, algo más cada puerta y cada vuelta (`lap`: cuántos de la manada ya lo pasaron). */
+export function doorDifficulty(def: RunnerLevelDef, run: LevelRun, lap = 0): RunnerDifficulty {
+  return difficultyForLevel(def.difficulty + run.door * DOOR_LEVEL_STEP + Math.min(MAX_LAP, Math.max(0, lap)) * LAP_LEVEL_STEP);
 }
 
 /**
@@ -78,7 +93,13 @@ export function doorDifficulty(def: RunnerLevelDef, run: LevelRun): RunnerDiffic
  * y algunas piezas de la antesala hacen lo que ya se estrenó (`assignMoves`; no en la batalla con un jefe, que ya tira lo suyo). Sale de
  * los datos del nivel y del ejercicio: el mismo ejercicio da la misma carrera, y otro ejercicio (otro intento), otra.
  */
-export function buildLevelRun(def: RunnerLevelDef, run: LevelRun, fen: string, uid: string, context: { elo: number; round: number } = { elo: 0, round: 0 }): RunnerPiece[] {
+export function buildLevelRun(
+  def: RunnerLevelDef,
+  run: LevelRun,
+  fen: string,
+  uid: string,
+  context: { elo: number; round: number; member?: string; lap?: number } = { elo: 0, round: 0 }
+): RunnerPiece[] {
   const door = currentDoor(def, run);
   if (!door) {
     return [];
@@ -86,7 +107,9 @@ export function buildLevelRun(def: RunnerLevelDef, run: LevelRun, fen: string, u
   // Tras fallar la puerta, la llave de repuesto llega por un tramo corto y tranquilo, también en los niveles escritos a mano
   const easy = run.failsInDoor > 0;
   const handmade = easy ? null : door.track;
-  const level = def.difficulty + run.door * DOOR_LEVEL_STEP;
+  const lap = Math.min(MAX_LAP, Math.max(0, context.lap ?? 0));
+  const member = context.member;
+  const level = def.difficulty + run.door * DOOR_LEVEL_STEP + lap * LAP_LEVEL_STEP;
   const seed = `${context.round}|${uid}`;
   const world = def.zone >= 2 && !easy && def.kind !== 'boss';
   const spans =
@@ -101,6 +124,8 @@ export function buildLevelRun(def: RunnerLevelDef, run: LevelRun, fen: string, u
           v: difficultyForLevel(level).startSpeed,
           star: door.star === true,
           seed,
+          member,
+          lap,
         })
       : null) ??
     generateTrack({
@@ -113,7 +138,9 @@ export function buildLevelRun(def: RunnerLevelDef, run: LevelRun, fen: string, u
       round: context.round,
       uid,
     }).spans;
-  const track: RunnerPiece[] = spans.map((span) => ({
+  // En el Bosque (escrito a mano), quien llega en otra vuelta corre además una cosa más al final del tramo
+  const remix = handmade && def.zone === 1 && def.kind !== 'boss' ? forestRemix(def.order, run.door, difficultyForLevel(level).startSpeed, lap, member, seed) : [];
+  const track: RunnerPiece[] = [...spans, ...remix].map((span) => ({
     kind: 'pawn',
     color: 'w',
     span,
@@ -124,7 +151,7 @@ export function buildLevelRun(def: RunnerLevelDef, run: LevelRun, fen: string, u
     parade: door.antechamber === 'parade',
     calm: def.calm || easy,
   });
-  const antechamber = world && def.kind !== 'camp' ? assignMoves(pieces, { id: def.id, zone: def.zone, order: def.order, door: run.door, seed }) : pieces;
+  const antechamber = world && def.kind !== 'camp' ? assignMoves(pieces, { id: def.id, zone: def.zone, order: def.order, door: run.door, seed, member, lap }) : pieces;
   return [...track, ...antechamber];
 }
 

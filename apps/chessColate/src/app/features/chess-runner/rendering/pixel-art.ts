@@ -99,7 +99,7 @@ export function drawCookieArt(ctx: CanvasRenderingContext2D, x: number, y: numbe
   ctx.imageSmoothingEnabled = smoothing;
 }
 
-/** El frasco de galletas doradas que roba el Rey de las Sombras (14×18): `G` cristal, `L` tapa, `c` galleta, `s` brillo. */
+/** El frasco de galletas doradas que roba Antirex (14×18): `G` cristal, `L` tapa, `c` galleta, `s` brillo. */
 export const JAR_ART: PixelArt = [
   '....LLLLLL....',
   '...LLLLLLLL...',
@@ -190,7 +190,7 @@ export const MILK_BOTTLE_PALETTE: Palette = { C: '#e2453c', X: '#5f7f99', w: '#f
 // ---------------------------------------------------------------------------------- globos con dibujitos
 // La historia se cuenta sin palabras: sobre los personajes salen globos con dibujitos (el frasco, el rey, una flecha…).
 
-export type BubbleIcon = 'jar' | 'king' | 'dog' | 'arrow' | 'question' | 'tear' | 'fire' | 'zzz' | 'heart' | 'cookie' | 'crown' | 'bone' | 'board' | 'key';
+export type BubbleIcon = 'jar' | 'king' | 'dog' | 'arrow' | 'question' | 'tear' | 'fire' | 'zzz' | 'heart' | 'cookie' | 'crown' | 'bone' | 'board' | 'key' | 'card' | 'bang' | 'star';
 
 export interface BubbleArt {
   art: PixelArt;
@@ -254,5 +254,20 @@ export const BUBBLE_ICONS: Record<BubbleIcon, BubbleArt> = {
   key: {
     art: ['.YYY.....', 'Y...Y....', 'Y...YYYYY', 'Y...Y.Y.Y', '.YYY.....'],
     palette: { Y: '#e0a31c' },
+  },
+  /** La tarjeta perforada de Antirex: un problema nuevo (la revancha). */
+  card: {
+    art: ['.CCCCCCCC', 'CCHCCHCHC', 'CCCHCCCCC', 'CHCCCHCHC', 'CCCCHCCCC', 'CHCHCCCHC', 'CCCCCCCCC'],
+    palette: { C: '#e9d9a8', H: '#5a4630' },
+  },
+  /** ¡! */
+  bang: {
+    art: ['XX', 'XX', 'XX', 'XX', 'XX', '..', 'XX'],
+    palette: { X: '#e0402f' },
+  },
+  /** Una estrellita (la de NG). */
+  star: {
+    art: ['...Y...', '..YYY..', 'YYYYYYY', '.YYYYY.', '..YYY..', '.YY.YY.', 'Y.....Y'],
+    palette: { Y: '#ffd24a' },
   },
 };

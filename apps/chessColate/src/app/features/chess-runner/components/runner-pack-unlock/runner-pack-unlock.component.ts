@@ -72,7 +72,7 @@ export class RunnerPackUnlockComponent {
   /** Lo que cuesta liberarlo y las galletas que se tienen. */
   @Input() price = 0;
   @Input() wallet = 0;
-  /** Dónde espera en su jaula (Luna y NG), como `zona:orden`. */
+  /** Dónde espera en su jaula (hoy, NG), como `zona:orden`. */
   @Input() cagePoint = '';
 
   /** La zona de su jaula, que es lo que se le dice al jugador. */

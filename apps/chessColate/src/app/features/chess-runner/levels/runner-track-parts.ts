@@ -159,7 +159,7 @@ export function bubbles(v: number, count: number, canyon: boolean, height = 30):
 
 // ------------------------------------------------------------------ lo que rueda, cae o baja a cortar el paso
 
-/** El Rey de las Sombras baja a cortar el paso: dos andanadas de su ataque (`BOSS_ATTACKS.rey`, la ronda `round`) y se va. */
+/** Antirex baja a cortar el paso: dos andanadas de su ataque (`BOSS_ATTACKS.rey`, la ronda `round`) y se va. */
 export const king = (round: number): RunnerSpan => {
   // Con el compás de su ronda (`BOSS_ATTACKS.rey`) y lo que tarda en llegar todo lo que tira: lo de detrás sale cuando ya ha pasado
   const attack = bossRound('rey', round);

@@ -585,6 +585,26 @@ export function hopLaunch(hop: number, arrive: number, at: 'apex' | 'land'): num
   return Math.min(hop * 1.4, (first * P.gravity) / 2);
 }
 
+/** Lo que tarda el géiser en subir del charco a lo alto (s): se ve brotar. */
+const PULSE_RISE = 0.08;
+
+/**
+ * Lo alto que está ahora un géiser (`pulse`), en px: sube `up` s y baja `down` s sin parar, con el compás contado desde que llegará al
+ * personaje (el centro del rato en que se cruzan), así que llega en lo alto (`arriveUp`) o en el charco aunque el suelo cambie de velocidad.
+ */
+export function pulseHeight(style: ShotStyle, shot: Pick<RunnerShot, 'x'>, speed: number): number {
+  const pulse = style.pulse;
+  if (!pulse) return style.h;
+  const v = Math.max(1, speed);
+  // Segundos desde el centro del cruce (negativo: aún no llega)
+  const since = -((shot.x - CONTACT_X) / v + (style.w + DOG_BOX.width) / (2 * v));
+  const period = pulse.up + pulse.down;
+  const phase = (((since + pulse.up / 2 + (pulse.arriveUp ? 0 : period / 2)) % period) + period) % period;
+  if (phase >= pulse.up) return 0;
+  const edge = Math.min(phase, pulse.up - phase);
+  return Math.round(style.h * Math.min(1, edge / PULSE_RISE));
+}
+
 export function moveShot(shot: RunnerShot, speed: number, dt: number): RunnerShot {
   const style = shot.style ? SHOT_STYLES[shot.style] : null;
   if (!style) {
@@ -859,6 +879,7 @@ export function stepRun(
           round: span.round,
           scripted: span.scripted,
           ...(span.styles ? { styles: span.styles } : {}),
+          ...(span.echo ? { echo: true } : {}),
           throws: 0,
           x: plan,
           phase: 'enter',
@@ -1102,11 +1123,13 @@ export function stepRun(
             for (const { item, style, x, at } of launches) {
               // Lo que bota sale con el impulso justo para llegar al perrito en lo alto o tocando el suelo (`hopAt`)
               const launchVy = style.hop && style.hopAt ? hopLaunch(style.hop, at, style.hopAt) : style.launchVy;
+              // Lo que tira un eco no es del jefe: un choque normal, no tumba
+              const boss = t.echo ? undefined : t.boss;
               shots = [
                 ...shots,
                 style.hang
-                  ? { id: nextId++, kind: 'pawn', boss: t.boss, style: item.style, x, y: style.launchY, vy: 0, hang: true }
-                  : { id: nextId++, kind: 'pawn', boss: t.boss, style: item.style, x, y: style.launchY, vy: launchVy },
+                  ? { id: nextId++, kind: 'pawn', boss, style: item.style, x, y: style.launchY, vy: 0, hang: true }
+                  : { id: nextId++, kind: 'pawn', boss, style: item.style, x, y: style.launchY, vy: launchVy },
               ];
             }
             return { ...t, phase: 'toss' as const, timer: 0, throws: (t.throws ?? 0) + 1 };
@@ -1149,7 +1172,10 @@ export function stepRun(
   // --- Lo que tira vuela en arco y rueda: se salta o, con la estrella, se arrolla --------------------
   const shotBox = (shot: RunnerShot): RunnerBox => {
     const dims = shotDims(shot);
-    return { x0: shot.x, x1: shot.x + dims.w, y0: shot.y, y1: shot.y + dims.h };
+    // El géiser mide lo que mide ahora (en el charco, nada)
+    const style = shot.style ? SHOT_STYLES[shot.style] : null;
+    const h = style?.pulse ? pulseHeight(style, shot, state.speed) : dims.h;
+    return { x0: shot.x, x1: shot.x + dims.w, y0: shot.y, y1: shot.y + h };
   };
   shots = shots.flatMap((shot) => {
     const moved = moveShot(shot, state.speed, dt);
@@ -1160,7 +1186,22 @@ export function stepRun(
     if (moved.hang) {
       return [moved];
     }
-    if (!boxesOverlap(box, shotBox(moved))) {
+    const hitBox = shotBox(moved);
+    if (hitBox.y1 <= hitBox.y0 || !boxesOverlap(box, hitBox)) {
+      return [moved];
+    }
+    const springy = moved.style ? SHOT_STYLES[moved.style].spring : false;
+    if (springy) {
+      // El resorte de Boing no hace daño: quien lo pisa (corriendo o cayendo) sale lanzado muy alto; se usa una vez
+      if (!moved.popped && dog.vy <= 0) {
+        dog.vy = SPRING.velocity;
+        dog.floor = 0;
+        dog.on = undefined;
+        dog.jumps = 2;
+        dog.doubleQueued = false;
+        events.sprung = { id: moved.id, x: moved.x, sprungAt: state.time };
+        return [{ ...moved, popped: true }];
+      }
       return [moved];
     }
     if (starting) {

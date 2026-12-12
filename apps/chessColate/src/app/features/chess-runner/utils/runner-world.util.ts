@@ -56,6 +56,8 @@ export interface RouteView {
   cages?: readonly string[];
   /** Los puntos de rescate que se dibujan con jaula (la pantalla pasa los que aún tienen a alguien dentro); sin la lista, todos. */
   cageSpots?: readonly string[];
+  /** Todo el camino abierto (sin candados más allá del punto actual): para revisarlo en el laboratorio. */
+  open?: boolean;
   /** Quién espera en cada jaula cerrada (su carita se ve dentro), por punto. */
   cageOwners?: Readonly<Record<string, string>>;
 }
@@ -71,7 +73,7 @@ export function routeNodeStates(zones: readonly MapZone[], route: RouteView): Re
         passed = false;
         return route.gated ? 'locked' : 'current';
       }
-      return passed ? doneState(route.medals[id] ?? 0) : 'locked';
+      return passed || route.open ? doneState(route.medals[id] ?? 0) : 'locked';
     });
   }
   return states;

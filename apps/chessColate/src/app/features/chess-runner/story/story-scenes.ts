@@ -1,6 +1,6 @@
 /**
  * La historia del Chess Runner, contada sin una sola palabra: un perrito que duerme junto al frasco de galletas
- * doradas del reino, el Rey de las Sombras que se lo lleva, y el camino tras él por seis mundos, uno por cada grupo
+ * doradas del reino, Antirex que se lo lleva, y el camino tras él por seis mundos, uno por cada grupo
  * de patrones. En cada mundo un guardián le corta el paso; el perrito aprende el patrón, lo vence y gana un poder.
  * Al final recupera el frasco.
  *
@@ -13,7 +13,7 @@ import { CHAPTERS, RunnerPowerId, RunnerWorld } from '../campaign/runner-curricu
 import { BubbleIcon } from '../rendering/pixel-art';
 import { StageFrame, StagePose, StageProp } from '../rendering/stage';
 
-export type StorySceneId = 'prologue' | 'prologueHold' | 'prologueEscape' | 'intro' | 'victory' | 'epilogue' | 'door';
+export type StorySceneId = 'prologue' | 'prologueEscape' | 'intro' | 'victory' | 'epilogue' | 'door' | 'rescue' | 'zoneIntro' | 'bossFreed' | 'farewell' | 'finale' | 'bakery' | 'comic';
 
 export interface StoryScene {
   /** Qué escena es y, si es de un capítulo, cuál. */
@@ -368,7 +368,7 @@ export function victoryScene(options: VictoryOptions): StoryScene {
 
 const EPILOGUE_SECONDS = 9.6;
 
-/** El perrito, con todo su equipo, se enfrenta al Rey de las Sombras y recupera el frasco: amanece. */
+/** El perrito, con todo su equipo, se enfrenta a Antirex y recupera el frasco: amanece. */
 export function epilogueScene(gear: readonly RunnerPowerId[]): StoryScene {
   return {
     id: 'epilogue',

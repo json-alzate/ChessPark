@@ -6,7 +6,7 @@ import { addIcons } from 'ionicons';
 import { flag, playOutline, refreshOutline, star, starOutline } from 'ionicons/icons';
 
 import { RunnerPowerId } from '../../campaign/runner-curriculum';
-import { CASTLE_IDS } from '../../campaign/runner-pack.util';
+import { CASTLE_IDS, GATE_SEATS } from '../../campaign/runner-pack.util';
 import { powerIconUrl } from '../../rendering/power-icons';
 import { PackAssetsService } from '../../services/pack-assets.service';
 import { RunnerCageComponent } from '../runner-cage/runner-cage.component';
@@ -20,7 +20,7 @@ export type RunnerCard =
   | { kind: 'level'; id: string; theme: string; medal: number; cookies: number; purse?: number; replay?: boolean; boss?: string | null; castle?: boolean; last?: boolean }
   /** Se abrió una jaula: quiénes salen, con su nombre. */
   | { kind: 'rescue'; ids: readonly string[]; names: string }
-  /** Luna o NG se despiden. */
+  /** NG se despide. */
   | { kind: 'farewell'; id: string; name: string }
   /** Un personaje llega a su casilla de la puerta del castillo y, si cambia, quién corre ahora. */
   | { kind: 'castle'; id: string; name: string; count: number; next?: string | null }
@@ -49,6 +49,8 @@ const BOSS_CELLS: Readonly<Record<string, { w: number; h: number }>> = {
   tortuga: { w: 112, h: 76 },
   rey: { w: 120, h: 104 },
 };
+/** Las piezas de armadura de hojalata de cada jefe animal: pierde una por golpe (sueltas en `boss-<id>-armor.png`, de 28×28). */
+const ARMOR_PIECES = 4;
 
 @Component({
   selector: 'app-runner-card',
@@ -58,6 +60,37 @@ const BOSS_CELLS: Readonly<Record<string, { w: number; h: number }>> = {
   host: { class: 'block w-full' },
   styles: `
     /* El jefe vencido: su tira de dos cuadros, a saltos (steps), cuatro veces por segundo */
+    /* La pieza de armadura que se cae con el golpe: salta del jefe, da vueltas y cae rebotando */
+    .armor-piece {
+      background-repeat: no-repeat;
+      animation: armor-off 1.1s cubic-bezier(0.3, 0.7, 0.6, 1) 0.12s both;
+    }
+    @keyframes armor-off {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 1;
+      }
+      35% {
+        transform: translate(54px, -70px) rotate(200deg);
+      }
+      75% {
+        transform: translate(96px, 30px) rotate(400deg);
+        opacity: 1;
+      }
+      88% {
+        transform: translate(104px, 14px) rotate(430deg);
+      }
+      100% {
+        transform: translate(112px, 30px) rotate(450deg);
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .armor-piece {
+        animation: none;
+        opacity: 0;
+      }
+    }
     .boss-ko {
       background-repeat: no-repeat;
       background-position: 0 0;
@@ -239,10 +272,19 @@ const BOSS_CELLS: Readonly<Record<string, { w: number; h: number }>> = {
   </p>
   } @else if (card.kind === 'bossHit') {
   <!-- Un golpe al jefe: lo encaja (su tira de golpe) y se ve cuánta vida le queda -->
+  <!-- Un golpe al jefe: lo encaja (su tira de golpe, ya con una pieza de armadura menos) y la pieza sale volando -->
   @if (bossCell(card.boss); as cell) {
-  <div class="boss-ko [image-rendering:pixelated]" data-testid="boss-hit" [style.width.px]="cell.w * 2" [style.height.px]="cell.h * 2"
-    [style.background-image]="'url(' + bossHurt(card.boss) + ')'" [style.background-size]="cell.w * 4 + 'px ' + cell.h * 2 + 'px'"
-    [style.--strip]="cell.w * 4 + 'px'"></div>
+  <div class="relative" [style.width.px]="cell.w * 2" [style.height.px]="cell.h * 2">
+    <div class="boss-ko [image-rendering:pixelated]" data-testid="boss-hit" [attr.data-armor]="card.left" [style.width.px]="cell.w * 2" [style.height.px]="cell.h * 2"
+      [style.background-image]="'url(' + bossHurt(card.boss, card.left) + ')'" [style.background-size]="cell.w * 4 + 'px ' + cell.h * 2 + 'px'"
+      [style.--strip]="cell.w * 4 + 'px'"></div>
+    @if (lostPiece(card.left); as piece) {
+    <div class="armor-piece pointer-events-none absolute [image-rendering:pixelated]" data-testid="boss-armor-piece" aria-hidden="true"
+      [style.left.px]="cell.w - 28" [style.top.px]="cell.h * 0.6 - 28" [style.width.px]="56" [style.height.px]="56"
+      [style.background-image]="'url(' + armorStrip(card.boss) + ')'" [style.background-size]="(56 * 4) + 'px 56px'"
+      [style.background-position]="(-56 * piece.index) + 'px 0'"></div>
+    }
+  </div>
   }
   <h2 class="text-3xl font-extrabold text-error" data-testid="boss-hit-title">{{ 'CHESS_RUNNER.bossFight.hitTitle' | transloco }}</h2>
   <div class="flex w-56 gap-1.5" role="img" [attr.aria-label]="'CHESS_RUNNER.bossFight.hp' | transloco: { left: card.left, total: card.total }">
@@ -263,7 +305,7 @@ const BOSS_CELLS: Readonly<Record<string, { w: number; h: number }>> = {
   <!-- Una casilla más de la puerta -->
   <app-runner-leader [characterId]="card.id + '_monstruo'" [zoom]="2"></app-runner-leader>
   <h2 class="text-2xl font-extrabold" data-testid="castle-name">{{ 'CHESS_RUNNER.pack.castleTitle' | transloco: { name: card.name } }}</h2>
-  <p class="text-base font-semibold text-base-content/80" data-testid="castle-count">{{ (card.count === 8 ? 'CHESS_RUNNER.pack.castleOpen' : 'CHESS_RUNNER.pack.castleCount') | transloco: { count: card.count } }}</p>
+  <p class="text-base font-semibold text-base-content/80" data-testid="castle-count">{{ (card.count >= gateSeats ? 'CHESS_RUNNER.pack.castleOpen' : 'CHESS_RUNNER.pack.castleCount') | transloco: { count: card.count } }}</p>
   @if (card.next) {
   <p class="text-base font-semibold text-base-content/80" data-testid="castle-next">{{ 'CHESS_RUNNER.pack.castleNext' | transloco: { name: card.next } }}</p>
   }
@@ -351,6 +393,7 @@ export class RunnerCardComponent {
   @Output() next = new EventEmitter<void>();
 
   readonly castleIds = CASTLE_IDS;
+  readonly gateSeats = GATE_SEATS;
 
   face(id: string): string {
     return PackAssetsService.url(PackAssetsService.PACK_BASE, `pack-${id}-marker.png`);
@@ -361,9 +404,21 @@ export class RunnerCardComponent {
     return BOSS_CELLS[boss] ?? null;
   }
 
-  /** La tira de «golpe» de un jefe (2 cuadros). */
-  bossHurt(boss: string): string {
-    return PackAssetsService.url(PackAssetsService.BOSSES_BASE, `boss-${boss}-hurt.png`);
+  /** La tira de «golpe» de un jefe (2 cuadros), con las piezas de armadura que le quedan (`armor`, 1–3; si no, entero). */
+  bossHurt(boss: string, armor?: number): string {
+    const suffix = armor !== undefined && armor >= 1 && armor < ARMOR_PIECES && boss !== 'rey' ? `-a${armor}` : '';
+    return PackAssetsService.url(PackAssetsService.BOSSES_BASE, `boss-${boss}-hurt${suffix}.png`);
+  }
+
+  /** Las piezas sueltas de la armadura de un jefe, en el orden en que se pierden. */
+  armorStrip(boss: string): string {
+    return PackAssetsService.url(PackAssetsService.BOSSES_BASE, `boss-${boss}-armor.png`);
+  }
+
+  /** La pieza que acaba de perder, quedándole `left` golpes: la primera de la tira con el primer golpe, el peto con el último. */
+  lostPiece(left: number): { index: number } | null {
+    const index = ARMOR_PIECES - left - 1;
+    return index >= 0 && index < ARMOR_PIECES ? { index } : null;
   }
 
   pips(total: number): number[] {

@@ -123,7 +123,8 @@ export class RunnerSpritesService {
 
   /**
    * Las tiras de un jefe (`bosses.json`) por nombre, `boss-<animación>` (el Rey: `idle`, `fly`, `shush`…), para las escenas de la
-   * historia. Si no cargan, `null` y la escena sigue sin él.
+   * historia. Si el jefe lleva armadura de hojalata, también sus tiras con menos piezas (`boss-idle-a3`, `boss-throw-a1`…) y las
+   * piezas sueltas (`boss-armor`). Si no cargan, `null` y la escena sigue sin él.
    */
   loadBoss(id: string): Promise<ReadonlyMap<string, RunnerSprite> | null> {
     const key = `boss:${id}`;
@@ -153,6 +154,13 @@ export class RunnerSpritesService {
           cellH: number;
           animations: Record<string, { file: string; frames: number; fps: number }>;
           projectile?: { file: string; frames: number; fps: number; frameW: number; frameH: number };
+          armor?: {
+            file: string;
+            frameW: number;
+            frameH: number;
+            order: string[];
+            levels: Record<string, Record<string, { file: string; frames: number; fps: number }>>;
+          };
         }
       >;
     };
@@ -176,6 +184,20 @@ export class RunnerSpritesService {
     if (shot) {
       const image = await this.loadImage(`${this.BOSSES_BASE}${shot.file}`).catch(() => null);
       if (image) entries.push(['boss-projectile', { image, frameW: shot.frameW, frameH: shot.frameH, frames: shot.frames, fps: shot.fps }] as const);
+    }
+    // La armadura: si una tira no carga, el jefe sale con la de siempre (las 4 piezas)
+    const armor = boss.armor;
+    if (armor) {
+      const levels = Object.entries(armor.levels).flatMap(([n, anims]) => Object.entries(anims).map(([name, animation]) => ({ key: `boss-${name}-a${n}` as const, animation })));
+      const loaded = await Promise.all(
+        levels.map(async ({ key, animation }) => {
+          const image = await this.loadImage(`${this.BOSSES_BASE}${animation.file}`).catch(() => null);
+          return image ? ([key, { image, frameW: boss.cellW, frameH: boss.cellH, frames: animation.frames, fps: animation.fps }] as const) : null;
+        })
+      );
+      entries.push(...loaded.filter((entry): entry is NonNullable<typeof entry> => entry !== null));
+      const pieces = await this.loadImage(`${this.BOSSES_BASE}${armor.file}`).catch(() => null);
+      if (pieces) entries.push(['boss-armor', { image: pieces, frameW: armor.frameW, frameH: armor.frameH, frames: armor.order.length, fps: 0 }] as const);
     }
     return new Map(entries);
   }

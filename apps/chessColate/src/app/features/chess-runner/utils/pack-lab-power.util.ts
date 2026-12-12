@@ -30,7 +30,7 @@ export type PowerProp =
   | { kind: 'thrower'; x: number; wind: number }
   /** El gato bonus que cruza el nivel: `phase` mueve las patas. */
   | { kind: 'cat'; x: number; phase: number }
-  /** Una pieza del Rey de las Sombras (violeta): de pie, o volando dando vueltas (`turn`) si la arrasan; `flee` la hace huir de espaldas. */
+  /** Una pieza de Antirex (violeta): de pie, o volando dando vueltas (`turn`) si la arrasan; `flee` la hace huir de espaldas. */
   | { kind: 'piece'; type: 'pawn' | 'knight' | 'bishop' | 'queen' | 'king'; x: number; y: number; turn: number; flee?: boolean }
   /** Una caja de madera en el suelo (las rompe Luna) y sus astillas. */
   | { kind: 'crate'; x: number }
@@ -233,7 +233,7 @@ function zackFrame(t: number): PowerFrame {
       cookies += burst.arrived;
     }
   }
-  // El lanzador (una pieza violeta, como las súbditas del Rey de las Sombras) se balancea justo antes de cada tiro
+  // El lanzador (una pieza violeta, como las súbditas de Antirex) se balancea justo antes de cada tiro
   for (let k = 0; k < ZACK_THROWS; k++) {
     const until = ZACK_FIRST + k * ZACK_EVERY - t;
     if (until > 0 && until < 0.5) wind = 1 - until / 0.5;

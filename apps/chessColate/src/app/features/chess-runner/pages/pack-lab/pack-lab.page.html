@@ -272,6 +272,12 @@
       }
       }
 
+      <!-- Cinemáticas: la historia en su orden, del prólogo al epílogo -->
+      <app-pack-lab-scenes />
+
+      <!-- El cómic de la manada en el mapa: se elige personaje y se abre la página de cada punto -->
+      <app-pack-lab-comic />
+
       <!-- Poderes de estrella: la demo de cada uno -->
       <app-pack-lab-power [characters]="characters" [urlOf]="packUrlOf" />
 
@@ -281,7 +287,7 @@
       <!-- El subsuelo: lo que puede salir enterrado bajo la carrera -->
       <app-pack-lab-underground [clock]="mapMs" />
 
-      <!-- Jefes de zona, el Rey de las Sombras y sus escudos de armas -->
+      <!-- Jefes de zona, Antirex y sus escudos de armas -->
       <app-pack-lab-bosses [bosses]="assets.bosses ?? []" [clock]="mapMs" [zoom]="zoom" [urlOf]="bossUrl" [planIconOf]="planIconUrl" />
       }
     </div>

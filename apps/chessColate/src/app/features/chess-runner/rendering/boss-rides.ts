@@ -1,15 +1,16 @@
 /**
- * Los cacharros de los jefes: cada uno huye por delante del perrito **montado en un invento suyo**, hecho con código (pixel art sencillo,
- * sin archivos), y tira lo suyo hacia atrás. Van «de espaldas»: el cacharro corre hacia la derecha (por eso no se queda atrás) y el jefe
- * mira al perrito. Las ruedas giran con el suelo, el humo y las llamas se quedan atrás.
+ * Los cacharros de los jefes: cada uno huye por delante del perrito **montado en la máquina de hojalata que le regaló Antirex**
+ * (latón, remaches, engranajes que giran y vapor), hecha con código (pixel art sencillo, sin archivos), y tira lo suyo hacia atrás. Van
+ * «de espaldas»: el cacharro corre hacia la derecha (por eso no se queda atrás) y el jefe mira al perrito. Las ruedas y los engranajes
+ * giran con el suelo, el vapor, el humo y las llamas se quedan atrás.
  *
- * - **Ardilla**: la bellotamóvil, un carrito de madera con una catapulta detrás (de ahí salen las bellotas y los troncos al cielo).
- * - **Conejo**: un pogo saltarín con muelle: bota sin parar, como sus zanahorias.
- * - **Mono**: la platanoneta, un patinete con forma de plátano y una cesta de cáscaras y cocos detrás.
- * - **Caballo**: un carruaje de los de caballos… pero con motor, chimenea y humo.
- * - **Elefante**: una bañera con ruedas, con espuma y su patito: el agua le sale por la trompa.
- * - **Tortuga**: una patineta con cohetes.
- * - **Rey**: una alfombra voladora.
+ * - **Ardilla** (Zip): la bellotamóvil, un carrito de hojalata con su chimenea y una catapulta detrás (de ahí salen las bellotas).
+ * - **Conejo** (Boing): un pogo de hojalata con muelle: bota sin parar, como sus zanahorias.
+ * - **Mono** (Barbanana): la platanoneta, un patinete de latón con forma de plátano y un cubo de hojalata con cáscaras y cocos detrás.
+ * - **Caballo** (Cataclop): un carruaje blindado de hojalata… con motor, pistones, chimenea y humo.
+ * - **Elefante** (Splash): una bañera de zinc con ruedas, caldera y espuma: el agua le sale por la trompa.
+ * - **Tortuga** (Nitro): una patineta de hojalata con cohetes.
+ * - **Antirex**: una plataforma de hojalata que flota sobre dos chorros de vapor.
  *
  * Cada cacharro se dibuja en dos capas (detrás y delante del jefe: la caja tapa sus patas, como si fuera sentado) y dice cuánto sube al
  * jefe (`lift`) y por dónde sale lo que tira (`muzzle`): lo tirado no se ve hasta que pasa por ahí, así parece salir de él.
@@ -49,7 +50,7 @@ export interface BossRide {
 // --------------------------------------------------------------------------------------------- piezas sueltas
 
 /** Una rueda que gira con el suelo: neumático, llanta y radios. */
-function wheel(ctx: CanvasRenderingContext2D, x: number, cy: number, r: number, distance: number, rim: string, hub = '#d8d2c4'): void {
+function wheel(ctx: CanvasRenderingContext2D, x: number, cy: number, r: number, distance: number, rim = '#94a2b2', hub = '#e0b04a'): void {
   ctx.fillStyle = OUTLINE;
   ctx.beginPath();
   ctx.arc(x, cy, r, 0, Math.PI * 2);
@@ -112,6 +113,63 @@ function flame(ctx: CanvasRenderingContext2D, x: number, cy: number, len: number
   }
 }
 
+// --------------------------------------------------------------------------------------------- hojalata
+
+/** La paleta de la hojalata de Antirex (la de `boss_kit.TIN`): lata, su luz y su sombra, y el latón de remaches y engranajes. */
+const TIN = { tin: '#b8c4d0', hi: '#e4ecf4', mid: '#94a2b2', dk: '#66748a', deep: '#3e4858', brass: '#e0b04a', brassHi: '#ffe08a', brassDk: '#a8762a' };
+
+/** Una placa de hojalata: borde oscuro, lata, filo de luz arriba, sombra abajo y una fila de remaches de latón cada `step` px. */
+function tinBox(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, fill = TIN.tin, step = 8): void {
+  box(ctx, x, y, w, h, fill);
+  const X = Math.round(x);
+  const Y = Math.round(y);
+  const W = Math.round(w);
+  const H = Math.round(h);
+  ctx.fillStyle = TIN.hi;
+  ctx.fillRect(X + 1, Y + 1, W - 2, 1);
+  ctx.fillStyle = TIN.dk;
+  ctx.fillRect(X + 1, Y + H - 2, W - 2, 1);
+  if (H >= 7 && step > 0) rivets(ctx, X + 3, Y + 3, W - 6, step);
+}
+
+/** Una fila de remaches de latón (1 px con su sombra) desde `x`, cada `step` px, a lo largo de `w`. */
+function rivets(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, step = 8): void {
+  for (let rx = x; rx <= x + w; rx += step) {
+    ctx.fillStyle = TIN.brassHi;
+    ctx.fillRect(Math.round(rx), Math.round(y), 1, 1);
+    ctx.fillStyle = TIN.brassDk;
+    ctx.fillRect(Math.round(rx) + 1, Math.round(y) + 1, 1, 1);
+  }
+}
+
+/** Un engranaje de latón que gira (`angle` en radianes): dientes, cuerpo y el eje de hierro. */
+function cog(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, angle: number, teeth = 8): void {
+  ctx.fillStyle = OUTLINE;
+  for (let k = 0; k < teeth; k++) {
+    const a = angle + (k * Math.PI * 2) / teeth;
+    ctx.fillRect(Math.round(x + Math.cos(a) * (r + 1) - 1), Math.round(y + Math.sin(a) * (r + 1) - 1), 2, 2);
+  }
+  puff(ctx, x, y, r, OUTLINE);
+  puff(ctx, x, y, r - 1, TIN.brass);
+  ctx.fillStyle = TIN.brassHi;
+  ctx.fillRect(Math.round(x - r / 2), Math.round(y - r / 2), 1, 1);
+  puff(ctx, x, y, Math.max(1, r / 3), TIN.deep);
+}
+
+/** Vapor blanco que sale de un punto hacia atrás y arriba. */
+function steam(ctx: CanvasRenderingContext2D, x: number, y: number, time: number, size = 3): void {
+  trail(ctx, x, y, time, (f) => `rgba(196, 210, 224, ${(0.7 * f).toFixed(2)})`, 12, 22, size + 1);
+  trail(ctx, x, y - 1, time, (f) => `rgba(238, 244, 250, ${(0.9 * f).toFixed(2)})`, 12, 22, size);
+}
+
+/** Una chimenea de hojalata con su boca de latón. */
+function stack(ctx: CanvasRenderingContext2D, x: number, y: number, h: number): void {
+  box(ctx, x, y, 5, h, TIN.mid);
+  ctx.fillStyle = TIN.hi;
+  ctx.fillRect(x + 1, y + 1, 1, h - 2);
+  box(ctx, x - 2, y - 2, 9, 3, TIN.brass);
+}
+
 /** Una caja con borde oscuro. */
 function box(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, fill: string): void {
   ctx.fillStyle = OUTLINE;
@@ -125,7 +183,7 @@ const rattle = (time: number): number => (Math.floor(time * 14) % 2 === 0 ? 0 : 
 
 // --------------------------------------------------------------------------------------------- los cacharros
 
-/** La bellotamóvil de la Ardilla: carrito de madera, banderín y catapulta detrás. */
+/** La bellotamóvil de Zip: carrito de hojalata remachada con chimenea, banderín y una catapulta de lata detrás. */
 const ARDILLA: BossRide = {
   lift: (v) => 10 - rattle(v.time),
   muzzle: -30,
@@ -148,21 +206,26 @@ const ARDILLA: BossRide = {
     ctx.moveTo(px, py);
     ctx.lineTo(tx, ty);
     ctx.stroke();
-    ctx.strokeStyle = '#c88a4a';
+    ctx.strokeStyle = TIN.mid;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.lineTo(tx, ty);
     ctx.stroke();
     ctx.lineCap = 'butt';
-    // La cuchara, con una bellota mientras se carga
+    // El eje de la catapulta: un engranaje que gira al cargarla
+    cog(ctx, px, py, 3, angle * 2, 6);
+    // La cuchara de latón, con una bellota mientras se carga
     puff(ctx, tx, ty, 4, OUTLINE);
-    puff(ctx, tx, ty, 3, '#8a5a2e');
+    puff(ctx, tx, ty, 3, TIN.brass);
     if (v.action === 'wind') {
       puff(ctx, tx, ty - 2, 2.5, '#c98a3e');
       ctx.fillStyle = '#5e3b1c';
       ctx.fillRect(Math.round(tx - 2), Math.round(ty - 5), 4, 2);
     }
+    // La chimenea, que echa vapor hacia atrás
+    stack(ctx, cx + 12, gy - 32 + rattle(v.time), 13);
+    steam(ctx, cx + 14, gy - 36 + rattle(v.time), v.time, 2);
     // El banderín delante, ondeando
     ctx.fillStyle = OUTLINE;
     ctx.fillRect(cx + 24, gy - 40, 1, 22);
@@ -179,23 +242,20 @@ const ARDILLA: BossRide = {
     const { cx, gy } = v;
     const r = rattle(v.time);
     dust(ctx, cx - 24, gy, v.time);
-    // La caja del carrito, de tablas
-    box(ctx, cx - 30, gy - 20 + r, 58, 13, '#b0703a');
-    ctx.fillStyle = '#8a5428';
-    ctx.fillRect(cx - 29, gy - 14 + r, 56, 1);
-    for (const x of [cx - 12, cx + 8]) ctx.fillRect(x, gy - 19 + r, 1, 11);
-    ctx.fillStyle = '#e0a868';
-    ctx.fillRect(cx - 29, gy - 19 + r, 56, 1);
-    // Una bellota pintada en el costado
-    puff(ctx, cx - 2, gy - 12 + r, 2.5, '#c98a3e');
-    ctx.fillStyle = '#5e3b1c';
+    // La caja del carrito, de hojalata remachada, con las juntas de las placas
+    tinBox(ctx, cx - 30, gy - 20 + r, 58, 13);
+    ctx.fillStyle = TIN.dk;
+    for (const x of [cx - 12, cx + 8]) ctx.fillRect(x, gy - 18 + r, 1, 9);
+    // Una bellota de latón pintada en el costado
+    puff(ctx, cx - 2, gy - 12 + r, 2.5, TIN.brass);
+    ctx.fillStyle = TIN.brassDk;
     ctx.fillRect(cx - 4, gy - 16 + r, 5, 2);
-    wheel(ctx, cx - 18, gy - 6, 6, v.distance, '#a86a32');
-    wheel(ctx, cx + 17, gy - 6, 6, v.distance, '#a86a32');
+    wheel(ctx, cx - 18, gy - 6, 6, v.distance);
+    wheel(ctx, cx + 17, gy - 6, 6, v.distance);
   },
 };
 
-/** El pogo saltarín del Conejo: bota sin parar sobre un muelle. */
+/** El pogo de hojalata de Boing: bota sin parar sobre un muelle. */
 const conejoBounce = (time: number): number => Math.abs(Math.sin(time * 7));
 const CONEJO: BossRide = {
   lift: (v) => 17 + Math.round(conejoBounce(v.time) * 9),
@@ -219,10 +279,12 @@ const CONEJO: BossRide = {
     }
     // La pata de goma
     box(ctx, cx - 4, foot, 9, 4, '#4a4a58');
-    // El reposapiés, bajo sus patas, y el manillar con puños de zanahoria
-    box(ctx, cx - 13, plate - 1, 27, 4, '#e07a2a');
-    ctx.fillStyle = '#ffb066';
-    ctx.fillRect(cx - 12, plate, 25, 1);
+    // El reposapiés de hojalata, bajo sus patas, con un engranaje en medio que gira con cada bote
+    box(ctx, cx - 14, plate - 1, 29, 5, TIN.tin);
+    ctx.fillStyle = TIN.hi;
+    ctx.fillRect(cx - 13, plate, 27, 1);
+    rivets(ctx, cx - 11, plate + 1, 22, 11);
+    cog(ctx, cx, plate + 1, 3, v.time * 6, 6);
     // Polvo al tocar el suelo
     if (conejoBounce(v.time) < 0.25) {
       puff(ctx, cx - 9, gy - 2, 2, 'rgba(214, 190, 150, 0.6)');
@@ -236,16 +298,22 @@ const CONEJO: BossRide = {
     const top = plate - 46;
     ctx.fillStyle = OUTLINE;
     ctx.fillRect(cx + 9, top, 3, plate - top);
-    ctx.fillStyle = '#9da2b0';
+    ctx.fillStyle = TIN.hi;
     ctx.fillRect(cx + 10, top + 1, 1, plate - top - 2);
-    box(ctx, cx + 2, top - 2, 17, 4, '#ff8a2a');
+    box(ctx, cx + 2, top - 2, 17, 4, TIN.brass);
+    ctx.fillStyle = TIN.brassHi;
+    ctx.fillRect(cx + 3, top - 1, 15, 1);
+    // Los puños, dos zanahorias
+    ctx.fillStyle = '#ff8a2a';
+    ctx.fillRect(cx + 1, top - 2, 2, 3);
+    ctx.fillRect(cx + 18, top - 2, 2, 3);
     ctx.fillStyle = '#4d7a2a';
-    ctx.fillRect(cx + 1, top - 3, 2, 3);
-    ctx.fillRect(cx + 18, top - 3, 2, 3);
+    ctx.fillRect(cx + 1, top - 3, 2, 1);
+    ctx.fillRect(cx + 18, top - 3, 2, 1);
   },
 };
 
-/** La platanoneta del Mono: un patinete con forma de plátano y una cesta detrás. */
+/** La platanoneta de Barbanana: un patinete de latón con forma de plátano, remachado, y un cubo de hojalata detrás. */
 const MONO: BossRide = {
   lift: (v) => 9 - rattle(v.time),
   muzzle: -32,
@@ -255,9 +323,16 @@ const MONO: BossRide = {
     // El manillar, delante (detrás del mono, que va de espaldas)
     ctx.fillStyle = OUTLINE;
     ctx.fillRect(cx + 22, gy - 44, 3, 32);
-    ctx.fillStyle = '#9da2b0';
+    ctx.fillStyle = TIN.hi;
     ctx.fillRect(cx + 23, gy - 43, 1, 30);
-    box(ctx, cx + 17, gy - 46, 13, 4, '#3a3a46');
+    box(ctx, cx + 17, gy - 46, 13, 4, TIN.brass);
+    // Una banderita pirata en el manillar
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(cx + 29, gy - 56, 1, 11);
+    ctx.fillStyle = '#2a2a34';
+    ctx.fillRect(cx + 30, gy - 56 + (Math.floor(v.time * 8) % 2), 7, 5);
+    ctx.fillStyle = '#f4f1e6';
+    ctx.fillRect(cx + 32, gy - 55 + (Math.floor(v.time * 8) % 2), 2, 2);
   },
   front(ctx, v) {
     const { cx, gy } = v;
@@ -273,32 +348,35 @@ const MONO: BossRide = {
     ctx.quadraticCurveTo(cx, y + 3, cx - 31, y - 6);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#ffd84a';
+    ctx.fillStyle = TIN.brass;
     ctx.beginPath();
     ctx.moveTo(cx - 32, y - 4);
     ctx.quadraticCurveTo(cx, y + 12, cx + 32, y - 4);
     ctx.quadraticCurveTo(cx, y + 4, cx - 32, y - 4);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#fff1a0';
+    ctx.fillStyle = TIN.brassHi;
     ctx.fillRect(cx - 14, y + 2, 28, 1);
-    ctx.fillStyle = '#5e3b1c';
+    // Remaches a lo largo del plátano
+    for (const dx of [-20, -8, 4, 16]) {
+      ctx.fillStyle = TIN.brassDk;
+      ctx.fillRect(cx + dx, y + 4 - Math.round(Math.abs(dx) / 8), 1, 1);
+    }
+    ctx.fillStyle = TIN.deep;
     ctx.fillRect(cx - 35, y - 7, 3, 3);
     ctx.fillRect(cx + 32, y - 7, 3, 3);
-    // La cesta de atrás, con cáscaras y un coco
-    box(ctx, cx - 40, y - 12, 13, 10, '#9a6332');
-    ctx.fillStyle = '#6e4220';
-    ctx.fillRect(cx - 39, y - 8, 11, 1);
+    // El cubo de hojalata de atrás, con cáscaras y un coco
+    tinBox(ctx, cx - 40, y - 12, 13, 10, TIN.tin, 5);
     ctx.fillStyle = '#ffe066';
     ctx.fillRect(cx - 38, y - 15, 2, 4);
     ctx.fillRect(cx - 33, y - 16, 2, 5);
     puff(ctx, cx - 30, y - 13, 2.5, '#6b4423');
-    wheel(ctx, cx - 20, gy - 5, 5, v.distance, '#e8d890');
-    wheel(ctx, cx + 20, gy - 5, 5, v.distance, '#e8d890');
+    wheel(ctx, cx - 20, gy - 5, 5, v.distance);
+    wheel(ctx, cx + 20, gy - 5, 5, v.distance);
   },
 };
 
-/** El carruaje con motor del Caballo: caja con ribete dorado, rueda grande detrás y motor con chimenea delante. */
+/** El carruaje blindado de Cataclop: caja de hojalata remachada con ribete de latón, rueda grande detrás y motor con chimenea delante. */
 const CABALLO: BossRide = {
   lift: (v) => 11 - rattle(v.time),
   muzzle: -30,
@@ -307,8 +385,7 @@ const CABALLO: BossRide = {
     const { cx, gy } = v;
     const r = rattle(v.time);
     // La chimenea del motor, echando humo hacia atrás
-    box(ctx, cx + 27, gy - 40 + r, 5, 18, '#3a3a46');
-    box(ctx, cx + 25, gy - 42 + r, 9, 3, '#3a3a46');
+    stack(ctx, cx + 27, gy - 40 + r, 18);
     trail(ctx, cx + 29, gy - 44 + r, v.time, (f) => `rgba(60, 54, 62, ${(0.8 * f).toFixed(2)})`, 14, 30, 4.5);
     trail(ctx, cx + 29, gy - 45 + r, v.time, (f) => `rgba(222, 216, 226, ${(0.85 * f).toFixed(2)})`, 14, 30, 3);
   },
@@ -317,32 +394,35 @@ const CABALLO: BossRide = {
     const r = rattle(v.time);
     dust(ctx, cx - 26, gy, v.time);
     // El motor, con sus pistones que suben y bajan
-    box(ctx, cx + 16, gy - 24 + r, 19, 14, '#5b5b66');
-    ctx.fillStyle = '#9da2b0';
-    ctx.fillRect(cx + 17, gy - 23 + r, 17, 2);
     const piston = Math.floor(v.time * 16) % 2;
-    box(ctx, cx + 19, gy - 28 + r + piston * 2, 5, 5, '#c9ccd6');
-    box(ctx, cx + 26, gy - 26 + r - piston * 2, 5, 5, '#c9ccd6');
+    box(ctx, cx + 19, gy - 28 + r + piston * 2, 5, 5, TIN.brass);
+    box(ctx, cx + 26, gy - 26 + r - piston * 2, 5, 5, TIN.brass);
+    tinBox(ctx, cx + 16, gy - 24 + r, 19, 14, TIN.mid, 6);
+    cog(ctx, cx + 25, gy - 16 + r, 3, v.distance / 4, 6);
     // El faro
     ctx.fillStyle = '#ffe27a';
     ctx.fillRect(cx + 34, gy - 20 + r, 2, 4);
     // La caja del carruaje, con su puerta
-    box(ctx, cx - 32, gy - 26 + r, 50, 17, '#8e2b2b');
-    ctx.fillStyle = '#e6b84a';
-    ctx.fillRect(cx - 31, gy - 25 + r, 48, 1);
+    tinBox(ctx, cx - 32, gy - 26 + r, 50, 17, TIN.tin, 7);
+    ctx.fillStyle = TIN.brass;
     ctx.fillRect(cx - 31, gy - 12 + r, 48, 1);
-    ctx.strokeStyle = '#e6b84a';
+    ctx.strokeStyle = TIN.brass;
     ctx.lineWidth = 1;
-    ctx.strokeRect(cx - 12.5, gy - 22.5 + r, 13, 9);
-    wheel(ctx, cx - 18, gy - 9, 9, v.distance, '#a86a32', '#e6b84a');
-    wheel(ctx, cx + 26, gy - 6, 6, v.distance, '#a86a32', '#e6b84a');
+    ctx.strokeRect(cx - 12.5, gy - 21.5 + r, 13, 8);
+    // Una herradura de latón en la puerta
+    ctx.fillStyle = TIN.brassDk;
+    ctx.fillRect(cx - 8, gy - 19 + r, 1, 4);
+    ctx.fillRect(cx - 4, gy - 19 + r, 1, 4);
+    ctx.fillRect(cx - 7, gy - 15 + r, 3, 1);
+    wheel(ctx, cx - 18, gy - 9, 9, v.distance);
+    wheel(ctx, cx + 26, gy - 6, 6, v.distance);
   },
 };
 
 /** Dónde tiene la punta de la trompa el Elefante (px desde su centro y desde el suelo, ya subido a su bañera). */
-const TRUNK = { dx: -31, y: 41 };
+const TRUNK = { dx: -34, y: 48 };
 
-/** La bañera con ruedas del Elefante: espuma, su patito y el agua por la trompa. */
+/** La bañera de zinc de Splash: remachada, con su caldera humeante, espuma, su patito y el agua por la trompa. */
 const ELEFANTE: BossRide = {
   lift: (v) => 14 - rattle(v.time),
   muzzle: TRUNK.dx,
@@ -351,20 +431,29 @@ const ELEFANTE: BossRide = {
     const { cx, gy } = v;
     const r = rattle(v.time);
     drawTrunkWater(ctx, v);
-    // La bañera: blanca, con el borde redondo
+    // La caldera de atrás, con su chimenea echando vapor
     const top = gy - 23 + r;
+    stack(ctx, cx - 36, top - 10, 12);
+    steam(ctx, cx - 34, top - 14, v.time, 2);
+    // La bañera: de zinc, con el borde redondo, remaches y un ancla de latón
     ctx.fillStyle = OUTLINE;
     ctx.beginPath();
     ctx.roundRect(cx - 30, top, 58, 16, [3, 3, 9, 9]);
     ctx.fill();
-    ctx.fillStyle = '#f4f6fb';
+    ctx.fillStyle = TIN.tin;
     ctx.beginPath();
     ctx.roundRect(cx - 29, top + 1, 56, 14, [2, 2, 8, 8]);
     ctx.fill();
-    ctx.fillStyle = '#c9d2e0';
+    ctx.fillStyle = TIN.mid;
     ctx.fillRect(cx - 25, top + 11, 48, 2);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = TIN.hi;
     ctx.fillRect(cx - 29, top + 1, 56, 2);
+    rivets(ctx, cx - 24, top + 5, 46, 8);
+    ctx.fillStyle = TIN.brassDk;
+    ctx.fillRect(cx - 3, top + 6, 1, 5);
+    ctx.fillRect(cx - 5, top + 7, 5, 1);
+    ctx.fillRect(cx - 5, top + 10, 1, 1);
+    ctx.fillRect(cx - 1, top + 10, 1, 1);
     // La espuma del borde, que bulle
     for (let i = 0; i < 6; i++) {
       const bx = cx - 22 + i * 8;
@@ -387,8 +476,8 @@ const ELEFANTE: BossRide = {
     puff(ctx, cx + 25, top - 6, 2, '#ffd84a');
     ctx.fillStyle = '#ff8a2a';
     ctx.fillRect(cx + 27, top - 6, 2, 1);
-    wheel(ctx, cx - 20, gy - 5, 5, v.distance, '#c9ccd6', '#e6b84a');
-    wheel(ctx, cx + 18, gy - 5, 5, v.distance, '#c9ccd6', '#e6b84a');
+    wheel(ctx, cx - 20, gy - 5, 5, v.distance);
+    wheel(ctx, cx + 18, gy - 5, 5, v.distance);
   },
 };
 
@@ -431,37 +520,11 @@ function drawTrunkWater(ctx: CanvasRenderingContext2D, v: RideView): void {
   }
 }
 
-/** La patineta con cohetes de la Tortuga. */
+/** La patineta de hojalata con su cohete de Nitro (los propulsores grandes los lleva ella sobre el caparazón, son armadura). */
 const TORTUGA: BossRide = {
   lift: (v) => 10 - rattle(v.time),
   muzzle: -36,
   throwSprite: false,
-  back(ctx, v) {
-    const { cx, gy } = v;
-    const r = rattle(v.time);
-    // Un cohete grande atado detrás, por encima de la tabla
-    const y = gy - 24 + r;
-    flame(ctx, cx - 30, y + 3, v.action === 'toss' ? 18 : 11, v.time, 5);
-    box(ctx, cx - 31, y, 26, 7, '#e0483c');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cx - 22, y + 1, 2, 5);
-    ctx.fillStyle = '#ff8a7a';
-    ctx.fillRect(cx - 30, y + 1, 24, 1);
-    ctx.fillStyle = OUTLINE;
-    ctx.beginPath();
-    ctx.moveTo(cx - 6, y);
-    ctx.lineTo(cx - 1, y + 3.5);
-    ctx.lineTo(cx - 6, y + 7);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#c9ccd6';
-    ctx.beginPath();
-    ctx.moveTo(cx - 6, y + 1);
-    ctx.lineTo(cx - 2.5, y + 3.5);
-    ctx.lineTo(cx - 6, y + 6);
-    ctx.closePath();
-    ctx.fill();
-  },
   front(ctx, v) {
     const { cx, gy } = v;
     const r = rattle(v.time);
@@ -471,23 +534,24 @@ const TORTUGA: BossRide = {
     ctx.fillRect(cx - 30, y, 60, 4);
     ctx.fillRect(cx - 34, y - 3, 5, 4);
     ctx.fillRect(cx + 29, y - 3, 5, 4);
-    ctx.fillStyle = '#c0623a';
+    ctx.fillStyle = TIN.tin;
     ctx.fillRect(cx - 29, y + 1, 58, 2);
     ctx.fillRect(cx - 33, y - 2, 4, 2);
     ctx.fillRect(cx + 29, y - 2, 4, 2);
-    ctx.fillStyle = '#3a2a2a';
+    ctx.fillStyle = TIN.hi;
     ctx.fillRect(cx - 29, y, 58, 1);
+    rivets(ctx, cx - 25, y + 1, 50, 10);
     // El cohete de abajo, entre las ruedas
     const ry = gy - 8 + r;
     flame(ctx, cx - 16, ry + 2, v.action === 'toss' ? 14 : 8, v.time + 0.3, 3);
-    box(ctx, cx - 17, ry, 24, 5, '#ffd84a');
-    ctx.fillStyle = '#e0483c';
+    box(ctx, cx - 17, ry, 24, 5, TIN.brass);
+    ctx.fillStyle = TIN.brassDk;
     ctx.fillRect(cx - 10, ry + 1, 2, 3);
     ctx.fillStyle = OUTLINE;
     ctx.fillRect(cx + 7, ry + 1, 2, 3);
     // Las ruedas de la patineta
-    wheel(ctx, cx - 21, gy - 3, 3, v.distance, '#f4f1e6');
-    wheel(ctx, cx + 21, gy - 3, 3, v.distance, '#f4f1e6');
+    wheel(ctx, cx - 21, gy - 3, 3, v.distance);
+    wheel(ctx, cx + 21, gy - 3, 3, v.distance);
     // Al tirar: una bocanada por detrás, de donde sale el caparazón
     if (v.action === 'toss') {
       const t = Math.min(1, v.timer / 0.25);
@@ -496,7 +560,7 @@ const TORTUGA: BossRide = {
   },
 };
 
-/** La alfombra voladora del Rey: ondea y deja chispas. */
+/** La plataforma de Antirex: una placa de hojalata remachada que flota sobre dos chorros de vapor, con un engranaje que gira. */
 const REY: BossRide = {
   lift: (v) => 24 + Math.round(Math.sin(v.time * 3) * 3),
   muzzle: -26,
@@ -504,30 +568,18 @@ const REY: BossRide = {
   front(ctx, v, lift) {
     const { cx, gy } = v;
     const base = gy - lift + 1;
-    for (let x = -38; x < 38; x += 2) {
-      const wave = Math.round(Math.sin(v.time * 8 + x * 0.22) * 2);
-      ctx.fillStyle = OUTLINE;
-      ctx.fillRect(cx + x, base + wave - 1, 2, 8);
-      ctx.fillStyle = '#b8323c';
-      ctx.fillRect(cx + x, base + wave, 2, 6);
-      // Una greca dorada por el medio y el borde de arriba más claro
-      ctx.fillStyle = '#e6b84a';
-      ctx.fillRect(cx + x, base + wave + ((x / 2) % 2 === 0 ? 2 : 3), 2, 1);
-      ctx.fillStyle = '#e65a5a';
-      ctx.fillRect(cx + x, base + wave, 2, 1);
+    // Los dos chorros de vapor hacia el suelo
+    for (const dx of [-22, 18]) {
+      for (let i = 0; i < 4; i++) {
+        const t = (v.time * 2 + i / 4) % 1;
+        puff(ctx, cx + dx + Math.sin(t * 9 + dx) * 2, base + 8 + t * (lift - 6), 2 + t * 3, `rgba(238, 244, 250, ${(0.85 * (1 - t)).toFixed(2)})`);
+      }
+      box(ctx, cx + dx - 3, base + 5, 7, 4, TIN.brass);
     }
-    // Los flecos dorados de las puntas
-    ctx.fillStyle = '#e6b84a';
-    for (const x of [-41, 38]) {
-      const wave = Math.round(Math.sin(v.time * 8 + x * 0.22) * 2);
-      for (let i = 0; i < 4; i++) ctx.fillRect(cx + x, base + wave + i * 2 - 1, 3, 1);
-    }
-    // Chispas que caen
-    for (let i = 0; i < 5; i++) {
-      const t = (v.time * 1.2 + i / 5) % 1;
-      ctx.fillStyle = `rgba(255, 226, 122, ${(1 - t).toFixed(2)})`;
-      ctx.fillRect(Math.round(cx - 28 + i * 14 - t * 10), Math.round(base + 8 + t * (lift - 8)), 1, 1);
-    }
+    tinBox(ctx, cx - 38, base - 1, 76, 7, TIN.tin, 9);
+    ctx.fillStyle = TIN.brass;
+    ctx.fillRect(cx - 37, base + 4, 74, 1);
+    cog(ctx, cx, base + 2, 3, v.time * 4, 6);
   },
 };
 

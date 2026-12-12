@@ -1,5 +1,6 @@
 import { SHOT_STYLES } from '../config/runner.config';
 import { RunnerShot, ShotStyleId } from '../models/runner.model';
+import { pulseHeight } from '../utils/runner-engine.util';
 import { FEET_Y } from './scenery';
 
 /**
@@ -301,17 +302,155 @@ function drawWaterJet(ctx: CanvasRenderingContext2D, x: number, y: number, w: nu
   for (let i = 0; i < w - 6; i += 7) {
     ctx.fillRect(x + 3 + ((i + Math.floor(time * 40)) % (w - 6)), y + 3 + wobble, 3, 1);
   }
-  // La cabeza del chorro, redonda y con espuma
+  // La cabeza del chorro, con espuma: redonda en el fino; en el torrente, una cresta de borbotones a lo alto del frente
   ctx.fillStyle = 'rgba(220, 245, 255, 0.95)';
-  ctx.beginPath();
-  ctx.arc(x + 2, y + h / 2 + wobble, h / 2 + 1, 0, Math.PI * 2);
-  ctx.fill();
+  if (h <= 12) {
+    ctx.beginPath();
+    ctx.arc(x + 2, y + h / 2 + wobble, h / 2 + 1, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.fillRect(x, y + 2 + wobble, 4, h - 4);
+    for (let at = 3; at < h - 2; at += 6) {
+      const r = 2.5 + ((at + Math.floor(time * 20)) % 3) * 0.6;
+      ctx.beginPath();
+      ctx.arc(x + 1, y + at + wobble, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   // Gotas que salpican por detrás
   ctx.fillStyle = 'rgba(120, 190, 250, 0.9)';
   for (let i = 0; i < 3; i++) {
     const t = (time * 2.5 + i / 3) % 1;
     ctx.fillRect(Math.round(x + w * (0.3 + 0.25 * i)), Math.round(y - 6 * Math.sin(t * Math.PI)), 2, 2);
   }
+}
+
+/**
+ * El géiser de la bañera de Splash: un charco que burbujea y, a su compás, brota en una columna de agua con espuma arriba. Justo antes de
+ * brotar el charco hierve (`soon`): así se ve venir.
+ */
+function drawGeyser(ctx: CanvasRenderingContext2D, x: number, w: number, height: number, soon: boolean, ending: boolean, time: number): void {
+  const cx = x + w / 2;
+  // El charco
+  ctx.fillStyle = 'rgba(30, 90, 170, 0.85)';
+  ctx.beginPath();
+  ctx.ellipse(cx, FEET_Y - 1, w * 0.85, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(90, 170, 240, 0.9)';
+  ctx.beginPath();
+  ctx.ellipse(cx, FEET_Y - 1.5, w * 0.6, 1.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (height <= 0) {
+    // Burbujas: pocas en calma, muchas y más altas justo antes de brotar
+    const count = soon ? 5 : 2;
+    ctx.fillStyle = 'rgba(220, 245, 255, 0.95)';
+    for (let i = 0; i < count; i++) {
+      const t = (time * (soon ? 4 : 1.6) + i / count) % 1;
+      const bx = Math.round(x + 1 + ((i * 5 + 3) % Math.max(2, w - 2)));
+      ctx.fillRect(bx, Math.round(FEET_Y - 2 - t * (soon ? 9 : 4)), soon ? 2 : 1, soon ? 2 : 1);
+    }
+    return;
+  }
+  // La columna: borde oscuro, centro claro y vetas que suben. Si se va a desplomar, parpadea (se ve que se acaba)
+  if (ending && Math.floor(time * 12) % 2 === 0) {
+    ctx.globalAlpha = 0.45;
+  }
+  const top = Math.round(FEET_Y - height);
+  ctx.fillStyle = 'rgba(30, 90, 170, 0.9)';
+  ctx.fillRect(x, top, w, height);
+  ctx.fillStyle = 'rgba(90, 170, 240, 0.95)';
+  ctx.fillRect(x + 2, top, w - 4, height);
+  ctx.fillStyle = 'rgba(220, 245, 255, 0.85)';
+  for (let at = 0; at < height; at += 9) {
+    const y = top + ((at + Math.floor(time * 60)) % Math.max(1, height));
+    ctx.fillRect(x + 3 + (at % 2) * 4, y, 2, 4);
+  }
+  // La espuma de arriba, más ancha, y gotas que saltan
+  ctx.fillStyle = 'rgba(235, 250, 255, 0.95)';
+  ctx.beginPath();
+  ctx.ellipse(cx, top + 1, w * 0.75, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(120, 190, 250, 0.9)';
+  for (let i = 0; i < 4; i++) {
+    const t = (time * 3 + i / 4) % 1;
+    const side = i % 2 === 0 ? -1 : 1;
+    ctx.fillRect(Math.round(cx + side * (3 + t * 8)), Math.round(top - 2 - 7 * Math.sin(t * Math.PI)), 2, 2);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** El resorte de hojalata de Boing: base, muelle y un plato naranja con hojitas; pisado, se queda encogido. Una flecha verde dice «písalo». */
+function drawSpringPad(ctx: CanvasRenderingContext2D, x: number, w: number, used: boolean, time: number): void {
+  const base = FEET_Y;
+  const coil = used ? 2 : 6;
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(x, base - 2, w, 2);
+  ctx.fillStyle = '#94a2b2';
+  ctx.fillRect(x + 1, base - 2, w - 2, 1);
+  // El muelle, en zigzag
+  for (let i = 0; i < coil; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#c9d3de' : '#6c7a8a';
+    ctx.fillRect(x + 3 + (i % 2) * 2, base - 3 - i, w - 8, 1);
+  }
+  // El plato: una zanahoria aplastada con sus hojas
+  const plate = base - 4 - coil;
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(x, plate - 1, w, 3);
+  ctx.fillStyle = '#ff8a2a';
+  ctx.fillRect(x + 1, plate - 1, w - 2, 2);
+  ctx.fillStyle = '#5cc84a';
+  ctx.fillRect(x + w - 4, plate - 3, 2, 2);
+  ctx.fillRect(x + w - 2, plate - 4, 2, 3);
+  if (!used && Math.floor(time * 4) % 2 === 0) {
+    ctx.fillStyle = '#7dffa0';
+    const cx = x + Math.floor(w / 2);
+    ctx.fillRect(cx - 2, plate - 9, 5, 1);
+    ctx.fillRect(cx - 1, plate - 8, 3, 1);
+    ctx.fillRect(cx, plate - 7, 1, 1);
+  }
+}
+
+/** Una zanahoria tumbada (la punta hacia el personaje), con sus hojas. */
+function drawCarrot(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+  const mid = y + Math.floor(h / 2);
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(x + 2, mid - 2, w - 5, 5);
+  ctx.fillRect(x, mid - 1, 3, 3);
+  ctx.fillStyle = '#ff8a2a';
+  ctx.fillRect(x + 3, mid - 1, w - 7, 3);
+  ctx.fillRect(x + 1, mid, 2, 1);
+  ctx.fillStyle = '#c9561a';
+  ctx.fillRect(x + 5, mid + 1, 2, 1);
+  ctx.fillRect(x + 9, mid - 1, 1, 1);
+  ctx.fillStyle = '#5cc84a';
+  ctx.fillRect(x + w - 4, mid - 3, 2, 2);
+  ctx.fillRect(x + w - 3, mid - 1, 3, 1);
+  ctx.fillRect(x + w - 4, mid + 1, 2, 2);
+}
+
+/** El montón de zanahorias de Boing: una torre de zanahorias tumbadas, más alta que un salto. */
+function drawCarrotStack(ctx: CanvasRenderingContext2D, x: number, top: number, w: number, h: number): void {
+  for (let y = top + h - 7; y >= top; y -= 6) {
+    const nudge = Math.round((y * 7) % 3) - 1;
+    drawCarrot(ctx, x + nudge, y, w, 7);
+  }
+}
+
+/** Un plátano (el bumerán y el alto del Mono, cuando no hay tira del jefe): media luna amarilla. */
+function drawBanana(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, time: number): void {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  ctx.save();
+  ctx.translate(Math.round(cx), Math.round(cy));
+  ctx.rotate(spin4(time, 10) * (Math.PI / 2));
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(-6, -2, 12, 4);
+  ctx.fillStyle = '#ffe066';
+  ctx.fillRect(-5, -1, 10, 2);
+  ctx.fillRect(-6, -3, 2, 2);
+  ctx.fillStyle = '#6b4a1a';
+  ctx.fillRect(5, -2, 2, 2);
+  ctx.restore();
 }
 
 /** Un caparazón de la Tortuga: verde, con sus placas; el de pinchos lleva tres pinchos grises encima (ese no se pisa). */
@@ -380,7 +519,7 @@ function drawProjectile(ctx: CanvasRenderingContext2D, sprite: BossProjectile, x
  * Dibuja algo con estilo (`SHOT_STYLES`): lo de un jefe con su tira si la hay; lo del mundo, a mano. Lo que cuelga, con su sombra de
  * aviso; lo que se lanzó al cielo, solo con la sombra y un aviso en lo alto hasta que asoma cayendo.
  */
-export function drawStyledShot(ctx: CanvasRenderingContext2D, shot: RunnerShot, time: number, projectile: BossProjectile | null): void {
+export function drawStyledShot(ctx: CanvasRenderingContext2D, shot: RunnerShot, time: number, projectile: BossProjectile | null, speed = 0): void {
   const styleId = shot.style;
   if (!styleId) return;
   const style = SHOT_STYLES[styleId];
@@ -388,6 +527,22 @@ export function drawStyledShot(ctx: CanvasRenderingContext2D, shot: RunnerShot, 
   const x = Math.round(shot.x);
   const top = Math.round(FEET_Y - shot.y - h);
   const sky = SKY_STYLES.includes(styleId);
+
+  // Lo que se queda en el suelo a su compás (el géiser) o se pisa (el resorte) y el montón de zanahorias: sin sombra ni tira del jefe
+  if (style.pulse) {
+    const height = pulseHeight(style, shot, speed);
+    const later = pulseHeight(style, { x: shot.x - Math.max(1, speed) * 0.3 }, speed);
+    drawGeyser(ctx, x, w, height, height <= 0 && later > 0, height > 0 && later <= 0, time);
+    return;
+  }
+  if (style.spring) {
+    drawSpringPad(ctx, x, w, !!shot.popped, time);
+    return;
+  }
+  if (styleId === 'carrotStack') {
+    drawCarrotStack(ctx, x, top, w, h);
+    return;
+  }
 
   if (style.hang && !shot.resting && shot.y > 0) {
     drawDropShadow(ctx, x + w / 2, shot.y, styleId === 'trunkDrop' ? w * 2 : w, time);
@@ -487,6 +642,14 @@ export function drawStyledShot(ctx: CanvasRenderingContext2D, shot: RunnerShot, 
     return;
   }
   switch (styleId) {
+    case 'carrotHop':
+    case 'carrotHopHigh':
+      drawCarrot(ctx, x, top, w, h);
+      return;
+    case 'boomerang':
+    case 'bananaHigh':
+      drawBanana(ctx, x, top, w, h, time);
+      return;
     case 'log':
       drawLog(ctx, x, top, w, h, time);
       return;

@@ -31,7 +31,7 @@ entrenar, para que los usuarios **vuelvan**. Todo se mide así:
 
 | Pregunta | Respuesta corta |
 |---|---|
-| ¿Con quién se juega? | ✅ Se empieza con **Luna o NG** (se elige una); la otra espera en su jaula del camino. Los **ocho del castillo, Choco incluido, se liberan con galletas** en la tienda |
+| ¿Con quién se juega? | ✅ Se empieza siempre con **Choco**; Luna y NG esperan cada una en su jaula del camino. Los **otros siete del castillo se liberan con galletas** en la tienda |
 | ¿Qué es un punto del mapa? | Un nivel. Seis tipos: `pattern`, `boss`, `rescue`, `camp`, `door`, `king` (ver [Los puntos del mapa](#los-puntos-del-mapa)) |
 | ¿Qué es un nivel de tema táctico? | Un «mundo» al estilo Mario donde **cada ejercicio es la llave de una puerta**: 3 ejercicios del mismo tema con el ELO subiendo |
 | ¿Qué se ve antes de la puerta? | ✅ **Todas las piezas del ejercicio** (la antesala) |
@@ -49,12 +49,12 @@ su zona (`order`); se identifica como `zona:orden` (por ejemplo `2:3`), y de ah�
 
 | Tipo | Qué es para quien juega | Ejercicios (puertas) |
 |---|---|---|
-| `pattern` | Un **nivel de un tema táctico** | 3, del mismo tema: ELO del tema −100 · 0 · +100. Estrella en la segunda puerta |
-| `boss` | La **batalla con el jefe de la zona** (el animal): cada puerta es una ronda; cada ejercicio resuelto es un golpe | 5, mezcla de los temas de la zona (−200 · −120 · −40 · +40 · +140); se gana con 4 |
+| `pattern` | Un **nivel de un tema táctico** | 3, del mismo tema: ELO del tema −100 · 0 · +100 (más el desvío del mapa, ver [Los temas tácticos a lo largo del mapa](#los-temas-tácticos-a-lo-largo-del-mapa)). Estrella en la segunda puerta |
+| `boss` | La **batalla con el jefe de la zona** (el animal): cada puerta es una ronda; cada ejercicio resuelto es un golpe | 5, **todos los temas de la zona** en el orden en que se aprendieron (en la Sabana y el Pantano, que tienen 4, el último de la zona anterior en el medio) (−200 · −120 · −40 · +40 · +140); se gana con 4 |
 | `rescue` | La **jaula** de Luna (`2:4`) o de NG (`3:4`), la que no se eligió al empezar. «Abrir la jaula» es jugar un nivel de 3 puertas que repasa los temas de la zona; al pasarlo, sale libre. Los demás puntos de rescate están vacíos y se pasan de largo | 3 |
-| `camp` | El **campamento**, justo antes del jefe: un repaso mixto y tranquilo de los temas ya vistos | 5, a −100; no se «pasa» ni se «falla» |
-| `door` | Zona 7: un **portal por cada animal** (zonas 1 a 6), con temas de esa zona: el gran repaso | 3 |
-| `king` | El **Rey de las Sombras**, el final. Solo se abre con **los ocho del castillo** en sus casillas | 5; se gana con 4 |
+| `camp` | El **campamento**, justo antes del jefe: un repaso mixto y tranquilo de los temas ya vistos (los que cuestan, los de la zona que pedirá el jefe y los más olvidados) | 5, a −100; no se «pasa» ni se «falla» |
+| `door` | Zona 7: un **portal por cada animal** (zonas 1 a 6), con **los tres últimos temas** de esa zona: el gran repaso | 3 |
+| `king` | El **Antirex**, el final. Solo se abre con **los ocho del castillo** en sus casillas | 5; se gana con 4 |
 
 ### Cómo se reparten
 
@@ -66,16 +66,16 @@ su zona (`order`); se identifica como `zona:orden` (por ejemplo `2:3`), y de ah�
 | 4 Cañón | Caballo | igual que la zona 1 |
 | 5 Sabana | Elefante | 1–2 `pattern` · 3 `rescue` (vacío) · 4–5 `pattern` · 6 `camp` · 7 `boss` |
 | 6 Pantano | Tortuga | igual que la zona 5 |
-| 7 Guarida | Rey de las Sombras | 1–2 `door` · 3 `pattern` · 4–5 `door` · 6 `pattern` · 7–8 `door` · 9 `king` |
+| 7 Castillo-taller | Antirex | 1–2 `door` · 3 `pattern` · 4–5 `door` · 6 `pattern` · 7–8 `door` · 9 `king` |
 
 ## La manada en el mapa
 
-- ✅ **Se empieza con Luna o con NG** (se elige en el prólogo: «¿Quién salta a tiempo?»). La otra se la llevan en una jaula: espera en
-  `2:4` (Luna) o `3:4` (NG) y se libera jugando ese nivel.
-- ✅ **Los ocho del castillo** (Romeo, Maryluna, Tony, Tormenta, Kiana, **Choco**, Zack y Nannukk) **se liberan con galletas** en la tienda,
-  cada uno con su precio (de 3000 a 20 000). Es el enganche: liberar a alguien pide jugar varios niveles.
+- ✅ **Se empieza siempre con Choco** (2026-12-09; antes se elegía entre Luna y NG): en el prólogo salta a tiempo de la última lata. A Luna
+  y a NG se las llevan: esperan en `2:4` (Luna) y `3:4` (NG) y se liberan jugando ese nivel.
+- ✅ **Los otros siete del castillo** (Romeo, Maryluna, Tony, Tormenta, Kiana, Zack y Nannukk) **se liberan con galletas** en la tienda,
+  cada uno con su precio (de 3000 a 20 000; Choco sigue a la venta, 12 500, solo para quien empezó antes con Luna o NG). Es el enganche: liberar a alguien pide jugar varios niveles.
 - ✅ **Cada personaje recorre el mapa entero, desde `1:1`**, con su ruta y sus medallas; el mapa enseña su carita en su punto.
-- ✅ **Luna y NG se despiden** al llegar a `5:6` y `6:6` (una tarjeta). Si la que empezó se va y no hay nadie más, «Jugar» lleva a la tienda.
+- ✅ **Luna y NG se despiden** al llegar a `5:6` y `6:6` (una tarjeta). Si quien empezó con una de ellas (antes del cambio) se queda sin nadie, «Jugar» lleva a la tienda.
 - ✅ **El castillo** se abre cuando los ocho están parados en sus casillas de la puerta (como la fila de peones); entonces se juega el Rey.
 - Las físicas son **las mismas para todos** (misma caja de choque y mismo salto). ❓ El **poder de estrella** propio de cada uno
   ([PODERES.md](./PODERES.md)) aún no está en la carrera: solo en el laboratorio.
@@ -110,7 +110,7 @@ imparable, y **acelera la carrera** (el suelo y la música). **En las batallas c
 ### Cada zona, un plan de ChessColate
 
 ✅ Las seis primeras zonas las gobierna el animal de un plan por defecto de ChessColate (Bullet → Clásica): ardilla, conejo, mono,
-caballo, elefante y tortuga; la séptima, el Rey de las Sombras (el búho). El juego **no crea un Plan** ni toca el ELO del perfil.
+caballo, elefante y tortuga; la séptima, Antirex (el caballero de hojalata). El juego **no crea un Plan** ni toca el ELO del perfil.
 
 ## Zona 1: el Bosque, escrita a mano
 
@@ -323,13 +323,19 @@ tirar caparazones, el elefante chorros de agua por la trompa»): cada uno tiene 
 
 | Jefe | Su cacharro | Su verbo | Lo que tira | Lo que hay que leer |
 |---|---|---|---|---|
-| Ardilla (Bosque) | Bellotamóvil: carrito de madera con catapulta | **Salta alto** | Bellotas y troncos | La bellota cae con su sombra y rueda (saltar); el **tronco** cae de pie con una sombra grande y se queda clavado, alto (`trunkDrop`, 44 px: un salto en su punto o el doble) |
-| Conejo (Pradera) | Pogo saltarín con muelle (bota sin parar) | **El bote** | Zanahorias que botan | Las bajas llegan tocando el suelo (saltar); las altas, en lo alto del bote (quieto) |
+| Ardilla (Bosque) | Bellotamóvil: carrito de madera con catapulta | **Salta alto** | Bellotas y troncos | La bellota cae con su sombra y rueda **sin botar** (saltar); el **tronco** cae de pie con una sombra grande y se queda clavado, alto (`trunkDrop`, 44 px: un salto en su punto o el doble) |
+| Conejo (Pradera) | Pogo saltarín con muelle (bota sin parar) | **El bote** | Zanahorias que botan y **su resorte** | Las bajas llegan tocando el suelo (saltar); las altas, en lo alto del bote (quieto). Desde la ronda 2, **el resorte** de hojalata (`carrotSpring`): pisarlo lanza muy alto por encima del **montón de zanahorias** (`carrotStack`, 80 px) que llega 0,45 s después; quien salta antes de pisarlo se lo pierde y solo le queda el doble salto |
 | Mono (Selva) | Platanoneta: patinete con forma de plátano y cesta | **El amague** | Plátano bumerán, cáscaras y cocos | El **plátano** viene a ras de suelo, se da la vuelta ya delante, se aleja y vuelve más rápido (`boomerang`, `feint`): hay que saltarlo **a la vuelta**. Las cáscaras se quedan en el suelo, **en hilera** desde la ronda 2 (dos pegadas: un salto largo y justo, o el doble). El **coco** rueda más deprisa que el suelo (`coconutRoll`): llega antes de lo que parece |
 | Caballo (Cañón) | Carruaje… con motor, chimenea y humo | **La L** | Herraduras | La gris rueda (saltar); la **dorada** sube en L justo antes (quieto); la **roja** llega alta y baja en L al suelo a 66 px (`shoeDrop`, `dropAt`: saltar **tarde**). Flechita arriba o abajo encima |
-| Elefante (Sabana) | Bañera con ruedas, espuma y patito | **La trompa** | Chorros de agua **que salen de la trompa** | El **bajo** es largo y corre por el suelo (un salto justo cuando llega: si sale antes o después, se moja); el **alto** pasa a media altura (quieto) |
+| Elefante (Sabana) | Bañera con ruedas, espuma y patito | **El agua** | Chorros **que salen de la trompa** y el **géiser** | El **bajo** es largo y corre por el suelo (un salto justo cuando llega); el **torrente** alto pasa a la altura de la cabeza, de 27 a 61 px (quieto, o el doble salto: **un salto normal choca**; antes era un chorro fino que se pasaba igual saltando que quieto); el **géiser** (`pulse`) hierve y brota a 70 px (doble salto) o llega alto y parpadeando y se desploma justo antes (quieto) |
 | Tortuga (Pantano) | Patineta con cohetes | **Pisar** | Caparazones de tortuga (verdes) | Los lisos se pueden **pisar** (saltito y galletas), lentos y rápidos; los de **pinchos** no (`shellSpiky`: saltar limpio) |
-| Rey (`7:9`) | Alfombra voladora | Todo | Peones de sombra y lo más difícil de cada jefe | Todo lo anterior, mezclado |
+| Rey (`7:9`) | Alfombra voladora | Todo | Peones de hojalata y lo más difícil de cada jefe | Todo lo anterior, mezclado (también el géiser) |
+
+**Menos repetidos** (✅ 2026-12-10, «los jefes se sienten repetitivos, tiran algo que rebota; el chorro medio del elefante siempre se puede
+esquivar saltando o quedándose quieto»): las bellotas ya no botan, el Elefante pide el **doble salto** (torrente y géiser) en vez de «quieto o
+salta» como el Conejo, y el Conejo estrena **su resorte**, lo único de un jefe que ayuda. Así cada uno pide algo distinto: la sombra (Zip), el
+bote y el resorte (Boing), el amague (Barbanana), la L tardía (Cataclop), el doble salto (Splash) y pisar (Nitro). En otra vuelta (otro
+monstruo que ya lo venció), la batalla empieza **una ronda por delante**.
 
 **Montados en un cacharro** (✅ 2026-12-06, «que los jefes se mostraran como corriendo pero con aparatos ingeniosos (con diseño simple)…
 creativos y humorísticos»; «el agua que lanza el elefante debe salir de la trompa»): cada jefe huye por delante del perrito en su invento
@@ -379,25 +385,98 @@ después), la misma medición daba 0–25 % para el torpe en casi todas las rond
 
 ❓ Para Jheison: jugar la ardilla y decir si ya «tira como antes»; y si las batallas con tableros muy llenos (más de 25 piezas) se hacen largas.
 
+## La velocidad
+
+✅ 2026-12-10 («en qué porcentaje vamos la velocidad»): el suelo arranca en 120 px/s en `1:1` y sube **~10 % por zona** (`ZONE_LEVEL_STEP` = 2
+niveles por zona; antes 1,5, ~7 %): Bosque 100–104 %, Pradera ~110 %, Selva ~120 %, Cañón ~130 %, Sabana ~140 %, Pantano ~148 %, la
+guarida ~153–155 %. Dentro de cada carrera sube hasta un ~20 % más con la última pieza. El Bosque no cambia (está medido a mano).
+
 ## El mismo nivel con otro monstruo
 
 ✅ Cada personaje recorre los 55 puntos, así que **el mismo nivel se juega una vez por cada monstruo** (hasta diez). Qué cambia y qué no:
 
 | | Igual para todos | Cambia con cada monstruo |
 |---|---|---|
-| **Lo que estrena** | La novedad del nivel (las madrigueras en `2:2`, la torre que crece en `3:5`…) sale siempre, de primera | — |
-| **La dificultad de la carrera** | Va con el punto del mapa y la puerta: la misma velocidad y el mismo escalón de exigencia | — |
-| **El tramo** | Del mismo repertorio (lo desbloqueado hasta ese punto) | **La mezcla**: qué obstáculos ya conocidos vuelven, en qué orden y cuáles de las piezas se mueven (la semilla es el ejercicio) |
+| **Lo que estrena** | La novedad del nivel (las madrigueras en `2:2`, la torre que crece en `3:5`…) sale siempre, de primera | En otra vuelta sale **un escalón más exigente** (ya la vio con otro) |
+| **La dificultad de la carrera** | Va con el punto del mapa y la puerta | **Cada vuelta** (`lapAt`: cuántos de la manada ya lo pasaron, hasta 2): un escalón más, **una cosa más** en el tramo, más piezas con poder (+10 %) y el suelo un poco más rápido (`LAP_LEVEL_STEP`, ~+2 %). En los jefes, una ronda por delante |
+| **El tramo** | Del mismo repertorio (lo desbloqueado hasta ese punto) | **Su versión**: la semilla lleva su nombre y **lo que le gusta** (`MEMBER_TASTE`) sale el triple: a Luna, lo del agua; a NG, las acrobacias; a Tony, lo que corre; a Zack, lo que cae… En el Bosque (escrito a mano), otra vuelta añade **una cosa más** al final del tramo (`forestRemix`) |
 | **La antesala** | Todas las piezas del ejercicio | **Otro ejercicio, otras piezas**: otra posición, otra fila de piezas |
 | **Los ejercicios** | El mismo tema | **Más difíciles**: se piden al ELO de ahora del tema, que habrá subido desde que pasó el anterior |
 | **Las galletas y los corazones** | — | Para él es la primera vez: corazones de verdad y el premio entero (repetir con el mismo personaje es un repaso, con pocas galletas) |
 | **El personaje** | El salto y la caja de choque son los mismos | Su dibujo (❓ su poder de estrella, cuando entre) |
 
-Es decir: **la segunda (o la décima) vez el nivel se siente conocido en lo que estrena, distinto en el camino, y más exigente en el
-tablero**. Lo que **no** hace hoy es subir la exigencia de la carrera por ser otra vuelta.
+Es decir: **la segunda (o la décima) vez el nivel es la versión de ese monstruo**: lo suyo sale más, el tramo es más largo y más exigente, y
+la primera puerta lo anuncia («Versión de Luna: este nivel cambió», `levelHint.lap`). ✅ 2026-12-10 («que el jugador vaya descubriendo cosas
+nuevas siempre, incluso en el mismo nivel pero con diferente monstruo»; sin jefes secundarios).
 
-💡 Idea para que la carrera también suba con la manada: que cada monstruo que ya pasó un nivel lo deje «un escalón más duro» para el
-siguiente (un trozo más mezclado y el escalón de exigencia +1, hasta el máximo), como las «vueltas» de un juego de carreras. Por confirmar.
+## Los temas tácticos a lo largo del mapa
+
+✅ 2026-12-10 («al principio los más comunes y luego se van complejizando a medida que se avanza en el mapa; revisarlo a fondo y
+ajustarlo»). La tabla está en `levels/runner-level-points.ts` (`ZONE_PLANS`, `KING_THEMES`) y las mezclas en `levels/runner-levels.ts`.
+
+**Las reglas:**
+
+- Los **30 temas con lección** (`lessons/runner-lessons.data.ts`) se estrenan **una sola vez cada uno**, en su punto de tema (`pattern`),
+  **solo** (3 ejercicios de ese tema; la lección sale antes de la primera puerta). Después **solo vuelven mezclados**: en la jaula, el
+  campamento, el jefe, los portales de la zona 7 y el Rey. Ninguna mezcla trae un tema que aún no se haya estrenado.
+- Van de **lo que se ve de un vistazo** (una pieza sin defender, un mate de una jugada) a **lo que hay que preparar** (despejar una línea,
+  la jugada tranquila, los mates largos), y **por familias**, para que cada tema se apoye en el anterior: la clavada justo antes del pincho,
+  la descubierta antes del jaque doble, la desviación justo antes de la atracción.
+- Los **mates suben de uno en uno**, repartidos por todo el mapa: mate en 1 → del pasillo → mate en 2 → de la coz → árabe → mate en 3 →
+  Anastasia → Boden → gancho → Cozio → mate en 4 → mate en 5.
+- En cada zona el **último tema es el más difícil**, y el jefe lo pide en su última ronda (la más dura).
+
+| Zona | Puntos de tema, en orden | Jaula | Jefe (5 rondas, de la más fácil a la más difícil) |
+|---|---|---|---|
+| 1 Bosque | `1:1` pieza colgada · `1:2` mate en 1 · `1:3` ataque doble · `1:5` mate del pasillo · `1:6` clavada | (vacía) | los cinco del Bosque |
+| 2 Pradera | `2:1` pincho · `2:2` pieza atrapada · `2:3` ataque a la descubierta · `2:5` peón avanzado · `2:6` mate en 2 | `2:4` Luna: pincho, atrapada, descubierta | los cinco de la Pradera |
+| 3 Selva | `3:1` jaque doble · `3:2` capturar al defensor · `3:3` mate de la coz · `3:5` atacando f2 o f7 · `3:6` desviación | `3:4` NG: jaque doble, capturar al defensor, coz | los cinco de la Selva |
+| 4 Cañón | `4:1` atracción · `4:2` mate árabe · `4:3` sacrificio · `4:5` rayos X · `4:6` mate en 3 | (vacía) | los cinco del Cañón |
+| 5 Sabana | `5:1` mate de Anastasia · `5:2` jugada intermedia · `5:4` mate de Boden · `5:5` despeje | (vacía) | Anastasia, intermedia, **mate en 3** (recuerdo), Boden, despeje |
+| 6 Pantano | `6:1` mate del gancho · `6:2` interferencia · `6:4` mate de Cozio · `6:5` jugada tranquila | (vacía) | gancho, interferencia, **despeje** (recuerdo), Cozio, jugada tranquila |
+| 7 Guarida | `7:3` mate en 4 · `7:6` mate en 5 o más | — | **Rey**: ataque doble, descubierta, desviación, jugada intermedia, mate en 4 |
+
+Los **portales** de la zona 7 repasan los tres últimos temas de su zona: `7:1` ataque doble, pasillo, clavada · `7:2` descubierta, peón
+avanzado, mate en 2 · `7:4` coz, f2/f7, desviación · `7:5` sacrificio, rayos X, mate en 3 · `7:7` intermedia, Boden, despeje · `7:8`
+interferencia, Cozio, jugada tranquila.
+
+**La dificultad de los ejercicios.** Cada ejercicio se pide al **ELO de ahora** del perrito en ese tema (`themeRating`) más el desvío de la
+puerta y, desde 2026-12-10, **el desvío del mapa** (`MAP_ELO_START`…`MAP_ELO_END` en `levels/runner-levels.ts`): sube seguido, ~2 por punto,
+de **−150 en `1:1` a −50 en el Rey**. No toca el ELO (que sigue acercándose al nivel real de quien juega): decide **cuánto se acierta**. Con
+el ELO ya asentado, la puerta del medio de un punto de tema se acierta ~7 de cada 10 veces en el Bosque y ~6 de cada 10 al final, y el jefe
+(4 de 5) se aprueba algo más de la mitad de las veces en el Bosque y ~1 de cada 3 ante el Rey. Así, lo que sube con el mapa es el concepto (el tema) y,
+suave, la exigencia; el ELO absoluto sube solo, porque sube el del perrito al resolver.
+
+**Lo que se cambió** (antes, la tabla venía del orden de los 20 capítulos de la campaña antigua más 10 temas añadidos al final de cada zona):
+
+| Zona | Antes | Ahora |
+|---|---|---|
+| 1 | colgada, mate en 1, ataque doble, clavada, peón avanzado | colgada, mate en 1, ataque doble, **pasillo**, clavada |
+| 2 | pincho, pasillo, descubierta, capturar al defensor, f2/f7 | pincho, **atrapada**, descubierta, **peón avanzado**, **mate en 2** |
+| 3 | desviación, atracción, jaque doble, atrapada, sacrificio | **jaque doble**, **capturar al defensor**, **coz**, **f2/f7**, desviación |
+| 4 | rayos X, árabe, Anastasia, despeje, interferencia | **atracción**, árabe, **sacrificio**, rayos X, **mate en 3** |
+| 5 | intermedia, Boden, gancho, Cozio | **Anastasia**, intermedia, Boden, **despeje** |
+| 6 | coz, mate en 2, mate en 3, jugada tranquila | **gancho**, **interferencia**, **Cozio**, jugada tranquila |
+| 7 | mate en 4, mate en 5 | igual |
+
+- **El mate en 2 y el mate en 3 llegaban al final** (`6:2`, `6:4`), después de cinco mates con nombre que son mates en 1 a 3; y el mate de
+  la coz, uno de los más conocidos, en `6:1`. Ahora la escalera de mates sube de uno en uno.
+- **Temas fáciles tarde y difíciles pronto:** la desviación y la atracción abrían la Selva, antes que el jaque doble y la pieza atrapada.
+- **Tres temas no volvían nunca** (atacando f2/f7, sacrificio e interferencia): el jefe tomaba los cuatro primeros de su zona y los portales
+  el 1.º, 3.º y 4.º. Ahora el jefe los toma todos y los portales, los tres últimos.
+- **El jefe recordaba siempre el primer tema de la zona anterior** (la pieza colgada en el jefe de la Pradera, el pincho en el de la Selva):
+  ahora solo recuerdan los dos jefes con una ronda libre, y con el último (el más difícil) de la zona anterior.
+- **Los portales repasaban lo más fácil** (la pieza colgada en la zona 7).
+- **El Rey** terminaba en mate en 4 tras rayos X y mate en 3; ahora es un tema por tramo del mapa y el mate en 4 al final.
+- **El campamento** repasaba solo lo que costaba y lo más antiguo: desde la Pradera era un repaso del Bosque y no preparaba al jefe.
+- **Todo el mapa iba al mismo ELO relativo** (se acertaba la mitad y el jefe se aprobaba ~1 de cada 4 veces desde el Bosque).
+
+**El banco de ejercicios** (`libs/puzzles-provider/src/lib/puzzles-manifest.json`): los 30 temas tienen ejercicios de 400 a 2800 salvo
+huecos en lo más bajo: Cozio desde 660, jugada intermedia desde 640, mate en 5 desde 620 (y salteado hasta 880), interferencia desde 580 y
+capturar al defensor desde 560; pedidos por debajo, el catálogo da los del primer tramo que hay (un poco más difíciles). Por eso esos temas
+van en la segunda mitad del mapa, cuando el ELO ya subió. ❓ Temas del catálogo sin lección que podrían entrar (cada uno pide su lección y
+su traducción): rey expuesto, ataque en el flanco de rey, jugada defensiva, zugzwang, mate de los dos alfiles. La **sobrecarga**
+(`overloading`) no está en el banco.
 
 ## Repasos y ELO
 
@@ -407,8 +486,12 @@ siguiente (un trozo más mezclado y el escalón de exigencia +1, hasta el máxim
   que **te cuesta** (jugado 2+ veces y fallado el 30 % o más) se pide a su propio ELO, para que repasarlo no frustre.
 - **Repetir con el mismo personaje** un punto ya pasado es un **repaso**: no mueve su ruta, los choques no quitan corazones y los fallos no
   cuentan; guarda como mucho 8 galletas de las carreras y, en la bandera, solo lo que suba la medalla. El ELO sí se mueve.
-- **El campamento** (antes de cada jefe): 5 ejercicios mezclados de los temas ya vistos, a −100; se sugiere tras 2 fallos en el jefe.
-- **La zona 7** es el gran repaso: un portal por cada animal, con sus temas.
+- **El campamento** (antes de cada jefe): 5 ejercicios mezclados de los temas ya vistos, a −100: primero los que cuestan (como mucho
+  dos) y luego, alternados, los de la zona (los que pedirá el jefe) y los de antes que hace más tiempo que no se ven
+  (`withCampThemes`); se sugiere tras 2 fallos en el jefe.
+- **La zona 7** es el gran repaso: un portal por cada animal, con los tres últimos temas de su zona. ✅ 2026-12-10: cada puerta la abre **el eco de un jefe**
+  (`echo` en `levels/runner-level-world.ts`): una dama de sombra tira dos andanadas del jefe de esa zona (en 7:3 y 7:6, de uno al azar),
+  cada puerta una ronda más dura. Es un choque normal (un corazón), no tumba. Se anuncia como lo nuevo («Nuevo: El eco de Boing»).
 - La pantalla inicial enseña hasta dos temas para repasar: «te cuesta» y «no lo olvides».
 
 💡 No está hecho: una puerta de repaso dentro del recorrido, el mini-nivel «Repasar» desde la pantalla inicial y la invitación a probar el

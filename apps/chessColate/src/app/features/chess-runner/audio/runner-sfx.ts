@@ -61,7 +61,10 @@ export type SfxId =
   | 'swoop'
   | 'thunder'
   | 'thunderSoft'
-  | 'hoot'
+  /** Antirex se posa: golpe de hierro, trinquete de engranajes y un silbido de vapor. */
+  | 'gears'
+  /** Al jefe se le cae una pieza de armadura: un «clang» de lata que vibra y rebota en el suelo. */
+  | 'clang'
   | 'shush'
   | 'cageSlam'
   | 'cookiePop'
@@ -134,9 +137,21 @@ export const SFX: Readonly<Record<SfxId, readonly SfxLayer[]>> = {
     { kind: 'noise', filter: 'lowpass', from: 900, to: 80, dur: 1.8, vol: 0.8 },
   ],
   thunderSoft: [{ kind: 'noise', filter: 'lowpass', from: 500, to: 70, dur: 1.4, vol: 0.45, attack: 0.1 }],
-  hoot: [
-    { kind: 'tone', wave: 'sine', from: hz(67), dur: 0.22, vol: 0.55, vibrato: [7, 25] },
-    { kind: 'tone', wave: 'sine', from: hz(64), to: hz(62), at: 0.3, dur: 0.5, vol: 0.55, vibrato: [7, 25] },
+  clang: [
+    { kind: 'tone', wave: 'square', from: 1480, to: 1320, dur: 0.22, vol: 0.16, vibrato: [32, 30] },
+    { kind: 'tone', wave: 'triangle', from: 2350, dur: 0.3, vol: 0.2 },
+    { kind: 'noise', filter: 'bandpass', from: 3200, to: 1800, dur: 0.08, vol: 0.32 },
+    { kind: 'tone', wave: 'square', from: 900, to: 760, at: 0.26, dur: 0.07, vol: 0.12 },
+    { kind: 'noise', filter: 'bandpass', from: 2600, at: 0.26, dur: 0.05, vol: 0.18 },
+    { kind: 'tone', wave: 'square', from: 820, to: 700, at: 0.38, dur: 0.05, vol: 0.08 },
+  ],
+  gears: [
+    { kind: 'tone', wave: 'square', from: 140, to: 60, dur: 0.18, vol: 0.3 },
+    { kind: 'tone', wave: 'pulse12', from: 1900, at: 0.12, dur: 0.03, vol: 0.12 },
+    { kind: 'tone', wave: 'pulse12', from: 1700, at: 0.2, dur: 0.03, vol: 0.12 },
+    { kind: 'tone', wave: 'pulse12', from: 1900, at: 0.28, dur: 0.03, vol: 0.12 },
+    { kind: 'tone', wave: 'pulse12', from: 1700, at: 0.36, dur: 0.03, vol: 0.12 },
+    { kind: 'noise', filter: 'highpass', from: 5000, at: 0.42, dur: 0.6, vol: 0.28, attack: 0.08 },
   ],
   shush: [{ kind: 'noise', filter: 'bandpass', from: 4200, to: 3600, q: 1.6, dur: 1.0, vol: 0.4, attack: 0.25 }],
   cageSlam: [

@@ -40,6 +40,11 @@ export type RunnerSpan =
        * con la dorada que salta en L (no se salta); la torre cañonera, la bala baja con la alta.
        */
       styles?: readonly ShotStyleId[];
+      /**
+       * Con `boss`: un **eco** del jefe (zona 7): una pieza de sombra tira lo de ese jefe (sus andanadas de la ronda `round`). Se dibuja la
+       * pieza, no el jefe, y lo que tira es un choque normal (quita un corazón), no tumba.
+       */
+      echo?: boolean;
     }
   /**
    * El turno del jefe en su batalla: coge impulso y tira su siguiente andanada (`BOSS_ATTACKS`); las piezas que vienen detrás salen cuando
@@ -112,6 +117,10 @@ export type ShotStyleId =
   | 'shoeDrop'
   | 'waterLow'
   | 'waterHigh'
+  | 'geyser'
+  | 'geyserLull'
+  | 'carrotSpring'
+  | 'carrotStack'
   | 'shadowPawn'
   | 'shadowDrop'
   // el mundo
@@ -284,6 +293,8 @@ export interface RunnerThrower {
   scripted?: boolean;
   /** Lo que tira, por turnos, en vez de lo de su pieza (ver `RunnerSpan` `thrower`). */
   styles?: readonly ShotStyleId[];
+  /** Un eco del jefe `boss` (ver `RunnerSpan` `thrower`): se dibuja la pieza y lo que tira no tumba. */
+  echo?: boolean;
   x: number;
   phase: 'enter' | 'wind' | 'toss' | 'wait' | 'leave';
   /** Segundos que lleva en la fase. */

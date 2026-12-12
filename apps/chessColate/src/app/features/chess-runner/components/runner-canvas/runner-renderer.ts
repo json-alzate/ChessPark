@@ -20,9 +20,19 @@ export { FEET_Y, GROUND_Y, RUNNER_HEIGHT } from '../../rendering/scenery';
 const PIECE_FOOT_PADDING = 2;
 /** El jefe que sale a tirar cosas, a esta escala de su tira (las celdas miden 76–88 px de alto y la escena, 176). */
 const BOSS_THROWER_SCALE = 0.72;
-/** La caída a un vacío: cuánto dura y cuánto se hunde el personaje antes de volver a salir. */
-const FALL_SECONDS = 0.5;
-const FALL_DEPTH = 26;
+/**
+ * Morir (caer a un vacío o que lo tumbe el jefe): el mundo se para y el personaje hace su animación. En el vacío se queda un instante
+ * en el aire con cara de susto (`HOLE_HANG` s, tiritando) y cae por el hueco hasta perderse; tumbado por el jefe, se queda aturdido
+ * (`HIT_HOLD` s, con estrellas) y sale despedido hacia arriba para caer atravesando el suelo, fuera de la escena.
+ */
+const HOLE_HANG = 0.22;
+/** Lo que tarda en llegar, con el impulso, al centro del hueco. */
+const HOLE_GLIDE = 0.18;
+const HIT_HOLD = 0.3;
+const HIT_HOP = 210;
+const DEATH_GRAVITY = 900;
+/** Lo que tarda en apagarse al hundirse en la oscuridad del vacío (px bajo el suelo hasta desaparecer). */
+const HOLE_FADE_PX = 56;
 /** Lo que dura la sacudida tras un tropiezo, en segundos. */
 const SHAKE_TIME = 0.25;
 /** Cuántos píxeles de suelo recorre el perrito entre un fotograma de su carrera y el siguiente. */
@@ -81,6 +91,8 @@ export class RunnerRenderer {
   kit: RunnerLevelKit | null = null;
   /** Las tiras del jefe del nivel (`boss-idle`, `boss-throw`, `boss-projectile`…), si es el nivel de un jefe. */
   bossKit: ReadonlyMap<string, RunnerSprite> | null = null;
+  /** Las piezas de armadura de hojalata que aún lleva el jefe (4 entero … 1): con menos, sus tiras `boss-idle-aN`/`boss-throw-aN`. */
+  bossArmor: number | null = null;
   /** La pieza del jefe del capítulo (`bn`, `bk`…), que asoma al fondo al acabar la carrera; sin jefe, `null`. */
   boss: string | null = null;
   /** Lo que lleva puesto el perrito: los poderes que ha ganado. */
@@ -108,12 +120,15 @@ export class RunnerRenderer {
   /** La última sombra que hubo (la cueva o la niebla), para fundirla al despejarse. */
   private lastShade: 'dark' | 'fog' | 'grass' = 'dark';
 
-  /** Cuándo cayó a un vacío por última vez (para hundirlo en él un momento). */
-  private fellAt = -Infinity;
+  /** La velocidad del suelo en este fotograma (el géiser lleva su compás contado en tiempo de llegada). */
+  private groundSpeed = 0;
 
-  /** Cayó a un vacío: se hunde y vuelve a salir. */
-  fall(time: number): void {
-    this.fellAt = time;
+  /** El personaje murió: cómo, cuándo (`state.time`) y, si fue en un vacío, en cuál (el mundo ya no se mueve). */
+  private death: { kind: 'hole' | 'hit'; at: number; hole: { x: number; width: number } | null } | null = null;
+
+  /** El personaje murió: desde aquí se dibuja su caída (la escena deja de avanzar; solo corre el reloj). */
+  die(kind: 'hole' | 'hit', time: number, hole: { x: number; width: number } | null = null): void {
+    this.death = { kind, at: time, hole };
   }
 
   addFx(kind: RunnerFxKind, x: number, y: number, time: number): void {
@@ -135,16 +150,21 @@ export class RunnerRenderer {
 
   draw(state: RunnerState): void {
     const { ctx } = this;
+    this.groundSpeed = state.speed;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, this.width, RUNNER_HEIGHT);
 
     // Un tropiezo sacude la escena un instante
     // …y el pisotón del Elefante también: mientras la onda sale de sus patas, la tierra tiembla
     const stomping = state.shots.some((shot) => shot.style === 'stompWave' && shot.x > this.width - 90);
-    const shaking = state.dog.stumble > state.mods.stumbleTime - SHAKE_TIME || stomping;
+    // Al morir el tropiezo queda congelado: la sacudida sale del reloj de la muerte (solo el golpe del jefe sacude)
+    const sinceDeath = this.death ? state.time - this.death.at : 0;
+    const shaking = this.death
+      ? this.death.kind === 'hit' && sinceDeath < SHAKE_TIME
+      : state.dog.stumble > state.mods.stumbleTime - SHAKE_TIME || stomping;
     if (shaking) {
       ctx.save();
-      const strength = stomping ? 1 : (state.dog.stumble - (state.mods.stumbleTime - SHAKE_TIME)) / SHAKE_TIME;
+      const strength = this.death ? 1 - sinceDeath / SHAKE_TIME : stomping ? 1 : (state.dog.stumble - (state.mods.stumbleTime - SHAKE_TIME)) / SHAKE_TIME;
       ctx.translate(Math.round(Math.sin(state.time * 90) * 2 * strength), Math.round(Math.cos(state.time * 70) * 1.5 * strength));
     }
     drawScenery(ctx, this.sprites, {
@@ -155,7 +175,7 @@ export class RunnerRenderer {
       backdrop: this.backdrop,
     });
     drawGround(ctx, this.sprites, this.width, state.distance);
-    if (state.throwers.some((t) => t.stay && t.boss)) {
+    if (state.throwers.some((t) => t.stay && t.boss && !t.echo)) {
       this.drawArena();
     }
     this.drawHoles(state);
@@ -213,8 +233,8 @@ export class RunnerRenderer {
       }
       const x = Math.round(hole.x);
       const w = Math.round(hole.width);
-      // Mientras el personaje se hunde, el vacío sigue abierto; al volver a salir aparecen las tablas
-      if (hole.fell && state.time - this.fellAt >= FALL_SECONDS * 0.8) {
+      // El vacío que se pasó con el escudo queda tapado con tablas; en el que cayó el personaje sigue abierto
+      if (hole.fell && !this.death) {
         ctx.fillStyle = '#8a5a2b';
         ctx.fillRect(x, GROUND_Y, w, 5);
         ctx.fillStyle = '#5c3a1a';
@@ -507,14 +527,15 @@ export class RunnerRenderer {
   }
 
   /**
-   * Las piezas que tiran cosas: son piezas de ajedrez del set del usuario (negras, como las súbditas del Rey de las Sombras), no un
+   * Las piezas que tiran cosas: son piezas de ajedrez del set del usuario (negras, como las súbditas de Antirex), no un
    * personaje aparte. Avisan echándose hacia atrás (`wind`), se lanzan hacia delante al tirar (`toss`) y se van. Lo que tiran depende de
    * la pieza (`SHOTS`): piedrita, bala de cañón, herradura, rayo, joya o corona.
    */
   private drawThrowers(state: RunnerState): void {
     const { ctx } = this;
     for (const thrower of state.throwers) {
-      if (thrower.boss && this.drawBossThrower(thrower, state)) {
+      // (el eco de un jefe es una pieza de sombra: se dibuja la pieza)
+      if (thrower.boss && !thrower.echo && this.drawBossThrower(thrower, state)) {
         continue;
       }
       const image = this.pieces.get(pieceKey(thrower.piece, 'b'));
@@ -550,7 +571,7 @@ export class RunnerRenderer {
       }
     }
     // Lo del jefe sale de su cacharro (la catapulta, la cesta, la trompa…): no se ve hasta que pasa por ahí
-    const boss = state.throwers.find((t) => t.boss && BOSS_RIDES[t.boss]);
+    const boss = state.throwers.find((t) => t.boss && !t.echo && BOSS_RIDES[t.boss]);
     const ride = boss?.boss ? BOSS_RIDES[boss.boss] : null;
     const muzzleX = boss && ride ? Math.round(boss.x + PIECE_DRAW_SIZE / 2 + RIDE_SHIFT + ride.muzzle) : null;
     for (const flying of state.shots) {
@@ -595,7 +616,8 @@ export class RunnerRenderer {
     const kit = this.bossKit;
     const ride = thrower.boss ? BOSS_RIDES[thrower.boss] : undefined;
     const throwing = (thrower.phase === 'wind' || thrower.phase === 'toss') && (ride?.throwSprite ?? true);
-    const sprite = kit?.get(throwing ? 'boss-throw' : 'boss-idle');
+    const anim = throwing ? 'boss-throw' : 'boss-idle';
+    const sprite = (this.bossArmor !== null ? kit?.get(`${anim}-a${this.bossArmor}`) : undefined) ?? kit?.get(anim);
     if (!sprite) {
       return false;
     }
@@ -651,7 +673,7 @@ export class RunnerRenderer {
       }
       // Lo de los jefes y lo del mundo, cada uno con su forma de moverse y su aviso
       const projectile = shot.boss ? (this.bossKit?.get('boss-projectile') ?? null) : null;
-      drawStyledShot(ctx, shot, time, projectile);
+      drawStyledShot(ctx, shot, time, projectile, this.groundSpeed);
       return;
     }
     const size = SHOTS[shot.kind].size;
@@ -1147,7 +1169,7 @@ export class RunnerRenderer {
     const stride = (sprite: RunnerSprite | undefined) =>
       sprite ? Math.floor(state.distance / STRIDE_PX) % sprite.frames : 0;
 
-    if (dog.stumble > state.mods.stumbleTime - 0.5) {
+    if (this.death || dog.stumble > state.mods.stumbleTime - 0.5) {
       const sprite = named('hurt');
       return { sprite, frame: animated(sprite) };
     }
@@ -1171,6 +1193,10 @@ export class RunnerRenderer {
     if (!sprite) {
       return;
     }
+    if (this.death) {
+      this.drawDeath(state, sprite, frame, this.death);
+      return;
+    }
 
     this.drawShadow(dog.x + 2, 30, 1 - Math.min(0.6, dog.y / 120));
 
@@ -1180,16 +1206,7 @@ export class RunnerRenderer {
     const width = Math.round(sprite.frameW * (sprite.scale ?? 1));
     const height = Math.round(sprite.frameH * (sprite.scale ?? 1));
     const left = Math.round(dog.x - width / 2);
-    // Al caer a un vacío se hunde en él (se ve que se cayó) y vuelve a salir sobre las tablas
-    const sinceFall = state.time - this.fellAt;
-    const sink = sinceFall >= 0 && sinceFall < FALL_SECONDS ? Math.round(FALL_DEPTH * Math.sin((Math.PI * sinceFall) / FALL_SECONDS)) : 0;
-    const top = Math.round(FEET_Y - dog.y - height) + sink;
-    if (sink > 0) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, this.width, GROUND_Y + 1);
-      ctx.clip();
-    }
+    const top = Math.round(FEET_Y - dog.y - height);
     const source = [frame * sprite.frameW, 0, sprite.frameW, sprite.frameH] as const;
     const rim = this.rimmed ? rimSilhouette(sprite.image, sprite.frameW * sprite.frames, sprite.frameH) : null;
     if (rim) {
@@ -1203,13 +1220,65 @@ export class RunnerRenderer {
         airborne: dog.y > 0,
       });
     }
-    if (sink > 0) {
-      ctx.restore();
-    }
     ctx.globalAlpha = 1;
 
     if (dog.stumble > state.mods.stumbleTime - 0.5) {
       this.drawStars(state, FEET_Y - dog.y - height);
+    }
+  }
+
+  /**
+   * El personaje muere. **En un vacío:** se queda un instante en el aire sobre el hueco, tiritando con cara de susto, y cae por él
+   * (recortado al hueco: el suelo de los lados queda delante) apagándose en la oscuridad. **Tumbado por el jefe:** aturdido, con
+   * estrellas, da un brinco hacia arriba y cae atravesando el suelo hasta salir de la escena.
+   */
+  private drawDeath(state: RunnerState, sprite: RunnerSprite, frame: number, death: NonNullable<RunnerRenderer['death']>): void {
+    const { ctx } = this;
+    const { dog } = state;
+    const t = state.time - death.at;
+    const width = Math.round(sprite.frameW * (sprite.scale ?? 1));
+    const height = Math.round(sprite.frameH * (sprite.scale ?? 1));
+    let x = dog.x;
+    let y = dog.y;
+    if (death.kind === 'hole') {
+      // Cae justo al pisar el borde: el impulso lo lleva hasta el centro del hueco (sin él, medio cuerpo quedaría sobre el suelo)
+      if (death.hole) {
+        const glide = Math.min(1, t / HOLE_GLIDE);
+        x += (death.hole.x + death.hole.width / 2 - dog.x) * (1 - (1 - glide) * (1 - glide));
+      }
+      if (t < HOLE_HANG) {
+        x += Math.round(Math.sin(t * 70));
+      } else {
+        const fall = t - HOLE_HANG;
+        y = dog.y - (DEATH_GRAVITY * fall * fall) / 2;
+      }
+    } else if (t >= HIT_HOLD) {
+      const hop = t - HIT_HOLD;
+      y = dog.y + HIT_HOP * hop - (DEATH_GRAVITY * hop * hop) / 2;
+    }
+    const left = Math.round(x - width / 2);
+    const top = Math.round(FEET_Y - y - height);
+    if (top > RUNNER_HEIGHT) {
+      return;
+    }
+    ctx.save();
+    if (death.kind === 'hole' && death.hole) {
+      // Se ve por encima del suelo y, por debajo, solo dentro del hueco; cuanto más hondo, más se lo traga la oscuridad
+      ctx.beginPath();
+      ctx.rect(0, 0, this.width, GROUND_Y + 1);
+      ctx.rect(Math.round(death.hole.x), GROUND_Y, Math.round(death.hole.width), RUNNER_HEIGHT - GROUND_Y);
+      ctx.clip();
+      ctx.globalAlpha = Math.max(0, Math.min(1, 1 + y / HOLE_FADE_PX));
+    }
+    const source = [frame * sprite.frameW, 0, sprite.frameW, sprite.frameH] as const;
+    const rim = this.rimmed ? rimSilhouette(sprite.image, sprite.frameW * sprite.frames, sprite.frameH) : null;
+    if (rim) {
+      drawRim(ctx, rim, source, left, top, width, height);
+    }
+    ctx.drawImage(sprite.image, ...source, left, top, width, height);
+    ctx.restore();
+    if (death.kind === 'hit' && t < HIT_HOLD) {
+      this.drawStars(state, top);
     }
   }
 

@@ -75,15 +75,11 @@
     </div>
     }
 
-    @case ('choose') {
-    <!-- La imagen congelada del prólogo: la última jaula cae sobre Luna y NG; debajo se elige quién salta a tiempo -->
-    <div class="mx-auto w-full max-w-[720px] pt-4" data-testid="prologue-hold">
-      <app-runner-story [scene]="holdScene" [skin]="skin" [fitBelow]="fitWeb ? chooseBox : null"></app-runner-story>
-    </div>
-    <div #chooseBox>
-      <app-runner-pack-choose (start)="onPackChosen($event)"></app-runner-pack-choose>
-    </div>
+    @case ('comic') {
+    <!-- El cómic de la manada: sus páginas se abren al pasar niveles -->
+    <app-runner-comic [comic]="comicShown" [open]="comicOpen" [start]="comicStart" [strip]="comicStrip" (read)="onComicRead($event)" (back)="closeComic()"></app-runner-comic>
     }
+
     @case ('journey') {
     <!-- El viaje en el mapa de papel: el rastro de la panadería al castillo del Rey -->
     <app-runner-journey (done)="endJourney()"></app-runner-journey>
@@ -92,14 +88,15 @@
     <app-runner-start [campaign]="campaign" [step]="startStep" [patternName]="startName" [chapterCount]="chapterCount" [urls]="pieceImages"
       [route]="routeView" [faces]="mapFaces" [gateOpen]="gateOpen" [members]="packMembers" [activeId]="activeId" [routeIndex]="routeIndex" [routeTotal]="routeTotal" [rescue]="startLevel?.kind === 'rescue'" (member)="selectMember($event)"
       [names]="chapterNames" [reviews]="startReviews" [wallet]="wallet" [canBuy]="canBuy" [leaderFallback]="leaderFallback" [playable]="playableLevels"
-      [rating]="shownRating" [devTools]="devTools" [needsRunner]="needsRunner" [music]="musicOn()" (volume)="openVolume()" (lab)="openLab()" (resetAll)="resetProgress()"
+      [rating]="shownRating" [devTools]="devTools" [needsRunner]="needsRunner" [music]="musicOn()" (volume)="openVolume()" (lab)="openLab()" (resetAll)="resetProgress()" (comic)="openComic()" [comicEnabled]="comicInGame" [comicNew]="comicNew"
       (play)="playRoute()" (level)="openLevel($event)" (review)="openReview($event)" (shop)="openShop($event)"></app-runner-start>
     }
 
     @case ('shop') {
     <app-runner-shop [members]="packMembers" [prices]="memberPrices" [wallet]="wallet" [cagePoints]="cagePoints" [focus]="shopFocus"
-      [activeId]="activeId" [accessories]="campaign.accessories" [outfits]="campaign.outfits"
-      (buyMember)="buyMember($event)" (buyAccessory)="buyAccessory($event)" (toggleAccessory)="toggleAccessory($event)" (back)="closeShop()"></app-runner-shop>
+      [activeId]="activeId" [accessories]="campaign.accessories" [outfits]="campaign.outfits" [looks]="campaign"
+      (buyMember)="buyMember($event)" (buyAccessory)="buyAccessory($event)" (toggleAccessory)="toggleAccessory($event)"
+      (buyLook)="buyLook($event)" (useLook)="useLook($event)" (back)="closeShop()"></app-runner-shop>
     }
 
     @case ('gameover') {
@@ -204,7 +201,7 @@
       </div>
 
       <div class="relative">
-        <app-runner-canvas #runnerCanvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [chapter]="levelDef ? levelDef.backdropChapter : campaign.chapter" [door]="levelDef !== null" [levelZone]="levelDef ? levelDef.zone : null" [levelBoss]="raceBoss" [gear]="runnerCharacter ? [] : campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="stake" [skin]="skin" [character]="runnerCharacter" [tapZone]="zone" [fitIn]="zone" [fitBelow]="40"
+        <app-runner-canvas #runnerCanvas [sequence]="sequence" [difficulty]="difficulty" [world]="world" [chapter]="levelDef ? levelDef.backdropChapter : campaign.chapter" [door]="levelDef !== null" [levelZone]="levelDef ? levelDef.zone : null" [levelBoss]="raceBoss" [bossArmor]="bossFight?.left ?? null" [gear]="runnerCharacter ? [] : campaign.powers" [mods]="mods" [boss]="bossKey" [carrying]="stake" [skin]="skin" [character]="runnerCharacter" [tapZone]="zone" [fitIn]="zone" [fitBelow]="40"
           (runnerEvent)="onRunnerEvent($event)" (progress)="onRunnerProgress($event)"
           (finished)="onRunnerFinished($event)" (failed)="onRunnerFailed()" (started)="onRunnerStarted()" [paused]="paused"></app-runner-canvas>
         <!-- Se anuncia el nivel un instante al empezar cada carrera; no recoge toques -->
@@ -223,7 +220,7 @@
           </span>
           } @else if (bannerHint !== 'none') {
           <span class="rounded-lg px-3 py-0.5 text-xs font-bold uppercase tracking-wide"
-            [ngClass]="bannerHint === 'boss' ? 'bg-error text-error-content' : bannerHint === 'discovery' ? 'bg-warning text-warning-content' : 'bg-base-100/70 text-base-content/80'" data-testid="banner-hint">
+            [ngClass]="bannerHint === 'boss' ? 'bg-error text-error-content' : bannerHint === 'discovery' || bannerHint === 'lap' ? 'bg-warning text-warning-content' : 'bg-base-100/70 text-base-content/80'" data-testid="banner-hint">
             {{ 'CHESS_RUNNER.levelHint.' + bannerHint | transloco: { rating: puzzleRating, name: discoveryName } }}
           </span>
           }
@@ -387,7 +384,7 @@
           <!-- Tu turno: el rey de tu color y la misión, en una tarjeta -->
           <div class="flex items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3">
             <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-base-200">
-              <img [src]="playerColor | kingImage" [alt]="playerColor" class="h-9 w-9" />
+              <img [src]="kingImage" [alt]="playerColor" class="h-9 w-9" />
             </span>
             <div class="flex min-w-0 flex-col">
               <span class="text-lg font-extrabold leading-tight">{{ 'PUZZLES.help.yourTurn' | transloco }}</span>

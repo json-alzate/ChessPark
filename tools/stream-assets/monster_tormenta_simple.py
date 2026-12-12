@@ -1,7 +1,7 @@
 """
 Tormenta, versión **simple** (reforma 2026-12-06, ver `monster_simple.py`). La anterior sigue en `monster_tormenta_min.py`.
 
-Bolita de **un solo color**, el amarillo crema que antes era su barriga (2026-12-07: todo el cuerpo de ese tono, sin parche), con una
+Bolita de caramelo claro con las manos y los pies amarillo crema (2026-12-11; antes, al revés), sin parche de barriga, con una
 sonrisa de loca. **Su rasgo: el pelo de punta**, una cresta de cuatro picos como recién
 salida de un torbellino. Collar negro. Trae además `spin` (el torbellino) y `dizzy` (queda mareada).
 """
@@ -12,10 +12,11 @@ from pixel import C
 W, H = 50, 41
 COLLAR = '#2a2a31'
 META = {'id': 'tormenta_monstruo', 'name': 'Tormenta (monstruo)', 'size': 'M', 'cell': (54, 43), 'collar': COLLAR, 'style': 'minimalista',
-        'notes': 'simple: bolita amarilla crema de un solo color, cresta en picos y sonrisa loca; collar negro'}
+        'notes': 'simple: bolita caramelo claro con manos y pies crema, cresta en picos y sonrisa loca; collar negro'}
 
-# Un solo color: el cuerpo, la cresta, las manos y los pies son del amarillo crema; la sombra (abajo) es el mismo tono más oscuro
-P = dict(body=C('#f2dcb6'), shade=C('#cfab74'), light=C('#f2dcb6'), hand=C('#e3c38f'))
+# El cuerpo y la cresta, del caramelo claro; las manos y los pies, del amarillo crema (2026-12-11: al revés que antes, a pedido de
+# Jheison). La sombra (abajo) es el caramelo más oscuro
+P = dict(body=C('#e3c38f'), shade=C('#cfab74'), light=C('#e3c38f'), hand=C('#f2dcb6'))
 
 
 def _back(d, g):

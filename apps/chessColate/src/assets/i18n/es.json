@@ -542,6 +542,32 @@
       "exit": "Salir"
     }
   },
+  "USER_PROFILE": {
+    "section": "Perfil",
+    "edit": "Editar",
+    "welcomeTitle": "¡Arma tu perfil!",
+    "welcomeDesc": "Elige cómo te verán en ChessColate: tu foto, tu nickname y tu país.",
+    "editTitle": "Tu perfil",
+    "editDesc": "Cambia tu foto, tu nickname o tu país cuando quieras.",
+    "changePhoto": "Cambiar foto",
+    "nickname": "Nickname",
+    "nicknamePlaceholder": "tu_nick",
+    "nicknameHint": "De 3 a 20 letras, números o guion bajo.",
+    "nicknameInvalid": "Solo letras sin tilde, números y guion bajo (3 a 20).",
+    "nicknameChecking": "Revisando si está libre…",
+    "nicknameAvailable": "¡Está libre!",
+    "nicknameTaken": "Ese nickname ya es de alguien más. Prueba con otro.",
+    "country": "País",
+    "countryPlaceholder": "Elige tu país",
+    "noNickname": "Sin nickname todavía",
+    "noCountry": "Sin país",
+    "later": "Ahora no",
+    "errors": {
+      "photoUnreadable": "No pudimos abrir esa foto. Prueba con otra.",
+      "saveFailed": "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.",
+      "nicknameCheckFailed": "No pudimos revisar el nickname. Revisa tu conexión."
+    }
+  },
   "SETTINGS": {
     "title": "Ajustes",
     "language": "Idioma",
@@ -1084,8 +1110,7 @@
   "HOME": {
     "challenges": "Retos",
     "runnerBanner": {
-      "kicker": "Aventura de táctica",
-      "tagline": "Corre con la manada, salta las piezas y vence a los jefes.",
+      "intro": "¡Salta con la manada!",
       "cta": "Jugar"
     }
   },
@@ -1321,39 +1346,40 @@
   },
   "CHESS_RUNNER": {
     "devReset": {
-      "button": "Borrar todo el progreso (prueba)",
-      "confirm": "¿Borrar todo el progreso del Chess Runner y empezar como alguien nuevo? (Solo para pruebas)"
+      "button": "Borrar todo el progreso (desarrollo)",
+      "confirm": "¿Borrar todo el progreso del Chess Runner y empezar de cero? (Solo desarrollo)"
     },
     "fell": {
       "title": "¡Te caíste!",
-      "desc": "Vuelves al inicio del tramo. Cada caída cuesta las galletas en juego y un mordisco de tu bolsa.",
+      "desc": "Vuelves al inicio del tramo.",
       "byBoss": {
-        "ardilla": "¡Te tumbó la Ardilla!",
-        "conejo": "¡Te tumbó el Conejo!",
-        "mono": "¡Te tumbó el Mono!",
-        "caballo": "¡Te tumbó el Caballo!",
-        "elefante": "¡Te tumbó el Elefante!",
-        "tortuga": "¡Te tumbó la Tortuga!",
-        "rey": "¡Te tumbó el Rey de las Sombras!"
+        "ardilla": "¡Te tumbó Zip!",
+        "conejo": "¡Te tumbó Boing!",
+        "mono": "¡Te tumbó Barbanana!",
+        "caballo": "¡Te tumbó Cataclop!",
+        "elefante": "¡Te tumbó Splash!",
+        "tortuga": "¡Te tumbó Nitro!",
+        "rey": "¡Te tumbó Antirex!"
       },
-      "breakdown": "{{lost}} que llevabas en juego y {{cost}} de tu bolsa",
+      "breakdown": "Pierdes {{lost}} galletas en juego y {{cost}} de tu bolsa",
       "stakeLabel": "En juego",
       "purseLabel": "De tu bolsa",
-      "descBoss": "¡Salta para esquivar lo que te lanza {{name}}! Vuelves al inicio de la ronda."
+      "descBoss": "Esquiva lo que lanza {{name}}. Vuelves al inicio de la ronda."
     },
     "shop": {
-      "open": "Tienda de monstruos",
-      "openAria": "Tienda de monstruos: tienes {{count}} galletas y {{forSale}} monstruos por liberar",
-      "openAriaCanBuy": "Tienda de monstruos: tienes {{count}} galletas y ya alcanzan para liberar a uno",
+      "open": "Tienda",
+      "openAria": "Tienda: tienes {{count}} galletas y {{forSale}} de la manada por liberar",
+      "openAriaCanBuy": "Tienda: tienes {{count}} galletas, suficientes para liberar a uno",
       "title": "Tienda",
-      "subtitle": "Libera a la manada y equípala para correr con tus galletas.",
+      "subtitle": "Gasta tus galletas en la manada, accesorios y estilo.",
       "back": "Volver",
       "owned": "En la manada",
-      "hint": "Cada monstruo tiene su precio. Los niveles nuevos dan más galletas. Luna y NG se liberan en la historia.",
+      "hint": "Los niveles nuevos dan más galletas. Luna corre contigo desde el principio y a NG se la libera en la historia.",
       "walletAria": "Tienes {{count}} galletas",
       "tabs": {
         "pack": "Manada",
-        "gear": "Accesorios"
+        "gear": "Accesorios",
+        "looks": "Estilo"
       },
       "gear": {
         "wearer": "¿A quién vistes?",
@@ -1361,7 +1387,7 @@
         "wear": "Poner",
         "takeOff": "Quitar",
         "buyAria": "Comprar por {{price}} galletas",
-        "hint": "Cada accesorio se compra una vez y se lo puedes poner a cualquiera de la manada. Se ve al correr.",
+        "hint": "Cada accesorio se compra una vez y sirve para toda la manada.",
         "slots": {
           "feet": "Zapatillas",
           "head": "Bandas para la frente",
@@ -1384,17 +1410,24 @@
           "shoes_neon": "Neón",
           "shoes_gold": "Campeonas"
         }
+      },
+      "looks": {
+        "pieces": "Piezas",
+        "floor": "Piso",
+        "runnerFloor": "Runner",
+        "use": "Usar",
+        "used": "En uso",
+        "hint": "Cada estilo se compra una vez. Piezas: las del camino y la historia. Piso: el tablero donde corres."
       }
     },
     "pack": {
-      "chooseStory": "El Rey de las Sombras se llevó al panadero y encerró a la manada. La última jaula cae sobre Luna y NG: solo una puede escapar. A la otra se la llevarán camino adelante.",
       "waitingTitle": "La manada que falta",
       "inStory": "En la historia",
-      "unlockDesc": "Ábrele la jaula con galletas y se une a la aventura. Hacen falta los ocho en la puerta del castillo.",
+      "unlockDesc": "Ábrele la jaula con galletas. En la puerta del castillo hacen falta ocho de la manada.",
       "unlockBuy": "Liberar por",
       "unlockHave": "Tienes {{count}} galletas.",
-      "unlockMissing": "Tienes {{count}}: te faltan {{missing}}. ¡Gánalas jugando niveles!",
-      "unlockCage": "Espera en su jaula, en la zona {{zone}} del camino. Se libera en la historia, cuando llegues allí.",
+      "unlockMissing": "Tienes {{count}}: te faltan {{missing}}. Gánalas en los niveles.",
+      "unlockCage": "Está enjaulado en la zona {{zone}}. Se libera al llegar allí.",
       "unlockClose": "Cerrar",
       "who": {
         "choco": "El más divertido; persigue gatos.",
@@ -1405,20 +1438,18 @@
         "tony": "Cazador y escapista.",
         "tormenta": "Una locura, un torbellino.",
         "zack": "El señor sereno, de ojo azul.",
-        "luna": "Pequeñita y feroz como una piraña.",
+        "luna": "Pequeñita, feroz como una piraña y sin miedo a nada.",
         "gatita": "Curiosa, saltarina y ágil."
       },
-      "rescueDescMany": "¡Se unen a la aventura!",
-      "bossBeaten": {"ardilla": "¡La Ardilla te deja pasar!", "conejo": "¡El Conejo te deja pasar!", "mono": "¡El Mono te deja pasar!", "caballo": "¡El Caballo te deja pasar!", "elefante": "¡El Elefante te deja pasar!", "tortuga": "¡La Tortuga te deja pasar!"},
+      "rescueDescMany": "¡Se unen a la manada!",
+      "bossBeaten": {"ardilla": "¡Zip te deja pasar!", "conejo": "¡Boing te deja pasar!", "mono": "¡Barbanana te deja pasar!", "caballo": "¡Cataclop te deja pasar!", "elefante": "¡Splash te deja pasar!", "tortuga": "¡Nitro te deja pasar!"},
       "bakerTitle": "¡El panadero es libre!",
-      "bakerDesc": "Los ocho llegaron y el tablero vuelve a llenarse de galletas. Puedes volver a jugar cualquier nivel con retos de tu ELO de hoy.",
-      "examTitle": "¡Casi! Le diste {{solved}} de {{needed}} golpes",
-      "examDesc": "No pierdes nada. Entrena en el campamento y vuelve a por la revancha cuando quieras.",
-      "kind": {"rescue": "Abrir la jaula", "boss": "Jefe de la zona", "camp": "Campamento", "door": "Portal", "king": "El Rey de las Sombras"},
-      "chooseTitle": "¿Quién salta a tiempo?",
-      "chooseHint": "Con las galletas del camino liberarás a los demás en la tienda.",
-      "chooseStart": "¡Salta, {{name}}!",
+      "bakerDesc": "La manada llegó. Ya puedes repetir cualquier nivel con retos de tu ELO actual.",
+      "examTitle": "¡Casi! Le quitaste {{solved}} de {{needed}} piezas de armadura",
+      "examDesc": "No pierdes nada. Entrena en el campamento y vuelve a por la revancha.",
+      "kind": {"rescue": "Abrir la jaula", "boss": "Jefe de la zona", "camp": "Campamento", "door": "Portal", "king": "Antirex"},
       "barLabel": "La manada: toca a uno para jugar con él",
+      "playingAs": "Juegas con {{name}}",
       "state": {
         "caged": "en su jaula",
         "locked": "por liberar con galletas",
@@ -1429,15 +1460,14 @@
       },
       "rescuePlay": "Abrir la jaula",
       "rescueBadge": "¡Libre!",
-      "rescueDesc": "¡Se une a la aventura!",
+      "rescueDesc": "¡Se une a la manada!",
       "farewellTitle": "Hasta siempre, {{name}}",
       "farewell": {
-        "luna": "Luna ya era muy viejita. Se durmió tranquila junto a la manada, que aulló por ella. Su camino queda en el mapa.",
-        "gatita": "Un día NG no volvió. La manada la buscó y la esperó, y aulló por ella. Nunca le tuvo miedo a nada."
+        "gatita": "Un día NG no volvió. La manada la buscó, la esperó junto al fuego y aulló por ella. Nunca le tuvo miedo a nada. Desde entonces, una estrellita inquieta acompaña a la manada."
       },
       "castleTitle": "{{name}} llegó al castillo",
-      "castleCount": "{{count}} de 8 en la puerta: se abre cuando estén los ocho.",
-      "castleOpen": "¡Los ocho en la puerta: ya se abre!",
+      "castleCount": "{{count}} de 8 en la puerta. Se abre con ocho de la manada.",
+      "castleOpen": "¡Ya son ocho: la puerta se abre!",
       "castleNext": "Ahora le toca a {{name}}."
     },
     "title": "Chess Runner",
@@ -1445,7 +1475,7 @@
     "music": { "on": "Encender el sonido del juego", "off": "Apagar el sonido del juego" },
     "pause": { "button": "Pausar", "title": "Pausa", "resume": "Seguir", "volume": "Volumen", "quit": "Salir" },
     "volume": { "open": "Volumen", "title": "Volumen", "sound": "Sonido", "music": "Música", "sfx": "Efectos", "up": "Subir {{name}}", "down": "Bajar {{name}}", "done": "Listo" },
-    "canvasLabel": "El perrito corre y salta las piezas del reto",
+    "canvasLabel": "Carrera: salta las piezas del reto",
     "loading": "Preparando tu reto…",
     "session": "Resueltos: {{count}}",
     "exit": "Salir",
@@ -1464,77 +1494,349 @@
     },
     "bossFight": {
       "name": {
-        "ardilla": "La Ardilla",
-        "conejo": "El Conejo",
-        "mono": "El Mono",
-        "caballo": "El Caballo",
-        "elefante": "El Elefante",
-        "tortuga": "La Tortuga",
-        "rey": "El Rey de las Sombras"
+        "ardilla": "Zip",
+        "conejo": "Boing",
+        "mono": "Barbanana",
+        "caballo": "Cataclop",
+        "elefante": "Splash",
+        "tortuga": "Nitro",
+        "rey": "Antirex"
       },
       "won": {
-        "ardilla": "¡Venciste a la Ardilla!",
-        "conejo": "¡Venciste al Conejo!",
-        "mono": "¡Venciste al Mono!",
-        "caballo": "¡Venciste al Caballo!",
-        "elefante": "¡Venciste al Elefante!",
-        "tortuga": "¡Venciste a la Tortuga!",
-        "rey": "¡Venciste al Rey de las Sombras!"
+        "ardilla": "¡Venciste a Zip!",
+        "conejo": "¡Venciste a Boing!",
+        "mono": "¡Venciste a Barbanana!",
+        "caballo": "¡Venciste a Cataclop!",
+        "elefante": "¡Venciste a Splash!",
+        "tortuga": "¡Venciste a Nitro!",
+        "rey": "¡Venciste a Antirex!"
       },
       "tool": {
-        "ardilla": "Recupera su color y te devuelve la manopla del panadero.",
-        "conejo": "Recupera su color y te devuelve el delantal del panadero.",
-        "mono": "Recupera su color y te devuelve el rodillo del panadero.",
-        "caballo": "Recupera su color y te devuelve el pañuelo del panadero.",
-        "elefante": "Recupera su color y te devuelve la masa madre del panadero.",
-        "tortuga": "Recupera su color y te devuelve el molde de galletas del panadero.",
+        "ardilla": "Engranaje de Antirex roto. Recuperas la manopla del panadero.",
+        "conejo": "Engranaje de Antirex roto. Recuperas el delantal del panadero.",
+        "mono": "Engranaje de Antirex roto. Recuperas el rodillo del panadero.",
+        "caballo": "Engranaje de Antirex roto. Recuperas el pañuelo del panadero.",
+        "elefante": "Engranaje de Antirex roto. Recuperas la masa madre del panadero.",
+        "tortuga": "Engranaje de Antirex roto. Recuperas el molde de galletas del panadero.",
         "rey": "El panadero es libre."
       },
       "tip": {
         "ardilla": "Bellota: salta · Tronco clavado: salta alto o doble salto",
-        "conejo": "Zanahoria baja: salta · Alta: pasa por debajo",
+        "conejo": "Zanahoria baja: salta · Alta: pasa por debajo · Pisa su resorte",
         "mono": "Plátano: sáltalo a la vuelta · Cáscaras en fila · Coco: ¡llega antes!",
         "caballo": "Herradura dorada sube: no saltes · Roja baja: salta tarde",
-        "elefante": "Chorro bajo: salta justo a tiempo · Alto: pasa por debajo",
+        "elefante": "Chorro bajo: salta · Torrente alto: quieto o doble salto · Géiser que hierve: doble salto",
         "tortuga": "Písale el caparazón para rebotar · El de pinchos, sáltalo",
         "rey": "Usa los trucos de todos los jefes"
       },
-      "hp": "Le quedan {{left}} de {{total}} golpes",
+      "hp": "Le quedan {{left}} de {{total}} piezas de armadura",
       "clock": "{{seconds}} s",
-      "start": "¡{{name}} te reta! Esquiva lo que te lanza. Cada reto resuelto es un golpe: tienes {{seconds}} s para cada uno.",
-      "hitTitle": "¡Golpe!",
-      "hitLeft": "{{who}} le quedan {{left}} golpes.",
-      "hitLast": "¡{{name}} está a punto de caer!",
+      "start": "Esquiva lo que lanza {{name}}. Cada reto resuelto le quita una pieza de armadura: {{seconds}} s por reto.",
+      "hitTitle": "¡Pieza fuera!",
+      "hitLeft": "{{who}} le quedan {{left}} piezas de armadura.",
+      "hitLast": "¡{{name}} se queda sin armadura!",
       "who": {
-        "ardilla": "A la Ardilla",
-        "conejo": "Al Conejo",
-        "mono": "Al Mono",
-        "caballo": "Al Caballo",
-        "elefante": "Al Elefante",
-        "tortuga": "A la Tortuga",
-        "rey": "Al Rey de las Sombras"
+        "ardilla": "A Zip",
+        "conejo": "A Boing",
+        "mono": "A Barbanana",
+        "caballo": "A Cataclop",
+        "elefante": "A Splash",
+        "tortuga": "A Nitro",
+        "rey": "A Antirex"
       },
-      "hitLeftOne": "{{who}} le queda 1 golpe."
+      "hitLeftOne": "{{who}} le queda 1 pieza de armadura."
     },
     "replay": {
-      "title": "¿Volver a jugar el nivel {{n}} del {{zone}}?",
-      "body": "Con retos de tu nivel de hoy, sin perder corazones y con menos galletas.",
+      "title": "¿Repetir el nivel {{n}} del {{zone}}?",
+      "body": "Retos de tu ELO actual, sin perder corazones y con menos galletas.",
       "theme": "Tema táctico",
       "point": "Nivel especial",
       "accept": "¡A jugar!",
       "cancel": "Cancelar"
     },
+    "comics": {
+      "title": "La partida sin terminar",
+      "open": "Cómic de la manada",
+      "openNew": "Cómic de la manada: hay páginas nuevas",
+      "back": "Volver",
+      "prev": "Página anterior",
+      "next": "Página siguiente",
+      "lockedAt": "Esta página se abre en el mapa:",
+      "atStart": "Antes de todo",
+      "point": "Punto {{n}}",
+      "sfx": {
+        "woof": "¡GUAU!",
+        "tacTac": "¡TAC! ¡TAC!",
+        "whistle": "fiu, fiu ♪",
+        "clink": "¡CLINC!",
+        "bam": "¡PUM!",
+        "chomp": "¡ÑAM!",
+        "awooBig": "¡AUUUUU!",
+        "awooSmall": "auu…",
+        "splat": "¡PLAF!",
+        "bonk": "¡BONK!",
+        "ouch": "¡AY!",
+        "plop": "¡PLOF!",
+        "ticTac": "tic… tac…",
+        "boom": "¡PUM!",
+        "hop": "¡HOP!",
+        "snore": "ZZZ…",
+        "splash": "¡SPLASH!",
+        "whirr": "¡FRRRR!",
+        "zoom": "¡FIUUUM!",
+        "crash": "¡CRASH!",
+        "bzzt": "¡BZZT!",
+        "haha": "¡JA, JA, JA!",
+        "grr": "¡GRRR!",
+        "wag": "mueve, mueve"
+      },
+      "pages": {
+        "origin": {
+          "title": "El invento",
+          "cap": "Hace muchos años, el panadero no tenía con quién jugar…",
+          "s1": "Un tornillito más…",
+          "s2": "¿Una partida?",
+          "s3": "¡Cada noche!"
+        },
+        "p0": {
+          "title": "La última partida",
+          "cap": "Hace años, cada noche…",
+          "s1": "Tu turno, panadero.",
+          "s2": "Mmm… déjame pensar…",
+          "s3": "¡Ahora vuelvo!",
+          "cap2": "2191 días después…",
+          "s4": "…SIGUE SIENDO SU TURNO."
+        },
+        "luna1": {
+          "title": "Sombra gigante"
+        },
+        "luna2": {
+          "title": "Yo no me agacho",
+          "s1": "Primero te agachas…",
+          "s2": "Yo no me agacho."
+        },
+        "luna3": {
+          "title": "Bah",
+          "s1": "Bah."
+        },
+        "luna4": {
+          "title": "¿Miedo, yo?",
+          "s1": "¿Lo… lo callaste?"
+        },
+        "luna5": {
+          "title": "La palabra difícil",
+          "s1": "…G-gracias."
+        },
+        "luna6": {
+          "title": "Corona",
+          "cap": "Un peón que llega al final…",
+          "s1": "…corona.",
+          "s2": "¡Majestad!"
+        },
+        "choco1": {
+          "title": "No escondo nada",
+          "s1": "¿Qué escondes?",
+          "s2": "¿Yo? Nada.",
+          "s3": "…Eso no es mío."
+        },
+        "choco2": {
+          "title": "Pesadilla"
+        },
+        "choco3": {
+          "title": "NG lo sabe",
+          "s1": "Sé lo que hiciste.",
+          "s2": "¿Q-qué hice?",
+          "s3": "Lo de la llave."
+        },
+        "choco4": {
+          "title": "Pieza tocada",
+          "s1": "Pieza tocada, pieza movida."
+        },
+        "choco5": {
+          "title": "Casi",
+          "s1": "Tengo que contaros algo…",
+          "s2": "…Nada, nada."
+        },
+        "choco6": {
+          "title": "Fui yo",
+          "s1": "Fui yo. Yo le di cuerda.",
+          "s2": "¿Me perdí algo?",
+          "s3": "Importa la siguiente jugada."
+        },
+        "ng1": {
+          "title": "Llegas tarde",
+          "s1": "Llegas tarde."
+        },
+        "ng2": {
+          "title": "Lo veo todo",
+          "s1": "Lo veo todo."
+        },
+        "ng3": {
+          "title": "La luz"
+        },
+        "ng4": {
+          "title": "La llave"
+        },
+        "nannukk1": {
+          "title": "Tengo hambre",
+          "plan": "Nannukk se come todas las galletas del rastro. Luna lo mira. Él le ofrece una miga: «Te dejé una»."
+        },
+        "nannukk2": {
+          "title": "Tu aullido",
+          "plan": "Nannukk aúlla enorme; Romeo le sale un «auu…» chiquito y se avergüenza. Nannukk: «Tu aullido es tuyo. Me encanta»."
+        },
+        "nannukk3": {
+          "title": "Rampa peluda",
+          "plan": "Un tronco caído: Nannukk se tumba para que los pequeños crucen por encima… y todos le pisan la cara."
+        },
+        "nannukk4": {
+          "title": "La dama",
+          "plan": "Zack: «La dama es la pieza más fuerte». «¿Y para qué tanta fuerza?» «Para proteger al rey». Truena y Nannukk tapa a Tony con una pata."
+        },
+        "nannukk5": {
+          "title": "Nueve trocitos",
+          "plan": "La última galleta: Nannukk la parte en nueve. A él le toca la miga más pequeña. Sonríe igual."
+        },
+        "kiana1": {
+          "title": "La primera pista",
+          "plan": "El panadero dejó una galleta con forma de peón como pista. Kiana se la come. Todos la miran. «¿Qué? Tenía hambre»."
+        },
+        "kiana2": {
+          "title": "Siesta en marcha",
+          "plan": "Kiana corre dormida (zzz)… y llega la primera."
+        },
+        "kiana3": {
+          "title": "Cava, cava",
+          "plan": "Kiana cava sin motivo. Nadie entiende. Saca una galleta-torre enterrada que nadie había visto."
+        },
+        "kiana4": {
+          "title": "Lo resuelve dormida",
+          "plan": "Nadie sabe resolver un problema de ajedrez. Kiana, dormida: «…caballo a f7… zzz». Zack: «Tiene razón»."
+        },
+        "kiana5": {
+          "title": "La jugada tranquila",
+          "plan": "Todos corren nerviosos. Kiana bosteza, mueve una pieza un pasito y gana. A veces la mejor jugada es la tranquila."
+        },
+        "romeo1": {
+          "title": "Auu…",
+          "plan": "Romeo intenta aullar como Nannukk: le sale «auu…» y un hipo."
+        },
+        "romeo2": {
+          "title": "Más alto",
+          "plan": "Se sube a una piedra para parecer grande y aullar más fuerte. Se cae de cabeza (¡PLOF!)."
+        },
+        "romeo3": {
+          "title": "El eco",
+          "plan": "En el Cañón, su ladridito rebota y vuelve ENORME. Todos se asustan. Él también."
+        },
+        "romeo4": {
+          "title": "Por el agujerito",
+          "plan": "Una rendija donde solo cabe él: pasa y abre la puerta desde dentro. Ser pequeño también sirve."
+        },
+        "romeo5": {
+          "title": "La señal",
+          "plan": "La manada se pierde en la niebla del Pantano. Su «auu…» chiquito es el único que todos reconocen. Vuelven todos."
+        },
+        "maryluna1": {
+          "title": "Orejas de radar",
+          "plan": "Maryluna oye caer una galleta a tres árboles de distancia. Nadie la cree. Ahí está."
+        },
+        "maryluna2": {
+          "title": "Tic… tac…",
+          "plan": "Muy lejos oye un tic-tac. Los demás no oyen nada; ella no deja de mirar hacia allí."
+        },
+        "maryluna3": {
+          "title": "Suena triste",
+          "plan": "De noche, el tic-tac de Antirex: «Suena… triste». Tony se esconde detrás de Nannukk: «No tengo miedo. Exploro»."
+        },
+        "maryluna4": {
+          "title": "Escuchar",
+          "plan": "Alguien llora en la Sabana. Todos se tapan las orejas; Maryluna se acerca y escucha."
+        },
+        "maryluna5": {
+          "title": "Está solo",
+          "plan": "Ante el castillo pega la oreja a la pared: «No es malo. Está esperando»."
+        },
+        "tony1": {
+          "title": "Exploro",
+          "plan": "Un ruido: Tony se esconde detrás de Nannukk. «No tengo miedo. Exploro». «¿Explorando a Nannukk?»"
+        },
+        "tony2": {
+          "title": "Salto de tigre",
+          "plan": "Se abalanza sobre una hoja como un tigre. La hoja gana."
+        },
+        "tony3": {
+          "title": "Tengo miedo",
+          "plan": "Tormenta de noche. Tony por fin lo dice: «Tengo miedo». Maryluna: «Yo también». Se sientan juntos."
+        },
+        "tony4": {
+          "title": "Primero yo",
+          "plan": "Un túnel oscuro. Temblando, Tony entra el primero. Del otro lado: galletas."
+        },
+        "tony5": {
+          "title": "Un paso",
+          "plan": "Ante la puerta de Antirex, Tony da un paso adelante. Sigue temblando. Sigue adelante."
+        },
+        "tormenta1": {
+          "title": "Torbellino",
+          "plan": "Tormenta gira tan rápido que tumba todas las galletas-pieza del rastro."
+        },
+        "tormenta2": {
+          "title": "Mareo",
+          "plan": "Gira, gira… para. El mundo sigue girando. Ella también."
+        },
+        "tormenta3": {
+          "title": "Más despacio",
+          "plan": "Zack: «Antes de mover, mira tres cosas: jaques, capturas y amenazas». Tormenta mira… girando."
+        },
+        "tormenta4": {
+          "title": "Secarse",
+          "plan": "Cae a un charco y se seca girando: empapa a todos. «Tormenta…»"
+        },
+        "tormenta5": {
+          "title": "Quieta",
+          "plan": "Por fin espera, mira y piensa… y caza la galleta que todos perdían."
+        },
+        "zack1": {
+          "title": "¿Se rompió?",
+          "plan": "Zack se queda congelado pensando. Los demás creen que se rompió y lo sacuden."
+        },
+        "zack2": {
+          "title": "Tres jugadas",
+          "plan": "Calcula en voz baja: «Si yo… si él… entonces…» y adelanta a todos por el atajo."
+        },
+        "zack3": {
+          "title": "Pieza tocada",
+          "plan": "Le explica a Choco la regla: pieza tocada, pieza movida. Choco se pone pálido."
+        },
+        "zack4": {
+          "title": "Tiene razón",
+          "plan": "Lleva una hora calculando un problema. Kiana lo resuelve dormida. Zack: «…Tiene razón»."
+        },
+        "zack5": {
+          "title": "La siguiente jugada",
+          "plan": "Choco confiesa lo de la llave. Zack: «Lo que importa es la siguiente jugada»."
+        }
+      },
+      "draft": "Por dibujar · guion",
+      "continue": "¡Seguir!"
+    },
     "journey": {
       "title": "El rastro del panadero",
       "zone": "Zona {{n}} · {{name}}",
-      "goal": "El Rey de las Sombras tiene al panadero en su castillo, al final del rastro.",
-      "how": "Cruza las 7 zonas: cada reto resuelto abre una puerta y al final de cada zona te espera su jefe. En el castillo hará falta toda la manada.",
+      "goal": "Antirex tiene al panadero en su castillo-taller, al final del rastro.",
+      "how": "Cruza las 7 zonas: cada reto abre una puerta y cada zona acaba en un jefe. En el castillo necesitas a toda la manada.",
       "go": "¡Al camino!"
     },
     "story": {
-      "prologue": "El panadero resuelve un problema y le saltan galletas; el Rey de las Sombras, un búho enorme, baja entre relámpagos, manda callar, se lo lleva con el frasco y encierra a la manada en jaulas de sombra; la última cae sobre Luna y NG",
-      "prologueHold": "La última jaula de sombra cae sobre Luna y NG",
-      "prologueEscape": "Una salta a tiempo; a la otra se la llevan en la jaula dos peones de sombra, y la que escapó sigue el rastro de galletas del panadero",
+      "comic": "La viñeta de un cómic de la manada",
+      "prologue": "El panadero resuelve un problema y le saltan galletas; Antirex, un caballero de hojalata con cuernos, baja entre relámpagos con chorros de vapor, manda callar, se lo lleva con el frasco y encierra a la manada en latas de galletas; a Choco lo pilla persiguiendo a NG, y la última baja sobre Luna y NG",
+      "prologueEscape": "Luna, que no le teme a nada, salta a tiempo; a NG se la llevan en la lata dos peones de hojalata, y Luna sigue el rastro de galletas del panadero",
+      "zoneIntro": "Antirex cruza el cielo con el panadero, que suelta una galleta; al fondo espera el jefe de la zona, gris y con un engranaje de Antirex latiendo en el pecho",
+      "bossFreed": "Al jefe se le rompe el engranaje de Antirex: se sienta mareado y recupera su color",
+      "farewell": "La manada descansa junto al fuego; NG se va a mirar algo más allá y esta vez no vuelve. La esperan, aúllan por ella y en el cielo aparece una estrellita",
+      "bakery": "La panadería de noche, llena: la manada aúlla, el panadero y Antirex juegan una partida riendo y Antirex saca una tarjeta perforada con un problema nuevo: ¿revancha?",
+      "finale": "Antirex recibe el mate y se le traba el tablero-cerebro; el panadero sale de su lata, amanece y le da a la máquina la galleta dorada que nunca recibió, y Antirex se ríe por primera vez",
       "intro": "El perrito llega a un mundo nuevo y un jefe le corta el paso",
       "victory": "El perrito vence al jefe y gana un poder",
       "epilogue": "El perrito recupera el frasco y amanece",
@@ -1546,7 +1848,8 @@
       "review": "Otra vuelta",
       "boss": "Jefe · ELO {{rating}}",
       "holes": "Salta los vacíos del suelo",
-      "discovery": "Nuevo: {{name}}"
+      "discovery": "Nuevo: {{name}}",
+      "lap": "Versión de {{name}}: este nivel cambió"
     },
     "discoveries": {
       "d2_1": "El peón que avanza dos casillas",
@@ -1571,7 +1874,9 @@
       "d6_1": "Troncos que se hunden",
       "d6_2": "Nenúfares",
       "d6_4": "La niebla",
-      "d6_5": "La torre cañonera"
+      "d6_5": "La torre cañonera",
+      "echo": "El eco de {{boss}}",
+      "echoes": "Los ecos de los jefes"
     },
     "heartsLabel": "{{count}} corazones",
     "cookiesHint": "Cada {{count}} galletas recuperas un corazón",
@@ -1601,7 +1906,7 @@
       "title": "¡Fin de la partida!",
       "hits": "Te quedaste sin corazones.",
       "strikes": "Tres retos fallados.",
-      "quit": "Tu progreso está a salvo. ¡Vuelve cuando quieras!",
+      "quit": "Tu progreso está guardado.",
       "level": "Nivel",
       "solved": "Resueltos",
       "cookies": "Galletas",
@@ -1626,7 +1931,7 @@
       "mateIn1": {
         "idea": "Jaque mate: el rey no tiene escapatoria",
         "see": "El rey negro está en la esquina. Cuenta sus casillas libres.",
-        "play": "La dama da jaque desde g7, protegida por nuestro rey.",
+        "play": "La dama da jaque desde g7, protegida por tu rey.",
         "why": "No puede capturar la dama ni huir a ninguna casilla: ¡mate!",
         "tip": "Busca jaques que el rey no pueda capturar ni esquivar."
       },
@@ -1720,9 +2025,9 @@
       "attraction": {
         "idea": "Atraes una pieza (casi siempre el rey) a una casilla donde puedes castigarla",
         "see": "El peón de a7 está a un paso de coronar, pero la torre negra vigila la fila 8.",
-        "play": "Sacrificamos la torre en e8 con jaque.",
+        "play": "Sacrificas la torre en e8 con jaque.",
         "play2": "El rey captura y queda en e8...",
-        "play3": "...y el peón corona dando jaque: ganamos.",
+        "play3": "...y el peón corona dando jaque: ganas.",
         "why": "El rey fue atraído a la casilla fatal.",
         "tip": "Un sacrificio puede ser un cebo: pregunta qué pasa si la pieza lo captura."
       },
@@ -1737,11 +2042,11 @@
       },
       "intermezzo": {
         "idea": "Una jugada intermedia (casi siempre un jaque) antes de la captura esperada",
-        "see": "Nuestra torre está atacada por el alfil, y el peón podría capturar la torre negra.",
+        "see": "Tu torre está atacada por el alfil, y el peón podría capturar la torre negra.",
         "play": "Antes de capturar, jaque con la torre: el rival no tiene tiempo de comérsela.",
         "play2": "El rey se aparta...",
         "play3": "...y ahora sí, el peón captura la torre.",
-        "why": "¡Jugada intermedia! Un jaque en medio salvó nuestra torre.",
+        "why": "¡Jugada intermedia! Un jaque en medio salvó tu torre.",
         "tip": "Antes de recapturar, busca un jaque o una amenaza mayor."
       },
       "arabianMate": {
@@ -1852,11 +2157,11 @@
       "new": "Poder nuevo",
       "nose": {
         "name": "Olfato",
-        "desc": "Atrae las galletas: las coge desde más lejos."
+        "desc": "Atrapas las galletas desde más lejos."
       },
       "spring": {
         "name": "Resorte",
-        "desc": "El segundo salto sube más: las falanges de piezas son más fáciles."
+        "desc": "El doble salto sube más."
       },
       "shield": {
         "name": "Escudo",
@@ -1864,15 +2169,15 @@
       },
       "trail": {
         "name": "Estela",
-        "desc": "Un destello bajo las patas marca el momento justo para tocar."
+        "desc": "Un destello marca cuándo tocar."
       },
       "ghost": {
         "name": "Fantasma",
-        "desc": "Muestra dónde llegará de verdad cada pieza que se desliza o salta."
+        "desc": "Muestra dónde cae cada pieza que se desliza o salta."
       },
       "dodge": {
         "name": "Esquiva",
-        "desc": "Tras un choque, el perrito está a salvo el doble de tiempo."
+        "desc": "Tras un choque, quedas a salvo el doble de tiempo."
       },
       "heart": {
         "name": "Corazón extra",
@@ -1880,11 +2185,11 @@
       },
       "net": {
         "name": "Red",
-        "desc": "Las galletas devuelven un corazón con menos: 40 en vez de 60."
+        "desc": "Recuperas un corazón cada 40 galletas en vez de 60."
       },
       "cloak": {
         "name": "Capa",
-        "desc": "Un toque dado un poco antes de aterrizar se guarda más tiempo."
+        "desc": "Si tocas justo antes de aterrizar, el salto se guarda más tiempo."
       },
       "crown": {
         "name": "Corona",
@@ -1930,7 +2235,7 @@
       "point": "Nivel {{n}}/{{total}}",
       "chapter": "Capítulo {{n}}/{{total}}",
       "blockLabel": "{{done}} de {{total}} resueltos",
-      "boss": "¡Te espera el jefe!",
+      "boss": "Nivel de jefe",
       "play": "Jugar",
       "reviewTitle": "Para entrenar",
       "reviewAria": "Ver el tema táctico {{theme}} ({{why}})",
@@ -1949,9 +2254,9 @@
       "clean": "Sin choques",
       "done": "¡Misión! +{{seconds}} s"
     },
-    "lessonTry": "Pruébalo tú",
-    "lessonTryHint": "Ahora tú: haz la jugada. Toca la pieza y luego su casilla.",
-    "lessonTryWrong": "Esa no. Mira lo que se señala e inténtalo otra vez.",
+    "lessonTry": "Hazlo tú",
+    "lessonTryHint": "Toca la pieza y luego su casilla.",
+    "lessonTryWrong": "Esa no. Fíjate en lo marcado e inténtalo otra vez.",
     "openLevel": "Jugar el nivel {{id}} (desarrollo)",
     "quotes": {
       "0": "Piensa antes de mover; gana después.",
@@ -1976,12 +2281,12 @@
       "descReplay": "¡Otra vuelta superada!",
       "descCastle": "El camino acaba en el castillo.",
       "descLast": "Hasta aquí llega su camino.",
-      "purse": "Guardaste {{cookies}} de las {{max}} galletas que da este nivel."
+      "purse": "{{cookies}} de {{max}} galletas posibles en este nivel."
     },
     "stake": {
       "label": "en juego",
       "banked": "+{{count}} galletas a tu bolsa",
-      "lost": "Perdiste las {{count}} galletas que tenías en juego",
+      "lost": "Pierdes las {{count}} galletas en juego",
       "bannedHint": "Resuelve el reto para guardar las galletas de esta carrera"
     },
     "hud": {
@@ -2087,11 +2392,39 @@
       "auto": "Saltar solos",
       "jump": "¡Saltar todos!"
     },
+    "comic": {
+      "title": "Cómic de la manada",
+      "hint": "Cada personaje tiene su historia en tiras cortas que saldrán al terminar algunos puntos normales (nunca en jefes ni campamentos). Elige personaje, toca un punto para llevarlo ahí y pulsa «Terminar el punto» para ver cómo saldrá. Aún no está en el juego.",
+      "hero": "Con:",
+      "at": "{{name}} está en",
+      "hasStrip": "tira aquí",
+      "finish": "Terminar el punto",
+      "noStrip": "En ese punto no había tira: siguió al siguiente.",
+      "end": "Llegó al final de su camino.",
+      "count": "Su historia: {{count}} tiras ({{drawn}} dibujadas)"
+    },
+    "scenes": {
+      "title": "Cinemáticas",
+      "hint": "En el orden de la historia. Elige quién corre y toca una escena para verla con su sonido.",
+      "hero": "Corre:",
+      "zone": "Zona:",
+      "prologue": "Prólogo",
+      "escape": "Huida",
+      "door": "Primera puerta",
+      "rescue": "Liberación de {{name}}",
+      "zoneIntro": "Llegada a la zona",
+      "bossFreed": "Jefe liberado",
+      "farewell": "Despedida de {{name}}",
+      "finale": "Final",
+      "bakery": "Epílogo y revancha",
+      "replay": "Repetir",
+      "ended": "Terminó"
+    },
     "bosses": {
       "title": "Jefes y escudos de armas",
       "empty": "Aún no hay jefes en bosses.json.",
       "emptyHint": "Corre export_bosses.py para generarlos.",
-      "hint": "Los seis jefes de zona, uno por plan de ChessColate, y el jefe final, el Rey de las Sombras (con sus animaciones de la historia: fly, shush y happy). Cada uno con su escudo para las tarjetas del Home y, al lado, el icono actual del plan.",
+      "hint": "Los seis jefes de zona, uno por plan de ChessColate, y el jefe final, Antirex (con sus animaciones de la historia: fly, shush y happy). Cada uno con su escudo para las tarjetas del Home y, al lado, el icono actual del plan.",
       "animation": "Animación de los jefes",
       "zone": "Zona {{n}}",
       "plan": "Plan {{plan}} ({{minutes}} min)",

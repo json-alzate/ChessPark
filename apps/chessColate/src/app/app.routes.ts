@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 import { CustomPlansGuard } from './features/training/guards/custom-plans.guard';
 import { AuthGuard } from './core/guards/auth.guard';
@@ -134,8 +135,9 @@ export const routes: Routes = [
       ),
   },
   {
-    // Laboratorio de la manada: pantalla de prueba de los assets; solo se llega por el matraz de la barra del Chess Runner, y únicamente en desarrollo
+    // Laboratorio de la manada: pantalla de prueba de los assets; solo existe en desarrollo (en producción la ruta no casa y lleva a la de por defecto)
     path: 'chess-runner/laboratorio',
+    canMatch: [() => isDevMode()],
     loadComponent: () =>
       import('./features/chess-runner/pages/pack-lab/pack-lab.page').then((m) => m.PackLabPage),
   },

@@ -141,7 +141,7 @@ Carpeta de salida: `apps/chessColate/src/assets/images/map/` · manifiesto: `map
 | 4 | Caballo | llanura y cañón rojizo, cercas, establos viejos | cielo cubierto, polvo |
 | 5 | Elefante | sabana seca, baobabs, huesos y charcas | naranja apagado y gris, atardecer sucio |
 | 6 | Tortuga | costa, pantano y laguna con niebla | azul verdoso oscuro, niebla |
-| 7 | Rey de las Sombras | guarida: tablero roto, torres negras y violeta, grietas | tormenta, casi monocromo con violeta |
+| 7 | Antirex | castillo-taller: tablero roto, torres negras, chimeneas y engranajes oxidados, grietas | humo de forja, casi monocromo (💡 hoy aún violeta, de cuando era la guarida de las sombras) |
 
 - `map.json` guarda, por zona: nombre, jefe, **nivel de oscuridad**, y la **lista de puntos** con su `x`,`y` (en px lógicos de esa
   escena), `kind` y orden. **Puntos por zona** (ver HISTORIA.md, «Puntos del mapa»): zonas 1–4: 6 de patrón (el último, `boss`) + 1

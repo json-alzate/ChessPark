@@ -48,7 +48,7 @@
 ✅ Todos lo respetan: es «el señor de la manada».
 ✅ Nannukk es **la líder** y Zack **el señor**: Nannukk lidera con fuerza (la matriarca que va delante) y Zack con respeto (el patriarca
 al que se acude). ❓ **Quién marca el salto cuando corre la manada** (`HISTORIA.md` dice «el líder») y en qué zona se rescata cada uno.
-💡 Como todos lo respetan, podría rescatarse tarde, o ser quien calma al grupo ante el Rey de las Sombras.
+💡 Como todos lo respetan, podría rescatarse tarde, o ser quien calma al grupo ante Antirex.
 
 ## Estado de los sprites
 

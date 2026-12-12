@@ -1,11 +1,12 @@
 import { CampaignEvent, CampaignStep, RunnerCampaign } from '../campaign/runner-campaign.model';
 import { activeDayStreak, applyLevelResult, applyResult, currentStep, dayKey, depthOf, hasSeen, markSeen, startingRating, touchDay, withMedal } from '../campaign/runner-campaign.util';
 import { CATALOG_MAX_ELO, CATALOG_MIN_ELO, RunnerWorld, worldOfChapter } from '../campaign/runner-curriculum';
-import { advanceRoute, buyMember, isForSale, memberPrice, newPack, RouteAdvance, rescueAt, withActive } from '../campaign/runner-pack.util';
+import { advanceRoute, buyMember, isForSale, lapAt, memberPrice, newPack, RouteAdvance, rescueAt, withActive } from '../campaign/runner-pack.util';
 import { themeRating } from '../campaign/runner-theme-elo.util';
 import { modifiersFor, RunnerModifiers } from '../config/runner-powers';
 import { DOG_SKINS, isSkinId, skinById } from '../rendering/dog-skins';
 import { accessoryById, RunnerOutfit, toggleAccessory } from '../campaign/runner-accessories';
+import { lookPrice, RunnerLookKind } from '../campaign/runner-looks';
 import { RunnerRecordService } from '../services/runner-record.service';
 import { RunnerSession, SessionRules } from './runner-session';
 
@@ -188,9 +189,14 @@ export class RunnerGame {
     return pack && member ? { id: pack.active, point: member.point } : null;
   }
 
-  /** Empieza con el personaje elegido. */
-  choosePack(chosen: string): void {
-    this.campaign = { ...this.campaign, pack: newPack(chosen) };
+  /** La vuelta del personaje activo en un punto: cuántos otros de la manada ya lo pasaron (0 a 2; ver `lapAt`). */
+  lapAt(point: string): number {
+    return lapAt(this.campaign.pack ?? null, point);
+  }
+
+  /** Empieza la manada desde cero: siempre con Choco. */
+  startPack(): void {
+    this.campaign = { ...this.campaign, pack: newPack() };
     this.store.saveCampaign(this.campaign);
   }
 
@@ -373,6 +379,38 @@ export class RunnerGame {
       delete outfits[wearer];
     }
     this.campaign = { ...this.campaign, outfits };
+    this.store.saveCampaign(this.campaign);
+    return true;
+  }
+
+  // ------------------------------------------------------------------------ estilo: piezas y piso
+
+  /** ¿Se tiene este estilo (set de piezas o piso)? */
+  ownsLook(kind: RunnerLookKind, id: string): boolean {
+    return kind === 'pieces' ? (this.campaign.pieceSets as string[]).includes(id) : this.campaign.floors.includes(id);
+  }
+
+  /** Compra un set de piezas o un piso y lo deja puesto. Devuelve `false` si no existe, ya se tiene o no alcanzan las galletas. */
+  buyLook(kind: RunnerLookKind, id: string): boolean {
+    const price = lookPrice(kind, id);
+    if (price === null || this.ownsLook(kind, id) || this.campaign.cookies < price) {
+      return false;
+    }
+    const cookies = this.campaign.cookies - price;
+    this.campaign =
+      kind === 'pieces'
+        ? { ...this.campaign, cookies, pieceSets: [...this.campaign.pieceSets, id as RunnerCampaign['pieces']], pieces: id as RunnerCampaign['pieces'] }
+        : { ...this.campaign, cookies, floors: [...this.campaign.floors, id], floor: id };
+    this.store.saveCampaign(this.campaign);
+    return true;
+  }
+
+  /** Elige un set de piezas o un piso que ya se tiene. Devuelve `false` si no se tiene. */
+  useLook(kind: RunnerLookKind, id: string): boolean {
+    if (!this.ownsLook(kind, id)) {
+      return false;
+    }
+    this.campaign = kind === 'pieces' ? { ...this.campaign, pieces: id as RunnerCampaign['pieces'] } : { ...this.campaign, floor: id };
     this.store.saveCampaign(this.campaign);
     return true;
   }

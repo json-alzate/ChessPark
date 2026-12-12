@@ -6,6 +6,8 @@ import { addIcons } from 'ionicons';
 import { arrowBackOutline, pause, play, playSkipForward, refreshOutline } from 'ionicons/icons';
 
 import { PackLabBossesComponent } from '../../components/pack-lab-bosses/pack-lab-bosses.component';
+import { PackLabScenesComponent } from '../../components/pack-lab-scenes/pack-lab-scenes.component';
+import { PackLabComicComponent } from '../../components/pack-lab-comic/pack-lab-comic.component';
 import { PackLabUndergroundComponent } from '../../components/pack-lab-underground/pack-lab-underground.component';
 import { PackLabSoundComponent } from '../../components/pack-lab-sound/pack-lab-sound.component';
 import { PackLabMapComponent } from '../../components/pack-lab-map/pack-lab-map.component';
@@ -60,7 +62,7 @@ function monstersOf(assets: PackAssets): PackCharacter[] {
 @Component({
   selector: 'app-pack-lab',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, PackSpriteComponent, PackLabMapComponent, PackLabBossesComponent, PackLabUndergroundComponent, PackLabSoundComponent, PackLabPowerComponent],
+  imports: [IonContent, IonIcon, TranslocoPipe, PackSpriteComponent, PackLabMapComponent, PackLabBossesComponent, PackLabUndergroundComponent, PackLabSoundComponent, PackLabPowerComponent, PackLabScenesComponent, PackLabComicComponent],
   templateUrl: './pack-lab.page.html',
   styleUrls: ['./pack-lab.page.scss'],
 })

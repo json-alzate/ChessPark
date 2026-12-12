@@ -1,3 +1,5 @@
+import { PiecesStyle } from '@chesspark/models';
+
 import { RunnerOutfit } from './runner-accessories';
 import { RunnerPowerId } from './runner-curriculum';
 
@@ -83,6 +85,12 @@ export interface RunnerCampaign {
   accessories: string[];
   /** Lo que lleva puesto cada monstruo, por id de la manada (`choco`, `luna`…): un accesorio comprado por sitio. */
   outfits: Record<string, RunnerOutfit>;
+  /** Los sets de piezas comprados en la tienda (ver `runner-looks.ts`; el de siempre viene gratis) y el que se usa. */
+  pieceSets: PiecesStyle[];
+  pieces: PiecesStyle;
+  /** Los pisos comprados (el de siempre viene gratis) y el que se usa. */
+  floors: string[];
+  floor: string;
 }
 
 /** Qué toca jugar ahora. */

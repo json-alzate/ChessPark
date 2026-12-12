@@ -1,7 +1,8 @@
 import { PieceMove, RunnerPiece, RunnerPieceKind, RunnerSpan, ShotStyleId } from '../models/runner.model';
 import { hashString, seededRandom } from '../utils/runner-sequence.util';
 import { LevelKind } from './runner-level.model';
-import { ZONE_PLANS } from './runner-level-points';
+import { ZONE_PLANS, zoneBoss } from './runner-level-points';
+import { bossRound } from '../config/runner.config';
 import {
   barrage,
   bridge,
@@ -48,6 +49,55 @@ export interface WorldTrackRequest {
   star: boolean;
   /** Semilla del intento (el ejercicio y la ronda): otro intento, otra mezcla. */
   seed: string;
+  /** Quién lo corre (`PACK_IDS`): cada personaje tiene su versión del nivel (`MEMBER_TASTE` y su propia mezcla). */
+  member?: string;
+  /** Cuántos de la manada pasaron ya este nivel antes que él (0 a 2): cada vuelta lo mezcla más y lo pone más exigente. */
+  lap?: number;
+}
+
+/**
+ * **Cada personaje tiene su versión de cada nivel**: lo ya desbloqueado que más le gusta sale el triple de veces en sus tramos (si ya está
+ * desbloqueado), además de su propia mezcla (la semilla lleva su nombre). Va con su forma de ser (ver `docs/personajes/PODERES.md`).
+ */
+export const MEMBER_TASTE: Readonly<Record<string, readonly WorldFeature[]>> = {
+  choco: ['springs', 'bubbles', 'stump'],
+  luna: ['lily', 'sink', 'crumble'],
+  gatita: ['doubleGap', 'swing', 'birdLow'],
+  nannukk: ['fence', 'mound', 'cannon'],
+  zack: ['spikes', 'drops', 'gate'],
+  kiana: ['burrows', 'pits', 'dark'],
+  tony: ['stampede', 'roller', 'kick'],
+  romeo: ['barrage', 'thrower', 'boulder'],
+  maryluna: ['fog', 'grass', 'branch'],
+  tormenta: ['birdMid', 'slope', 'swing'],
+};
+/** Hasta cuántas vueltas cuentan (la tercera y siguientes, como la tercera). */
+export const MAX_LAP = 2;
+
+/** Los jefes que imitan los ecos de la zona 7 fuera de los portales (los de los portales, el de la zona que repasan). */
+const ECHO_BOSSES: readonly string[] = ['ardilla', 'conejo', 'mono', 'caballo', 'elefante', 'tortuga'];
+
+/**
+ * **El eco de un jefe** (lo nuevo de la zona 7): una pieza de sombra se planta y tira dos andanadas de su ataque (`BOSS_ATTACKS`, la ronda
+ * `round`), y se va. Es un choque normal (quita un corazón), no tumba. Así cada portal repasa también al jefe de su zona.
+ */
+export function echo(boss: string, round: number): RunnerSpan {
+  const attack = bossRound(boss, round);
+  const every = attack?.every ?? 2.4;
+  const longest = Math.max(0, ...(attack?.volleys.flat().map((shot) => shot.after ?? 0) ?? []));
+  return { kind: 'thrower', seconds: Math.round((2 * every + 3.4 + longest) * 10) / 10, piece: 'queen', boss, stay: true, every, limit: 2, round, echo: true };
+}
+
+/** El jefe del portal de la zona 7 de ese orden (el de la zona que repasa), si es un portal. */
+export function portalBoss(order: number): string | null {
+  const portal = PORTAL_ZONE[order];
+  return portal ? zoneBoss(portal) : null;
+}
+
+/** El jefe que imita el eco de un punto de la zona 7: el de la zona que repasa el portal o, en los demás, uno al azar. */
+export function echoBoss(order: number, random: () => number): string {
+  const portal = PORTAL_ZONE[order];
+  return (portal ? zoneBoss(portal) : null) ?? pick(ECHO_BOSSES, random);
 }
 
 /** Lo que tarda como mucho el tramo (s, más o menos): el juego existe para llegar al ejercicio. */
@@ -69,7 +119,7 @@ const THROWER_PIECES: Readonly<Record<number, readonly RunnerPieceKind[]>> = {
 /** Lo que cambia cómo se ve (la cueva, la niebla, la hierba alta): envuelve a la siguiente cosa del tramo. */
 const SHADES: Readonly<Partial<Record<WorldFeature, 'dark' | 'fog' | 'grass'>>> = { dark: 'dark', fog: 'fog', grass: 'grass' };
 
-/** Lo avanzado que está un punto en el mapa, de 0 (`2:1`) a 1 (el Rey de las Sombras). */
+/** Lo avanzado que está un punto en el mapa, de 0 (`2:1`) a 1 (Antirex). */
 export function progress(zone: number, order: number): number {
   const kinds = ZONE_PLANS[zone - 1]?.kinds.length ?? 8;
   return Math.min(Math.max(((zone - 2) + (order - 1) / kinds) / 6, 0), 1);
@@ -206,7 +256,9 @@ function campTrack(request: WorldTrackRequest, random: () => number): RunnerSpan
  */
 export function generateWorldTrack(request: WorldTrackRequest): RunnerSpan[] {
   const { id, zone, order, kind, door, v } = request;
-  const random = seededRandom(hashString(`world|${id}|${door}|${request.seed}`));
+  const lap = Math.min(MAX_LAP, Math.max(0, request.lap ?? 0));
+  const taste = MEMBER_TASTE[request.member ?? ''] ?? [];
+  const random = seededRandom(hashString(`world|${id}|${door}|${request.member ?? ''}|${request.seed}`));
   if (kind === 'camp') {
     return campTrack(request, random);
   }
@@ -216,20 +268,23 @@ export function generateWorldTrack(request: WorldTrackRequest): RunnerSpan[] {
   const newWorld = fresh && !isPieceFeature(fresh) ? fresh : null;
   // Cuánto se mezcla y lo exigente que sale: sube con el mapa y con la puerta. Pocas cosas del mundo: lo que manda son las piezas (sus
   // poderes en la antesala)
-  const top = Math.min(2, Math.floor(p * 2.2 + door * 0.6));
-  const count = 2 + (door >= 2 ? 1 : 0);
+  // (cada vuelta de otro personaje, un escalón más y una cosa más)
+  const top = Math.min(2, Math.floor(p * 2.2 + door * 0.6) + lap);
+  const count = 2 + (door >= 2 ? 1 : 0) + (lap > 0 ? 1 : 0);
   const portal = kind === 'door' ? PORTAL_ZONE[order] : undefined;
   // Cada zona tira sobre todo de lo suyo (y de las piezas que tiran, que valen en cualquier sitio)
-  const weight = (feature: WorldFeature): number => {
+  const baseWeight = (feature: WorldFeature): number => {
     const home = homeZone(feature);
     if (feature === 'kick' || feature === 'cannon') return 2;
     if (portal !== undefined) return home === portal ? 5 : 0.7;
     return home === zone ? 4 : home === zone - 1 ? 1.2 : 0.6;
   };
+  const weight = (feature: WorldFeature): number => baseWeight(feature) * (taste.includes(feature) ? 3 : 1);
 
   const slots: { feature: WorldFeature; tier: number }[] = [];
   if (newWorld) {
-    slots.push({ feature: newWorld, tier: door === 0 ? 0 : Math.min(2, door) });
+    // (quien llega después ya lo vio con otro: le sale un escalón más exigente)
+    slots.push({ feature: newWorld, tier: Math.min(2, door + (lap > 0 ? 1 : 0)) });
   }
   let shaded = false;
   while (slots.length < count) {
@@ -257,8 +312,11 @@ export function generateWorldTrack(request: WorldTrackRequest): RunnerSpan[] {
   const breather = Math.max(0.55, 1 - 0.45 * p);
   const spans: RunnerSpan[] = [cookies(1)];
   if (kind === 'king') {
-    // El Rey de las Sombras baja a cortar el paso al empezar cada puerta (cada dos, una ronda más dura)
+    // Antirex baja a cortar el paso al empezar cada puerta (cada dos, una ronda más dura)
     spans.push(king(Math.min(2, Math.floor(door / 2))), cookies(0.6));
+  } else if (zone === 7) {
+    // Lo nuevo de la zona 7: el eco de un jefe abre cada puerta (cada puerta, una ronda más dura; en otra vuelta, una más)
+    spans.push(echo(echoBoss(order, random), Math.min(4, door + lap)), cookies(0.6));
   }
   let pendingShade: 'dark' | 'fog' | 'grass' | null = null;
   let placed = 0;
@@ -287,6 +345,20 @@ export function generateWorldTrack(request: WorldTrackRequest): RunnerSpan[] {
   return spans;
 }
 
+/**
+ * **La otra vuelta del Bosque**: los tramos de la zona 1 están escritos a mano, así que quien llega después (otra vuelta) corre el mismo
+ * tramo **y, al final, una cosa más** de lo que el Bosque ya enseñó en ese punto (huecos en ritmo; desde las setas, `1:5`, setas en
+ * cadena), con su mezcla y un escalón más en la segunda vuelta.
+ */
+export function forestRemix(order: number, door: number, v: number, lap: number, member: string | undefined, seed: string): RunnerSpan[] {
+  if (lap <= 0) return [];
+  const random = seededRandom(hashString(`forest|${order}|${door}|${member ?? ''}|${seed}`));
+  const options: WorldFeature[] = order >= 5 ? ['pits', 'springs'] : ['pits'];
+  const feature = pick(options, random);
+  const tier = Math.min(1, lap - 1 + (door >= 2 ? 1 : 0));
+  return [cookies(0.8), ...CHUNKS[feature](v, tier, 1, random), cookies(1.2, 2)];
+}
+
 // ------------------------------------------------------------------ lo que hacen las piezas del ejercicio
 
 /**
@@ -296,15 +368,17 @@ export function generateWorldTrack(request: WorldTrackRequest): RunnerSpan[] {
  * salto. Antes del caballo que salta alto queda un hueco largo: hay que estar en el suelo cuando pasa por encima. (El hueco de más que piden
  * el peón que avanza y la torre que crece lo pone el motor al sacar la pieza de antes, `leadInFor`.)
  */
-export function assignMoves(sequence: readonly RunnerPiece[], request: Pick<WorldTrackRequest, 'id' | 'zone' | 'order' | 'door' | 'seed'>): RunnerPiece[] {
+export function assignMoves(sequence: readonly RunnerPiece[], request: Pick<WorldTrackRequest, 'id' | 'zone' | 'order' | 'door' | 'seed' | 'member' | 'lap'>): RunnerPiece[] {
   const { pieces } = unlockedAt(request.id);
   if (pieces.length === 0) {
     return [...sequence];
   }
-  const random = seededRandom(hashString(`moves|${request.id}|${request.door}|${request.seed}`));
+  const random = seededRandom(hashString(`moves|${request.id}|${request.door}|${request.member ?? ''}|${request.seed}`));
   const fresh = UNLOCKS[request.id];
   const p = progress(request.zone, request.order);
-  const others = Math.min(0.7, 0.35 + 0.35 * p);
+  // (en otra vuelta, más piezas con poder)
+  const lap = Math.min(MAX_LAP, Math.max(0, request.lap ?? 0));
+  const others = Math.min(0.8, 0.35 + 0.35 * p + 0.1 * lap);
   const out = [...sequence];
   out.forEach((piece, index) => {
     if (piece.span || (piece.wall ?? 1) > 1) return;

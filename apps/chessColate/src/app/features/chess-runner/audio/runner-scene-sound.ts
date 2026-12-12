@@ -18,7 +18,7 @@ export interface SceneCue {
 }
 
 export interface SceneSound {
-  /** La música de fondo y cuándo cambia (`null` la calla: el búho manda callar). */
+  /** La música de fondo y cuándo cambia (`null` la calla: Antirex manda callar). */
   beds?: readonly { at: number; bed: SceneBed | null; vol?: number }[];
   cues: readonly SceneCue[];
 }

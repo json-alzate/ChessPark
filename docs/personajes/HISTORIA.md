@@ -9,9 +9,9 @@
 ## Lo que ya existe en el juego
 
 El Chess Runner **ya cuenta una historia** (sin letreros, solo imágenes y globos con dibujitos; `features/chess-runner/story/`):
-un perrito duerme junto al **frasco de galletas doradas** del reino, el **Rey de las Sombras** (la pieza negra del set del usuario,
-teñida de violeta y con ojos rojos) se lo lleva, y el perrito lo persigue por seis mundos; en cada uno le corta el paso un
-guardián, aprende el patrón y gana un poder. Al final recupera el frasco y amanece.
+un perrito duerme junto al **frasco de galletas doradas** del reino, un rey ladrón (la pieza negra del set del usuario, teñida y con
+ojos rojos) se lo lleva, y el perrito lo persigue por seis mundos; en cada uno le corta el paso un guardián, aprende el patrón y gana un
+poder. Al final recupera el frasco y amanece. Ese ladrón es hoy el [Antirex](#el-villano).
 Ver [CHESS_RUNNER_FLOW.md](../implementado/CHESS_RUNNER_FLOW.md).
 
 **Lo nuevo no parte de cero, evoluciona eso:** el robo del *frasco* pasa a ser el secuestro del *panadero* (el frasco puede seguir
@@ -26,31 +26,35 @@ siendo lo que el panadero tenía al ser llevado), y el perrito solo pasa a ser u
 - ✅ Al panadero lo **secuestran**. Mientras se lo llevaban fue **tirando galletas** y quedaron regadas por todos los mundos:
   por eso hay galletas por todas partes (y por eso son la moneda del juego).
 - ✅ Los perros salen a **buscarlo** siguiendo el rastro de galletas.
-- 💡 **Quién lo secuestró:** el **Rey de las Sombras**, que ya es el villano del juego. Ver [El villano](#el-villano). Los seis jefes de zona (animales) son *jefes medios*: él es el final.
+- ✅ **Quién lo secuestró:** el **Antirex**, el caballero de hojalata. Ver [El villano](#el-villano). Los seis jefes de zona (animales) son *jefes medios*: él es el final.
 - ❓ Nombre del panadero.
 
 ## El villano
 
-✅ Un villano a quien le molesta que el ajedrez sea divertido y lo quiere **serio y aburrido**.
+✅ Un villano a quien le molesta que el ajedrez sea divertido y lo quiere **serio y sin risas**.
 
-💡 **Recomendación: no inventar uno nuevo, usar al Rey de las Sombras que ya existe.** Antes propuse un «Rey Tedio» sin haber
-visto que el juego ya tenía su villano; son la misma idea:
+✅ (Jheison, 2026-12-09) **El villano es Antirex**, un **caballero de hojalata con cuernos**: un autómata ajedrecista de «tecnología
+medieval», como si la Edad Media hubiera inventado la computadora. Ficha: [`jefes/rey.md`](./jefes/rey.md). Sustituye al búho del
+2026-11-30 (el «Rey de las Sombras»), que ya no encaja.
 
-- Ya es un **rey oscuro**, ya se lleva algo a quien los perros quieren, ya es el **último guardián** y está dibujado y probado.
-- Su nombre ya cuenta lo que quieres: **las sombras** apagan la alegría y el color. Encaja con que el mundo se vaya oscureciendo
-  según se acerca a él.
-- Su motivo, nuevo: **odia que el panadero resuelva problemas con alegría** y reparta galletas. Se lo lleva para que el tablero
-  vuelva a ser solemne y callado.
-- Los jefes medios (los seis animales) serían **sus lugartenientes**, o animales a los que dejó sin alegría: así vencerlos puede
-  ser también devolverles el ánimo.
+- **Su origen (✅):** **lo construyó el panadero** hace años, como rival para practicar. Cuando descubrió que jugar con su manada y entre
+  galletas era mejor, lo guardó en el sótano. El autómata despertó convencido de que el ajedrez es solo cálculo y de que **la alegría es un
+  error de cómputo**: «si me dejaron por la alegría, la alegría es el problema». Por eso se lleva al panadero, para que juegue solo contra
+  él, sin risas. Une al villano con el protagonista, y el final es un **perdón**, no un castigo.
+- **Es una máquina de verdad (✅):** no hay nadie dentro de la armadura (sin el giro del Turco mecánico, que es su referencia real).
+- **Nombre (✅ 2026-12-10):** **Antirex**, igual en todos los idiomas («anti» + *rex*, rey en latín; antes «Antirrey» / *the Anti-King*); 💡 «el Rey de Hojalata» queda como apodo.
+- **Lo «de computadora»:** la rendija del yelmo brilla como un vitral (ámbar cuando calcula, roja cuando manda callar), en el pecho lleva un
+  **tablero-cerebro** con cuentas que se mueven solas, como un ábaco, y a la espalda, una **llave de cuerda**. Suelta vapor y hace tic-tac.
+- **Los jefes medios (✅):** los seis animales **aceptaron un regalo** suyo porque les cumplía un deseo: un **cacharro** (la bellotamóvil, el
+  pogo, la platanoneta, el carruaje con motor, la bañera con ruedas y la patineta con cohetes) y un **engranaje-núcleo** en el pecho, hecho con
+  una herramienta del panadero, que los vuelve potentes pero fríos. Vencerlos rompe el engranaje: recuperan su color y devuelven la herramienta.
+  Nombres y deseos en [`jefes/README.md`](./jefes/README.md#los-regalos-del-antirrey).
+- **Las jaulas (✅):** son **latas de galletas** de la panadería convertidas en cárceles, con una **ranura**: se abren echándoles galletas,
+  como una máquina expendedora. Por eso a la manada se la libera con galletas.
+- **Lo que enseña sin decirlo:** los atajos de la máquina te hacen fuerte pero te quitan la alegría; pensar por ti mismo es lo que te hace ganar.
 
-Otras ideas descartadas (un motor de ajedrez frío, un exjugador amargado) no hace falta retomarlas salvo que quieras otro tono.
-
-✅ **El mundo se va volviendo más tenebroso** a medida que se acerca al villano final (ver [Mapa](#mapa)).
-
-✅ (Jheison, 2026-11-30) El villano es el **Rey de las Sombras** y es un **búho con forma de rey de ajedrez** (corona con cruz, cuello de
-armiño, cejas enormes y monóculo), no la pieza negra teñida: ficha en [`jefes/rey.md`](./jefes/rey.md). Vuela, así que en el prólogo
-baja en picado y se lleva al panadero y el frasco con las patas. La cinemática inicial se rehace con él (la de ahora no gusta).
+✅ **El mundo se va volviendo más tenebroso** a medida que se acerca al villano final (ver [Mapa](#mapa)): ya no son sombras, sino **humo de
+forja** (chimeneas, engranajes oxidados y cielo gris cuanto más cerca del castillo-taller).
 
 ## La manada en la historia
 
@@ -59,10 +63,10 @@ baja en picado y se lleva al panadero y el frasco con las patas. La cinemática 
 | Chocolate | ❓ | ❓ |
 | Nannukk | ❓ | ❓ |
 
-✅ **Los perros se rescatan en las zonas:** se empieza con Chocolate y los demás se van encontrando, atrapados o perdidos, a lo largo
-del recorrido. Cada rescate suma un personaje (y su poder) a la manada.
+✅ **Los perros se rescatan en las zonas:** se empieza con ✅ (2026-12-11) **Luna** y los demás se van sumando a lo largo del recorrido (NG en
+su jaula del camino; los otros ocho, Choco incluido, con galletas). Cada uno suma un personaje (y su poder) a la manada.
 
-✅ **En la zona final del Rey de las Sombras, todos los niveles se juegan con la manada completa.** Las seis zonas anteriores sirven
+✅ **En la zona final de Antirex, todos los niveles se juegan con la manada completa.** Las seis zonas anteriores sirven
 para rescatarlos.
 
 💡 Hay **9 por rescatar** (Nannukk, Kiana, Romeo, Luna, Maryluna, Tony, Tormenta, Zack y la gatita) y **6 zonas donde rescatarlos**:
@@ -71,10 +75,15 @@ con sus fichas. ❓ Si las zonas 5 y 6 ya se juegan con casi toda la manada, o s
 
 ✅ Chocolate entra como **Choco**. Ver [Chocolate](#chocolate).
 
-### Luna y NG: se rescatan y, en un punto de la historia, se van
+### Luna empieza; NG se rescata y, en un punto de la historia, se va
 
-- ✅ **Luna y NG se rescatan y se juegan como los demás.** Vuelve, entonces, el plan de **9 por rescatar** (con las galletas, si se confirma esa idea).
+- ✅ (2026-12-11) **Luna empieza siempre el juego y llega hasta el final**: es la protagonista (no le teme a nada; en el prólogo salta fuera
+  de la última lata). **Solo NG se va.** Esto sustituye lo anterior (Choco empezaba, y Luna y NG se rescataban y se iban las dos).
+- ✅ **NG se rescata** (`3:4`) **y se juega como los demás**, hasta que se despide en el campamento de la Costa (`6:6`).
+- ✅ **La puerta del castillo** sigue con **8 casillas**, pero pueden llegar **9** (Luna y los ocho de la tienda): se abre con ocho
+  cualesquiera, así que nadie se queda fuera a la fuerza ni hay que elegir. (Se descartó obligar a elegir a quién dejar fuera.)
 - ✅ **En un punto de la historia se van**: ✅ **Luna murió de vejez** y ✅ **NG, la gatita, murió atropellada por un carro.** Ninguna de las dos se asustaba de nada.
+  En el juego solo se cuenta la de NG; Luna la acompaña hasta el final (💡 su historia de verdad puede ir en un cómic).
 - ✅ **Con la escena y el dramatismo correspondientes:** es un momento que **despierte emociones**.
 - 💡 **Cómo contarlo, pensando en un público de adultos y niños:** con ternura y sin imágenes duras. Nada de mostrar la muerte ni el accidente: a Luna, una despedida
   tranquila (se duerme de vieja, la manada la acompaña y aúlla por ella); a NG, un vacío en la manada (un día no vuelve; la manada la busca, la espera, aúlla por ella). El
@@ -139,7 +148,7 @@ ocultas (niebla o nubes) hasta que se abren.
 ✅ **Cada zona es más tenebrosa que la anterior**, hasta llegar a la zona final, la del villano.
 
 ✅ **Siete zonas.** Las **seis primeras** las gobierna cada una el jefe medio de un animal de los planes por defecto de ChessColate. La
-**séptima** es la del **Rey de las Sombras**, y en ella **todos los niveles son con la manada completa**. Los iconos de los planes son
+**séptima** es la del **Antirex**, y en ella **todos los niveles son con la manada completa**. Los iconos de los planes son
 estos seis, de más rápido a más lento:
 
 | Plan de ChessColate | Animal | Zona |
@@ -173,8 +182,8 @@ más fáciles y rápidos, y la tortuga el de los más profundos.
 
 Son ideas para empezar a hablar: el territorio y el carácter de cada jefe se afinan en su propia ficha.
 
-✅ **Zona 7: la guarida del Rey de las Sombras** (el villano final, si se confirma). Es la más oscura y no tiene jefe medio: cada
-nivel es un tramo hacia el rey, y **siempre corre la manada completa** (ver [Jugabilidad](#jugabilidad)).
+✅ **Zona 7: el castillo-taller de Antirex** (el villano final). Es la más oscura, llena de humo de forja, y no tiene jefe medio: cada
+nivel es un tramo hacia Antirex, y **siempre corre la manada completa** (ver [Jugabilidad](#jugabilidad)).
 
 ### Puntos del mapa
 
@@ -192,7 +201,7 @@ Cuántos puntos habría que dibujar (con el reparto de temas de abajo, un checkp
 | 4 Caballo | 6 | 1 | 1 | 8 |
 | 5 Elefante | 5 | 1 | 1 | 7 |
 | 6 Tortuga | 5 | 1 | 1 | 7 |
-| 7 Rey de las Sombras | 6 «puertas» de repaso + `mateIn4` + `mateIn5` + el Rey = 9 | — | — | 9 |
+| 7 Antirex | 6 «puertas» de repaso + `mateIn4` + `mateIn5` + Antirex = 9 | — | — | 9 |
 | **Total** | **43 checkpoints** | 6 | 6 | **≈ 55 puntos** |
 
 💡 43 checkpoints × 5 ejercicios = **215 ejercicios** en una vuelta (hoy son 20 × 5 = 100). Un **nodo de rescate** puede liberar a más de un
@@ -228,13 +237,13 @@ llevarían los perros siguiendo el rastro, para que se vea **en qué punto del v
 - **El mapa es un papel viejo doblado** (pixel art) con **el camino de las siete zonas** como una ruta que serpentea de una a otra.
 - **El rastro son las galletas del panadero:** el camino se marca con galletas-tablero (las mismas del icono); las ya recogidas se ven
   llenas y las que faltan, apagadas. Así el mapa cuenta la historia y a la vez es la barra de progreso.
-- **Cada zona es una parada con la cara de su jefe** (ardilla, conejo, mono, caballo, elefante, tortuga) y la última, la silueta del Rey de
-  las Sombras. Las zonas que **aún no se han abierto salen en silueta o con un «?»**, de modo que sigue sin verse todo el mapa de una vez.
+- **Cada zona es una parada con la cara de su jefe** (ardilla, conejo, mono, caballo, elefante, tortuga) y la última, el yelmo con cuernos del
+  Antirex. Las zonas que **aún no se han abierto salen en silueta o con un «?»**, de modo que sigue sin verse todo el mapa de una vez.
   ✅ (Jheison, 2026-10-27) **La parada del jefe va al final de su zona**, como en las zonas: el viaje empieza en la panadería con las
   galletas de la zona 1 y el jefe llega después de ellas, no en los primeros puntos.
 - **Un marcador con la huella de la manada** (o la cara del líder) indica dónde están. Dentro de la zona actual se ven sus 7 o 8 puntos como
   puntitos de la ruta.
-- **Se va oscureciendo:** el papel se ve cada vez más gris y quemado hacia el final, igual que las zonas.
+- **Se va oscureciendo:** el papel se ve cada vez más gris y tiznado de humo de forja hacia el final, igual que las zonas.
 - **Dónde se ve:** un botón en la pantalla de la zona lo abre (como sacar el mapa del bolsillo), y una **tira pequeña siempre visible**
   (siete tramos y un punto) da el progreso de un vistazo sin abrir nada.
 - Son un **asset por zona** (el cuadro grande de cada una) **más el mapa de papel**; no hay una imagen gigante.
@@ -319,16 +328,43 @@ Responden las ❓ de arriba:
 
 ### Decisiones del 2026-11-22 (2): se empieza con Luna o con NG
 
-- ✅ **Siempre se empieza con un único personaje, Luna o NG** (se elige una de las dos): son las que no se compran. La otra espera en su
+- ✅ **Siempre se empieza con un único personaje, Luna o NG** (se elige una de las dos; ⚠️ cambiado el 2026-12-09: ahora siempre con Choco, ver abajo): son las que no se compran. La otra espera en su
   jaula del camino (Luna en `2:4`, NG en `3:4`). **Los ocho del castillo, Choco incluido, se compran con galletas**: esa es la motivación.
 - ✅ **El prólogo cuenta la historia entera** (17 s, se salta tocando): el panadero resuelve un problema y le saltan galletas hacia el frasco
-  mientras Luna y NG juegan; se oscurece, relámpagos y crece el Rey de las Sombras; se lleva al panadero y el frasco; al irse caen jaulas sobre la
-  manada y solo Luna y NG, las pequeñas, saltan a tiempo; se miran y siguen el rastro de galletas.
+  mientras Luna y NG juegan; se oscurece, relámpagos y llega el villano; se lleva al panadero y el frasco; al irse caen jaulas sobre la
+  manada y solo Luna y NG, las pequeñas, saltan a tiempo; se miran y siguen el rastro de galletas. (Desde el 2026-12-09 el villano es el
+  Antirex, que baja con chorros de vapor y deja caer **latas de galletas**; la última cae sobre Luna, NG y Choco y solo Choco escapa: ver
+  [GUION.md](./GUION.md#acto-1-la-panadería-prólogo-15-s).)
 - ✅ **Caer a un hueco es morir:** el personaje se hunde, se cobran 5 galletas de la cartera (en el campamento, ninguna) y se repite el tramo
   de esa puerta desde el principio. No quita corazones (la caída se paga en galletas, como las vidas de Mario).
 - ✅ **Las galletas son el logo de ChessColate** en pixel art (`tools/stream-assets/export_cookie.py`): el mismo tablero de 4×4 de `home_icon.png`, girado y visto desde arriba, con la casilla clara delante y atrás, las de chocolate a los lados y las columnas del canto; 28×21, dibujado a media escala en la carrera (14 px de ancho) y en la interfaz. Se probaron proporciones más planas (como el logo) pero a ese tamaño las casillas se vuelven rayas: se eligió la que conserva el tablero.
 - ❓ **Luna y NG se despiden** (en `5:6` y `6:6`, por su ruta): si la que empezó se va y no se ha liberado a nadie, «Jugar» lleva a la tienda
   («Libera a otro»). Hay que decidir si se mantiene ese momento ahora que una de ellas es la protagonista del principio.
+
+
+### Decisiones del 2026-12-09: siempre se empieza con Choco
+
+- ✅ **Ya no se elige entre Luna y NG: siempre se empieza con Choco.** En el prólogo, Choco (que perseguía a NG) se junta con Luna y NG, la
+  última lata baja sobre los tres y **Choco salta a tiempo**; dos peones de hojalata se llevan la lata con Luna y NG camino adelante. Choco
+  aúlla llamándolas, ve el rastro de galletas y echa a correr. Del prólogo se pasa directo al mapa de papel y al primer punto.
+- ✅ **Luna y NG esperan las dos en sus jaulas** (Luna en `2:4`, NG en `3:4`) y se liberan al llegar, como antes.
+- ✅ **Los otros siete del castillo se compran con galletas.** Choco sigue en la tienda (12 500) solo para quien empezó con Luna o NG antes
+  de este cambio; quien había elegido a una pero aún no había jugado ningún ejercicio vuelve a empezar con Choco.
+  ⚠️ Cambiado el 2026-12-11: ver abajo.
+
+### Decisiones del 2026-12-11: siempre se empieza con Luna y solo se va NG
+
+- ✅ **Siempre se empieza con Luna**, que llega hasta el final. En el prólogo, a Choco lo pilla su lata persiguiendo a NG; NG corre a
+  juntarse con Luna, la última lata baja sobre las dos y **Luna salta a tiempo** (no le teme a nada). Dos peones de hojalata se llevan a NG;
+  Luna les ladra, la llama aullando y sigue el rastro.
+- ✅ **Solo NG espera en una jaula** (`3:4`) y **solo ella se despide** (`6:6`), ahora con su escena en el campamento (la fogata, se va y no
+  vuelve, aúllan y queda una estrellita).
+- ✅ **Los ocho del castillo, Choco incluido, se compran con galletas** (Choco, 12 500).
+- ✅ **La puerta del castillo tiene 8 casillas para 9**: se abre con ocho cualesquiera; nadie tiene que quedarse fuera.
+- ✅ Las partidas guardadas reciben a Luna en `1:1` si no la tenían, y si se había despedido vuelve al camino donde se quedó; quien no había
+  jugado ningún ejercicio vuelve a empezar con ella.
+- ✅ **Nuevas escenas en el juego** (`story/zone-scenes.ts`, ver [GUION.md](./GUION.md#qué-escenas-hay-que-hacer-de-más-a-menos-importante)): la
+  llegada a cada zona (el jefe gris con el engranaje), el jefe que recupera el color al vencerlo, la despedida de NG y el final con Antirex.
 
 ### Decisiones del 2026-12-01: la batalla con el jefe y la apuesta de galletas
 
@@ -367,7 +403,7 @@ Con eso, el problema «un tema no es igual a un ELO bajo que a uno alto» ya est
    - *Tras cada capítulo* (ya existe): 2 ejercicios del patrón más flojo.
    - *Campamento al final de cada zona* (nuevo): un nodo de descanso de la manada con ~5 ejercicios **mezclados de todos los patrones ya
      vistos**, elegidos por lo flojos que están y por **cuánto hace que no se ven** (`lastSeen` ya lo guarda), siempre al ELO de ahora.
-   - *Rondas* (ya existe): al derrotar al Rey de las Sombras, el mapa vuelve a empezar en modo difícil.
+   - *Rondas* (ya existe): al derrotar a Antirex, el mapa vuelve a empezar en modo difícil: él mismo, ya amigo, prepara los retos.
 4. **Un ELO por patrón (✅ decidido: va).** Hoy un solo ELO sirve para todos, pero uno puede ser fuerte en horquillas y flojo en
    clavadas. Se guardaría un **ELO por patrón** (parte del general y se mueve solo con ese patrón); los ejercicios de un patrón se piden
    a *su* ELO. Es lo que de verdad contesta a «¿es lo mismo este tema con otro ELO?». Pide cambiar el formato de lo guardado
@@ -376,6 +412,9 @@ Con eso, el problema «un tema no es igual a un ELO bajo que a uno alto» ya est
    zona: si vence a su jefe en el primer intento (mezcla de sus patrones al ELO de ahora), pasa a la siguiente.
 
 ### Reparto de temas por zona (borrador)
+
+> **Superado (2026-12-10):** el reparto que juega el mapa hoy, con sus razones, está en
+> [NIVELES.md › Los temas tácticos a lo largo del mapa](./NIVELES.md#los-temas-tácticos-a-lo-largo-del-mapa). Esta tabla queda como historia.
 
 Hay **37 patrones** en el catálogo (14 «Temas» + 9 «Avanzado» + 14 «Mates»); el comodín `mate` no se usa como capítulo. Los 20 de hoy se
 conservan **en su mismo orden** y se les suman 16 más, repartidos por dificultad (propuesta mía, a ajustar):
@@ -388,11 +427,11 @@ conservan **en su mismo orden** y se les suman 16 más, repartidos por dificulta
 | 4 | Caballo | xRayAttack, arabianMate, anastasiaMate, *clearance*, *interference*, *doubleBishopMate* |
 | 5 | Elefante | intermezzo, bodenMate, hookMate, *dovetailMate*, *defensiveMove* |
 | 6 | Tortuga | smotheredMate, mateIn2, *mateIn3*, *quietMove*, *zugzwang* |
-| 7 | Rey de las Sombras | **el gran repaso** (patrones de las zonas 1 a 6) y, de patrones nuevos, *mateIn4* y *mateIn5* |
+| 7 | Antirex | **el gran repaso** (patrones de las zonas 1 a 6) y, de patrones nuevos, *mateIn4* y *mateIn5* |
 
 (En cursiva, los nuevos: cada uno pide su **lección** y su traducción, como los 20 actuales.) Son 5 o 6 por zona en las seis primeras; el jefe de cada una usaría
 el último patrón o una mezcla. **La zona 7 no enseña casi nada nuevo: es el examen.** 💡 Se podría plantear como un tramo por cada
-zona anterior (una «puerta» por animal, con una mezcla de sus patrones al ELO de ahora), y al final el Rey con los mates largos.
+zona anterior (una «puerta» por animal, con una mezcla de sus patrones al ELO de ahora), y al final Antirex con los mates largos.
 
 ❓ Cuántos capítulos y patrones por zona al final, y si se hace solo la fase 1 (zonas, jefes y campamento) o también el ELO por patrón.
 
@@ -404,7 +443,7 @@ patrón, récord de distancia y ELO propio de la campaña.
 ✅ **Salto en manada, al estilo Zombie Tsunami:** a veces corren **todos los perros juntos** y un toque los hace saltar a todos.
 
 💡 Cómo podría funcionar (a decidir):
-- **En la zona 7 (Rey de las Sombras), todos los niveles son en manada completa** (✅ decidido). Antes, **el grupo crece** con cada
+- **En la zona 7 (Antirex), todos los niveles son en manada completa** (✅ decidido). Antes, **el grupo crece** con cada
   rescate: solo con Choco al empezar, y en modo manada cuando ya hay varios (y en los jefes).
 - **El líder marca el salto**; los demás lo siguen en fila con un pequeño retraso, de menor a mayor talla para que se vean todos.
 - **Chocar cuesta un perro, no solo un corazón:** el perro golpeado se queda atrás y **vuelve al resolver el ejercicio**. La
@@ -440,7 +479,7 @@ Primero se llenan las fichas de los personajes y luego se crean.
 
 ### Conseguir monstruos con galletas (idea de Jheison, por definir)
 
-- ✅ **Hacen falta galletas para liberar a un monstruo**: los siete de los ocho que no se eligieron al empezar (Luna y NG no: se liberan en la historia). Ver [Decisiones del 2026-11-21](#decisiones-del-2026-11-21-uno-al-empezar-y-los-demás-con-galletas).
+- ✅ **Hacen falta galletas para liberar a un monstruo**: los siete del castillo que no son Choco, con quien se empieza (Luna y NG no: se liberan en la historia). Ver [Decisiones del 2026-11-21](#decisiones-del-2026-11-21-uno-al-empezar-y-los-demás-con-galletas).
 - ✅ El objetivo es **incentivar que se jueguen los niveles** (las galletas se ganan jugando).
 - ❓ Cuántas galletas cuesta cada uno, si el precio sube con la talla o el orden, y cómo convive con las galletas que ya compran pelajes
   (hoy se gastan en el armario). Se define después, con la economía completa.

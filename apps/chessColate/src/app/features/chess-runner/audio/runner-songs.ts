@@ -231,7 +231,7 @@ const PANTANO: RunnerSong = {
   order: [0, 0, 1, 0],
 };
 
-/** Zona 7 · Guarida: el castillo del Rey de las Sombras, Do menor y a todo galope, tenso sin dar miedo. */
+/** Zona 7 · Guarida: el castillo de Antirex, Do menor y a todo galope, tenso sin dar miedo. */
 const GUARIDA: RunnerSong = {
   id: 'guarida',
   bpm: 168,
@@ -336,7 +336,7 @@ export const SCENE_BEDS: Readonly<Record<SceneBed, RunnerSong>> = {
     ],
     order: [0],
   },
-  /** La tormenta y el búho: un bajo que late y notas largas que suben, Do menor. */
+  /** La tormenta y Antirex: un bajo que late y notas largas que suben, Do menor. */
   tension: {
     id: 'escena-tension',
     bpm: 112,

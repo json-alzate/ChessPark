@@ -24,6 +24,7 @@ import {
 } from '../../config/runner.config';
 import { CHAPTERS, RunnerPowerId, RunnerWorld } from '../../campaign/runner-curriculum';
 import { DEFAULT_SKIN, withSkin } from '../../rendering/dog-skins';
+import { withFloor } from '../../rendering/runner-floor';
 import { RunnerPiece, RunnerState, RunnerStats } from '../../models/runner.model';
 import { RunnerPiecesService } from '../../services/runner-pieces.service';
 import { RunnerLevelKit, RunnerSprite, RunnerSpritesService, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
@@ -122,6 +123,8 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
   @Input() levelZone: number | null = null;
   /** En el nivel de un jefe, cuál es (id de `bosses.json`): sus tiras para cuando salga a tirar cosas. */
   @Input() levelBoss: string | null = null;
+  /** Las piezas de armadura que le quedan al jefe de la batalla (4 … 1); `null` si no hay batalla. */
+  @Input() bossArmor: number | null = null;
   /** La pieza del jefe del capítulo, si esta carrera es la del jefe (`bn`, `bk`…). */
   @Input() boss: string | null = null;
   /** Galletas que lleva hacia el próximo corazón: un choque hace saltar hasta `SCATTER_COOKIES` de ellas. */
@@ -194,6 +197,8 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
   private destroyed = false;
   /** En pausa el bucle se para (el último dibujo se queda) y los toques no hacen saltar. */
   private pausedNow = false;
+  /** El personaje murió (cayó a un vacío o lo tumbó el jefe): la carrera ya no avanza; solo se anima su caída hasta la tarjeta. */
+  private dead = false;
   private resizeObserver?: ResizeObserver;
   private zoneElement: HTMLElement | null = null;
 
@@ -239,12 +244,14 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
 
     const width = this.layout();
     // En las batallas con un jefe o con el Rey no sale la botella de leche
+    this.dead = false;
     this.state = createRun(this.sequence, width, this.difficulty, this.mods, this.door ? 'door' : 'exit', !this.levelBoss);
-    this.renderer = new RunnerRenderer(ctx, new Map([...withSkin(sprites, this.skin), ...(character ?? [])]), pieces.images, width);
+    this.renderer = new RunnerRenderer(ctx, new Map([...withFloor(withSkin(sprites, this.skin), this.piecesService.floor), ...(character ?? [])]), pieces.images, width);
     this.renderer.world = this.world;
     this.renderer.backdrop = backdrop;
     this.renderer.kit = kit;
     this.renderer.bossKit = bossKit;
+    this.renderer.bossArmor = this.bossArmor;
     this.renderer.gear = this.gear;
     this.renderer.boss = this.boss;
     this.renderer.zone = this.levelZone;
@@ -368,6 +375,12 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
     const metersBefore = metersOf(this.state);
 
     while (this.accumulator >= STEP && this.state.phase !== 'done') {
+      if (this.dead) {
+        // Murió: el mundo se queda quieto y solo corre el reloj (su caída, el polvo y las galletas que salieron volando)
+        this.state = { ...this.state, time: this.state.time + STEP };
+        this.accumulator -= STEP;
+        continue;
+      }
       const { state, events } = stepRun(this.state, STEP);
       this.state = state;
       this.accumulator -= STEP;
@@ -447,17 +460,20 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
         this.renderer?.addFx('spark', state.dog.x + 6, state.dog.y + 12, state.time);
       }
       if (events.fell) {
-        // Caer a un vacío es morir: el personaje se hunde (la página cobra galletas y repite el tramo)
+        // Caer a un vacío es morir: el mundo se para y el personaje cae por el hueco (la página cobra galletas y repite el tramo)
         collected.push('fell');
         progressed = true;
+        this.dead = true;
         this.renderer?.addFx('dust', events.fell.x + events.fell.width / 2, 0, state.time);
-        this.renderer?.fall(state.time);
+        this.renderer?.die('hole', state.time, events.fell);
         this.renderer?.burst(Math.min(this.carrying, SCATTER_COOKIES), state.dog.x, state.dog.y + 18, state.time);
       }
       if (events.knocked) {
         // Lo del jefe tumba al personaje: un golpe con chispas y las galletas que llevaba por el aire
         collected.push('knocked');
         progressed = true;
+        this.dead = true;
+        this.renderer?.die('hit', state.time);
         this.renderer?.addFx('spark', state.dog.x + 4, state.dog.y + 14, state.time);
         this.renderer?.addFx('dust', state.dog.x, state.dog.y, state.time);
         this.renderer?.burst(Math.min(this.carrying, 12), state.dog.x, state.dog.y + 18, state.time);
@@ -521,7 +537,7 @@ export class RunnerCanvasComponent implements AfterViewInit, OnDestroy {
 
   /** Un toque: el perrito salta (y suena, si despegó). */
   private jump(): void {
-    if (!this.state || this.pausedNow) {
+    if (!this.state || this.pausedNow || this.dead) {
       return;
     }
     const result = jump(this.state);

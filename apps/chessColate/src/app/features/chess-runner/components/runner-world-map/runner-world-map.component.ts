@@ -76,7 +76,7 @@ interface StackNode extends ShownNode {
   /** El nombre de su sprite en `map.json` (para dibujarlo en el lienzo). */
   spriteName: string | null;
   /**
-   * Un punto de rescate sin jaula (solo hay jaulas de verdad en los de Luna y NG): la partida lo pasa de largo, así que no se dibuja ni
+   * Un punto de rescate sin jaula (solo hay jaulas de verdad en el de NG): la partida lo pasa de largo, así que no se dibuja ni
    * se para en él; el camino sigue recto.
    */
   hidden: boolean;

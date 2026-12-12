@@ -338,7 +338,7 @@ export class PackLabPowerComponent implements AfterViewInit, OnChanges, OnDestro
         break;
       }
       case 'piece': {
-        // Una pieza del Rey de las Sombras, en violeta, con su silueta de ajedrez (pocos píxeles: se lee por la forma)
+        // Una pieza de Antirex, en violeta, con su silueta de ajedrez (pocos píxeles: se lee por la forma)
         const tall = p.type === 'queen' || p.type === 'king' ? 22 : p.type === 'pawn' ? 12 : 16;
         ctx.save();
         ctx.translate(Math.round(p.x), Math.round(g - p.y - tall / 2));
@@ -500,7 +500,7 @@ export class PackLabPowerComponent implements AfterViewInit, OnChanges, OnDestro
         break;
       }
       case 'thrower': {
-        // Una pieza violeta (como las súbditas del Rey de las Sombras): se inclina hacia atrás antes de tirar
+        // Una pieza violeta (como las súbditas de Antirex): se inclina hacia atrás antes de tirar
         const lean = Math.round(p.wind * 3);
         const x = Math.round(p.x);
         ctx.fillStyle = '#3f2a6b';

@@ -5,7 +5,7 @@ piezas del ejercicio; al superarlas aparece el tablero con su reloj. Lo que impo
 quitar fricción y para que cada patrón se grabe por **repetición** (los ejercicios de un capítulo son todos del mismo tema),
 no para entretener a costa del entrenamiento.
 
-El perrito persigue al **Rey de las Sombras**, que le ha robado el frasco de galletas doradas del reino. Recorre **20 mundos**,
+El perrito persigue al **Antirex** (el caballero de hojalata, ficha en [`jefes/rey.md`](../personajes/jefes/rey.md)), que le ha robado el frasco de galletas doradas del reino. Recorre **20 mundos**,
 cada uno guardado por una pieza y cada uno con un patrón táctico; en cada uno aprende el patrón (con una lección explicada),
 vence al guardián y sube su **ELO**; cada dos capítulos gana un **poder**. Al final recupera el frasco… y empieza otra ronda con
 los mismos patrones, más difíciles. **La historia no usa letreros**: se cuenta con imágenes y globos con dibujitos.
@@ -19,7 +19,7 @@ los mismos patrones, más difíciles. **La historia no usa letreros**: se cuenta
 
 > **Manda sobre lo que este documento cuenta de capítulos**: la pantalla ya no entra en el flujo por capítulos, aunque su código sigue ahí. El detalle técnico, en [`ARQUITECTURA.md`](../ARQUITECTURA.md) §5.2c.
 
-- **La primera vez:** prólogo → **¿con quién empiezas?** (uno o varios de los ocho, con Choco ya marcado; Luna y NG solo se rescatan) → primer punto.
+- **La primera vez:** prólogo (Choco salta a tiempo de la última lata y a Luna y NG se las llevan) → mapa de papel → primer punto. No se elige: siempre se empieza con Choco; Luna y NG solo se rescatan.
 - **Después:** la pantalla inicial enseña a la manada arriba (carita y estado de cada uno; se toca para jugar con él), el mapa con la **ruta del personaje activo** y un solo botón: **Jugar** abre lo que le toca.
 - **Cada uno recorre los 55 puntos** con sus propias medallas y corre con su propio dibujo. Volver a un punto ya pasado es un repaso: no mueve la ruta y sus ejercicios son del ELO de ahora.
 - **Rescates:** al llegar a una jaula con alguien dentro, se abre y quien sale empieza desde `1:1`. Las vacías se pasan de largo.
@@ -111,7 +111,7 @@ perrito, objetos —con **globos de dibujitos**—, oscurecido y destello) que `
 tamaño del de la carrera. Todas se saltan tocando.
 
 1. **Prólogo** (~8 s, solo la primera vez de la vida): el perrito duerme junto al frasco y sueña con galletas (un globo con
-   galleta y corazón); llega el Rey de las Sombras (la pieza negra del set, teñida de violeta, con ojos rojos) con un globo
+   galleta y corazón); llega el rey ladrón (la pieza negra del set, teñida de hojalata, con ojos rojos; hoy el prólogo con Antirex es `story/prologue.ts`) con un globo
    del frasco, se lo lleva y deja una estela de galletas; el perrito despierta (alerta), un globo con una lágrima y el frasco
    dice que lo echa en falta, y otro con fuego y el rey, que va a por él.
    Al acabar sigue **directo** a lo que toque (la lección del primer patrón y la carrera): ya no hay tarjeta del camino.
@@ -401,7 +401,7 @@ flowchart TD
 7. **Los poderes ayudan, no dan trucos**, y cada uno se explica al ganarlo.
 8. **La carrera no descuenta tiempo** del ejercicio: 60 s fijos (más si se cumple la misión). **Resolver encadena la siguiente
    carrera sin botón.**
-9. **Piezas del set del usuario** (coherencia con el tablero); los guardianes y el rey de las sombras son esas mismas piezas teñidas.
+9. **Piezas del set del usuario** (coherencia con el tablero); los guardianes y el rey ladrón son esas mismas piezas teñidas de hojalata (las piezas de Antirex).
 10. **Todo el arte nuevo es código** (píxeles dibujados y tablas de colores), no archivos.
 11. **Sin final**: al vencer al rey empieza otra ronda con los mismos patrones; el repaso y el ELO hacen que no sea lo mismo.
 
@@ -423,7 +423,7 @@ flowchart TD
 - **Aviso del doble salto al empezar la carrera**: la primera falange queda lejos; sale justo antes de ella.
 - **Miniaturas de las piezas por superar**: con 15–25 piezas por carrera no cabían; las sustituye una barra de progreso con
   una marca en cada respiro.
-- **Teñir con `ctx.filter`**: no existe en Safari; el rey de las sombras se tiñe con una copia en un lienzo aparte.
+- **Teñir con `ctx.filter`**: no existe en Safari; las piezas teñidas de hojalata se pintan con una copia en un lienzo aparte.
 - **Que el poder de la huella marque un punto fijo en el suelo**: engañaba con las piezas que se deslizan; se calcula con la
   hora de llegada real.
 - **Un ejemplo de «capturar al defensor» con una torre y jaque con el alfil**: el caballo estaba clavado, no «defendía»; se

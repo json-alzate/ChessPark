@@ -10,18 +10,21 @@ import { RunnerLeaderComponent } from '../runner-leader/runner-leader.component'
 import { RunnerPackUnlockComponent } from '../runner-pack-unlock/runner-pack-unlock.component';
 import { RunnerShopGearComponent } from '../runner-shop-gear/runner-shop-gear.component';
 import { RunnerOutfit } from '../../campaign/runner-accessories';
+import { RunnerLookKind } from '../../campaign/runner-looks';
+import { RunnerLooks, RunnerShopLooksComponent } from '../runner-shop-looks/runner-shop-looks.component';
 
 /**
- * La tienda del Chess Runner, en dos pestañas. **Manada:** los monstruos; los que ya corren se ven con su marca, los que se liberan con
- * galletas con su precio (tocar uno abre la hoja para liberarlo, `runner-pack-unlock`) y Luna y NG, «en la historia». **Accesorios:**
- * zapatillas, bandas y muñequeras para vestir a la manada (`runner-shop-gear`). Se llega desde el botón de la pantalla inicial (o tocando
+ * La tienda del Chess Runner, en tres pestañas. **Manada:** los monstruos; los que ya corren se ven con su marca, los que se liberan con
+ * galletas con su precio (tocar uno abre la hoja para liberarlo, `runner-pack-unlock`) y NG, «en la historia» (Luna corre desde el principio). **Accesorios:**
+ * zapatillas, bandas y muñequeras para vestir a la manada (`runner-shop-gear`). **Estilo:** el set de piezas y el piso del tablero
+ * por el que se corre, solo para el Chess Runner (`runner-shop-looks`). Se llega desde el botón de la pantalla inicial (o tocando
  * a uno con candado en la barra de la manada, que abre su hoja directamente). Solo enseña: quien cobra, libera y viste es la página
- * (`buyMember`, `buyAccessory`, `toggleAccessory`).
+ * (`buyMember`, `buyAccessory`, `toggleAccessory`, `buyLook`, `useLook`).
  */
 @Component({
   selector: 'app-runner-shop',
   standalone: true,
-  imports: [CookiesPipe, IonIcon, TranslocoPipe, RunnerLeaderComponent, RunnerPackUnlockComponent, RunnerShopGearComponent],
+  imports: [CookiesPipe, IonIcon, TranslocoPipe, RunnerLeaderComponent, RunnerPackUnlockComponent, RunnerShopGearComponent, RunnerShopLooksComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block w-full' },
   styles: `
@@ -55,9 +58,13 @@ import { RunnerOutfit } from '../../campaign/runner-accessories';
       data-testid="shop-tab-pack" (click)="tab = 'pack'">{{ 'CHESS_RUNNER.shop.tabs.pack' | transloco }}</button>
     <button type="button" role="tab" class="tab flex-1 font-extrabold" [class.tab-active]="tab === 'gear'" [attr.aria-selected]="tab === 'gear'"
       data-testid="shop-tab-gear" (click)="tab = 'gear'">{{ 'CHESS_RUNNER.shop.tabs.gear' | transloco }}</button>
+    <button type="button" role="tab" class="tab flex-1 font-extrabold" [class.tab-active]="tab === 'looks'" [attr.aria-selected]="tab === 'looks'"
+      data-testid="shop-tab-looks" (click)="tab = 'looks'">{{ 'CHESS_RUNNER.shop.tabs.looks' | transloco }}</button>
   </div>
 
-  @if (tab === 'gear') {
+  @if (tab === 'looks') {
+  <app-runner-shop-looks [looks]="looks" [wallet]="wallet" (buy)="buyLook.emit($event)" (use)="useLook.emit($event)"></app-runner-shop-looks>
+  } @else if (tab === 'gear') {
   <app-runner-shop-gear [members]="members" [activeId]="activeId" [wallet]="wallet" [owned]="accessories" [outfits]="outfits"
     (buy)="buyAccessory.emit($event)" (toggle)="toggleAccessory.emit($event)"></app-runner-shop-gear>
   } @else {
@@ -102,7 +109,7 @@ export class RunnerShopComponent implements OnChanges {
   /** Lo que cuesta liberar a cada uno (por id) y las galletas que se tienen. */
   @Input() prices: Readonly<Record<string, number>> = {};
   @Input() wallet = 0;
-  /** Dónde espera cada una de las que se liberan en la historia (Luna y NG), como `zona:orden`. */
+  /** Dónde espera cada una de las que se liberan en la historia (hoy, NG), como `zona:orden`. */
   @Input() cagePoints: Readonly<Record<string, string>> = {};
   /** Si se llegó tocando a uno con candado, su hoja se abre sola. */
   @Input() focus: string | null = null;
@@ -116,8 +123,13 @@ export class RunnerShopComponent implements OnChanges {
   @Output() buyAccessory = new EventEmitter<{ id: string; wearer: string }>();
   @Output() toggleAccessory = new EventEmitter<{ id: string; wearer: string }>();
 
-  /** La pestaña que se ve: la manada o los accesorios. */
-  tab: 'pack' | 'gear' = 'pack';
+  /** Los sets de piezas y pisos que se tienen y los que se usan (la pestaña de estilo). */
+  @Input({ required: true }) looks!: RunnerLooks;
+  @Output() buyLook = new EventEmitter<{ kind: RunnerLookKind; id: string }>();
+  @Output() useLook = new EventEmitter<{ kind: RunnerLookKind; id: string }>();
+
+  /** La pestaña que se ve: la manada, los accesorios o el estilo. */
+  tab: 'pack' | 'gear' | 'looks' = 'pack';
   @Output() back = new EventEmitter<void>();
 
   /** El personaje que aún no corre y se está mirando (la hoja de liberarlo). */

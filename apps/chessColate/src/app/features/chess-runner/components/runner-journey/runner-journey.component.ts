@@ -33,7 +33,7 @@ const MAP_TIMEOUT_MS = 8_000;
 /**
  * El viaje en el mapa de papel, justo después del prólogo (guion: `docs/personajes/GUION.md`): el pergamino con el rastro de galletas
  * que se dibuja desde la panadería, galleta a galleta; al llegar al final de cada zona sale su parada (la silueta del guardián, aún sin
- * conocer) y el nombre de la zona; al final se enciende el castillo con el Rey de las Sombras y un texto corto dice qué hay que hacer.
+ * conocer) y el nombre de la zona; al final se enciende el castillo con Antirex y un texto corto dice qué hay que hacer.
  * Tocar el mapa lo adelanta al final; «¡Al camino!» sigue (`done`). Si no hay mapa, avisa `done` enseguida. Solo pinta.
  */
 @Component({

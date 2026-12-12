@@ -45,7 +45,7 @@ import {
 } from 'ionicons/icons';
 
 import { Puzzle } from '@chesspark/models';
-import { BoardPuzzleComponent, BoardPuzzleSolutionComponent } from '@chesspark/board';
+import { BoardPuzzleComponent, BoardPuzzleSolutionComponent, setChessboardAppearance } from '@chesspark/board';
 import { ConfettiService, SoundsService } from '@chesspark/common-utils';
 
 import { AppService } from '@core/app/app.service';
@@ -53,19 +53,19 @@ import { AnalyticsService } from '@core/analytics/analytics.service';
 import { ProfileService } from '@core/account/profile.service';
 import { TrainingReminderService } from '@features/reminders/services/training-reminder.service';
 import { BoardResizeHandleComponent } from '@shared/components/board-resize-handle/board-resize-handle.component';
-import { KingImagePipe } from '@shared/pipes/king-image.pipe';
 
 import { RunnerLessonComponent } from '../../components/runner-lesson/runner-lesson.component';
 import { RunnerLessonModalComponent } from '../../components/runner-lesson-modal/runner-lesson-modal.component';
 import { RunnerCard, RunnerCardComponent } from '../../components/runner-card/runner-card.component';
-import { RunnerPackChooseComponent } from '../../components/runner-pack-choose/runner-pack-choose.component';
 import { RunnerJourneyComponent } from '../../components/runner-journey/runner-journey.component';
+import { RunnerComicComponent } from '../../components/runner-comic/runner-comic.component';
+import { Comic, COMIC_IN_GAME, ComicPage, comicSeenKey, heroComic, isDraft, openPages, PACK_COMIC, stripAt } from '../../comics/runner-comics';
 import { RunnerUndergroundComponent } from '../../components/runner-underground/runner-underground.component';
 import { RunnerShopComponent } from '../../components/runner-shop/runner-shop.component';
 import { RunnerVolumeComponent } from '../../components/runner-volume/runner-volume.component';
 import { NavbarComponent } from '@shared/components/navbar/navbar.component';
 import { PackBarMember } from '../../components/runner-pack-bar/runner-pack-bar.component';
-import { cageOf, CASTLE_IDS, MEMBER_PRICES, needsNewRunner, castleCount, isBehindGate, isForSale, isGateOpen, PACK_IDS, PACK_NAMES, RESCUE_ONLY_IDS, ROUTE, RouteAdvance } from '../../campaign/runner-pack.util';
+import { cageOf, castleSeat, MEMBER_PRICES, needsNewRunner, castleCount, isBehindGate, isForSale, isGateOpen, PACK_IDS, PACK_NAMES, RESCUE_ONLY_IDS, ROUTE, RouteAdvance, STARTER_ID } from '../../campaign/runner-pack.util';
 import { MapFace, RouteView, zoneIndexForChapter } from '../../utils/runner-world.util';
 import { RunnerMusicCue, RunnerMusicService } from '../../services/runner-music.service';
 import { JingleId } from '../../audio/runner-sfx';
@@ -73,8 +73,8 @@ import { crashLoss, deathCost, flagReward } from '../../campaign/runner-economy'
 import { RunnerGameOver, RunnerGameOverComponent } from '../../components/runner-game-over/runner-game-over.component';
 import { RunnerStoryComponent } from '../../components/runner-story/runner-story.component';
 import { RunnerStartComponent, RunnerStartReview } from '../../components/runner-start/runner-start.component';
-import { prologue, prologueEscape, prologueHold } from '../../story/prologue';
-import { doorScene, epilogueScene, guardianOf, introScene, StoryScene, victoryScene } from '../../story/story-scenes';
+import { prologue, prologueEscape } from '../../story/prologue';
+import { doorScene, guardianOf, introScene, StoryScene, victoryScene } from '../../story/story-scenes';
 import { lessonFor, RunnerLesson } from '../../lessons/runner-lessons.data';
 import {
   RunnerCanvasComponent,
@@ -101,12 +101,17 @@ import { Mission, missionDone, missionFailed, MissionProgress, missionValue } fr
 import { RunnerSession } from '../../game/runner-session';
 import { RunnerPiece, RunnerStats } from '../../models/runner.model';
 import { RunnerPiecesService } from '../../services/runner-pieces.service';
+import { boardStyleOf, RunnerLookKind } from '../../campaign/runner-looks';
+import { AppearanceService } from '@core/app/appearance.service';
 import { PackAssetsService } from '../../services/pack-assets.service';
 import { RunnerPuzzleService } from '../../services/runner-puzzle.service';
 import { RunnerRecordService } from '../../services/runner-record.service';
 import { LevelEvent, LevelRun, RunnerLevelDef } from '../../levels/runner-level.model';
 import { applyDoorResult, bossBattle, buildLevelRun, currentDoor, doorDifficulty, doorElo, doorTheme, isPlayable, levelEnd, startLevelRun, withCampThemes } from '../../levels/runner-level.util';
 import { ZONE_PLANS, zoneBoss } from '../../levels/runner-level-points';
+import { portalBoss } from '../../levels/runner-level-world';
+import { rescueScene } from '../../story/rescue-scene';
+import { bakeryEpilogueScene, bossFreedScene, farewellScene, finaleScene, zoneIntroScene } from '../../story/zone-scenes';
 import { levelById, LEVELS } from '../../levels/runner-levels';
 import { UNLOCKS } from '../../levels/runner-unlocks';
 import { buildRunnerSequence, pieceKey } from '../../utils/runner-sequence.util';
@@ -127,7 +132,7 @@ import { withTimeout } from '../../utils/runner-timeout.util';
  *
  * Ningún estado deja la pantalla vacía: cada uno tiene su vista y los que esperan algo de fuera tienen un tiempo máximo.
  */
-type RunnerPageStatus = 'choose' | 'journey' | 'start' | 'shop' | 'loading' | 'story' | 'lesson' | 'card' | 'running' | 'puzzle' | 'result' | 'gameover' | 'error';
+type RunnerPageStatus = 'journey' | 'comic' | 'start' | 'shop' | 'loading' | 'story' | 'lesson' | 'card' | 'running' | 'puzzle' | 'result' | 'gameover' | 'error';
 
 
 /** Cómo terminó el ejercicio. */
@@ -143,7 +148,7 @@ interface RunnerChapterDone {
 }
 
 /** Qué dice el cartel de cada carrera bajo el nombre del patrón: nada, cómo se juega, lo nuevo o que es un repaso. */
-export type RunnerBannerHint = 'none' | 'first' | 'review' | 'boss' | 'holes' | 'discovery';
+export type RunnerBannerHint = 'none' | 'first' | 'review' | 'boss' | 'holes' | 'discovery' | 'lap';
 
 /** Cuánto se queda el perrito ante la puerta, ya parado, antes de que salga el ejercicio. */
 const DOOR_HOLD_MS = 900;
@@ -172,9 +177,9 @@ const TRANSITION_MS = 450;
 const SOLVED_PAUSE_MS = 1600;
 /** Lo mismo cuando el ejercicio cierra un capítulo. */
 const CHAPTER_PAUSE_MS = 2400;
+/** Lo que se ve morir al personaje antes de la tarjeta: caer por el vacío, o el brinco al tumbarlo el jefe (dura más). */
+const FALL_PAUSE_MS = { hole: 950, boss: 1250 } as const;
 /** Cuánto se queda a la vista el aviso del doble salto. */
-/** Lo que cuesta caer a un vacío (galletas de la cartera) y lo que se ve hundirse antes de la tarjeta. */
-const FALL_PAUSE_MS = 700;
 const WALL_HINT_MS = 2800;
 const EMPTY_PROGRESS: RunnerProgress = { cleared: 0, total: 0, stumbles: 0, combo: 0, meters: 0, cookies: 0, perfects: 0, bestCombo: 0, stars: 0 };
 /** El ELO de la barra tarda ~0,7 s en llegar al valor nuevo. */
@@ -208,7 +213,6 @@ const SCREEN_MUSIC: Partial<Record<RunnerPageStatus, 'map' | 'none'>> = {
   start: 'map',
   journey: 'map',
   shop: 'map',
-  choose: 'none',
   story: 'none',
   lesson: 'none',
   card: 'none',
@@ -249,14 +253,13 @@ const ZONE_POINTS = ZONE_PLANS.map((plan) => LEVELS.filter((level) => level.zone
     IonIcon,
     BoardPuzzleComponent,
     BoardResizeHandleComponent,
-    KingImagePipe,
     RunnerCanvasComponent,
     RunnerVolumeComponent,
     RunnerLessonComponent,
     RunnerStoryComponent,
     RunnerCardComponent,
-    RunnerPackChooseComponent,
     RunnerJourneyComponent,
+    RunnerComicComponent,
     RunnerUndergroundComponent,
     RunnerShopComponent,
     NavbarComponent,
@@ -271,6 +274,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   private route = inject(ActivatedRoute);
   private puzzles = inject(RunnerPuzzleService);
   private pieceSets = inject(RunnerPiecesService);
+  private appearance = inject(AppearanceService);
   private analytics = inject(AnalyticsService);
   private profileService = inject(ProfileService);
   private reminders = inject(TrainingReminderService);
@@ -783,11 +787,32 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   }
 
   /** El retrato del jefe de la zona, si este nivel es su examen. */
-  /** Lo que estrena el nivel que se juega (su nombre corto), para el anuncio de la primera puerta. */
+  /**
+   * El nombre del anuncio de la primera puerta: lo que estrena el nivel (su nombre corto; en la zona 7, el eco del jefe) o, en otra vuelta,
+   * el personaje que la corre.
+   */
   get discoveryName(): string {
-    const id = this.levelDef?.id;
-    return id && UNLOCKS[id] ? this.transloco.translate(`CHESS_RUNNER.discoveries.d${id.replace(':', '_')}`) : '';
+    const def = this.levelDef;
+    if (!def) return '';
+    if (this.bannerHint === 'lap') return PACK_NAMES[this.activeId] ?? this.activeId;
+    if (UNLOCKS[def.id]) return this.transloco.translate(`CHESS_RUNNER.discoveries.d${def.id.replace(':', '_')}`);
+    if (this.echoLevel) {
+      const boss = portalBoss(def.order);
+      return boss
+        ? this.transloco.translate('CHESS_RUNNER.discoveries.echo', { boss: this.transloco.translate(`CHESS_RUNNER.bossFight.name.${boss}`) })
+        : this.transloco.translate('CHESS_RUNNER.discoveries.echoes');
+    }
+    return '';
   }
+
+  /** Un punto de la zona 7 (no el de Antirex): sus puertas las abre el eco de un jefe. */
+  private get echoLevel(): boolean {
+    const def = this.levelDef;
+    return !!def && def.zone === 7 && def.kind !== 'king';
+  }
+
+  /** La vuelta del personaje activo en el nivel que se juega (cuántos de la manada lo pasaron antes; ver `lapAt`). */
+  private lap = 0;
 
   get levelBossPortrait(): string | null {
     const boss = this.levelDef?.kind === 'boss' ? zoneBoss(this.levelDef.zone) : null;
@@ -832,6 +857,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     // El progreso de la campaña se lee de nuevo cada vez: lo que se guardó es lo que manda
     this.game.enter(this.userElo);
     this.outfitStore.set(this.game.outfits);
+    this.applyLooks();
     this.stopRatingAnimation();
     this.shownRating = this.game.rating;
     this.resetScreen();
@@ -842,30 +868,19 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     }
     this.levelDef = null;
     this.levelRun = null;
-    // Mientras no se haya jugado ningún ejercicio, cada entrada abre con el prólogo (aunque ya se viera o se saltara) y luego
-    // elegir con quién, o la pantalla inicial si ya se eligió; quien ya jugó vuelve a la pantalla inicial y empieza cuando quiere
+    // Mientras no se haya jugado ningún ejercicio, cada entrada abre con el prólogo (aunque ya se viera o se saltara): Luna salta a
+    // tiempo de la última lata, se llevan a NG, el mapa de papel y directo al primer punto. Quien ya jugó vuelve a la pantalla inicial
+    // y empieza cuando quiere
     if (this.campaign.puzzles === 0) {
       this.game.see(seenKeys.prologue, seenKeys.intro(0));
-      // El prólogo acaba con la última jaula en el aire sobre Luna y NG: se elige quién salta (o, si ya se eligió, salta la de antes)
-      const starter = this.campaign.pack?.active;
-      this.playScene(prologue, () =>
-        starter && RESCUE_ONLY_IDS.includes(starter)
-          ? this.playScene(prologueEscape(starter), () => this.showJourney(() => this.showStart()))
-          : this.showStart()
-      );
+      // Siempre se empieza con Luna (también quien empezó con otro antes de este cambio sin llegar a jugar)
+      if (this.campaign.pack?.active !== STARTER_ID) {
+        this.game.startPack();
+      }
+      this.playScene(prologue, () => this.playScene(prologueEscape(), () => this.showJourney(() => this.playRoute())));
     } else {
       this.showStart();
     }
-  }
-
-  /** La imagen congelada del prólogo (la última jaula sobre Luna y NG) que se ve encima de la pantalla de elegir. */
-  readonly holdScene = prologueHold;
-
-  /** Se eligió quién salta a tiempo: el final del prólogo (la otra se queda en la jaula) y directo al primer punto. */
-  onPackChosen(id: string): void {
-    this.game.choosePack(id);
-    void this.analytics.logEvent('chess_runner_pack', { member: id, action: 'choose' });
-    this.playScene(prologueEscape(id), () => this.showJourney(() => this.playRoute()));
   }
 
   /** Lo que sigue al viaje en el mapa de papel. */
@@ -895,7 +910,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   /** Las pantallas de menú (inicio, tienda, elegir con quién empezar) llevan la barra de la app con su menú; la partida, la suya. */
   get menuScreen(): boolean {
-    return this.status === 'start' || this.status === 'shop' || this.status === 'choose' || this.status === 'gameover';
+    return this.status === 'start' || this.status === 'shop' || this.status === 'gameover' || this.status === 'comic';
   }
 
   /**
@@ -933,6 +948,101 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     }
   }
 
+  /** Se compra un set de piezas o un piso con galletas: queda puesto. */
+  buyLook({ kind, id }: { kind: RunnerLookKind; id: string }): void {
+    if (!this.game.buyLook(kind, id)) {
+      return;
+    }
+    this.applyLooks();
+    void this.loadPieces();
+    void this.analytics.logEvent('chess_runner_look', { kind, look: id, action: 'buy' });
+  }
+
+  /** Se elige un set de piezas o un piso que ya se tiene. */
+  useLook({ kind, id }: { kind: RunnerLookKind; id: string }): void {
+    if (this.game.useLook(kind, id)) {
+      this.applyLooks();
+      void this.loadPieces();
+    }
+  }
+
+  /**
+   * Copia el set de piezas y el piso elegidos en la tienda al servicio que los dibuja (carrera, escenas, lecciones) y a la apariencia
+   * de los tableros, para que el del reto también los use. Al salir se devuelve la de Ajustes (`restoreAppearance`).
+   */
+  private applyLooks(): void {
+    const { pieces, floor } = this.game.campaign;
+    this.pieceSets.choose(pieces, floor);
+    setChessboardAppearance({ pieces, board: boardStyleOf(floor) });
+  }
+
+  /** Los tableros del resto de la app vuelven a las piezas y colores que el usuario eligió en Ajustes. */
+  private restoreAppearance(): void {
+    setChessboardAppearance({ pieces: this.appearance.pieces(), board: this.appearance.board() });
+  }
+
+  /** El rey del color con que se juega, en el set del Chess Runner. */
+  get kingImage(): string {
+    return `assets/images/pieces/${this.pieceSets.style}-${this.playerColor === 'white' ? 'w' : 'b'}k.svg`;
+  }
+
+  /** El cómic aún vive solo en el laboratorio: sin botón y sin tiras al terminar un punto (ver `COMIC_IN_GAME`). */
+  readonly comicInGame = COMIC_IN_GAME;
+  /** Lo que enseña el lector: el cómic de quien juega (introducción y sus tiras) o una tira sola, al terminar su punto. */
+  comicShown: Comic = PACK_COMIC;
+  /** Qué páginas se pueden leer (se calcula al abrir el cómic: el lector no cambia de páginas mientras se lee). */
+  comicOpen: boolean[] = [];
+  comicStart = 0;
+  /** El lector enseña una tira sola (con «¡Seguir!») en vez del cómic entero. */
+  comicStrip = false;
+
+  /** El cómic de quien juega: la introducción y su historia, en tiras. */
+  private get heroComic(): Comic {
+    return heroComic(this.activeId);
+  }
+
+  /** Hay alguna página de quien juega que se puede leer y aún no se leyó (el puntito del botón del cómic). */
+  get comicNew(): boolean {
+    if (!COMIC_IN_GAME) return false;
+    const comic = this.heroComic;
+    const open = openPages(this.campaign.pack, comic);
+    return comic.pages.some((page, i) => open[i] && !this.game.hasSeen(comicSeenKey(page)));
+  }
+
+  /** Abre el cómic de quien juega, en la primera página nueva (si no, la última que se puede leer). */
+  openComic(): void {
+    const comic = this.heroComic;
+    this.comicShown = comic;
+    this.comicStrip = false;
+    this.comicOpen = openPages(this.campaign.pack, comic);
+    const fresh = comic.pages.findIndex((page, i) => this.comicOpen[i] && !this.game.hasSeen(comicSeenKey(page)));
+    this.comicStart = fresh >= 0 ? fresh : Math.max(0, this.comicOpen.lastIndexOf(true));
+    this.status = 'comic';
+  }
+
+  /** Enseña sola la tira que se acaba de ganar al terminar su punto. */
+  private showStrip(page: ComicPage): void {
+    this.comicShown = { id: 'strip', pages: [page] };
+    this.comicStrip = true;
+    this.comicOpen = [true];
+    this.comicStart = 0;
+    this.status = 'comic';
+  }
+
+  /** Se leyó una página: deja de contar como nueva. */
+  onComicRead(index: number): void {
+    const page = this.comicShown.pages[index];
+    const key = page ? comicSeenKey(page) : null;
+    if (key && !this.game.hasSeen(key)) {
+      this.game.see(key);
+    }
+  }
+
+  /** Vuelve del cómic a la pantalla inicial. */
+  closeComic(): void {
+    this.showStart();
+  }
+
   /** Vuelve de la tienda a la pantalla inicial. */
   closeShop(): void {
     this.shopFocus = null;
@@ -947,10 +1057,10 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     return this.packMembers.some((m) => m.state === 'locked' && (MEMBER_PRICES[m.id] ?? Infinity) <= this.wallet);
   }
 
-  /** Dónde esperan Luna y NG. */
+  /** Dónde espera NG (la única que se libera en la historia). */
   readonly cagePoints: Readonly<Record<string, string>> = Object.fromEntries(RESCUE_ONLY_IDS.map((id) => [id, cageOf(id) ?? '']));
 
-  /** Nadie de la manada puede seguir (la que empezó se despidió): «Jugar» lleva a la tienda. */
+  /** Nadie de la manada puede seguir (los que corren esperan en la puerta cerrada): «Jugar» lleva a la tienda. */
   get needsRunner(): boolean {
     return !!this.campaign.pack && needsNewRunner(this.campaign.pack);
   }
@@ -974,7 +1084,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   }
 
   /**
-   * Las piezas del set del usuario, como imágenes para el logo y el camino; sin ellas, esas imágenes quedan vacías. Si el set
+   * Las piezas del set elegido en la tienda del Runner, como imágenes para el logo y el camino; sin ellas, esas imágenes quedan vacías. Si el set
    * tarda más de `PIECES_TIMEOUT_MS` se sigue sin él (con lo que ya hubiera), para no dejar la pantalla cargando.
    */
   private async loadPieces(): Promise<void> {
@@ -994,7 +1104,20 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.sessionStarted = false;
     this.prefetched = null;
     void this.analytics.logEvent('chess_runner_level_started', { level_id: def.id });
+    // La primera vez que se entra a una zona (su primer punto), la escena de llegada: el jefe que espera al fondo, gris y con el
+    // engranaje de Antirex en el pecho (en la 7, Antirex en persona)
+    const arrival = seenKeys.zone(def.zone);
+    if (def.order === 1 && !this.game.hasSeen(arrival)) {
+      this.game.see(arrival);
+      this.playScene(zoneIntroScene({ zone: def.zone, hero: this.activeId, star: this.ngIsGone }), () => void this.loadNext());
+      return;
+    }
     void this.loadNext();
+  }
+
+  /** NG ya se despidió: su estrellita acompaña en el cielo de las escenas que vienen. */
+  private get ngIsGone(): boolean {
+    return this.campaign.pack?.members['gatita']?.state === 'gone';
   }
 
   /** Los puntos del mapa que se tocan en la pantalla inicial: los niveles y la jaula que le toca al personaje activo. */
@@ -1023,7 +1146,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     };
   }
 
-  /** El jefe que sale en la carrera (sus tiras): el de la batalla o, en la guarida, el Rey de las Sombras en persona. */
+  /** El jefe que sale en la carrera (sus tiras): el de la batalla o, en la guarida, Antirex en persona. */
   get raceBoss(): string | null {
     return this.bossFight?.id ?? (this.levelDef?.kind === 'king' ? 'rey' : null);
   }
@@ -1137,15 +1260,14 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.gateOpen = isGateOpen(pack);
     this.mapFaces = Object.entries(pack.members)
       .filter(([, value]) => value.state !== 'gone')
-      .map(([id, value]) => ({ id, point: value.point, square: value.state === 'castle' ? CASTLE_IDS.indexOf(id) : null, active: id === pack.active }));
+      .map(([id, value]) => ({ id, point: value.point, square: castleSeat(pack, id), active: id === pack.active }));
     this.packMembers = PACK_IDS.map((id) => ({ id, name: PACK_NAMES[id] ?? id, state: pack.members[id]?.state ?? (isForSale(pack, id) ? 'locked' : 'caged') }));
   }
 
   /** La pantalla inicial: dónde va, el siguiente tema táctico, «Jugar», qué conviene repasar y la racha. */
   showStart(): void {
     if (!this.campaign.pack) {
-      this.status = 'choose';
-      return;
+      this.game.startPack();
     }
     this.refreshRoute();
     const exclude = this.startStep.theme;
@@ -1195,10 +1317,12 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   ionViewWillLeave(): void {
     this.stopEverything();
+    this.restoreAppearance();
   }
 
   ngOnDestroy(): void {
     this.stopEverything();
+    this.restoreAppearance();
   }
 
   private stopEverything(): void {
@@ -1270,12 +1394,16 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     if (def && run) {
       // Un nivel: el tramo de la puerta (vacíos y galletas) y, tras él, las piezas del ejercicio
       this.world = def.world ?? 'day';
-      this.difficulty = doorDifficulty(def, run);
-      this.sequence = buildLevelRun(def, run, puzzle.fen, puzzle.uid, { elo, round: this.campaign.round });
-      // El examen del jefe es una batalla: él se planta en la carrera y no para de tirar (cada ronda, más deprisa)
+      // Cada personaje tiene su versión del nivel: si otros de la manada ya lo pasaron, es otra vuelta (su mezcla, un escalón más)
+      const lap = this.game.lapAt(def.id);
+      this.lap = lap;
+      this.difficulty = doorDifficulty(def, run, lap);
+      this.sequence = buildLevelRun(def, run, puzzle.fen, puzzle.uid, { elo, round: this.campaign.round, member: this.activeId, lap });
+      // El examen del jefe es una batalla: él se planta en la carrera y no para de tirar (cada ronda, más deprisa; en otra vuelta, una
+      // ronda por delante)
       const boss = def.kind === 'boss' ? zoneBoss(def.zone) : null;
       if (boss) {
-        this.sequence = bossBattle(this.sequence, boss, run.door);
+        this.sequence = bossBattle(this.sequence, boss, run.door + lap);
       }
     } else {
       this.world = this.game.world;
@@ -1409,6 +1537,10 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.afterCard = then;
     this.status = 'card';
     this.music.jingle(CARD_JINGLE[card.kind]);
+    if (card.kind === 'bossHit') {
+      // Se le cae una pieza de armadura: el «clang» de la lata
+      this.music.sfx('clang');
+    }
     if (!closesAlone) {
       return;
     }
@@ -1529,8 +1661,13 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     if (this.bossKey) {
       return 'boss';
     }
-    // La primera puerta de un nivel anuncia lo que estrena (como el título de un mundo): da ganas de ver qué es
-    if (this.levelDef && UNLOCKS[this.levelDef.id] && this.levelRun?.door === 0 && this.levelRun.failsInDoor === 0) {
+    // La primera puerta de un nivel anuncia lo que estrena (como el título de un mundo): da ganas de ver qué es. Si otro de la manada
+    // ya lo pasó, lo que cambia es que es su versión (otra vuelta)
+    const firstDoor = this.levelDef && this.levelRun?.door === 0 && this.levelRun.failsInDoor === 0;
+    if (firstDoor && this.lap > 0) {
+      return 'lap';
+    }
+    if (firstDoor && this.levelDef && (UNLOCKS[this.levelDef.id] || this.echoLevel)) {
       return 'discovery';
     }
     if (this.levelDef && this.sequence.some((piece) => piece.span?.kind === 'hole') && !this.game.hasSeen(seenKeys.holeHint)) {
@@ -1681,7 +1818,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   private dying = false;
 
   /**
-   * Cayó a un vacío: el personaje muere. Se hunde un momento, una tarjeta dice cuántas galletas cuesta (en el campamento, ninguna) y se
+   * Cayó a un vacío (o lo tumbó el jefe): el personaje muere. Se lo ve caer, una tarjeta dice cuántas galletas cuesta (en el campamento, ninguna) y se
    * corre otra vez esta puerta desde el principio, **con otro ejercicio** (y, en un nivel, con su propio tramo): así el reintento no se
    * siente igual. No quita corazones: la caída se paga en galletas, como las vidas de Mario.
    */
@@ -1698,7 +1835,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     const cost = this.game.spend(deathCost(this.wallet));
     void this.analytics.logEvent('chess_runner_fell', { level_id: this.levelDef?.id ?? '', cost, lost, by });
     const boss = by === 'boss' ? (this.bossFight?.id ?? null) : null;
-    // El ejercicio del reintento se pide ya, mientras se hunde y se lee la tarjeta (el de ahora cuenta como jugado: no se repite)
+    // El ejercicio del reintento se pide ya, mientras cae y se lee la tarjeta (el de ahora cuenta como jugado: no se repite)
     const { levelDef: def, levelRun: run } = this;
     if (def && run) {
       this.prefetchLevel(def, run);
@@ -1709,7 +1846,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
         this.dying = false;
         void this.loadNext();
       });
-    }, FALL_PAUSE_MS);
+    }, FALL_PAUSE_MS[by]);
   }
 
   private fallTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -1897,8 +2034,10 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     const previous = pack?.members[pack.active]?.medals[event.id] ?? 0;
     const prize = flagReward(kind, event.medal, replay, previous);
     const cookies = this.banked + prize;
-    // El nivel de una jaula: al pasarlo se abre (quien estaba dentro queda libre y el que juega sigue su camino); luego, la medalla
-    const rescued = kind === 'rescue' && !replay ? this.game.rescue(event.id) : [];
+    // El nivel de una jaula: al pasarlo se abre (quien estaba dentro queda libre y, si era su punto, el que juega sigue su camino);
+    // luego, la medalla. Una jaula ya vacía no hace nada
+    const hero = this.activeId;
+    const rescued = kind === 'rescue' ? this.game.rescue(event.id) : [];
     const advance = this.game.recordMedal(event.id, event.medal);
     this.collectCookies(prize);
     this.game.earn(prize);
@@ -1906,15 +2045,29 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     const boss = this.levelDef?.kind === 'boss' && !replay ? zoneBoss(this.levelDef.zone) : null;
     const castle = !!advance?.arrivedAtCastle;
     const last = !!advance?.left;
-    this.showCard({ kind: 'level', id: event.id, theme: this.step.theme, medal: event.medal, cookies, replay, boss, castle, last }, () => {
-      if (this.levelDef?.kind === 'king') {
-        this.playBakerFreed();
-      } else if (rescued.length > 0) {
-        this.showCard({ kind: 'rescue', ids: rescued, names: rescued.map((id) => PACK_NAMES[id] ?? id).join(' · ') }, () => this.afterFlag(advance));
-      } else {
-        this.afterFlag(advance);
-      }
-    });
+    const card = () =>
+      this.showCard({ kind: 'level', id: event.id, theme: this.step.theme, medal: event.medal, cookies, replay, boss, castle, last }, () => {
+        if (this.levelDef?.kind === 'king') {
+          this.playBakerFreed();
+        } else if (rescued.length > 0) {
+          this.playRescue(hero, rescued, () => this.afterFlag(advance));
+        } else {
+          this.afterFlag(advance);
+        }
+      });
+    // Al vencer al jefe por primera vez, se le rompe el engranaje y recupera su color; luego, la tarjeta con lo que devuelve
+    if (boss && this.levelDef) {
+      this.playScene(bossFreedScene({ zone: this.levelDef.zone, hero }), card);
+      return;
+    }
+    card();
+  }
+
+  /** La liberación: la escena de la jaula que salta y, luego, la tarjeta de «¡Libre!». */
+  private playRescue(hero: string, rescued: string[], then: () => void): void {
+    const card = () => this.showCard({ kind: 'rescue', ids: rescued, names: rescued.map((id) => PACK_NAMES[id] ?? id).join(' · ') }, then);
+    const def = this.levelDef;
+    this.playScene(rescueScene({ hero, rescued, world: def?.world ?? this.world, chapter: def?.backdropChapter ?? this.campaign.chapter }), card);
   }
 
   /** ¿Se juega un punto que no es el que le toca al personaje activo? */
@@ -1931,7 +2084,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     return UNLOCK_ALL_LEVELS || !this.isReplay;
   }
 
-  /** Se venció al Rey: la primera vez, el final de la historia; siempre, el panadero libre. */
+  /** Se venció a Antirex: la primera vez, el final de la historia; siempre, el panadero libre. */
   private playBakerFreed(): void {
     const freed = () => this.showCard({ kind: 'baker' }, () => this.leaveLevel());
     if (this.game.hasSeen(seenKeys.epilogue)) {
@@ -1939,15 +2092,37 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
       return;
     }
     this.game.see(seenKeys.epilogue);
-    this.playScene(epilogueScene(this.campaign.powers), freed);
+    // El mate y el perdón; luego la panadería, con la tarjeta de la revancha
+    this.playScene(this.finale(), () => this.playScene(this.bakery(), freed));
+  }
+
+  /** El epílogo en la panadería: la manada que llegó, con quien venció a Antirex delante. */
+  private bakery() {
+    const pack = this.campaign.pack;
+    const arrived = pack ? PACK_IDS.filter((id) => pack.members[id]?.state === 'castle') : [];
+    const first = this.activeId;
+    return bakeryEpilogueScene({ pack: [first, ...arrived.filter((id) => id !== first)], star: this.ngIsGone });
+  }
+
+  /** El final: la manada que llegó al castillo (quien venció a Antirex delante) y, si NG se fue, su estrellita. */
+  private finale() {
+    const pack = this.campaign.pack;
+    const arrived = pack ? PACK_IDS.filter((id) => pack.members[id]?.state === 'castle') : [];
+    const first = this.activeId;
+    return finaleScene({ pack: [first, ...arrived.filter((id) => id !== first)], star: this.ngIsGone });
   }
 
   /** Tras la bandera, lo que le pasó al personaje en su ruta: se despide, llega al castillo o abre la jaula que sigue. */
   private afterFlag(advance: RouteAdvance | null): void {
     if (advance?.left) {
       const id = advance.left;
-      // Una despedida no se cierra sola: se queda hasta que se toque
-      this.showCard({ kind: 'farewell', id, name: PACK_NAMES[id] ?? id }, () => this.afterFlag({ ...advance, left: null }), false);
+      // Una despedida no se cierra sola: se queda hasta que se toque. Antes, la escena del campamento (la manada junto al fuego, con Luna
+      // la primera)
+      const pack = this.campaign.pack;
+      const others = pack ? PACK_IDS.filter((other) => other !== id && pack.members[other] && pack.members[other].state !== 'gone') : [];
+      const zone = this.levelDef?.zone ?? 6;
+      const card = () => this.showCard({ kind: 'farewell', id, name: PACK_NAMES[id] ?? id }, () => this.afterFlag({ ...advance, left: null }), false);
+      this.playScene(farewellScene({ id, pack: others, zone }), card);
       return;
     }
     const pack = this.campaign.pack;
@@ -1963,6 +2138,9 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   /** Se sale del nivel: de vuelta a la pantalla inicial, con la campaña como estaba. */
   private leaveLevel(): void {
+    // Si el nivel abrió la página del cómic que vive en su punto, se enseña al volver (la primera vez)
+    const passedPoint = this.levelDef?.id ?? null;
+    const passedHero = this.activeId;
     this.levelDef = null;
     this.levelRun = null;
     this.game.newMatch();
@@ -1974,6 +2152,12 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.showStart();
     // La URL deja de pedir el nivel, para que recargar no lo vuelva a abrir
     void this.router.navigate([], { queryParams: { nivel: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    // La tira de quien jugó, si vive en el punto que acaba de terminar y aún no la vio
+    const strips = COMIC_IN_GAME && passedPoint ? heroComic(passedHero) : null;
+    const strip = strips && passedPoint ? strips.pages[stripAt(strips, passedPoint)] : undefined;
+    if (strip && !isDraft(strip) && !this.game.hasSeen(comicSeenKey(strip))) {
+      this.showStrip(strip);
+    }
   }
 
   onPuzzleFailed(puzzle: Puzzle): void {
@@ -2010,7 +2194,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     const afterwards = () => {
       if (campaignComplete && !this.game.hasSeen(seenKeys.epilogue)) {
         this.game.see(seenKeys.epilogue);
-        this.playScene(epilogueScene(this.campaign.powers), () => void this.loadNext());
+        this.playScene(this.finale(), () => void this.loadNext());
       } else {
         void this.loadNext();
       }

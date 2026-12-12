@@ -2,12 +2,12 @@
  * El prólogo del Chess Runner (guion: `docs/personajes/GUION.md`, «Acto 1»), en tres partes y sin palabras:
  *
  * 1. `prologue` (~14 s): la cámara recorre el patio de la panadería con la manada entera; el panadero resuelve un problema y le
- *    saltan galletas al frasco. Se nubla, baja en picado el Rey de las Sombras (el búho), manda callar y todo se apaga; se lleva al
- *    panadero y el frasco y, al volar sobre el patio, deja caer una jaula de sombra sobre cada uno (Tony se le lanza, Kiana ni se
- *    despierta). La última cae sobre Luna y NG y la imagen se queda ahí.
- * 2. `prologueHold`: esa imagen, viva (la jaula tiembla en el aire), mientras se elige quién salta a tiempo.
- * 3. `prologueEscape(elegida)` (~6.5 s): la elegida salta fuera; la jaula atrapa a la otra y dos peones de sombra se la llevan camino
- *    adelante. La elegida la llama aullando, ve el rastro de galletas del panadero y echa a correr.
+ *    saltan galletas al frasco. Se nubla, baja con chorros de vapor Antirex (el caballero de hojalata), manda callar y todo se
+ *    apaga; se lleva al panadero y el frasco y, al volar sobre el patio, deja caer una lata-jaula sobre cada uno (Tony se le lanza, Kiana ni se
+ *    despierta, a Choco lo pilla persiguiendo a NG). NG corre a juntarse con Luna, que se planta gruñendo, y la última lata baja sobre las dos.
+ * 2. `prologueEscape` (~7 s): Luna, que no se asusta de nada, salta fuera a tiempo; la lata atrapa a NG y dos peones de hojalata se la llevan
+ *    camino adelante, con Luna ladrándoles. Luna la llama aullando, ve el rastro de galletas del panadero y echa a correr. Siempre se empieza
+ *    con ella.
  *
  * Las posiciones van en coordenadas del patio (`x` del mundo) y la cámara (`cam`) dice qué trozo se ve. Es puro: cada fotograma es
  * función del tiempo.
@@ -35,16 +35,19 @@ const YARD: readonly YardMember[] = [
   { id: 'nannukk_monstruo', x: 456, calm: 'idle', react: 'howl', cage: 1.6 },
   { id: 'romeo_monstruo', x: 512, calm: 'bark', react: 'brave', cage: 1.25 },
   { id: 'tormenta_monstruo', x: 568, calm: 'spin', react: 'dizzy', cage: 1.35 },
-  { id: 'choco_monstruo', x: 628, calm: 'run', react: 'stare', cage: 1.35 },
 ];
 
 const LUNA = 'luna_monstruo';
 const NG = 'gatita_monstruo';
-/** Donde acaban juntas Luna y NG, bajo la última jaula. */
-const NG_END = 701;
-const LUNA_END = 739;
-const LAST_CAGE_X = 719;
-const LAST_CAGE_SCALE = 1.9;
+const CHOCO = 'choco_monstruo';
+/** Donde persigue Choco a NG antes de la tormenta (y donde lo pilla su lata). */
+const CHOCO_X = 628;
+const CHOCO_CAGE = 1.35;
+/** Donde acaban juntas NG y Luna, bajo la última jaula. */
+const NG_END = 708;
+const LUNA_END = 738;
+const LAST_CAGE_X = 723;
+const LAST_CAGE_SCALE = 1.7;
 /** A qué altura se queda la última jaula mientras se elige. */
 const LAST_CAGE_HOLD_Y = 34;
 
@@ -53,9 +56,9 @@ const BAKERY_X = 44;
 const TABLE_X = 102;
 const BAKER_X = 98;
 const JAR_X = 128;
-const OWL_LAND_X = 160;
-/** El búho es muy grande para el lienzo: se dibuja a esta escala. */
-const OWL_SCALE = 0.75;
+const KING_LAND_X = 160;
+/** Antirex (el sprite del jefe `rey`) es muy grande para el lienzo: se dibuja a esta escala. */
+const KING_SCALE = 0.75;
 
 export const PROLOGUE_SECONDS = 14;
 const T_PAN_START = 1.3;
@@ -67,55 +70,55 @@ const T_SHUSH = 8.1;
 const T_TAKEOFF = 9.4;
 const T_FLY = 10.1;
 const T_FLY_END = 13.2;
-const OWL_FLY_Y = 64;
+const KING_FLY_Y = 64;
 
 const camEnd = (w: number) => WORLD_W - w;
 
-/** La cámara del prólogo: empieza con Luna y NG, recorre el patio hasta la panadería y luego sigue al búho. */
+/** La cámara del prólogo: empieza con Luna y NG, recorre el patio hasta la panadería y luego sigue a Antirex. */
 function camAt(t: number, w: number): number {
   if (t < T_FLY) {
     return lerp(camEnd(w), 0, ease(span(t, T_PAN_START, T_PAN_END)));
   }
-  return Math.min(camEnd(w), Math.max(0, owlAt(t).x - w * 0.42));
+  return Math.min(camEnd(w), Math.max(0, kingAt(t).x - w * 0.42));
 }
 
-/** Dónde está el búho (en el mundo), cómo se mueve y hacia dónde mira. */
-function owlAt(t: number): { x: number; y: number; anim: string; flip: boolean; visible: boolean } {
+/** Dónde está Antirex (en el mundo), cómo se mueve y hacia dónde mira. */
+function kingAt(t: number): { x: number; y: number; anim: string; flip: boolean; visible: boolean } {
   if (t < T_SWOOP) {
     return { x: 0, y: 0, anim: 'fly', flip: true, visible: false };
   }
   if (t < T_LAND) {
     // baja en picado desde arriba a la derecha y frena al posarse
     const p = ease(span(t, T_SWOOP, T_LAND));
-    return { x: lerp(OWL_LAND_X + 190, OWL_LAND_X, p), y: lerp(130, 0, 1 - (1 - p) * (1 - p)), anim: 'fly', flip: true, visible: true };
+    return { x: lerp(KING_LAND_X + 190, KING_LAND_X, p), y: lerp(130, 0, 1 - (1 - p) * (1 - p)), anim: 'fly', flip: true, visible: true };
   }
   if (t < T_SHUSH) {
-    return { x: OWL_LAND_X, y: 0, anim: 'idle', flip: true, visible: true };
+    return { x: KING_LAND_X, y: 0, anim: 'idle', flip: true, visible: true };
   }
   if (t < T_TAKEOFF) {
-    return { x: OWL_LAND_X, y: 0, anim: 'shush', flip: true, visible: true };
+    return { x: KING_LAND_X, y: 0, anim: 'shush', flip: true, visible: true };
   }
   if (t < T_FLY) {
     // alza el vuelo sobre el panadero y lo agarra
     const p = ease(span(t, T_TAKEOFF, T_FLY));
-    return { x: lerp(OWL_LAND_X, BAKER_X + 6, p), y: lerp(0, 40, p), anim: 'fly', flip: true, visible: true };
+    return { x: lerp(KING_LAND_X, BAKER_X + 6, p), y: lerp(0, 40, p), anim: 'fly', flip: true, visible: true };
   }
   const p = span(t, T_FLY, T_FLY_END);
-  return { x: lerp(BAKER_X + 6, WORLD_W + 90, p), y: lerp(40, OWL_FLY_Y, ease(Math.min(1, p * 3))), anim: 'fly', flip: false, visible: true };
+  return { x: lerp(BAKER_X + 6, WORLD_W + 90, p), y: lerp(40, KING_FLY_Y, ease(Math.min(1, p * 3))), anim: 'fly', flip: false, visible: true };
 }
 
-/** El momento en que el búho pasa sobre `x` y suelta la jaula. */
+/** El momento en que Antirex pasa sobre `x` y suelta la jaula. */
 function dropTime(x: number): number {
   return lerp(T_FLY, T_FLY_END, (x - 12 - (BAKER_X + 6)) / (WORLD_W + 90 - (BAKER_X + 6)));
 }
 
-/** Una jaula que cae desde la altura del búho: dónde va (`y`) y si ya llegó. */
+/** Una jaula que cae desde la altura de Antirex: dónde va (`y`) y si ya llegó. */
 function cageFall(t: number, from: number): { y: number; landed: boolean } {
   const p = span(t, from, from + 0.32);
-  return { y: (1 - p * p) * OWL_FLY_Y, landed: p >= 1 };
+  return { y: (1 - p * p) * KING_FLY_Y, landed: p >= 1 };
 }
 
-/** Lo oscuro que está el mundo: se nubla con la tormenta y, al mandar callar el búho, se apaga más. */
+/** Lo oscuro que está el mundo: se nubla con la tormenta y, al mandar callar Antirex, se apaga más. */
 function gloomAt(t: number): number {
   return Math.min(0.75, 0.32 * ease(span(t, T_STORM - 0.2, T_STORM + 0.6)) + 0.4 * ease(span(t, T_SHUSH + 0.2, T_SHUSH + 1.1)));
 }
@@ -138,7 +141,7 @@ function prologueFrame(t: number, w: number, clock = t): StageFrame {
   const props: StageProp[] = [];
   const members: StageMember[] = [];
   const storm = t >= T_STORM;
-  const owl = owlAt(t);
+  const king = kingAt(t);
   const grabbed = t >= T_TAKEOFF + 0.35;
 
   // La panadería, la mesa con el tablero y el frasco en su peldaño
@@ -166,43 +169,35 @@ function prologueFrame(t: number, w: number, clock = t): StageFrame {
     props.push({ kind: 'alert', x: sx(BAKER_X), y: 36 });
   }
 
-  // El búho va al final (delante de todo: las jaulas salen de detrás de él, bajo sus patas)
-  const owlProps: StageProp[] = [];
-  if (owl.visible) {
+  // Antirex va al final (delante de todo: las jaulas salen de detrás de él, bajo sus botas)
+  const kingProps: StageProp[] = [];
+  if (king.visible) {
     if (grabbed) {
       const sway = Math.sin(clock * 7) * 0.12;
-      owlProps.push({ kind: 'baker', x: sx(owl.x) - 4, y: owl.y - 24, pose: 'carried', time: clock, tilt: -0.5 + sway });
-      owlProps.push({ kind: 'jar', x: sx(owl.x) + 14, y: owl.y - 16, scale: 0.8, glow: 0.15 });
+      kingProps.push({ kind: 'baker', x: sx(king.x) - 4, y: king.y - 24, pose: 'carried', time: clock, tilt: -0.5 + sway });
+      kingProps.push({ kind: 'jar', x: sx(king.x) + 14, y: king.y - 16, scale: 0.8, glow: 0.15 });
     }
-    owlProps.push({ kind: 'boss', id: 'rey', anim: owl.anim, x: sx(owl.x), y: owl.y, scale: OWL_SCALE, time: clock, flip: owl.flip });
+    kingProps.push({ kind: 'boss', id: 'rey', anim: king.anim, x: sx(king.x), y: king.y, scale: KING_SCALE, time: clock, flip: king.flip });
   }
 
   // El rastro: el panadero suelta galletas a escondidas mientras se lo llevan (se quedan en el suelo)
   for (const at of [10.45, 11.45, 12.3]) {
     if (t >= at) {
-      const x = owlAt(at).x - 4;
+      const x = kingAt(at).x - 4;
       const fall = span(t, at, at + 0.45);
-      props.push({ kind: 'cookie', x: sx(x), y: (1 - fall * fall) * (OWL_FLY_Y - 24) });
+      props.push({ kind: 'cookie', x: sx(x), y: (1 - fall * fall) * (KING_FLY_Y - 24) });
     }
   }
 
-  // La manada del patio: tranquila, reacciona al ver al búho encima y queda en su jaula al pasar él
+  // La manada del patio: tranquila, reacciona al ver a Antirex encima y queda en su jaula al pasar él
   for (const m of YARD) {
     const drop = dropTime(m.x);
-    const near = t >= T_STORM && owl.visible && owl.x > m.x - 150;
+    const near = t >= T_STORM && king.visible && king.x > m.x - 150;
     if (t < drop) {
       const anim = near ? m.react : m.calm;
-      let x = m.x;
-      let flip = false;
-      if (m.id === 'choco_monstruo' && !near) {
-        // Choco persigue a NG de un lado a otro
-        x = m.x + Math.sin(clock * 2.2) * 14;
-        flip = Math.cos(clock * 2.2) < 0;
-      }
-      if (near && m.id === 'tony_monstruo') {
-        flip = owl.x < m.x;
-      }
-      members.push({ id: m.id, x: sx(x), y: 0, pose: 'idle', anim, flip });
+      // Tony mira hacia Antirex para lanzársele
+      const flip = near && m.id === 'tony_monstruo' && king.x < m.x;
+      members.push({ id: m.id, x: sx(m.x), y: 0, pose: 'idle', anim, flip });
     }
     if (t >= drop) {
       const cage = cageFall(t, drop);
@@ -213,8 +208,22 @@ function prologueFrame(t: number, w: number, clock = t): StageFrame {
     }
   }
 
-  // Luna y NG: juegan (NG huye de Choco), se juntan al ver venir al búho y la última jaula baja sobre las dos
+  // Choco persigue a NG de un lado a otro hasta que ve venir a Antirex; se queda mirándolo y su lata lo pilla ahí
   const huddle = ease(span(t, 11.0, 12.0));
+  const chocoNear = t >= T_STORM && king.visible && king.x > CHOCO_X - 150;
+  const chocoDrop = dropTime(CHOCO_X);
+  if (t < chocoDrop) {
+    const chocoX = chocoNear ? CHOCO_X : CHOCO_X + Math.sin(clock * 2.2) * 14;
+    const chocoFlip = !chocoNear ? Math.cos(clock * 2.2) < 0 : false;
+    members.push({ id: CHOCO, x: sx(chocoX), y: 0, pose: 'idle', anim: chocoNear ? 'stare' : 'run', flip: chocoFlip });
+  } else {
+    const cage = cageFall(t, chocoDrop);
+    props.push({ kind: 'cage', shadow: true, x: sx(CHOCO_X), y: cage.y, scale: CHOCO_CAGE, blink: Math.sin(clock * 2.3 + CHOCO_X) > 0.93 });
+    if (!cage.landed) {
+      members.push({ id: CHOCO, x: sx(CHOCO_X), y: 0, pose: 'idle', anim: 'stare' });
+    }
+  }
+  // NG huye de Choco y, al ver venir a Antirex, corre a juntarse con Luna, que se planta gruñendo: la última jaula baja sobre las dos
   const ngX = lerp(690 + Math.sin(clock * 2.2 + 0.6) * 16, NG_END, huddle);
   const ngFlip = huddle < 1 ? Math.cos(clock * 2.2 + 0.6) < 0 : false;
   members.push({ id: NG, x: sx(ngX), y: 0, pose: 'idle', anim: huddle > 0.5 ? 'curious' : 'run', flip: ngFlip });
@@ -228,7 +237,7 @@ function prologueFrame(t: number, w: number, clock = t): StageFrame {
     props.push({ kind: 'cage', shadow: true, empty: true, x: sx(LAST_CAGE_X), y: lerp(150, LAST_CAGE_HOLD_Y, p), scale: LAST_CAGE_SCALE });
   }
 
-  props.push(...owlProps);
+  props.push(...kingProps);
 
   return {
     world: storm ? 'storm' : 'day',
@@ -242,11 +251,11 @@ function prologueFrame(t: number, w: number, clock = t): StageFrame {
   };
 }
 
-const PROLOGUE_CAST: readonly string[] = [...YARD.map((m) => m.id), LUNA, NG];
+const PROLOGUE_CAST: readonly string[] = [...YARD.map((m) => m.id), LUNA, NG, CHOCO];
 
 /**
  * Lo que suena en el prólogo, con los tiempos de su animación: el vals de la panadería mientras el panadero piensa y le saltan
- * galletas; truenos y la tensión de la tormenta; el búho baja en picado, se posa, ulula y **manda callar: la música se apaga**; alza
+ * galletas; truenos y la tensión de la tormenta; Antirex baja con vapor, se posa con un chirrido de engranajes y **manda callar: la música se apaga**; alza
  * el vuelo con el panadero y cada jaula cae con un golpe metálico (los momentos salen de `dropTime`, los mismos que el dibujo); el
  * rastro de galletas, la alerta de NG y la última jaula que baja retumbando.
  */
@@ -268,7 +277,7 @@ const PROLOGUE_SOUND: SceneSound = {
     { at: T_SWOOP, sfx: 'swoop' },
     { at: 7.85, sfx: 'thunderSoft', vol: 0.7 },
     { at: T_LAND, sfx: 'land', vol: 0.6 },
-    { at: T_LAND + 0.05, sfx: 'hoot' },
+    { at: T_LAND + 0.05, sfx: 'gears' },
     { at: T_SHUSH, sfx: 'shush' },
     { at: T_TAKEOFF, sfx: 'whoosh' },
     { at: T_TAKEOFF + 0.35, sfx: 'alert', vol: 0.7 },
@@ -277,6 +286,7 @@ const PROLOGUE_SOUND: SceneSound = {
     { at: 10.45, sfx: 'cookiePop', vol: 0.5 },
     { at: 11.45, sfx: 'cookiePop', vol: 0.5 },
     { at: 12.3, sfx: 'cookiePop', vol: 0.5 },
+    { at: dropTime(CHOCO_X) + 0.32, sfx: 'cageSlam' },
     { at: 12.3, sfx: 'alert' },
     { at: 12.95, sfx: 'rumble', vol: 0.6 },
   ],
@@ -292,45 +302,20 @@ export const prologue: StoryScene = {
   frame: (t, w) => prologueFrame(t, w),
 };
 
-/**
- * La imagen fija mientras se elige quién salta: la jaula tiembla en el aire sobre Luna y NG y la tormenta relampaguea de vez en
- * cuando. Dura lo que haga falta (la pantalla de elegir va debajo).
- */
-export const prologueHold: StoryScene = {
-  id: 'prologueHold',
-  duration: 3600,
-  cast: [LUNA, NG, 'choco_monstruo', 'tormenta_monstruo'],
-  // Un latido de suspense y, con cada relámpago del dibujo (cada 4,2 s, a los 3,9), un trueno lejano
-  sound: {
-    beds: [{ at: 0, bed: 'suspense' }],
-    cues: [{ at: 3.9, sfx: 'thunderSoft', vol: 0.6, every: 4.2, until: 3600 }],
-  },
-  frame(t, w) {
-    const frame = prologueFrame(PROLOGUE_SECONDS, w, PROLOGUE_SECONDS + t);
-    const wobble = Math.round(Math.sin(t * 3.1) * 1.5);
-    for (const prop of frame.props) {
-      if (prop.kind === 'cage' && prop.empty) prop.y = LAST_CAGE_HOLD_Y + wobble;
-    }
-    const beat = t % 4.2;
-    return { ...frame, fade: 0, flash: beat > 3.9 ? 0.35 * (1 - (beat - 3.9) / 0.3) : 0 };
-  },
-};
-
 const ESCAPE_SECONDS = 7;
 
 /**
- * La elegida (`chosen`, id de la manada: `luna` o `gatita`) salta fuera de la jaula; la otra queda dentro y dos peones de sombra se la
- * llevan camino adelante. La elegida la llama aullando, ve el rastro de galletas y echa a correr tras él.
+ * Luna salta fuera de la lata; NG queda dentro y dos peones de hojalata se la llevan camino adelante, con Luna ladrándoles. Luna la llama
+ * aullando, ve el rastro de galletas y echa a correr tras él. Atrás queda la lata de Choco, como las de los demás.
  */
-export function prologueEscape(chosen: string): StoryScene {
-  const hero = chosen === 'gatita' ? NG : LUNA;
-  const other = hero === LUNA ? NG : LUNA;
+export function prologueEscape(): StoryScene {
+  const hero = LUNA;
   return {
     id: 'prologueEscape',
     duration: ESCAPE_SECONDS,
     cast: [LUNA, NG],
-    // Salta fuera y la jaula cae sobre la otra; los peones llegan dando saltitos y se la llevan; la elegida la llama (aúlla Luna,
-    // maúlla NG), ve el rastro y, al echar a correr, la persecución
+    // Salta fuera y la lata cae sobre NG; los peones llegan dando saltitos y se la llevan mientras Luna les planta cara; la llama aullando,
+    // ve el rastro y, al echar a correr, la persecución
     sound: {
       beds: [
         { at: 0, bed: 'tension' },
@@ -342,7 +327,7 @@ export function prologueEscape(chosen: string): StoryScene {
         { at: 0.55, sfx: 'land', vol: 0.5 },
         { at: 0.9, sfx: 'pawnHop', every: 0.25, until: 4.1 },
         { at: 2.3, sfx: 'whoosh', vol: 0.5 },
-        { at: 4.0, sfx: hero === NG ? 'meow' : 'howl' },
+        { at: 4.0, sfx: 'howl' },
         { at: 4.75, sfx: 'sparkle' },
       ],
     },
@@ -352,17 +337,19 @@ export function prologueEscape(chosen: string): StoryScene {
       const sx = (x: number) => Math.round(x - cam);
       const props: StageProp[] = [];
       const members: StageMember[] = [];
-      const heroStart = hero === LUNA ? LUNA_END : NG_END;
-      const otherX = hero === LUNA ? NG_END : LUNA_END;
+      const heroStart = LUNA_END;
 
-      // La jaula acaba de caer: atrapa a la otra; luego dos peones de sombra la levantan y se la llevan hacia delante
+      // La lata de Choco se queda en el patio, como las de los demás
+      props.push({ kind: 'cage', shadow: true, x: sx(CHOCO_X), y: 0, scale: CHOCO_CAGE, blink: Math.sin(t * 2.3 + 1) > 0.9 });
+
+      // La lata acaba de caer: atrapa a NG; luego dos peones de hojalata la levantan y se la llevan hacia delante
       const fall = span(t, 0, 0.32);
       const lift = ease(span(t, 2.3, 2.7));
       const carry = ease(span(t, 2.7, 4.1));
       const cageX = lerp(LAST_CAGE_X, LAST_CAGE_X + 260, carry);
       const cageY = fall < 1 ? (1 - fall * fall) * LAST_CAGE_HOLD_Y : lift * 8 + Math.abs(Math.sin(t * 9)) * 2 * lift;
       if (fall < 1) {
-        members.push({ id: other, x: sx(otherX), y: 0, pose: 'idle', anim: 'hurt' });
+        members.push({ id: NG, x: sx(NG_END), y: 0, pose: 'idle', anim: 'hurt' });
       }
       props.push({ kind: 'cage', shadow: true, x: sx(cageX), y: cageY, scale: LAST_CAGE_SCALE, blink: Math.sin(t * 2.3) > 0.9 });
       // los peones: llegan saltando desde la derecha, la cogen por los lados y se van con ella
@@ -375,10 +362,10 @@ export function prologueEscape(chosen: string): StoryScene {
         }
       }
 
-      // La elegida: salta fuera, les planta cara, ve cómo se la llevan, la llama aullando y sigue el rastro
+      // Luna: salta fuera, les planta cara a los peones (les muerde el aire), ve cómo se la llevan, la llama aullando y sigue el rastro
       const jump = span(t, 0, 0.55);
-      let heroX = lerp(heroStart, 764, ease(jump));
-      let anim = hero === LUNA ? 'bite' : 'curious';
+      let heroX = lerp(heroStart, 776, ease(jump));
+      let anim = t > 1.0 && t < 4.0 ? 'bite' : 'idle';
       let heroY = Math.sin(jump * Math.PI) * 26;
       let flip = true;
       if (jump < 1) {
@@ -390,9 +377,10 @@ export function prologueEscape(chosen: string): StoryScene {
       } else if (t >= 5.4) {
         anim = 'run';
         flip = false;
-        heroX = 764 + run * run * 40 + run * 60 + ease(span(t, 5.4, 6.4)) * 30;
+        heroX = 776 + run * run * 40 + run * 60 + ease(span(t, 5.4, 6.4)) * 30;
         heroY = 0;
       } else if (t > 2.7) {
+        // Los peones ya se la llevan hacia delante: los sigue con la mirada
         flip = false;
         anim = t >= 4.75 ? 'idle' : anim;
       }

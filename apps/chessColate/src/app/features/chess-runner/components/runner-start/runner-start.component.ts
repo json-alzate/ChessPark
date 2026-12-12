@@ -17,11 +17,12 @@ import { IonIcon } from '@ionic/angular/standalone';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CookiesPipe } from '../../pipes/cookies.pipe';
 import { addIcons } from 'ionicons';
-import { flaskOutline, flagOutline, play, refreshOutline, skullOutline, star, storefront, trashOutline, volumeHighOutline, volumeMuteOutline } from 'ionicons/icons';
+import { bookOutline, flaskOutline, flagOutline, play, refreshOutline, skullOutline, star, storefront, trashOutline, volumeHighOutline, volumeMuteOutline } from 'ionicons/icons';
 
 import { CampaignStep, RunnerCampaign } from '../../campaign/runner-campaign.model';
 import { StartReview } from '../../campaign/runner-start.util';
 import { MapFace, RouteView } from '../../utils/runner-world.util';
+import { PackAssetsService } from '../../services/pack-assets.service';
 import { PackBarMember, RunnerPackBarComponent } from '../runner-pack-bar/runner-pack-bar.component';
 import { RunnerLeaderComponent } from '../runner-leader/runner-leader.component';
 import { RunnerWorldMapComponent } from '../runner-world-map/runner-world-map.component';
@@ -64,9 +65,19 @@ export interface RunnerStartReview extends StartReview {
 <div #root class="mx-auto flex w-full max-w-md flex-col gap-3 px-4 pb-3 pt-3" data-testid="start">
   <!-- Dónde va: la zona del mapa del perrito, en una ventana compacta -->
   <app-runner-pack-bar [members]="members" [active]="activeId" [gateOpen]="gateOpen" (selected)="member.emit($event)" (inspect)="shop.emit($event)"></app-runner-pack-bar>
-  <app-runner-world-map [compact]="true" [route]="route" [faces]="faces" [gateOpen]="gateOpen" [compactHeight]="mapHeight" [chapter]="campaign.chapter" [chapterCount]="chapterCount"
-    [stars]="campaign.stars" [powers]="campaign.powers" [urls]="urls" [names]="names" [mastery]="campaign.mastery"
-    [playable]="playable" (levelSelected)="level.emit($event)"></app-runner-world-map>
+  <div class="relative">
+    <app-runner-world-map [compact]="true" [route]="route" [faces]="faces" [gateOpen]="gateOpen" [compactHeight]="mapHeight" [chapter]="campaign.chapter" [chapterCount]="chapterCount"
+      [stars]="campaign.stars" [powers]="campaign.powers" [urls]="urls" [names]="names" [mastery]="campaign.mastery"
+      [playable]="playable" (levelSelected)="level.emit($event)"></app-runner-world-map>
+    <!-- Con quién se juega: su carita y su nombre, abajo a la izquierda del mapa (arriba ya van la zona y las flechas) -->
+    @if (activeMember; as current) {
+    <span class="pointer-events-none absolute bottom-2 left-2 z-10 flex items-center gap-1.5 rounded-lg bg-base-100/85 py-1 pl-1.5 pr-2 text-xs font-extrabold"
+      role="status" [attr.aria-label]="'CHESS_RUNNER.pack.playingAs' | transloco: { name: current.name }" data-testid="start-playing-as">
+      <img [src]="faceUrl(current.id)" alt="" width="16" height="16" class="[image-rendering:pixelated]" />
+      <span aria-hidden="true">{{ current.name }}</span>
+    </span>
+    }
+  </div>
 
   <!-- Lo que sigue: el monstruo líder presenta el siguiente tema táctico -->
   <section class="flex items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-3" data-testid="start-next">
@@ -102,6 +113,16 @@ export interface RunnerStartReview extends StartReview {
     <!-- El ELO del juego (la barra de arriba es la de la app) y, solo en desarrollo, los atajos al laboratorio, al primer nivel y a empezar de cero -->
     <div class="flex shrink-0 flex-col items-end gap-1">
       <span class="flex items-center gap-1">
+        <!-- El cómic de la manada; el puntito sale cuando hay una página nueva por leer (de momento, apagado: vive en el laboratorio) -->
+        @if (comicEnabled) {
+        <button type="button" class="btn btn-square btn-ghost btn-xs relative" (click)="comic.emit()"
+          [attr.aria-label]="(comicNew ? 'CHESS_RUNNER.comics.openNew' : 'CHESS_RUNNER.comics.open') | transloco" data-testid="comic-button">
+          <ion-icon name="book-outline" class="h-4 w-4"></ion-icon>
+          @if (comicNew) {
+          <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-base-100 bg-primary" data-testid="comic-new" aria-hidden="true"></span>
+          }
+        </button>
+        }
         <!-- El volumen de la música y de los efectos (se recuerda): abre el panel de volumen -->
         <button type="button" class="btn btn-square btn-ghost btn-xs" (click)="volume.emit()"
           [attr.aria-label]="'CHESS_RUNNER.volume.open' | transloco" data-testid="volume-button">
@@ -157,7 +178,7 @@ export class RunnerStartComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('root', { static: true }) root?: ElementRef<HTMLElement>;
 
   constructor() {
-    addIcons({ flaskOutline, flagOutline, play, refreshOutline, skullOutline, star, storefront, trashOutline, volumeHighOutline, volumeMuteOutline });
+    addIcons({ bookOutline, flaskOutline, flagOutline, play, refreshOutline, skullOutline, star, storefront, trashOutline, volumeHighOutline, volumeMuteOutline });
   }
 
   @Input({ required: true }) campaign!: RunnerCampaign;
@@ -185,7 +206,7 @@ export class RunnerStartComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() canBuy = false;
   /** El ELO del juego (va aquí porque en la pantalla inicial la barra de arriba es la de la app). */
   @Input() rating = 0;
-  /** Nadie puede seguir el camino (la que empezó se despidió): el botón grande invita a liberar a otro en la tienda. */
+  /** Nadie puede seguir el camino (los que corren esperan en la puerta cerrada): el botón grande invita a liberar a otro en la tienda. */
   @Input() needsRunner = false;
   /** Atajos de desarrollo (laboratorio y primer nivel); en la versión publicada no salen. */
   @Input() devTools = false;
@@ -209,6 +230,12 @@ export class RunnerStartComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() lab = new EventEmitter<void>();
   /** Encender o apagar la música de ambiente. */
   @Output() volume = new EventEmitter<void>();
+  /** Abre el cómic de la manada. */
+  @Output() comic = new EventEmitter<void>();
+  /** Hay una página nueva del cómic por leer. */
+  @Input() comicNew = false;
+  /** ¿Se enseña el botón del cómic? (hoy no: el cómic vive en el laboratorio). */
+  @Input() comicEnabled = false;
   /** Ir a la tienda; con un personaje, para abrir directamente su hoja. */
   @Output() shop = new EventEmitter<string | null>();
 
@@ -253,6 +280,15 @@ export class RunnerStartComponent implements OnInit, OnChanges, AfterViewInit {
   ngOnChanges(): void {
     // El repaso o los atajos pueden aparecer o desaparecer: vuelve a medir cuando se pinten
     if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => this.fitMap());
+  }
+
+  /** El personaje con el que se juega ahora (su nombre va sobre el mapa). */
+  get activeMember(): PackBarMember | undefined {
+    return this.members.find((member) => member.id === this.activeId);
+  }
+
+  faceUrl(id: string): string {
+    return PackAssetsService.url(PackAssetsService.PACK_BASE, `pack-${id}-marker.png`);
   }
 
   /** El siguiente ejercicio es el del guardián (el último del bloque). */

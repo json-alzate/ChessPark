@@ -23,6 +23,7 @@ import {
 } from './runner-curriculum';
 import { DEFAULT_SKIN, isSkinId } from '../rendering/dog-skins';
 import { cleanOutfit, isAccessoryId, outfitKey, RunnerOutfit } from './runner-accessories';
+import { DEFAULT_FLOOR, DEFAULT_PIECES, sanitizeLooks } from './runner-looks';
 import { CampaignEvent, CampaignStep, PatternStat, RunnerCampaign } from './runner-campaign.model';
 import { migratePack, sanitizePack } from './runner-pack.util';
 import { eloAfterPuzzle, withThemeElo } from './runner-theme-elo.util';
@@ -52,6 +53,10 @@ export function newCampaign(): RunnerCampaign {
     skins: [DEFAULT_SKIN],
     accessories: [],
     outfits: {},
+    pieceSets: [DEFAULT_PIECES],
+    pieces: DEFAULT_PIECES,
+    floors: [DEFAULT_FLOOR],
+    floor: DEFAULT_FLOOR,
   };
 }
 
@@ -152,6 +157,7 @@ export function sanitizeCampaign(raw: unknown): RunnerCampaign {
     skin,
     skins,
     ...sanitizeWardrobe(data as Record<string, unknown>),
+    ...sanitizeLooks(data as Record<string, unknown>),
     round,
     chapter,
     rating,

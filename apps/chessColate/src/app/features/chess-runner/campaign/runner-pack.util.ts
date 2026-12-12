@@ -1,8 +1,8 @@
 /**
- * La manada en el mapa: cada personaje recorre su propia ruta, punto a punto, con sus medallas (por eso hay repaso). Se empieza con Luna o
- * con NG, y los ocho del castillo se liberan con galletas (`buyMember`); empiezan desde el principio. La otra de las dos espera en su jaula
- * del camino y se libera al llegar a ella; las dos se van en el camino. Los ocho se paran en las casillas de la puerta del castillo, y
- * con los ocho se abre el último punto.
+ * La manada en el mapa: cada personaje recorre su propia ruta, punto a punto, con sus medallas (por eso hay repaso). Siempre se empieza
+ * con Luna, y los otros ocho del castillo se liberan con galletas (`buyMember`); empiezan desde el principio. NG espera en su jaula del
+ * camino, se libera al llegar a ella y, más adelante, se va. La puerta del castillo tiene ocho casillas (`GATE_SEATS`) para los nueve que
+ * pueden llegar: se abre con los ocho primeros, así que nadie tiene que quedarse fuera.
  * Sin Angular ni almacenamiento: recibe y devuelve datos.
  */
 
@@ -10,12 +10,14 @@ import { LEVELS } from '../levels/runner-levels';
 import { PackMember, PackMemberState, RunnerCampaign, RunnerPack } from './runner-campaign.model';
 import { CHAPTERS } from './runner-curriculum';
 
-/** Los ocho que pueden empezar (o comprarse) y llegan al castillo, en el orden de sus casillas. */
-export const CASTLE_IDS: readonly string[] = ['choco', 'nannukk', 'kiana', 'romeo', 'maryluna', 'tony', 'tormenta', 'zack'];
-/** No se compran: con una de las dos se empieza y la otra se libera en la historia, en su jaula del camino; las dos se van en el camino. */
-export const RESCUE_ONLY_IDS: readonly string[] = ['luna', 'gatita'];
-/** Con quién se puede empezar: Luna o NG (ver `newPack`). Así los ocho del castillo se consiguen todos con galletas. */
-export const STARTER_IDS: readonly string[] = RESCUE_ONLY_IDS;
+/** Los nueve que pueden llegar al castillo: Luna, con quien se empieza, y los ocho que se compran. */
+export const CASTLE_IDS: readonly string[] = ['luna', 'choco', 'nannukk', 'kiana', 'romeo', 'maryluna', 'tony', 'tormenta', 'zack'];
+/** Las casillas de la puerta del castillo (la octava fila del tablero): se abre con ocho de la manada, sean quienes sean. */
+export const GATE_SEATS = 8;
+/** No se compran: se liberan en la historia, en su jaula del camino, y se van más adelante (hoy, solo NG). */
+export const RESCUE_ONLY_IDS: readonly string[] = ['gatita'];
+/** Con quién se empieza siempre (ver `newPack`): Luna, la que no se asusta de nada y salta fuera de la última lata del prólogo. */
+export const STARTER_ID = 'luna';
 export const PACK_IDS: readonly string[] = [...CASTLE_IDS, ...RESCUE_ONLY_IDS];
 /** Sus nombres propios, iguales en todos los idiomas. */
 export const PACK_NAMES: Readonly<Record<string, string>> = {
@@ -31,7 +33,7 @@ export const PACK_NAMES: Readonly<Record<string, string>> = {
   gatita: 'NG',
 };
 /** Quien lleva lo jugado antes de que existieran las rutas. */
-const VETERAN_ID = 'choco';
+const VETERAN_ID = STARTER_ID;
 
 /** Los puntos del mapa, en el orden en que los recorre cada uno. */
 export const ROUTE: readonly string[] = LEVELS.map((level) => level.id);
@@ -40,20 +42,25 @@ const KING_POINT = LEVELS.find((level) => level.kind === 'king')?.id ?? ROUTE[RO
 const RESCUE_POINTS: readonly string[] = LEVELS.filter((level) => level.kind === 'rescue').map((level) => level.id);
 const kindOf = (point: string) => LEVELS.find((level) => level.id === point)?.kind;
 
-/** Dónde se rescatan Luna y NG (pronto, para que les dé tiempo de recorrer) y dónde se despiden (al llegar a un campamento). */
-const FIXED_RESCUE: Readonly<Record<string, string>> = { luna: '2:4', gatita: '3:4' };
-const FAREWELL_POINT: Readonly<Record<string, string>> = { luna: '5:6', gatita: '6:6' };
+/** Dónde se rescata NG (pronto, para que le dé tiempo de recorrer) y dónde se despide (al llegar al campamento de la Costa). */
+const FIXED_RESCUE: Readonly<Record<string, string>> = { gatita: '3:4' };
+const FAREWELL_POINT: Readonly<Record<string, string>> = { gatita: '6:6' };
 
-/** Quién espera en cada jaula: Luna y NG, cada una en la suya, menos la que empezó; los demás puntos de rescate quedan vacíos y se pasan de largo. */
-export function assignRescues(starter?: string): Record<string, string[]> {
+/** Dónde se despide quien se va en la historia (hoy, solo NG), o `null`. */
+export function farewellOf(id: string): string | null {
+  return FAREWELL_POINT[id] ?? null;
+}
+
+/** Quién espera en cada jaula: NG en la suya; los demás puntos de rescate quedan vacíos y se pasan de largo. */
+export function assignRescues(): Record<string, string[]> {
   const rescues: Record<string, string[]> = Object.fromEntries(RESCUE_POINTS.map((point) => [point, []]));
-  for (const id of RESCUE_ONLY_IDS.filter((rescueOnly) => rescueOnly !== starter)) {
+  for (const id of RESCUE_ONLY_IDS) {
     rescues[FIXED_RESCUE[id]].push(id);
   }
   return rescues;
 }
 
-/** Los puntos donde hay (o hubo) una jaula de verdad: la de Luna y la de NG. */
+/** Los puntos donde hay (o hubo) una jaula de verdad: la de NG. */
 export const CAGE_POINTS: readonly string[] = RESCUE_ONLY_IDS.map((id) => FIXED_RESCUE[id]);
 
 /** Dónde se libera cada una de las que solo salen en la historia. */
@@ -62,7 +69,7 @@ export function cageOf(id: string): string | null {
 }
 
 /**
- * Lo que cuesta liberar con galletas a cada uno de los ocho (el que se elige al empezar no se paga). Las galletas se acumulan (y se pueden
+ * Lo que cuesta liberar con galletas a cada uno de los del castillo (Luna, con quien se empieza, ya corre y no se paga). Las galletas se acumulan (y se pueden
  * ganar más repitiendo niveles), así que los precios son altos y suben con lo que cuesta llegar a cada uno: el primero sale más o menos al
  * acabar el Bosque con buenas carreras; la líder, tras varias zonas y repasos. Se ajustan aquí.
  */
@@ -82,12 +89,12 @@ export function memberPrice(id: string): number {
   return MEMBER_PRICES[id] ?? 0;
 }
 
-/** ¿Se puede liberar con galletas? Solo a uno de los ocho que aún no corra. */
+/** ¿Se puede liberar con galletas? Solo a uno de los del castillo que aún no corra (Luna ya corre desde el principio). */
 export function isForSale(pack: RunnerPack, id: string): boolean {
-  return CASTLE_IDS.includes(id) && !pack.members[id];
+  return CASTLE_IDS.includes(id) && id !== STARTER_ID && !pack.members[id];
 }
 
-/** Libera con galletas a uno de los ocho: empieza su ruta en el primer punto y pasa a ser el que se juega (las galletas las cobra quien llama). */
+/** Libera con galletas a uno de los del castillo: empieza su ruta en el primer punto y pasa a ser el que se juega (las galletas las cobra quien llama). */
 export function buyMember(pack: RunnerPack, id: string): RunnerPack {
   if (!isForSale(pack, id)) {
     return pack;
@@ -98,15 +105,14 @@ export function buyMember(pack: RunnerPack, id: string): RunnerPack {
 const freshMember = (): PackMember => ({ state: 'freed', point: ROUTE[0], medals: {} });
 
 /**
- * La manada al empezar: siempre **una sola**, Luna o NG (si no, Luna), en el primer punto; la otra espera en su jaula. Los ocho del castillo
- * se liberan con galletas en la tienda: esa es la motivación para juntarlas.
+ * La manada al empezar: siempre **Luna sola**, en el primer punto; NG espera en su jaula. Los otros ocho del castillo se liberan con
+ * galletas en la tienda: esa es la motivación para juntarlas.
  */
-export function newPack(chosen: string): RunnerPack {
-  const starter = STARTER_IDS.includes(chosen) ? chosen : STARTER_IDS[0];
-  return { active: starter, members: { [starter]: freshMember() }, rescues: assignRescues(starter) };
+export function newPack(): RunnerPack {
+  return { active: STARTER_ID, members: { [STARTER_ID]: freshMember() }, rescues: assignRescues() };
 }
 
-/** Nadie de la manada puede seguir el camino (la que empezó se despidió y aún no se liberó a nadie): toca ir a la tienda. */
+/** Nadie de la manada puede seguir el camino (los que corren esperan ya en la puerta cerrada): toca ir a la tienda. */
 export function needsNewRunner(pack: RunnerPack): boolean {
   const canRun = (id: string) => pack.members[id]?.state === 'freed' || pack.members[id]?.state === 'road' || (pack.members[id]?.state === 'castle' && isGateOpen(pack));
   return !Object.keys(pack.members).some(canRun);
@@ -129,9 +135,9 @@ function openCage(pack: RunnerPack, point: string): { pack: RunnerPack; rescued:
 }
 
 /**
- * Lo que había guardado antes de las rutas: quien ya jugó no pierde el sitio. Lo jugado lo lleva Choco, en el punto que el mapa le
- * enseñaba (el mismo reparto proporcional de capítulos), con sus medallas; las jaulas que deja atrás (Luna, NG) se dan por abiertas. Sin nada
- * jugado no hay manada: se elige al empezar.
+ * Lo que había guardado antes de las rutas: quien ya jugó no pierde el sitio. Lo jugado lo lleva Luna, en el punto que el mapa le
+ * enseñaba (el mismo reparto proporcional de capítulos), con sus medallas; la jaula que deja atrás (NG) se da por abierta. Sin nada
+ * jugado no hay manada: se arma al empezar.
  */
 export function migratePack(campaign: Pick<RunnerCampaign, 'round' | 'chapter' | 'puzzles' | 'medals'>): RunnerPack | null {
   if (campaign.round === 0 && campaign.chapter === 0 && campaign.puzzles === 0 && Object.keys(campaign.medals).length === 0) {
@@ -139,7 +145,7 @@ export function migratePack(campaign: Pick<RunnerCampaign, 'round' | 'chapter' |
   }
   const king = ROUTE.indexOf(KING_POINT);
   const index = campaign.round > 0 ? king : Math.min(Math.floor((campaign.chapter * ROUTE.length) / CHAPTERS.length), king);
-  // Quien ya jugaba antes de las rutas sigue con Choco (Luna y NG, en sus jaulas)
+  // Quien ya jugaba antes de las rutas sigue con Luna (NG, en su jaula)
   let pack: RunnerPack = { active: VETERAN_ID, members: { [VETERAN_ID]: freshMember() }, rescues: assignRescues() };
   for (const point of ROUTE.slice(0, index + 1).filter((id) => kindOf(id) === 'rescue')) {
     pack = openCage(pack, point).pack;
@@ -206,13 +212,27 @@ export function advanceRoute(pack: RunnerPack, point: string, medal: number): Ro
   return { pack: settled.pack, runner: id, left: settled.left ? id : null, arrivedAtCastle: settled.arrived };
 }
 
-/** El personaje activo llegó a una jaula con alguien dentro: la abre y sigue. Devuelve a los rescatados. */
+/**
+ * La vuelta del personaje activo en un punto: cuántos otros de la manada lo pasaron ya (0 a 2). Cada vuelta el nivel cambia para él (su
+ * propia mezcla, un escalón más y un poco más rápido: `buildLevelRun`), para que el mismo nivel con otro monstruo traiga algo distinto.
+ */
+export function lapAt(pack: RunnerPack | null, point: string): number {
+  if (!pack) return 0;
+  const others = Object.entries(pack.members).filter(([id, member]) => id !== pack.active && (member.medals[point] ?? 0) > 0).length;
+  return Math.min(2, others);
+}
+
+/** Se pasó el nivel de una jaula: si hay alguien dentro, sale; si era el punto del personaje activo, además sigue su ruta. Devuelve a los rescatados. */
 export function rescueAt(pack: RunnerPack, point: string): { pack: RunnerPack; rescued: string[] } {
   const member = pack.members[pack.active];
-  if (!member || member.point !== point || kindOf(point) !== 'rescue') {
+  if (!member || kindOf(point) !== 'rescue') {
     return { pack, rescued: [] };
   }
   const opened = openCage(pack, point);
+  // Se pasó la jaula desde otro punto (con los niveles abiertos para probar): se abre igual, pero quien corre no se mueve de su sitio
+  if (member.point !== point) {
+    return opened;
+  }
   const index = ROUTE.indexOf(point);
   const moved = { ...opened.pack, members: { ...opened.pack.members, [pack.active]: { ...member, point: ROUTE[index + 1], state: 'road' as const } } };
   // Quien estuviera parado en la misma jaula, ya vacía, sigue también
@@ -232,9 +252,21 @@ export function castleCount(pack: RunnerPack): number {
   return Object.values(pack.members).filter((member) => member.state === 'castle').length;
 }
 
-/** La puerta del castillo se abre con los ocho en sus casillas. */
+/** La puerta del castillo se abre con ocho en sus casillas. */
 export function isGateOpen(pack: RunnerPack): boolean {
-  return castleCount(pack) >= CASTLE_IDS.length;
+  return castleCount(pack) >= GATE_SEATS;
+}
+
+/**
+ * La casilla de la puerta de quien ya llegó (0 a 7), en el orden de `CASTLE_IDS`; `null` si no está en el castillo o si llegó cuando las
+ * ocho ya estaban ocupadas (el noveno espera junto a la puerta, que ya está abierta).
+ */
+export function castleSeat(pack: RunnerPack, id: string): number | null {
+  if (pack.members[id]?.state !== 'castle') {
+    return null;
+  }
+  const seat = CASTLE_IDS.filter((other) => pack.members[other]?.state === 'castle').indexOf(id);
+  return seat >= 0 && seat < GATE_SEATS ? seat : null;
 }
 
 /** Quien está tras la puerta es el último punto: no se juega hasta que se abre. */
@@ -266,8 +298,16 @@ export function sanitizePack(raw: unknown): RunnerPack | null {
   if (Object.keys(members).length === 0) {
     return null;
   }
-  // Solo Luna y NG esperan en jaulas (antes también los otros ocho: los que quedaban dentro pasan a comprarse con galletas). La que no
-  // corre ni está en su jaula vuelve a ella.
+  // Luna corre siempre (antes se empezaba con Choco y ella esperaba en una jaula y se despedía): quien no la tenga la recibe en el primer
+  // punto, y si ya se había ido, vuelve al camino donde se quedó
+  const luna = members[STARTER_ID];
+  if (!luna) {
+    members[STARTER_ID] = freshMember();
+  } else if (luna.state === 'gone') {
+    members[STARTER_ID] = { ...luna, state: 'road' };
+  }
+  // Solo NG espera en una jaula (antes también los otros ocho: los que quedaban dentro pasan a comprarse con galletas). Si no corre ni
+  // está en su jaula, vuelve a ella.
   const inMembers = new Set(Object.keys(members));
   const rescues = Object.fromEntries(RESCUE_POINTS.map((point) => [point, [] as string[]]));
   for (const id of RESCUE_ONLY_IDS.filter((rescueOnly) => !inMembers.has(rescueOnly))) {

@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
@@ -18,6 +19,7 @@ import { CHAPTERS } from '../../campaign/runner-curriculum';
 import { RUNNER_CANVAS_HEIGHT } from '../../config/runner.config';
 import { drawStage, StageAssets } from '../../rendering/stage';
 import { DEFAULT_SKIN, withSkin } from '../../rendering/dog-skins';
+import { withFloor } from '../../rendering/runner-floor';
 import { RunnerMusicService } from '../../services/runner-music.service';
 import { RunnerPiecesService } from '../../services/runner-pieces.service';
 import { RunnerSprite, RunnerSpritesService, RunnerZoneBackdrop } from '../../services/runner-sprites.service';
@@ -33,8 +35,8 @@ const ASSETS_TIMEOUT_MS = 6_000;
 const BACKDROP_TIMEOUT_MS = 4_000;
 
 /**
- * El capítulo cuya zona del mapa se ve detrás de la escena: el suyo (la intro y la victoria); el prólogo, en la primera zona
- * (el bosque de casa) y el epílogo, en la última (la guarida del Rey).
+ * El capítulo cuya zona del mapa se ve detrás de la escena: el suyo (las de una zona lo traen); el prólogo, en la primera zona
+ * (el bosque de casa) y el epílogo antiguo, en la última (la guarida de Antirex).
  */
 export function sceneChapter(scene: StoryScene): number {
   return scene.chapter ?? (scene.id === 'epilogue' ? CHAPTERS.length : 0);
@@ -70,6 +72,7 @@ export function sceneChapter(scene: StoryScene): number {
 })
 export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy {
   private zone = inject(NgZone);
+  private cdr = inject(ChangeDetectorRef);
   private spritesService = inject(RunnerSpritesService);
   private piecesService = inject(RunnerPiecesService);
   private music = inject(RunnerMusicService);
@@ -87,6 +90,10 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
    * enseña más pequeña si a lo alto no cabe en la ventana; `null`, solo cuenta el ancho.
    */
   @Input() fitBelow: HTMLElement | number | null = null;
+  /** El tamaño del píxel, fijo (los cómics: las medias viñetas dibujan igual de grande que las enteras); sin él, el que da el ancho. */
+  @Input() pixelScale: number | null = null;
+  /** La escena empieza a moverse (ya hay dibujos): lo que va encima, como las palabras de los cómics, cuenta desde aquí. */
+  @Output() started = new EventEmitter<void>();
   @Output() finished = new EventEmitter<void>();
   @Output() failed = new EventEmitter<void>();
 
@@ -155,8 +162,8 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
 
     const layout = (): number => {
       const available = Math.min(this.host.nativeElement.clientWidth || 360, MAX_WIDTH);
-      const scale = runnerScale(available);
-      const logical = logicalWidth(available);
+      const scale = this.pixelScale ?? runnerScale(available);
+      const logical = this.pixelScale ? Math.floor(available / this.pixelScale) : logicalWidth(available);
       const density = Math.max(1, Math.round(window.devicePixelRatio || 1));
       // Se dibuja a la escala entera y, si a lo alto no cabe, se enseña más pequeño (el navegador lo reduce sin suavizar)
       const shown = fitScale(scale, this.room(), RUNNER_CANVAS_HEIGHT);
@@ -168,9 +175,11 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
       return logical;
     };
     let width = layout();
-    const assets: StageAssets = { sprites: new Map([...withSkin(sprites, this.skin), ...(character ?? [])]), pieces: pieces.images, backdrop, character: !!character, cast, bosses };
+    const assets: StageAssets = { sprites: new Map([...withFloor(withSkin(sprites, this.skin), this.piecesService.floor), ...(character ?? [])]), pieces: pieces.images, backdrop, character: !!character, cast, bosses };
     let backdropChapter = sceneChapter(firstScene);
     this.loading = false;
+    // Dentro de un padre OnPush (el Laboratorio) el spinner no se quitaría solo
+    this.cdr.markForCheck();
 
     const tick = (now: number) => {
       if (this.destroyed) {
@@ -212,12 +221,23 @@ export class RunnerStoryComponent implements AfterViewInit, OnChanges, OnDestroy
             if (this.scene === scene) assets.backdrop = next;
           });
         }
+        // Y sus personajes y jefes, si la anterior no los traía (en el Laboratorio se cambia de escena en el mismo lienzo): entran en
+        // cuanto cargan
+        const cast = (scene.cast ?? []).filter((id) => !assets.cast?.has(id));
+        const bosses = (scene.bosses ?? []).filter((id) => !assets.bosses?.has(id));
+        if (cast.length > 0) {
+          void this.loadCast({ ...scene, cast }).then((loaded) => (assets.cast = new Map([...(assets.cast ?? []), ...loaded])));
+        }
+        if (bosses.length > 0) {
+          void this.loadBosses({ ...scene, bosses }).then((loaded) => (assets.bosses = new Map([...(assets.bosses ?? []), ...loaded])));
+        }
         cancelAnimationFrame(this.frameRequest);
         this.done = false;
         this.startedAt = performance.now();
         // Su banda sonora arranca con el mismo reloj que el dibujo
         this.music.playScene(this, scene.sound);
         this.frameRequest = requestAnimationFrame(tick);
+        this.zone.run(() => this.started.emit());
       });
     this.play();
   }
