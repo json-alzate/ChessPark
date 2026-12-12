@@ -12,12 +12,12 @@
  },
  "bosses": {
   "ardilla": {
-   "name": "Ardilla",
+   "name": "Zip",
    "animal": "ardilla",
    "zone": 1,
    "plan": "Bullet",
    "minutes": 1,
-   "throws": "bellotas",
+   "throws": "bellotas con sombrerito de latón",
    "cellW": 100,
    "cellH": 84,
    "animations": {
@@ -42,6 +42,70 @@
      "fps": 4
     }
    },
+   "armor": {
+    "order": [
+     "casco",
+     "cola",
+     "hombrera",
+     "core"
+    ],
+    "file": "boss-ardilla-armor.png",
+    "frameW": 28,
+    "frameH": 28,
+    "levels": {
+     "3": {
+      "idle": {
+       "file": "boss-ardilla-idle-a3.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-ardilla-throw-a3.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-ardilla-hurt-a3.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "2": {
+      "idle": {
+       "file": "boss-ardilla-idle-a2.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-ardilla-throw-a2.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-ardilla-hurt-a2.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "1": {
+      "idle": {
+       "file": "boss-ardilla-idle-a1.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-ardilla-throw-a1.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-ardilla-hurt-a1.png",
+       "frames": 2,
+       "fps": 8
+      }
+     }
+    }
+   },
    "portrait": "boss-ardilla-portrait.png",
    "projectile": {
     "file": "boss-ardilla-projectile.png",
@@ -56,7 +120,7 @@
    }
   },
   "conejo": {
-   "name": "Conejo",
+   "name": "Boing",
    "animal": "conejo",
    "zone": 2,
    "plan": "Blitz",
@@ -86,6 +150,70 @@
      "fps": 4
     }
    },
+   "armor": {
+    "order": [
+     "orejeras",
+     "guantelete",
+     "botas",
+     "core"
+    ],
+    "file": "boss-conejo-armor.png",
+    "frameW": 28,
+    "frameH": 28,
+    "levels": {
+     "3": {
+      "idle": {
+       "file": "boss-conejo-idle-a3.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-conejo-throw-a3.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-conejo-hurt-a3.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "2": {
+      "idle": {
+       "file": "boss-conejo-idle-a2.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-conejo-throw-a2.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-conejo-hurt-a2.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "1": {
+      "idle": {
+       "file": "boss-conejo-idle-a1.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-conejo-throw-a1.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-conejo-hurt-a1.png",
+       "frames": 2,
+       "fps": 8
+      }
+     }
+    }
+   },
    "portrait": "boss-conejo-portrait.png",
    "projectile": {
     "file": "boss-conejo-projectile.png",
@@ -100,7 +228,7 @@
    }
   },
   "mono": {
-   "name": "Mono",
+   "name": "Barbanana",
    "animal": "mono",
    "zone": 3,
    "plan": "Blitz+",
@@ -130,6 +258,70 @@
      "fps": 4
     }
    },
+   "armor": {
+    "order": [
+     "sombrero",
+     "parche",
+     "garfio",
+     "core"
+    ],
+    "file": "boss-mono-armor.png",
+    "frameW": 28,
+    "frameH": 28,
+    "levels": {
+     "3": {
+      "idle": {
+       "file": "boss-mono-idle-a3.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-mono-throw-a3.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-mono-hurt-a3.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "2": {
+      "idle": {
+       "file": "boss-mono-idle-a2.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-mono-throw-a2.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-mono-hurt-a2.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "1": {
+      "idle": {
+       "file": "boss-mono-idle-a1.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-mono-throw-a1.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-mono-hurt-a1.png",
+       "frames": 2,
+       "fps": 8
+      }
+     }
+    }
+   },
    "portrait": "boss-mono-portrait.png",
    "projectile": {
     "file": "boss-mono-projectile.png",
@@ -144,12 +336,12 @@
    }
   },
   "caballo": {
-   "name": "Caballo",
+   "name": "Cataclop",
    "animal": "caballo",
    "zone": 4,
    "plan": "Rápida",
    "minutes": 10,
-   "throws": "herraduras",
+   "throws": "herraduras de acero",
    "cellW": 96,
    "cellH": 88,
    "animations": {
@@ -174,6 +366,70 @@
      "fps": 4
     }
    },
+   "armor": {
+    "order": [
+     "hombrera",
+     "crinera",
+     "testera",
+     "core"
+    ],
+    "file": "boss-caballo-armor.png",
+    "frameW": 28,
+    "frameH": 28,
+    "levels": {
+     "3": {
+      "idle": {
+       "file": "boss-caballo-idle-a3.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-caballo-throw-a3.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-caballo-hurt-a3.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "2": {
+      "idle": {
+       "file": "boss-caballo-idle-a2.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-caballo-throw-a2.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-caballo-hurt-a2.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "1": {
+      "idle": {
+       "file": "boss-caballo-idle-a1.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-caballo-throw-a1.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-caballo-hurt-a1.png",
+       "frames": 2,
+       "fps": 8
+      }
+     }
+    }
+   },
    "portrait": "boss-caballo-portrait.png",
    "projectile": {
     "file": "boss-caballo-projectile.png",
@@ -188,12 +444,12 @@
    }
   },
   "elefante": {
-   "name": "Elefante",
+   "name": "Splash",
    "animal": "elefante",
    "zone": 5,
    "plan": "Rápida+",
    "minutes": 20,
-   "throws": "bolas de masa",
+   "throws": "bolas de masa (y chorros de agua por la trompa, desde su bañera)",
    "cellW": 112,
    "cellH": 84,
    "animations": {
@@ -218,6 +474,70 @@
      "fps": 4
     }
    },
+   "armor": {
+    "order": [
+     "bicornio",
+     "boquilla",
+     "charretera",
+     "core"
+    ],
+    "file": "boss-elefante-armor.png",
+    "frameW": 28,
+    "frameH": 28,
+    "levels": {
+     "3": {
+      "idle": {
+       "file": "boss-elefante-idle-a3.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-elefante-throw-a3.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-elefante-hurt-a3.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "2": {
+      "idle": {
+       "file": "boss-elefante-idle-a2.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-elefante-throw-a2.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-elefante-hurt-a2.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "1": {
+      "idle": {
+       "file": "boss-elefante-idle-a1.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-elefante-throw-a1.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-elefante-hurt-a1.png",
+       "frames": 2,
+       "fps": 8
+      }
+     }
+    }
+   },
    "portrait": "boss-elefante-portrait.png",
    "projectile": {
     "file": "boss-elefante-projectile.png",
@@ -232,12 +552,12 @@
    }
   },
   "tortuga": {
-   "name": "Tortuga",
+   "name": "Nitro",
    "animal": "tortuga",
    "zone": 6,
    "plan": "Clásica",
    "minutes": 30,
-   "throws": "conchas (pan dulce)",
+   "throws": "caparazones verdes",
    "cellW": 112,
    "cellH": 76,
    "animations": {
@@ -262,6 +582,70 @@
      "fps": 4
     }
    },
+   "armor": {
+    "order": [
+     "propulsores",
+     "placas",
+     "casco",
+     "core"
+    ],
+    "file": "boss-tortuga-armor.png",
+    "frameW": 28,
+    "frameH": 28,
+    "levels": {
+     "3": {
+      "idle": {
+       "file": "boss-tortuga-idle-a3.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-tortuga-throw-a3.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-tortuga-hurt-a3.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "2": {
+      "idle": {
+       "file": "boss-tortuga-idle-a2.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-tortuga-throw-a2.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-tortuga-hurt-a2.png",
+       "frames": 2,
+       "fps": 8
+      }
+     },
+     "1": {
+      "idle": {
+       "file": "boss-tortuga-idle-a1.png",
+       "frames": 2,
+       "fps": 3
+      },
+      "throw": {
+       "file": "boss-tortuga-throw-a1.png",
+       "frames": 3,
+       "fps": 8
+      },
+      "hurt": {
+       "file": "boss-tortuga-hurt-a1.png",
+       "frames": 2,
+       "fps": 8
+      }
+     }
+    }
+   },
    "portrait": "boss-tortuga-portrait.png",
    "projectile": {
     "file": "boss-tortuga-projectile.png",
@@ -276,12 +660,12 @@
    }
   },
   "rey": {
-   "name": "Rey de las Sombras",
-   "animal": "buho",
+   "name": "Antirex",
+   "animal": "automata",
    "zone": 7,
    "plan": "",
    "minutes": null,
-   "throws": "peones de sombra",
+   "throws": "peones de hojalata a cuerda",
    "cellW": 120,
    "cellH": 104,
    "animations": {

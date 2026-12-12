@@ -35,8 +35,9 @@ TENT = {'fill': C('#f28c38'), 'hi': C('#ffc070'), 'dark': C('#b85a22'), 'door': 
         'flag': C('#ff5a6a')}
 DOOR = {'stone': C('#b4b0c4'), 'stone_dk': C('#8a84a0'), 'wood': C('#c08048'), 'wood_dk': C('#8e5630'),
         'key': C('#c070ff'), 'knob': C('#ffd23a')}
-KING = {'head': C('#3a1a5a'), 'head_hi': C('#6a34a0'), 'crown': C('#1a0d26'), 'crown_hi': C('#9a5ae0'),
-        'gem': C('#ff6fe0'), 'eye': C('#ff3c3c'), 'halo': C('#c58aff', 150)}
+KING = {'tin': C('#a4b2c2'), 'tin_hi': C('#dce6f0'), 'tin_mid': C('#7a8a9e'), 'tin_deep': C('#2e3846'),
+        'brass': C('#e0b04a'), 'brass_hi': C('#ffe08a'), 'brass_dk': C('#a8762a'), 'visor': C('#1c1a28'),
+        'eye': C('#ff4a3a'), 'eye_hi': C('#ffb0a0'), 'gem': C('#4ad0ff'), 'halo': C('#ffd27a', 150)}
 GOLD, GOLD_DK, WHITE = C('#ffd23a'), C('#c08a1a'), C('#ffffff')
 STAR_OFF = C('#9a9488')
 CHECK = {'fill': C('#3cc060'), 'mark': C('#ffffff')}
@@ -182,26 +183,41 @@ def door():
     return edge(img, LINE)
 
 
-def king():
-    img = layer(N, N)
+HELM20 = ['....................',
+          '.hb..............bh.',
+          '.B................B.',
+          '.BB......tt......BB.',
+          '..B....tTTTTm....B..',
+          '..BB..tTTTTTTm..BB..',
+          '...B.tBTTBBTTBm.B...',
+          '...BBBBhBgBBBBBBBB..',
+          '....BtTTTTTTTTmmB...',
+          '.....tTTTTTTTTmm....',
+          '.....VVVVVVVVVVV....',
+          '.....VAaVVVVVaAV....',
+          '.....tVVAVVVAVVm....',
+          '.....tTTTTmTTTmm....',
+          '.....tTdTdTdTdmm....',
+          '.....tTdTdTdTdmm....',
+          '.....TTTTTmTTTmm....',
+          '...MMMMMMMMMMMMMM...',
+          '...dMbMMbMMbMMbMd...',
+          '....................']
 
-    def col(x, y, d):
-        return KING['head_hi'] if d > 5.4 and x < 9 and y < 13 else KING['head']
-    disc(img, 9.5, 12.0, 6.6, col)
-    grid(img, 3, 1, ['G.....GG.....G',
-                     'C....CCCC....C',
-                     'CC..CCCCCC..CC',
-                     'CCCCCCHHCCCCCC',
-                     'CCHCCCCCCCCHCC',
-                     'hhhhhhhhhhhhhh'], {'G': KING['gem'], 'C': KING['crown'], 'H': KING['gem'],
-                                         'h': KING['crown_hi']})
-    # ojos encendidos y boca de sombra
-    for x, y in ((6, 11), (7, 11), (12, 11), (13, 11), (7, 12), (12, 12)):
-        put(img, x, y, KING['eye'])
-    for x in range(8, 12):
-        put(img, x, 15, KING['crown'])
+
+def king():
+    """El nodo final: el yelmo con cuernos de Antirex (el mismo dibujo que su cara del mapa), aquí con la rendija roja,
+    el contorno casi negro y un halo de latón fijo para que no se pierda en el fondo oscuro del taller."""
+    img = layer(N, N)
+    pal = {'B': KING['brass'], 'b': KING['brass_dk'], 'h': KING['brass_hi'], 'T': KING['tin'], 't': KING['tin_hi'],
+           'm': KING['tin_mid'], 'd': KING['tin_deep'], 'M': KING['tin_mid'], 'V': KING['visor'], 'A': KING['eye'],
+           'a': KING['eye_hi'], 'g': KING['gem']}
+    for y, row in enumerate(HELM20):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                put(img, x, y, pal[ch])
     edge(img, KING_LINE)
-    return edge(img, KING['halo'])       # halo lila fijo: el negro solo se perdería en la guarida
+    return edge(img, KING['halo'])       # halo de latón fijo: el contorno solo se perdería en el taller
 
 
 BASES = {'pattern': cookie, 'boss': boss, 'rescue': paw, 'camp': tent, 'door': door, 'king': king}

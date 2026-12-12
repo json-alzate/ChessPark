@@ -1,26 +1,40 @@
-# Rey de las Sombras — jefe final (zona 7, la Guarida)
+# Antirex — jefe final (zona 7, el castillo-taller)
 
 > Ficha corta. Assets: `tools/stream-assets/boss_rey.py` → `apps/chessColate/src/assets/images/bosses/` (`boss-rey-*`, `crest-rey*`;
-> ver [README](./README.md)). **Leyenda:** ✅ decidido · 💡 propuesta · ❓ abierto.
+> ver [README](./README.md)). El id sigue siendo `rey` (la app lo usa así). **Leyenda:** ✅ decidido · 💡 propuesta · ❓ abierto.
 
-- **Animal + giro:** ✅ (Jheison, 2026-11-30) **búho** · 💡 búho-monstruo violeta, gruñón y solemne, **con forma de rey de ajedrez**: los
-  penachos de las orejas y la **corona con la cruz** arriba, un **cuello de armiño** (el collarín de la pieza) y el plumaje que se abre
-  abajo como la **base**. En sombra se lee como el rey negro; de cerca, un búho. Lleva **monóculo** con cadenita en el ojo de delante.
-- **Por qué un búho:** el villano quiere un ajedrez **serio y aburrido** ([HISTORIA](../HISTORIA.md#el-villano)) y el búho es el «sabio
-  solemne»; es de noche (las sombras) y **vuela**, así que en el prólogo puede bajar en picado y llevarse al panadero y el frasco con las patas.
-- **Exageración:** las **cejas enormes** y fruncidas, de lado a lado del disco facial.
-- **Carácter:** odia las risas y las galletas; manda callar con el ala («¡shhh!»). Nunca da miedo: es gruñón y gracioso.
-- **Qué tira / hace:** 💡 **peones de sombra** (violetas, con dos ojitos lilas): su ejército.
-- **Pista del panadero:** 💡 una **miga de galleta** en la comisura del pico: en el fondo le gustan. Vencido, acaba riéndose con una galleta.
-- **Paleta:** plumas `#5a3e8a` (luz `#7a5cae`, sombra `#3a2660`), disco facial `#cfc2e6` (borde `#a090c4`), pecho `#8a74bc` con chevrones
-  `#5e4690`, cejas `#2a1a40`, ojos ámbar `#ffb43a` (aro `#d07a1a`), pico y patas `#f2a846` (sombra `#c07a28`), corona `#ffd23a` con gema
-  `#ff6fe0` (la del rey del mapa), armiño `#f6f2fc` con colitas `#2a1c18`, monóculo `#e8c04a`. Escudo: campo violeta casi negro `#2a1f40`,
-  borde de peltre violeta y, en vez del reloj de arena (no tiene plan), una **coronita**.
-- **Sprite:** celda **120×104** (el más grande) · las cuatro de todos los jefes: `idle` 2 · `throw` 3 · `hurt` 2 (el monóculo sale
-  disparado) · `defeated` 2 (sentado y mareado, con la corona torcida) · y tres suyas para la historia: **`fly` 4** a 8 fps (de frente, alas
-  arriba, en medio, abajo y en medio, con las patas abiertas para agarrar) · **`shush` 2** a 3 fps (una pluma levantada delante del pico y las
-  ondas del «¡shhh!») · **`happy` 2** a 4 fps (ojos contentos, riéndose con una galleta y migas). Retrato 48×48.
-- ❓ Nombre propio (hoy, «Rey de las Sombras»).
-- ✅ La parada del mapa de papel (`paper-stop-rey-*`, `map_paper.face_rey`) ya es el búho con corona. ❓ El nodo del mapa por zonas
-  (`map_nodes.king`, el punto `7:9` y la casilla del trono) aún es la corona oscura con ojos rojos: pasarlo al búho.
-- ❓ Si la carrera del Rey (`7:9`) lo enseña en pantalla (hoy ningún jefe aparece en la carrera, solo en el anuncio y la tarjeta).
+- **Quién es:** ✅ (Jheison, 2026-12-09) un **caballero de hojalata con cuernos**: un autómata ajedrecista de «tecnología medieval»,
+  como si la Edad Media hubiera inventado la computadora. ✅ **Lo construyó el panadero** hace años, como rival para practicar, y cuando
+  descubrió que jugar con su manada y entre galletas era mejor, **lo guardó en el sótano**. ✅ **Es una máquina de verdad: no hay nadie
+  dentro.** Nombre: ✅ (2026-12-10) **Antirex**, igual en todos los idiomas: «anti» + *rex* (rey en latín, el del T. rex), el que va contra el rey del ajedrez (antes, «Antirrey» / *the Anti-King*); 💡 «el Rey de Hojalata» queda como apodo opcional.
+- **Su motivo:** se despertó convencido de que el ajedrez es solo cálculo y de que la alegría es un error de cómputo. Su lógica, equivocada
+  pero clara: «si me dejaron por la alegría, la alegría es el problema». Por eso se lleva al panadero: para que juegue solo contra él, sin risas.
+  Su referencia real es el **Turco mecánico** (1770), el autómata que jugaba al ajedrez en las cortes de Europa.
+- **Cómo se ve:** armadura de remaches y **cuernos curvos de latón** en el yelmo. La silueta es la del rey de ajedrez (yelmo alto con un aro de
+  corona, gola como el collarín de la pieza y una falda de placas que se abre como la base), con cuernos en vez de cruz. Lo «de computadora»:
+  - la **rendija del yelmo brilla como un vitral**: ámbar cuando calcula, **roja** cuando manda callar y cálida cuando por fin se ríe;
+  - en el pecho, su **tablero-cerebro**: un tablerito de 4×4 con cuentas que se mueven solas, como un ábaco;
+  - un **engranaje** en la hombrera, la **llave de cuerda** a la espalda y bocanadas de **vapor**.
+- **Carácter:** frío y exacto; no habla (tic-tac, globos con engranajes y números). En vez de decir «¡shhh!», levanta la mano de hierro y el visor
+  se pone rojo. Impone, pero nunca da miedo.
+- **Qué tira / hace:** ✅ **peones de hojalata a cuerda** (con dos ojitos ámbar y su llavecita): su ejército. Dos de ellos se llevan la lata con
+  Luna y NG en el prólogo (Choco salta a tiempo).
+- **Lo que les dio a los jefes:** a cada uno de los seis animales le cumplió un deseo con un **cacharro** y le instaló en el pecho un
+  **engranaje-núcleo** hecho con una herramienta del panadero: lo hace potente pero frío (por eso tienen cara de jefe). Ver el
+  [README](./README.md#los-regalos-del-antirrey).
+- **Las latas-jaula:** encierra a la manada en **latas de galletas** de la panadería convertidas en cárceles, con una **ranura**: se abren
+  echándoles galletas, como una máquina expendedora (`rendering/stage.ts`, `drawShadowCage`).
+- **Paleta:** hojalata `#b8c4d0` (luz `#e4ecf4`, medio `#94a2b2`, sombra `#66748a`, hondo `#3e4858`), latón `#e0b04a` (luz `#ffe08a`, sombra
+  `#a8762a`), rendija `#262434`, vitral ámbar `#ffb43a`, rojo `#ff4a3a` y cálido `#ffc878`, gema `#4ad0ff`, tablero-cerebro `#f2e6c8` y
+  `#7a5232`, vapor `#eef4fa`. Escudo: campo **gris pizarra de forja** `#2e3440`, borde de **latón** y, en vez del reloj de arena (no tiene
+  plan), una **coronita**.
+- **Sprite:** celda **120×104** (el más grande) · las cuatro de todos los jefes: `idle` 2 a 3 fps · `throw` 3 a 8 fps · `hurt` 2 a 8 fps ·
+  `defeated` 2 a 4 fps (sentado y trabado, soltando vapor) · y tres suyas para la historia: **`fly` 4** a 8 fps (de frente, con **chorros de
+  vapor en las botas** y los brazos abiertos para agarrar) · **`shush` 2** a 3 fps (la mano de hierro en alto y el **visor en rojo**) ·
+  **`happy` 2** a 4 fps (visor cálido, riéndose con una galleta). Retrato 48×48. Revisión: `docs/local/antirrey/hoja-final.png`.
+- ✅ La parada del mapa de papel (`paper-stop-rey-*`, `map_paper.face_rey`) y el nodo del mapa por zonas (`map_nodes.king`, `map-node-king-*`)
+  ya son el yelmo con cuernos.
+- **En el prólogo** (`story/prologue.ts`): baja entre relámpagos con chorros de vapor, manda callar, se lleva al panadero y el frasco y deja caer
+  las latas sobre la manada (sonido `gears`: engranajes y un resoplido de vapor).
+- ❓ El fondo del mapa de la zona 7 sigue siendo violeta (de cuando era la guarida de las sombras): 💡 pasarlo a humo de forja.
+- ❓ Si la carrera de Antirex (`7:9`) lo enseña en pantalla más allá de la batalla.

@@ -12,7 +12,9 @@ de las Sombras (`boss_rey.py`, zona 7). Por jefe (con su `META['id']`) escribe:
     traiga de más, como `fly`, `shush` y `happy` del Rey), todas con la misma celda (`META['cell']`), mirando a la derecha y
     con los pies en la última fila;
   - `boss-<animal>-portrait.png` (48×48) y `boss-<animal>-projectile.png` (lo que tira, 2 cuadros que giran);
-  - `crest-<animal>.png` (64×72) y `crest-<animal>-sm.png` (32×36): su escudo de armas.
+  - `crest-<animal>.png` (64×72) y `crest-<animal>-sm.png` (32×36): su escudo de armas;
+  - si el jefe lleva armadura de hojalata (`ARMOR`, ver `boss_kit`): `boss-<id>-<idle|throw|hurt>-a<n>.png` con 3, 2 y 1 piezas
+    (las de siempre llevan las 4; `defeated`, ninguna) y `boss-<id>-armor.png`, las piezas sueltas en el orden en que se pierden.
 Los iconos de los planes (`plan-icons/`) no se tocan: el Home los sigue usando hasta que se decida integrar los escudos.
 """
 import argparse
@@ -59,21 +61,44 @@ def build(out: Path):
         m = mod.META
         a = m['id']
         cw, ch = m['cell']
-        anims = mod.animations()
+        armored = hasattr(mod, 'ARMOR')
+        if armored:
+            if len(mod.ARMOR) != boss_kit.ARMOR_PIECES or mod.ARMOR[-1] != 'core':
+                raise ValueError(f'{a}: ARMOR debe tener {boss_kit.ARMOR_PIECES} piezas y acabar en «core»')
+            anims, levels = mod.armored_animations() if hasattr(mod, 'armored_animations') else boss_kit.armored_animations(mod.frame)
+        else:
+            anims, levels = mod.animations(), {}
         if list(anims)[:len(ORDER)] != list(ORDER):
             raise ValueError(f'{a}: las animaciones deben empezar por {ORDER}')
         entry = {'name': m['name'], 'animal': m['animal'], 'zone': m['zone'], 'plan': m['plan'], 'minutes': m['minutes'],
                  'throws': m['throws'], 'cellW': cw, 'cellH': ch, 'animations': {}}
-        for name in anims:
-            frames, fps = anims[name]
+        def strip(name, frames, fname):
             tira = Image.new('RGBA', (cw * len(frames), ch), (0, 0, 0, 0))
             for i, f in enumerate(frames):
                 if f.size != (cw, ch):
                     raise ValueError(f'{a} {name}: el cuadro mide {f.size} y la celda {cw}×{ch}')
                 tira.paste(f, (i * cw, 0))
-            fname = f'boss-{a}-{name}.png'
             tira.save(out / fname)
+
+        for name in anims:
+            frames, fps = anims[name]
+            fname = f'boss-{a}-{name}.png'
+            strip(name, frames, fname)
             entry['animations'][name] = {'file': fname, 'frames': len(frames), 'fps': fps}
+        if armored:
+            pieces = [boss_kit.piece_cell(mod.armor_piece(name)) for name in mod.ARMOR]
+            pw, ph = boss_kit.PIECE_CELL
+            tira = Image.new('RGBA', (pw * len(pieces), ph), (0, 0, 0, 0))
+            for i, piece in enumerate(pieces):
+                tira.paste(piece, (i * pw, 0))
+            tira.save(out / f'boss-{a}-armor.png')
+            entry['armor'] = {'order': list(mod.ARMOR), 'file': f'boss-{a}-armor.png', 'frameW': pw, 'frameH': ph, 'levels': {}}
+            for n, level in levels.items():
+                entry['armor']['levels'][str(n)] = {}
+                for name, (frames, fps) in level.items():
+                    fname = f'boss-{a}-{name}-a{n}.png'
+                    strip(name, frames, fname)
+                    entry['armor']['levels'][str(n)][name] = {'file': fname, 'frames': len(frames), 'fps': fps}
         portrait = mod.portrait()
         if portrait.size != PORTRAIT:
             raise ValueError(f'{a}: el retrato mide {portrait.size}')

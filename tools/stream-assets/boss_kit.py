@@ -272,7 +272,7 @@ FIELD = {
     4: C('#9a5040'),     # cañón: tierra roja a la sombra
     5: C('#5c4e2e'),     # sabana al anochecer: ocre apagado
     6: C('#1c3e50'),     # costa y pantano: azul de noche (la única fría de verdad)
-    7: C('#2a1f40'),     # la guarida del Rey de las Sombras: violeta casi negro
+    7: C('#2e3440'),     # el taller de Antirex: gris pizarra de forja
 }
 METAL = {
     1: (C('#ffe07a'), C('#f2c046'), C('#b8862a')),
@@ -281,7 +281,7 @@ METAL = {
     4: (C('#e8c890'), C('#c49a5c'), C('#8a6638')),
     5: (C('#d8d0b8'), C('#ada58a'), C('#7e7860')),
     6: (C('#e4ecf4'), C('#a8b4c2'), C('#64707e')),
-    7: (C('#e0d4f4'), C('#a090c4'), C('#5e5078')),    # peltre violeta, el metal de la guarida
+    7: (C('#ffe08a'), C('#d0a040'), C('#7a5a22')),    # latón, el metal de Antirex
 }
 # Reloj de arena (la «carga»): más grande cuanto más lento el plan. Alto en px del grande y del pequeño.
 HOURGLASS = {1: (6, 4), 3: (7, 4), 5: (8, 5), 10: (10, 5), 20: (11, 6), 30: (13, 7)}
@@ -486,3 +486,119 @@ def crest(zone, minutes, emblem, small=False):
     bottom = h - (4 if small else 7)
     im.alpha_composite(hg, (gx, bottom - hg.size[1]))
     return im
+
+
+# ------------------------------------------------------------------ armadura de hojalata
+#
+# Los seis jefes animales llevan **armadura de hojalata** de Antirex (`docs/personajes/HISTORIA.md`): cuatro piezas que pierden
+# una por golpe. Cada módulo `boss_<animal>.py` declara:
+#
+#     ARMOR = ('<pieza 1>', '<pieza 2>', '<pieza 3>', 'core')   # en el ORDEN EN QUE SE PIERDEN; la última siempre es `core`:
+#                                                                # el peto con el engranaje-núcleo, que se rompe con el golpe final
+#     def frame(..., armor=ARMOR_PIECES)      # `armor` = cuántas piezas lleva aún puestas (4 entero … 0 sin nada): lleva
+#                                             # puestas `ARMOR[ARMOR_PIECES - armor:]`
+#     def armor_piece(name) -> PIL RGBA       # la pieza suelta (la que sale volando al perderla), cabe en `PIECE_CELL`
+#
+# El exportador saca `idle`, `throw` y `hurt` con 4 piezas (los archivos de siempre) y con 3, 2 y 1 (`boss-<id>-<anim>-a<n>.png`);
+# `defeated` va sin armadura (0) y con el engranaje roto en el suelo si el jefe quiere dibujarlo. Las piezas sueltas van en una
+# tira (`boss-<id>-armor.png`), en el orden en que se pierden.
+
+ARMOR_PIECES = 4
+PIECE_CELL = (28, 28)
+
+TIN = dict(
+    tin=C('#b8c4d0'), tin_hi=C('#e4ecf4'), tin_mid=C('#94a2b2'), tin_dk=C('#66748a'), tin_deep=C('#3e4858'),
+    brass=C('#e0b04a'), brass_hi=C('#ffe08a'), brass_dk=C('#a8762a'),
+    core=C('#ff9a2a'), core_hi=C('#fff0a0'), core_dk=C('#b8501a'),
+    steam=C('#eef4fa'), steam_dk=C('#c4d2e0'),
+)
+
+
+def worn(armor_order, armor):
+    """Las piezas que aún lleva puestas con `armor` piezas (las últimas de la lista: se pierden de la primera a la última)."""
+    return set(armor_order[ARMOR_PIECES - max(0, min(ARMOR_PIECES, armor)):])
+
+
+def rivet(d, x, y, big=False):
+    """Un remache de latón (1 px con su sombra; 2×2 si `big`)."""
+    if big:
+        d.rectangle([x, y, x + 1, y + 1], fill=TIN['brass'])
+        d.point([(x, y)], fill=TIN['brass_hi'])
+        d.point([(x + 1, y + 1)], fill=TIN['brass_dk'])
+    else:
+        d.point([(x, y)], fill=TIN['brass_hi'])
+        d.point([(x + 1, y + 1)], fill=TIN['brass_dk'])
+
+
+def plate(d, pts, light=True):
+    """Una placa de hojalata con la forma del polígono `pts`: relleno de lata, borde de 1 px más oscuro abajo y a la derecha y un
+    filo de luz arriba a la izquierda (la lata brilla). Devuelve la caja (x0, y0, x1, y1)."""
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    d.polygon(pts, fill=TIN['tin_dk'])
+    inner = [(x + (1 if x < (min(xs) + max(xs)) / 2 else -1), y + (1 if y < (min(ys) + max(ys)) / 2 else -1)) for x, y in pts]
+    d.polygon(inner, fill=TIN['tin'])
+    if light:
+        top = min(ys)
+        for (x0, y0), (x1, y1) in zip(inner, inner[1:] + inner[:1]):
+            if y0 <= top + 2 and y1 <= top + 2:
+                d.line([(x0, y0), (x1, y1)], fill=TIN['tin_hi'])
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def gear(d, cx, cy, r, teeth=8, phase=0.0, body=None, hi=None, dk=None, hub=None):
+    """Un engranaje de radio `r` (con dientes de 1–2 px) centrado en (cx, cy); `phase` lo gira (en dientes). Por defecto, de latón."""
+    body = body or TIN['brass']
+    hi = hi or TIN['brass_hi']
+    dk = dk or TIN['brass_dk']
+    for i in range(teeth):
+        a = 2 * math.pi * (i + phase) / teeth
+        tx, ty = cx + math.cos(a) * (r + 1), cy + math.sin(a) * (r + 1)
+        d.rectangle([round(tx) - 1, round(ty) - 1, round(tx), round(ty)], fill=dk)
+    ell(d, cx, cy, r, r, dk)
+    ell(d, cx, cy, r - 1, r - 1, body)
+    if r >= 3:
+        d.point([(cx - r // 2, cy - r // 2)], fill=hi)
+    ell(d, cx, cy, max(1, r // 3), max(1, r // 3), hub or TIN['tin_deep'])
+
+
+def core(d, cx, cy, r=5, phase=0.0, broken=False):
+    """El **engranaje-núcleo** de Antirex en el peto: un engranaje de latón con el centro que brilla naranja (la potencia que le dio).
+    Roto (`broken`), sin brillo y con una muesca."""
+    gear(d, cx, cy, r, teeth=8, phase=phase)
+    if broken:
+        ell(d, cx, cy, max(1, r // 2), max(1, r // 2), TIN['tin_deep'])
+        d.line([(cx, cy), (cx + r, cy - r)], fill=TIN['tin_deep'])
+        return
+    ell(d, cx, cy, max(1, r // 2), max(1, r // 2), TIN['core'])
+    d.point([(cx - 1, cy - 1)], fill=TIN['core_hi'])
+
+
+def puff(d, x, y, r=2):
+    """Una bocanada de vapor (blanca con su sombra)."""
+    ell(d, x + 1, y + 1, r, r, TIN['steam_dk'])
+    ell(d, x, y, r, r, TIN['steam'])
+
+
+def piece_cell(im):
+    """Centra una pieza suelta (ya contorneada) en la celda común `PIECE_CELL`."""
+    cw, ch = PIECE_CELL
+    if im.size[0] > cw or im.size[1] > ch:
+        raise ValueError(f'la pieza mide {im.size} y la celda {PIECE_CELL}')
+    out = layer(cw, ch)
+    out.alpha_composite(im, ((cw - im.size[0]) // 2, (ch - im.size[1]) // 2))
+    return out
+
+
+def armored_animations(frame, extra=None):
+    """Las animaciones de un jefe con armadura: las de siempre con las cuatro piezas (`defeated` sin ninguna) y, aparte,
+    `idle`/`throw`/`hurt` con 3, 2 y 1 piezas. Devuelve (base, por_nivel) con por_nivel[n][anim] = (cuadros, fps)."""
+    base = {}
+    for name, poses in POSES.items():
+        armor = 0 if name == 'defeated' else ARMOR_PIECES
+        base[name] = ([frame(armor=armor, **pose) for pose in poses], FPS[name])
+    if extra:
+        base.update(extra)
+    levels = {}
+    for n in range(ARMOR_PIECES - 1, 0, -1):
+        levels[n] = {name: ([frame(armor=n, **pose) for pose in POSES[name]], FPS[name]) for name in ('idle', 'throw', 'hurt')}
+    return base, levels

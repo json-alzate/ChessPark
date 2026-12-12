@@ -641,40 +641,60 @@ def face_tortuga():
     return edge(img, LINE)
 
 
+HELM20 = ['....................',
+          '.hb..............bh.',
+          '.B................B.',
+          '.BB......tt......BB.',
+          '..B....tTTTTm....B..',
+          '..BB..tTTTTTTm..BB..',
+          '...B.tBTTBBTTBm.B...',
+          '...BBBBhBgBBBBBBBB..',
+          '....BtTTTTTTTTmmB...',
+          '.....tTTTTTTTTmm....',
+          '.....VVVVVVVVVVV....',
+          '.....VAaVVVVVaAV....',
+          '.....tVVAVVVAVVm....',
+          '.....tTTTTmTTTmm....',
+          '.....tTdTdTdTdmm....',
+          '.....tTdTdTdTdmm....',
+          '.....TTTTTmTTTmm....',
+          '...MMMMMMMMMMMMMM...',
+          '...dMbMMbMMbMMbMd...',
+          '....................']
+
+
 def face_rey():
-    """El Rey de las Sombras, el búho (`boss_rey.py`): cabeza violeta ancha con penachos, la corona con su cruz encima, dos ojos
-    ámbar enormes en el disco lila, cejas fruncidas y el pico. Se lee «búho con corona» a 20 px."""
+    """Antirex (`boss_rey.py`): el yelmo de hojalata con los dos cuernos curvos de latón, el aro de corona con su gema,
+    la rendija oscura con los ojos ámbar que brillan, la rejilla y la gola con remaches. Se lee «yelmo con cuernos» a 20 px."""
     img = layer(STOP, STOP)
-    coat, coat_hi, disc, iris = C('#5a3e8a'), C('#7a5cae'), C('#cfc2e6'), C('#ffb43a')
-    brow, beak, crown, crown_dk, gem = C('#2a1a40'), C('#f2a846'), C('#ffd23a'), C('#c08a1a'), C('#ff6fe0')
-    for x, y in ((2, 4), (3, 4), (2, 5), (3, 5), (4, 6), (17, 4), (16, 4), (17, 5), (16, 5), (15, 6)):
-        put(img, x, y, coat)                                  # penachos
-    ell(img, 9.5, 12.0, 8.6, 7.2, coat)
-    for x in range(6, 13):
-        put(img, x, 5, coat_hi)                               # luz de la coronilla
-    for cx in (6.0, 13.0):
-        ell(img, cx, 12.0, 3.7, 3.7, disc)                    # disco facial
-        ell(img, cx, 12.0, 2.1, 2.1, iris)                    # ojos ámbar
-        put(img, int(cx), 12, C('#2a1a14'))
-        put(img, int(cx) + 1, 12, C('#2a1a14'))
-        put(img, int(cx), 11, C('#fffaf0'))
-    for x, y in ((2, 8), (3, 8), (4, 9), (5, 9), (6, 9), (7, 10), (17, 8), (16, 8), (15, 9), (14, 9), (13, 9), (12, 10)):
-        put(img, x, y, brow)                                  # cejas fruncidas
-    for x, y in ((9, 13), (10, 13), (9, 14), (10, 14), (9, 15)):
-        put(img, x, y, beak)                                  # pico
-    for x in range(6, 14):
-        put(img, x, 4, crown)                                 # corona: banda…
-        put(img, x, 5, crown_dk if x in (6, 13) else crown)
-    for x, y in ((6, 3), (6, 2), (13, 3), (13, 2), (9, 3), (10, 3), (9, 2), (10, 2), (9, 1), (10, 1), (8, 1), (11, 1),
-                 (9, 0), (10, 0)):
-        put(img, x, y, crown)                                 # …puntas y la cruz en medio
-    put(img, 9, 4, gem)
-    put(img, 10, 4, gem)
+    pal = {'B': C('#e0b04a'), 'b': C('#a8762a'), 'h': C('#ffe08a'), 'T': C('#b8c4d0'), 't': C('#e4ecf4'),
+           'm': C('#94a2b2'), 'd': C('#3e4858'), 'M': C('#8494a6'), 'V': C('#262434'), 'A': C('#ffb43a'),
+           'a': C('#fff0a0'), 'g': C('#4ad0ff')}
+    for y, row in enumerate(HELM20):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                put(img, x, y, pal[ch])
     return edge(img, LINE)
 
 
-FACES = {'ardilla': face_ardilla, 'conejo': face_conejo, 'mono': face_mono, 'caballo': face_caballo,
-         'elefante': face_elefante, 'tortuga': face_tortuga, 'rey': face_rey}
+_FACES = {'ardilla': face_ardilla, 'conejo': face_conejo, 'mono': face_mono, 'caballo': face_caballo,
+          'elefante': face_elefante, 'tortuga': face_tortuga, 'rey': face_rey}
+
+
+def _face(boss):
+    """La cara de un jefe en el mapa de papel: la que dibuja su propio módulo (`boss_<id>.paper_face()`, si la tiene, para que el
+    rediseño de un jefe viva en un solo archivo) o la de aquí."""
+    import importlib
+    try:
+        mod = importlib.import_module(f'boss_{boss}')
+    except ImportError:
+        mod = None
+    if mod is not None and hasattr(mod, 'paper_face'):
+        return mod.paper_face
+    return _FACES[boss]
+
+
+FACES = {boss: _face(boss) for boss in _FACES}
 
 QMARK = ['.###.',
          '#...#',
