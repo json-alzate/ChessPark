@@ -124,39 +124,6 @@ describe('TrainingMenuComponent', () => {
     });
   });
 
-  describe('"qué entrenas"', () => {
-    it('toggleBlocks revela una rutina, la oculta al repetir y cambia de una a otra', () => {
-      const event = { stopPropagation: jest.fn() } as unknown as Event;
-
-      component.toggleBlocks(5, event);
-      expect(component.revealedPlan).toBe(5);
-
-      component.toggleBlocks(10, event);
-      expect(component.revealedPlan).toBe(10);
-
-      component.toggleBlocks(10, event);
-      expect(component.revealedPlan).toBeNull();
-      expect(event.stopPropagation).toHaveBeenCalledTimes(3);
-    });
-
-    it('el panel abierto lista los bloques de la rutina con su duración m:ss', () => {
-      component.toggleBlocks(5, new Event('click'));
-      fixture.detectChanges();
-
-      const text = fixture.nativeElement.textContent as string;
-      expect(text).toContain('TRAINING.plans.plan5.phases.p1');
-      expect(text).toContain('2:30');
-      expect(text).toContain('TRAINING.startRoutine');
-    });
-
-    it('formatDuration da minutos y segundos con cero a la izquierda', () => {
-      expect(component.formatDuration(60)).toBe('1:00');
-      expect(component.formatDuration(150)).toBe('2:30');
-      expect(component.formatDuration(185)).toBe('3:05');
-      expect(component.formatDuration(5)).toBe('0:05');
-    });
-  });
-
   it('el evento de cambio de slide actualiza la tarjeta activa', () => {
     component.onSlideChange(new CustomEvent('swiperslidechange', { detail: [{ activeIndex: 4 }] }));
 
@@ -208,10 +175,10 @@ describe('TrainingMenuComponent', () => {
       expect(router.navigate).not.toHaveBeenCalled();
     });
 
-    it('tocar la cabecera de una tarjeta inicia esa rutina', async () => {
-      const header = fixture.nativeElement.querySelector('.card [role="button"]') as HTMLElement;
+    it('tocar una tarjeta (entera) inicia esa rutina', async () => {
+      const card = fixture.nativeElement.querySelector('.card[role="button"]') as HTMLElement;
 
-      header.click();
+      card.click();
       await fixture.whenStable();
 
       expect(blockService.generateBlocksForPlan).toHaveBeenCalledWith(`plan${TRAINING_PLAN_PRESETS[0].plan}`);

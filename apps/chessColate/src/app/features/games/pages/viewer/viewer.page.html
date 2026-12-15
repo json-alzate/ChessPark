@@ -1,18 +1,20 @@
 <ion-content [fullscreen]="true">
   <div class="main-container">
 
-    <div class="container mx-auto px-4 pt-2 max-w-lg pb-16">
-
-      <!-- Cabecera: quién juega contra quién, siempre visible -->
-      <div class="viewer-header flex items-start gap-2 mb-3">
-        <button class="btn btn-ghost btn-sm btn-circle shrink-0" (click)="goBack()"
-          [attr.aria-label]="'COMMON.actions.close' | transloco">
+    <!-- Barra superior: volver y quién juega contra quién. En el teléfono es la cabecera de siempre,
+         sin fondo; en escritorio, una barra a todo el ancho como la de Entrenamiento y con «Volver»
+         escrito, para que no quede una flecha suelta. -->
+    <header class="viewer-toolbar mx-auto w-full max-w-lg px-4 pt-2 lg:max-w-none lg:bg-base-100 lg:px-4 lg:py-2 lg:shadow-sm">
+      <div class="viewer-header flex items-start gap-2 mb-3 lg:mb-0 lg:items-center lg:gap-4">
+        <button class="btn btn-ghost btn-sm btn-circle shrink-0 lg:w-auto lg:gap-1.5 lg:px-3" (click)="goBack()"
+          [attr.aria-label]="'COMMON.actions.back' | transloco">
           <ion-icon name="arrow-back-outline" class="text-xl"></ion-icon>
+          <span class="hidden lg:inline">{{ 'COMMON.actions.back' | transloco }}</span>
         </button>
 
         <div class="min-w-0 flex-1">
           @if (game) {
-            <div class="flex items-baseline justify-between gap-2">
+            <div class="flex items-baseline justify-between gap-2 lg:justify-start lg:gap-3">
               <h2 class="text-base font-bold truncate">
                 {{ game.header.white }} – {{ game.header.black }}
               </h2>
@@ -33,16 +35,64 @@
           }
         </div>
       </div>
+    </header>
+
+    <!-- Móvil: una columna (pestañas, tablero y lo demás debajo).
+         Escritorio: el tablero a la izquierda, que se agranda con el asa, y el panel a la derecha, tan
+         alto como el tablero y con su propio scroll. El panel es `contents` en móvil para que sus
+         piezas se intercalen con el tablero por `order`; en escritorio el orden no cuenta. -->
+    <div class="viewer-container container mx-auto px-4 max-w-lg pb-16 lg:max-w-none lg:px-6 lg:pt-3">
+      <!-- En escritorio mide lo que el tablero y el panel juntos, para que «Mi reflexión» vaya debajo
+           con ese mismo ancho (y lo siga al agrandar el tablero) -->
+      <div class="viewer-body">
+      <div class="cc-board-layout flex flex-col">
+
+      @if (game && !notFound) {
+        <!-- Tablero -->
+        <div class="cc-board-column order-3 lg:order-none" data-board-column>
+          <lib-board-player-info [name]="topPlayer.name" [rating]="topPlayer.rating" [clock]="topClock"></lib-board-player-info>
+
+          <div class="relative">
+            @if (heatmapMode) {
+              <lib-board-heatmap
+                [counts]="selectedPiece?.arrivals ?? {}"
+                [startSquare]="selectedPiece?.startSquare ?? ''"
+                [piece]="selectedPiece && !selectedPiece.capturedAtPly ? boardPieceCode(selectedPiece) : ''"
+                [pieceSquare]="selectedPiece?.lastSquare ?? ''"
+                [orientation]="orientation">
+              </lib-board-heatmap>
+            } @else {
+              <lib-board-game-player
+                [fens]="game.fens"
+                [moveSquares]="game.moveSquares"
+                [msPerMove]="settings.msPerMove"
+                [soundEnabled]="settings.soundEnabled"
+                [orientation]="orientation"
+                (indexChange)="onIndexChange($event)"
+                (playingChange)="onPlayingChange($event)"
+                (finished)="onGameFinished()">
+              </lib-board-game-player>
+            }
+            <app-board-resize-handle></app-board-resize-handle>
+          </div>
+
+          <lib-board-player-info [name]="bottomPlayer.name" [rating]="bottomPlayer.rating"
+            [clock]="heatmapMode ? '' : bottomClock"></lib-board-player-info>
+        </div>
+      }
+
+      <div class="cc-board-panel viewer-panel contents lg:relative lg:block lg:self-stretch">
+      <div class="contents lg:absolute lg:inset-0 lg:flex lg:flex-col">
 
       @if (notFound) {
-        <div class="bg-base-100 border border-base-content/10 rounded-box p-6 text-center">
+        <div class="order-4 bg-base-100 border border-base-content/10 rounded-box p-6 text-center lg:mt-0">
           <p class="text-sm opacity-70">{{ 'GAMES.gameUnreadable' | transloco }}</p>
         </div>
       } @else if (game) {
 
         <!-- Pestañas: la partida, el mapa de calor y la valoración (no en modo TV) -->
         @if (!isTv) {
-          <div class="cc-tabs mb-3" role="tablist">
+          <div class="cc-tabs order-2 mb-3 lg:shrink-0" role="tablist">
             @for (tab of viewerTabs; track tab.mode) {
               <button type="button" role="tab" class="btn btn-sm"
                 [class.btn-primary]="mode === tab.mode" [class.btn-ghost]="mode !== tab.mode"
@@ -53,21 +103,12 @@
           </div>
         }
 
-        <!-- Tablero -->
-        <lib-board-player-info [name]="topPlayer.name" [rating]="topPlayer.rating" [clock]="topClock"></lib-board-player-info>
+        <!-- Todo lo que va debajo del tablero en móvil; en escritorio, lo que se desplaza dentro del panel -->
+        <div class="order-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:pr-1" data-panel-scroll>
 
         @if (heatmapMode) {
-          <lib-board-heatmap
-            [counts]="selectedPiece?.arrivals ?? {}"
-            [startSquare]="selectedPiece?.startSquare ?? ''"
-            [piece]="selectedPiece && !selectedPiece.capturedAtPly ? boardPieceCode(selectedPiece) : ''"
-            [pieceSquare]="selectedPiece?.lastSquare ?? ''"
-            [orientation]="orientation">
-          </lib-board-heatmap>
-          <lib-board-player-info [name]="bottomPlayer.name" [rating]="bottomPlayer.rating"></lib-board-player-info>
-
           <!-- Qué pieza: color y, dentro de él, cada pieza por su casilla inicial -->
-          <div class="mt-3">
+          <div class="mt-3 lg:mt-0 lg:mb-3">
             <div class="join w-full mb-2">
               @for (option of colorOptions; track option.color) {
                 <button class="btn btn-xs join-item flex-1"
@@ -120,25 +161,13 @@
               <p class="text-xs opacity-60 mt-1">{{ 'GAMES.heatmap.hint' | transloco }}</p>
             }
           </div>
-        } @else {
-          <lib-board-game-player
-            [fens]="game.fens"
-            [moveSquares]="game.moveSquares"
-            [msPerMove]="settings.msPerMove"
-            [soundEnabled]="settings.soundEnabled"
-            [orientation]="orientation"
-            (indexChange)="onIndexChange($event)"
-            (playingChange)="onPlayingChange($event)"
-            (finished)="onGameFinished()">
-          </lib-board-game-player>
-          <lib-board-player-info [name]="bottomPlayer.name" [rating]="bottomPlayer.rating" [clock]="bottomClock"></lib-board-player-info>
         }
 
-        <!-- Jugadas -->
-        <div class="mt-3">
-          <!-- En el mapa de calor la lista se parte en líneas: así se ven todas
-               las jugadas resaltadas de la pieza sin tener que desplazarse -->
-          <div class="overflow-x-auto text-sm font-mono
+        <!-- Jugadas: en escritorio la tabla ocupa el alto que sobre en el panel -->
+        <div class="mt-3 lg:mt-0 lg:flex lg:min-h-48 lg:flex-1 lg:flex-col">
+          <!-- Móvil: una tira que se desplaza de lado. En el mapa de calor la lista se parte en líneas:
+               así se ven todas las jugadas resaltadas de la pieza sin tener que desplazarse -->
+          <div class="overflow-x-auto text-sm font-mono lg:hidden
                       bg-base-100 border border-base-content/10 rounded-box px-3 py-2"
             data-move-list [class.whitespace-nowrap]="!heatmapMode">
             @for (san of game.sanMoves; track $index) {
@@ -158,6 +187,50 @@
               }
             }
           </div>
+
+          <!-- Escritorio: tabla como la de chess.com. Número, la jugada de blancas y la de negras con la
+               figura de la pieza, y a la derecha cuánto se pensó cada una (barra y segundos). -->
+          <div class="hidden lg:flex lg:min-h-0 lg:flex-1 lg:flex-col bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
+            <div class="min-h-0 flex-1 overflow-y-auto py-1 text-sm" data-move-table>
+              @for (row of moveTable; track row.number) {
+                <div class="grid grid-cols-[2.25rem_1fr_1fr_5.5rem] items-center gap-1 px-2 py-0.5"
+                  [class.bg-base-200/60]="row.number % 2 === 0">
+                  <span class="font-mono text-xs opacity-50">{{ row.number }}.</span>
+                  @for (cell of [row.white, row.black]; track $index) {
+                    @if (cell) {
+                      <button type="button" class="justify-self-start rounded px-1.5 py-0.5 text-left font-semibold hover:bg-base-content/10"
+                        [attr.data-ply]="cell.ply"
+                        [class.bg-primary]="!heatmapMode && currentMove === cell.ply"
+                        [class.text-primary-content]="!heatmapMode && currentMove === cell.ply"
+                        [class.bg-primary/40]="isSelectedPieceMove(cell.ply)"
+                        [class.text-warning]="annotationOf(cell.ply) === '?!' && currentMove !== cell.ply"
+                        [class.text-error]="(annotationOf(cell.ply) === '?' || annotationOf(cell.ply) === '??') && currentMove !== cell.ply"
+                        (click)="goToMove(cell.ply)">
+                        @if (cell.figurine) {<span class="move-figurine">{{ cell.figurine }}</span>}{{ cell.text }}{{ annotationOf(cell.ply) }}
+                      </button>
+                    } @else {
+                      <span></span>
+                    }
+                  }
+                  <!-- Tiempo de las dos jugadas de la fila -->
+                  <div class="flex flex-col gap-px">
+                    @for (cell of [row.white, row.black]; track $index) {
+                      @if (cell && moveTimeSeconds[cell.ply - 1] !== null && moveTimeSeconds[cell.ply - 1] !== undefined) {
+                        <div class="flex items-center justify-end gap-1">
+                          <span class="h-1.5 rounded-full"
+                            [class.bg-base-content/60]="cell.ply % 2 === 1"
+                            [class.bg-base-content/30]="cell.ply % 2 === 0"
+                            [style.width.px]="2 + moveTimeBarHeights[cell.ply - 1] * 0.28"></span>
+                          <span class="w-11 whitespace-nowrap text-right font-mono text-[10px] opacity-60">{{ moveTimeSeconds[cell.ply - 1] | number: '1.1-1' }}s</span>
+                        </div>
+                      }
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
           @if (!heatmapMode) {
             <div class="text-xs opacity-60 text-right mt-1">
               {{ 'GAMES.moveProgress' | transloco: { current: currentMove, total: totalMoves } }}
@@ -166,8 +239,9 @@
         </div>
 
         <!-- Tiempo por jugada: cuanto más alta la barra, más se pensó esa jugada -->
+        <!-- En escritorio el tiempo de cada jugada ya va en la tabla -->
         @if (hasMoveTimes) {
-          <div class="mt-3">
+          <div class="mt-3 lg:hidden">
             <h3 class="text-xs font-bold uppercase tracking-wide opacity-60 mb-2">
               {{ 'GAMES.moveTimes.title' | transloco }}
             </h3>
@@ -376,11 +450,6 @@
           </section>
         }
 
-        <!-- Mi reflexión: solo en partidas propias -->
-        @if (ownGame; as own) {
-          <app-game-reflection [game]="own" />
-        }
-
         <!-- Modo TV: solo si se entró a ver la colección entera -->
         @if (isTv) {
           <div class="border-t border-base-content/10 mt-4 pt-3">
@@ -418,8 +487,20 @@
             </div>
           </div>
         }
+
+        </div>
       }
 
+      </div>
+      </div>
+      </div>
+
+      <!-- Mi reflexión: solo en partidas propias. En móvil, al final; en escritorio, a lo ancho
+           debajo del tablero y del panel -->
+      @if (game && !notFound && ownGame; as own) {
+        <app-game-reflection class="viewer-reflection block" [game]="own" />
+      }
+      </div>
     </div>
   </div>
 </ion-content>

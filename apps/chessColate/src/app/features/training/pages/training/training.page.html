@@ -68,6 +68,10 @@
           </div>
           }
           <div class="flex flex-col">
+            <!-- Entrenamiento continuo: sin bloques que nombrar, la barra dice qué es -->
+            @if ($any(plan)?.planType === 'infinity') {
+            <span class="px-2 font-semibold text-lg">{{ 'PUZZLES.general.continuousTraining' | transloco }}</span>
+            }
             <div class="flex items-center gap-2">
               @if (($any(plan)?.blocks?.[currentIndexBlock])) { @if
               (plan.blocks[currentIndexBlock].title) {
@@ -124,11 +128,12 @@
         </div>
         }
         <button
-          class="btn btn-square btn-ghost btn-error"
+          class="cc-exit-btn btn btn-square btn-ghost btn-error"
           (click)="onExitTraining()"
           [attr.aria-label]="'APP.components.exit' | transloco"
         >
           <ion-icon name="close-outline" class="h-5 w-5"></ion-icon>
+          <span class="hidden lg:inline">{{ 'APP.components.exit' | transloco }}</span>
         </button>
       </div>
     </div>
@@ -199,7 +204,9 @@
               >{{ change > 0 ? '+' : '' }}{{ change }}</span
             >
             } @if (puzzleToPlay) {
-            <span class="badge badge-warning border-0 w-9"></span>
+            <!-- El ejercicio en curso: todavía sin resultado -->
+            <span class="badge badge-warning badge-soft border-0 font-mono font-semibold animate-pulse"
+              [attr.title]="'PUZZLES.help.yourTurn' | transloco">?</span>
             }
           </div>
         </div>

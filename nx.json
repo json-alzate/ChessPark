@@ -33,6 +33,7 @@
     },
     "@nx/jest:jest": {
       "cache": true,
+      "parallelism": false,
       "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
       "options": {
         "passWithNoTests": true

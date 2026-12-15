@@ -1,7 +1,8 @@
-<div class="space-y-3">
+<!-- En escritorio los ajustes van a dos columnas; lo que es de toda la fila lleva lg:col-span-2 -->
+<div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
 
   <!-- Cómo funciona -->
-  <details class="collapse collapse-arrow rounded-xl border border-base-content/10 bg-base-100" [open]="introOpen">
+  <details class="collapse collapse-arrow rounded-xl border border-base-content/10 bg-base-100 lg:col-span-2" [open]="introOpen">
     <summary class="collapse-title font-semibold">{{ 'WOODPECKER.intro.title' | transloco }}</summary>
     <div class="collapse-content space-y-2 text-sm text-base-content/70">
       <p>{{ 'WOODPECKER.intro.step1' | transloco }}</p>
@@ -12,7 +13,7 @@
   </details>
 
   <!-- De dónde salen los ejercicios -->
-  <div class="cc-tabs" role="tablist" data-testid="source">
+  <div class="cc-tabs lg:col-span-2" role="tablist" data-testid="source">
     <button type="button" role="tab" class="btn btn-sm" [class.btn-primary]="source === 'catalog'"
       [class.btn-ghost]="source !== 'catalog'" [attr.aria-selected]="source === 'catalog'"
       (click)="setSource('catalog')" data-testid="source-catalog">
@@ -26,9 +27,9 @@
   </div>
 
   @if (source === 'pgn') {
-  <app-pgn-importer (imported)="onPgnImported($event)"></app-pgn-importer>
+  <app-pgn-importer class="block lg:col-span-2" (imported)="onPgnImported($event)"></app-pgn-importer>
   @if (pgn) {
-  <p class="px-1 text-xs text-base-content/60" data-testid="pgn-size-hint">
+  <p class="px-1 text-xs text-base-content/60 lg:col-span-2" data-testid="pgn-size-hint">
     {{ 'WOODPECKER.setup.size.hint' | transloco: { minutes: cycleMinutesShown } }}
   </p>
   }
@@ -82,7 +83,7 @@
   </section>
 
   <!-- Temas -->
-  <details class="collapse collapse-arrow rounded-xl border border-base-content/10 bg-base-100" data-testid="themes">
+  <details class="collapse collapse-arrow rounded-xl border border-base-content/10 bg-base-100 lg:col-span-2" data-testid="themes">
     <summary class="collapse-title">
       <div class="flex items-center justify-between gap-2 pr-6">
         <span class="font-semibold">{{ 'WOODPECKER.setup.themes.label' | transloco }}</span>
@@ -207,12 +208,12 @@
   </section>
 
   @if (replacesExisting) {
-  <p class="rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning" data-testid="replace-notice">
+  <p class="rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning lg:col-span-2" data-testid="replace-notice">
     {{ 'WOODPECKER.setup.replaceNotice' | transloco }}
   </p>
   }
 
-  <button type="button" class="btn btn-primary btn-lg w-full font-bold" [disabled]="!canCreate"
+  <button type="button" class="btn btn-primary btn-lg w-full font-bold lg:col-span-2" [disabled]="!canCreate"
     (click)="submit()" data-testid="create">
     <ion-icon name="rocket-outline"></ion-icon>
     <span>{{ 'WOODPECKER.setup.create' | transloco }}</span>

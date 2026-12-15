@@ -106,10 +106,10 @@ describe('HomePage', () => {
   let pool: Record<'getUserInfinityElo' | 'getPool' | 'isPoolValid' | 'peekOnePuzzle' | 'findPuzzleFromCachedFiles' | 'buildPool' | 'removePuzzleFromPool' | 'getNextPuzzle', jest.Mock>;
   let streakStorage: { getRecord: jest.Mock };
   let retoStorage: { getRecord: jest.Mock };
-  let profileService: { getProfile: { elos?: Record<string, unknown> } | null };
+  let profileService: { getProfile: { elos?: Record<string, unknown> } | null; calculateEloPuzzlePlan: jest.Mock };
   let appService: { getNameThemePuzzleByValue: jest.Mock };
   let modalController: { create: jest.Mock };
-  let modal: { present: jest.Mock };
+  let modal: { present: jest.Mock; onDidDismiss: jest.Mock };
   let loader: { present: jest.Mock; dismiss: jest.Mock };
   let loadingController: { create: jest.Mock };
   let navigate: jest.SpyInstance;
@@ -149,9 +149,9 @@ describe('HomePage', () => {
     };
     streakStorage = { getRecord: jest.fn().mockReturnValue(STREAK) };
     retoStorage = { getRecord: jest.fn().mockReturnValue(RETO) };
-    profileService = { getProfile: null };
+    profileService = { getProfile: null, calculateEloPuzzlePlan: jest.fn() };
     appService = { getNameThemePuzzleByValue: jest.fn((t: string) => `tema:${t}`) };
-    modal = { present: jest.fn().mockResolvedValue(undefined) };
+    modal = { present: jest.fn().mockResolvedValue(undefined), onDidDismiss: jest.fn().mockResolvedValue({}) };
     modalController = { create: jest.fn().mockResolvedValue(modal) };
     loader = { present: jest.fn().mockResolvedValue(undefined), dismiss: jest.fn().mockResolvedValue(true) };
     loadingController = { create: jest.fn().mockResolvedValue(loader) };
@@ -249,27 +249,24 @@ describe('HomePage', () => {
       await enter();
 
       expect(text()).toContain('STREAK.title');
-      expect(text()).toContain('RETO_333.survival');
-      expect(text()).toContain('111'); // último intento del Reto 333
-      expect(text()).toContain('150'); // récord
-      expect(text()).toContain('12m 30s');
-      expect(text()).toContain('STREAK.actions.retry'); // ya jugó rachas
+      expect(text()).toContain('STREAK.record 12'); // récord de la Racha
+      expect(text()).toContain('111 / 333'); // último intento del Reto 333
     });
 
     it('sin rachas jugadas la tarjeta invita a empezar', async () => {
-      streakStorage.getRecord.mockReturnValue({ ...STREAK, runsPlayed: 0 });
+      streakStorage.getRecord.mockReturnValue({ ...STREAK, bestScore: 0, runsPlayed: 0 });
 
       await enter();
 
-      expect(text()).toContain('STREAK.actions.start');
-      expect(text()).not.toContain('STREAK.actions.retry');
+      expect(text()).toContain('STREAK.suddenDeath');
+      expect(text()).not.toContain('STREAK.record');
     });
 
-    it('en la web (no nativa) ofrece la descarga de la app, no la donación', async () => {
+    it('en la web (no nativa) muestra el banner del Chess Runner, no la donación', async () => {
       await enter();
 
       expect(component.isNativePlatform).toBe(false);
-      expect(text()).toContain('DOWNLOAD.homeCard.title');
+      expect(fixture.debugElement.query(By.css('app-chess-runner-banner'))).not.toBeNull();
       expect(text()).not.toContain('DONATION.homeCard.title');
     });
 
@@ -525,9 +522,7 @@ describe('HomePage', () => {
 
     it('tocar la tarjeta del Reto 333 lo inicia', async () => {
       await enter();
-      const card = Array.from(fixture.nativeElement.querySelectorAll('.card.cursor-pointer') as NodeListOf<HTMLElement>).find(
-        (c) => c.textContent?.includes('RETO_333.survival'),
-      );
+      const card = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="reto333-card"]');
 
       card?.click();
       await flush();

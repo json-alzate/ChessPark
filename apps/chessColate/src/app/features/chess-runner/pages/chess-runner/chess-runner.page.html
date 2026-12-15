@@ -7,9 +7,10 @@
     } @else {
     <!-- Durante la partida, una barra propia de una sola línea: salir, dónde se juega, lo resuelto y el ELO -->
     <div class="flex h-14 items-center gap-2 border-b border-base-content/10 bg-base-100 px-2" data-testid="game-bar">
-      <button class="btn btn-circle btn-ghost btn-sm h-10 w-10" (click)="exit()" [attr.aria-label]="'CHESS_RUNNER.exit' | transloco"
+      <button class="cc-exit-btn btn btn-circle btn-ghost btn-sm h-10 w-10" (click)="exit()" [attr.aria-label]="'CHESS_RUNNER.exit' | transloco"
         data-testid="exit">
         <ion-icon name="close-outline" class="h-6 w-6"></ion-icon>
+        <span class="hidden lg:inline">{{ 'CHESS_RUNNER.exit' | transloco }}</span>
       </button>
       <div class="flex min-w-0 flex-1 flex-col leading-tight">
         <span class="truncate text-sm font-extrabold" data-testid="game-place">{{ hudPlace }}</span>

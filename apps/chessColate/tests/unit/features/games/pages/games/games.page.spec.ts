@@ -192,7 +192,8 @@ describe('GamesPage', () => {
       fixture.detectChanges();
       expect(fila.downloaded).toBe(true);
       expect(fila.progress).toBeUndefined();
-      expect(page.downloadedRows.map((r) => r.collection.id)).toEqual(['petrosian', 'fischer']);
+      // La lista se pinta del campeón más reciente al más antiguo.
+      expect(page.downloadedRows.map((r) => r.collection.id)).toEqual(['fischer', 'petrosian']);
     });
 
     it('con avance indeterminado muestra un indicador de carga, no un porcentaje', async () => {

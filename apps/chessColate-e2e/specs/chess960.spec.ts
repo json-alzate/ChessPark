@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { workspaceRoot } from '@nx/devkit';
 
 import type { Page } from '@playwright/test';
 
@@ -15,7 +16,7 @@ test.describe.configure({ timeout: 60_000 });
  */
 
 const POSICIONES: { id: number; fen: string }[] = JSON.parse(
-  readFileSync(join(process.cwd(), 'apps/chessColate/src/assets/data/chess960.json'), 'utf-8')
+  readFileSync(join(workspaceRoot, 'apps/chessColate/src/assets/data/chess960.json'), 'utf-8')
 );
 const fenDe = (id: number) => POSICIONES.find((p) => p.id === id)!.fen;
 

@@ -26,9 +26,10 @@
             {{ 'WOODPECKER.play.solved' | transloco }}
           </span>
         </div>
-        <button class="btn btn-square btn-ghost" (click)="exit()" [attr.aria-label]="'WOODPECKER.play.exit' | transloco"
+        <button class="cc-exit-btn btn btn-square btn-ghost" (click)="exit()" [attr.aria-label]="'WOODPECKER.play.exit' | transloco"
           data-testid="exit">
           <ion-icon name="close-outline" class="h-5 w-5"></ion-icon>
+          <span class="hidden lg:inline">{{ 'WOODPECKER.play.exit' | transloco }}</span>
         </button>
       </div>
     </div>

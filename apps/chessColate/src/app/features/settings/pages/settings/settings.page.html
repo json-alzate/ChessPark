@@ -2,7 +2,7 @@
   <div class="main-container">
     <app-navbar></app-navbar>
 
-    <div class="container mx-auto px-4 pt-2 max-w-lg pb-16">
+    <div class="cc-page container mx-auto px-4 pt-2 max-w-lg pb-16">
 
       <!-- Header -->
       <div class="mb-8">
@@ -18,6 +18,10 @@
         </div>
         <h2 class="text-2xl font-bold">{{ 'SETTINGS.title' | transloco }}</h2>
       </div>
+
+      <!-- En escritorio, dos columnas: perfil y apariencia a la izquierda; el resto a la derecha -->
+      <div class="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div>
 
       <!-- Perfil: foto, apodo y país (solo con sesión) -->
       @if (profile) {
@@ -90,6 +94,9 @@
           <app-appearance-picker [tabbed]="true"></app-appearance-picker>
         </div>
       </section>
+
+      </div>
+      <div>
 
       <!-- Idioma -->
       <section class="mb-8">
@@ -179,6 +186,9 @@
           </li>
         </ul>
       </section>
+
+      </div>
+      </div>
 
     </div>
   </div>

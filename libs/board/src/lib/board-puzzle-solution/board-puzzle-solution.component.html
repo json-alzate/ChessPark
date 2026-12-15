@@ -1,12 +1,12 @@
-<div class="flex flex-col lg:flex-row h-full bg-base-100 overflow-hidden" data-theme="halloween" style="padding-top: env(safe-area-inset-top, 0px)">
+<div class="flex flex-col lg:flex-row h-full bg-base-100 overflow-hidden" style="padding-top: env(safe-area-inset-top, 0px)">
 
   <!-- Left column: mobile header + board + nav controls -->
-  <div class="lg:w-[480px] lg:flex-shrink-0 flex flex-col">
+  <div class="board-solution-column lg:flex-shrink-0 flex flex-col">
 
     <!-- Header (mobile only) -->
-    <div class="flex items-center justify-between px-3 py-2 flex-shrink-0 lg:hidden">
-      <button class="btn btn-ghost btn-square btn-sm" (click)="closeModal()" [disabled]="isAnyActionInProgress" [attr.aria-label]="'PUZZLE_SOLUTION.controls.close' | transloco">
-        <ion-icon name="close-outline" class="text-xl"></ion-icon>
+    <div class="flex items-center justify-between px-2 py-1 flex-shrink-0 lg:hidden">
+      <button class="btn btn-ghost btn-square size-11" (click)="closeModal()" [disabled]="isAnyActionInProgress" [attr.aria-label]="'PUZZLE_SOLUTION.controls.close' | transloco">
+        <ion-icon name="close-outline" class="text-2xl"></ion-icon>
       </button>
       <div class="flex items-center gap-3">
         <span class="badge badge-md font-bold" style="background-color: #bf811c; color: white;">{{ puzzle.rating }}</span>
@@ -27,35 +27,35 @@
       <div id="boardPuzzleSolution" class="board-puzzle-solution"></div>
     </div>
 
-    <!-- Controles de navegación -->
-    <div class="flex items-center justify-between px-3 py-1 flex-shrink-0">
-      <button class="btn btn-ghost btn-square btn-sm" (click)="turnRoundBoard()" [attr.aria-label]="'PUZZLE_SOLUTION.controls.flip' | transloco">
-        <ion-icon name="swap-vertical-outline" class="text-base"></ion-icon>
+    <!-- Controles de navegación: en móvil, botones de 44 px (lo mínimo cómodo para el dedo) repartidos a lo ancho -->
+    <div class="flex items-center justify-between gap-2 px-2 py-1 flex-shrink-0">
+      <button class="btn btn-ghost btn-square size-11 lg:size-9" (click)="turnRoundBoard()" [attr.aria-label]="'PUZZLE_SOLUTION.controls.flip' | transloco">
+        <ion-icon name="swap-vertical-outline" class="text-2xl lg:text-lg"></ion-icon>
       </button>
-      <div class="flex items-center gap-0.5">
-        <button class="btn btn-ghost btn-square btn-sm"
+      <div class="flex flex-1 items-center justify-end gap-1 lg:flex-none lg:gap-0.5">
+        <button class="btn btn-ghost btn-square size-11 lg:size-9"
           [disabled]="!allowMoveArrows || currentMoveNumber === 0"
           [attr.aria-label]="'PUZZLE_SOLUTION.controls.start' | transloco"
           (click)="starPosition()">
-          <ion-icon name="play-back-outline" class="text-base"></ion-icon>
+          <ion-icon name="play-back-outline" class="text-2xl lg:text-lg"></ion-icon>
         </button>
-        <button class="btn btn-ghost btn-square btn-sm"
+        <button class="btn btn-ghost btn-square size-11 lg:size-9"
           [disabled]="!allowMoveArrows || currentMoveNumber === 0"
           [attr.aria-label]="'PUZZLE_SOLUTION.controls.previous' | transloco"
           (click)="backMove()">
-          <ion-icon name="chevron-back-outline" class="text-base"></ion-icon>
+          <ion-icon name="chevron-back-outline" class="text-2xl lg:text-lg"></ion-icon>
         </button>
-        <button class="btn btn-ghost btn-square btn-sm"
+        <button class="btn btn-ghost btn-square size-11 lg:size-9"
           [disabled]="!allowMoveArrows || currentMoveNumber >= totalMoves"
           [attr.aria-label]="'PUZZLE_SOLUTION.controls.next' | transloco"
           (click)="nextMove()">
-          <ion-icon name="chevron-forward-outline" class="text-base"></ion-icon>
+          <ion-icon name="chevron-forward-outline" class="text-2xl lg:text-lg"></ion-icon>
         </button>
-        <button class="btn btn-ghost btn-square btn-sm"
+        <button class="btn btn-ghost btn-square size-11 lg:size-9"
           [disabled]="!allowMoveArrows || currentMoveNumber >= totalMoves"
           [attr.aria-label]="'PUZZLE_SOLUTION.controls.end' | transloco"
           (click)="moveToEnd()">
-          <ion-icon name="play-forward-outline" class="text-base"></ion-icon>
+          <ion-icon name="play-forward-outline" class="text-2xl lg:text-lg"></ion-icon>
         </button>
       </div>
     </div>

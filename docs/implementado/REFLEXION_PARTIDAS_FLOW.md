@@ -20,6 +20,10 @@ más, un campo para buscar. Al escribir aparecen las sugerencias que coinciden (
 tildes); si lo escrito no existe, sale **«Crear "…"»**. Enter crea el tag o elige la primera sugerencia.
 **Guarda al tocar**, sin botón.
 
+En el teléfono la tarjeta va al final, con todo en columna. En escritorio va debajo del tablero y del panel de
+jugadas, con el ancho de los dos juntos (sigue al tablero si se agranda con el asa), y se reparte en tres columnas:
+título y explicación, **Lo mejor que hice** y **A mejorar**.
+
 No aparece en las partidas del catálogo de campeones ni en el modo TV.
 
 ## El identificador de la partida

@@ -237,6 +237,82 @@ body.cc-board-resizing {
   @apply min-h-screen flex flex-col bg-base-200;
 }
 
+/* Ancho del contenido en escritorio (≥1024 px)
+ * ----------------------------------------------------------------------------
+ * En móvil cada página llena el ancho con su contenedor de siempre. En escritorio el contenido se
+ * centra con uno de estos anchos, siempre el mismo para el mismo tipo de pantalla:
+ *   .cc-page                    listas, ajustes, historiales y resúmenes: 64rem (1024 px). Lo que
+ *                               es una lista de tarjetas o de secciones va en `.cc-page-grid`.
+ *   .cc-page.cc-page--narrow    lectura y formularios de un paso: 48rem (768 px).
+ *   .cc-board-layout            tablero a la izquierda y `.cc-board-panel` (360 px) a la derecha.
+ * Van sin capa a propósito: así pisan el `max-w-lg` que el contenedor lleva para el móvil. */
+@media (min-width: 1024px) {
+  .cc-page {
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+
+    // Cuando es el propio contenedor: su pb-16 del móvil deja sitio a la barra de gestos; en
+    // escritorio sobra y obliga a desplazarse aunque el contenido quepa
+    &.container {
+      padding-bottom: 2rem;
+    }
+
+    &.cc-page--narrow {
+      max-width: 48rem;
+    }
+  }
+}
+
+/* Lista de tarjetas o secciones: una debajo de otra en móvil y a dos columnas en escritorio, para no
+ * dejar media pantalla vacía y no obligar a desplazarse. */
+.cc-page-grid {
+  @apply grid grid-cols-1 gap-2 lg:grid-cols-2 lg:items-start lg:gap-3;
+}
+
+/* Tablero + panel: en móvil uno debajo del otro; en escritorio, lado a lado y centrados. La columna
+ * del tablero lleva además `cc-board-column` para que se pueda agrandar con el asa. */
+@media (min-width: 1024px) {
+  .cc-board-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2rem;
+  }
+
+  .cc-board-panel {
+    width: 360px;
+    flex-shrink: 0;
+  }
+}
+
+/* Pantalla de tablero con título encima (Coordenadas, Recorrido del caballo, Chess960): en escritorio el
+ * contenedor mide lo que tablero + panel y el título va alineado con el borde del tablero, aunque el
+ * usuario lo agrande o lo encoja con el asa. El título no cuenta para el ancho (width: 0) y luego se
+ * estira a todo el contenedor, para que un texto largo no ensanche la página. */
+@media (min-width: 1024px) {
+  .cc-board-page {
+    width: fit-content;
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  .cc-board-page-header {
+    width: 0;
+    min-width: 100%;
+  }
+}
+
+/* Ionic (modo iOS) deja dos píxeles fuera del área de scroll para el rebote del dedo. Con ratón ese
+ * píxel de más pinta una barra de scroll en todas las pantallas aunque el contenido quepa. */
+@media (hover: hover) and (pointer: fine) {
+  ion-content::part(scroll)::before,
+  ion-content::part(scroll)::after {
+    display: none;
+  }
+}
+
 // Pestañas de sección (control segmentado): una pista con las opciones dentro; la activa va en
 // primario y con sombra, las demás en ghost. Los botones llevan `btn btn-sm` y alternan
 // `btn-primary` / `btn-ghost`; el contenedor, `role="tablist"`.
@@ -279,8 +355,12 @@ ion-modal {
 /* Modal de solución de puzzle: dos columnas en desktop */
 @media (min-width: 1024px) {
   ion-modal.puzzle-solution-modal {
-    --width: 860px;
-    --height: 85vh;
+    // El tablero ocupa todo el alto del diálogo (menos sus controles) y el panel va a su lado:
+    // en una pantalla grande el tablero crece en vez de quedarse en 480 px con aire alrededor.
+    --cc-solution-height: min(90vh, 860px);
+    --cc-solution-board: calc(var(--cc-solution-height) - 64px);
+    --width: min(94vw, calc(var(--cc-solution-board) + 380px));
+    --height: var(--cc-solution-height);
     --border-radius: 16px;
     // Con el 0.4 por defecto de Ionic, en pantallas anchas se alcanza a ver (y leer)
     // el tablero y el panel de la página de atrás alrededor del modal: parece una
@@ -378,5 +458,107 @@ ion-modal.profile-modal .ion-page {
   ion-modal.kt-settings-modal::part(content) {
     border-radius: 16px;
     animation: none;
+  }
+}
+
+/* Diálogos de confirmación (ion-alert) con la apariencia de DaisyUI
+ * ----------------------------------------------------------------------------
+ * Sin esto salen con el diseño nativo de Ionic: Material en escritorio (botones azules en
+ * mayúsculas) e iOS en el teléfono. Así se ven como una `modal-box` del tema activo: tarjeta
+ * redondeada, título en negrita y botones de DaisyUI (cancelar en ghost, la acción en primario
+ * y la que borra algo, `role: 'destructive'`, en rojo). Vale para todas las pantallas que usan
+ * AlertController; no hay que pasarle ninguna clase. `:root` sube la especificidad por encima de los
+ * estilos con ámbito de Ionic (`.alert-button.sc-ion-alert-md`). */
+:root ion-alert {
+  --background: var(--color-base-100);
+  --max-width: min(92vw, 24rem);
+  --width: min(92vw, 24rem);
+  --backdrop-opacity: 0.6;
+
+  .alert-wrapper {
+    border-radius: 1rem;
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
+  }
+
+  .alert-head {
+    padding: 1.25rem 1.25rem 0.375rem;
+    text-align: start;
+  }
+
+  .alert-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-base-content);
+  }
+
+  .alert-sub-title {
+    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  }
+
+  .alert-message {
+    padding: 0 1.25rem 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: start;
+    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+    max-height: none;
+  }
+
+  .alert-button-group,
+  .alert-button-group.alert-button-group-vertical {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0 1.25rem 1.25rem;
+  }
+
+  .alert-button,
+  .alert-button-group-vertical .alert-button {
+    flex: 0 0 auto;
+    min-width: 0;
+    height: 2.5rem;
+    margin: 0;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: var(--radius-field, 0.5rem);
+    background: var(--color-primary);
+    color: var(--color-primary-content);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .alert-button.alert-button-role-cancel {
+    background: transparent;
+    color: var(--color-base-content);
+
+    &:hover {
+      background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+    }
+  }
+
+  .alert-button.alert-button-role-destructive {
+    background: var(--color-error);
+    color: var(--color-error-content);
+  }
+
+  .alert-button-inner {
+    justify-content: center;
+  }
+}
+
+/* Botón de salir de las pantallas de juego (Entrenamiento, Racha, Topo, Pájaro carpintero, Chess Runner).
+ * En el teléfono es solo la ✕; en escritorio lleva la palabra al lado (`<span class="hidden lg:inline">`),
+ * porque una ✕ suelta en la esquina de una barra ancha no se entiende. */
+@media (min-width: 1024px) {
+  .cc-exit-btn.btn {
+    width: auto;
+    padding-inline: 0.75rem;
+    gap: 0.375rem;
+    border-radius: var(--radius-field, 0.5rem);
   }
 }

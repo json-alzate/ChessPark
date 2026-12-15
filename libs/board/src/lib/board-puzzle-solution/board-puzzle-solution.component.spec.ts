@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalController } from '@ionic/angular/standalone';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoTestingModule } from '@jsverse/transloco';
 
 import { BoardPuzzleSolutionComponent } from './board-puzzle-solution.component';
 import { SoundsService, SecondsToMinutesSecondsPipe } from '@chesspark/common-utils';
@@ -9,18 +9,22 @@ import { Puzzle } from '@chesspark/models';
 describe('BoardPuzzleSolutionComponent', () => {
   let component: BoardPuzzleSolutionComponent;
   let fixture: ComponentFixture<BoardPuzzleSolutionComponent>;
-  let modalController: jasmine.SpyObj<ModalController>;
-  let soundsService: jasmine.SpyObj<SoundsService>;
+  let modalController: { dismiss: jest.Mock };
+  let soundsService: { determineChessMoveType: jest.Mock; playError: jest.Mock };
 
   beforeEach(async () => {
-    modalController = jasmine.createSpyObj('ModalController', ['dismiss']);
-    soundsService = jasmine.createSpyObj('SoundsService', ['determineChessMoveType', 'playError']);
+    modalController = { dismiss: jest.fn() };
+    soundsService = { determineChessMoveType: jest.fn(), playError: jest.fn() };
 
     await TestBed.configureTestingModule({
       imports: [
         BoardPuzzleSolutionComponent,
         TranslocoPipe,
-        SecondsToMinutesSecondsPipe
+        SecondsToMinutesSecondsPipe,
+        TranslocoTestingModule.forRoot({
+          langs: { es: {} },
+          translocoConfig: { availableLangs: ['es'], defaultLang: 'es' },
+        }),
       ],
       providers: [
         { provide: ModalController, useValue: modalController },

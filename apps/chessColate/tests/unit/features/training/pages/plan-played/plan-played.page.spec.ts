@@ -523,6 +523,7 @@ describe('PlanPlayedPage', () => {
       expect(modalController.create).toHaveBeenCalledWith({
         component: LoginComponent,
         componentProps: { segmentEmailPassword: 'login' },
+        cssClass: 'login-modal',
       });
       expect(modal.present).toHaveBeenCalled();
     });

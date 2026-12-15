@@ -170,6 +170,7 @@ describe('NavbarComponent', () => {
     expect(modalController.create).toHaveBeenCalledWith({
       component: LoginComponent,
       componentProps: { segmentEmailPassword: 'login' },
+      cssClass: 'login-modal',
     });
     await fixture.whenStable();
     expect(modal.present).toHaveBeenCalled();

@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 
 import { Capacitor } from '@capacitor/core';
-import { IonContent, IonIcon } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, ModalController } from '@ionic/angular/standalone';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CommonModule } from '@angular/common';
 
@@ -102,6 +102,7 @@ describe('SettingsPage', () => {
         { provide: PuzzleStorageService, useValue: puzzleStorage },
         { provide: AppReviewService, useValue: appReview },
         { provide: GamesService, useValue: games },
+        { provide: ModalController, useValue: { create: jest.fn() } },
       ],
     })
       .overrideComponent(SettingsPage, {

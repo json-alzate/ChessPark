@@ -8,7 +8,8 @@
       "save": "Guardar",
       "login": "Ingresar",
       "register": "Registro",
-      "continue": "Continuar"
+      "continue": "Continuar",
+      "back": "Volver"
     },
     "time": {
       "unlimited": "Ilimitado",
@@ -1181,12 +1182,9 @@
     "title": "Pájaro carpintero",
     "subtitle": "Repite el mismo set hasta reconocer los patrones sin pensarlo.",
     "homeCard": {
-      "description": "Arma un set fijo de ejercicios y repítelo en varias vueltas, cada una más rápida.",
       "cycleOf": "Vuelta {{cycle}} de {{cycles}}",
       "completed": "Set terminado",
-      "start": "Armar mi set",
-      "continue": "Continuar",
-      "view": "Ver resultados"
+      "start": "Armar mi set"
     },
     "intro": {
       "title": "¿Cómo funciona?",

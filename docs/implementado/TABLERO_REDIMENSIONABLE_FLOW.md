@@ -28,9 +28,19 @@ tamaño que ya tenía.
 | Racha (`streak`) | `cc-board-column` | ídem |
 | Pájaro carpintero, vuelta (`woodpecker/play`) | `cc-board-column` | ídem |
 | Coordenadas · Recorrido del caballo · Chess960 | `cc-board-column cc-board-column--compact` | 480 px |
+| Reproductor de partidas (`games/viewer`), partida y mapa de calor | `cc-board-column` | ídem que Entrenamiento |
 
-Las demás pantallas con tablero (reproductor de partidas, vista previa de apariencia, onboarding,
-tablero del inicio) **no lo usan**: tienen su propio layout.
+En el reproductor la barra de arriba (Volver y los jugadores) ocupa todo el ancho; pestañas, jugadas y controles
+van en el panel de la derecha (`cc-board-panel`), que mide lo que el tablero y se desplaza por dentro. Los nombres
+de los jugadores van encima y debajo dentro de la columna y el asa está en un envoltorio `relative` que solo
+contiene el tablero.
+
+En Coordenadas, Recorrido del caballo y Chess960 el título va alineado con el tablero a cualquier tamaño
+(`cc-board-page` y `cc-board-page-header` en `global.scss`).
+
+Las demás pantallas con tablero (vista previa de apariencia, onboarding, tablero del inicio) **no lo usan**:
+tienen su propio layout. El modal de solución de ejercicios tampoco tiene asa: en escritorio el tablero
+llena el alto del diálogo (`--cc-solution-board` en `global.scss`, hasta ~800 px).
 
 ## Cómo está montado
 

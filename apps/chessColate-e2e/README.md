@@ -40,6 +40,13 @@ abre un navegador de móvil (Playwright MCP, `.mcp.json`) y guarda la evidencia 
 Determinismo: fecha fija (2026-10-10 12:00 UTC), zona UTC, aleatoriedad con semilla y
 animaciones desactivadas. Una captura que cambia entre corridas es un bug de la prueba.
 
+## Cuántos navegadores a la vez
+
+Por defecto 2 (`workers` en `playwright.config.ts`): con más, la app de desarrollo y la pantalla
+retina de cada navegador llenan los 8 GB del equipo y lo congelan. En una máquina con más
+memoria: `E2E_WORKERS=4 npx playwright test -c apps/chessColate-e2e/playwright.config.ts`.
+Mientras se trabaja, mejor correr solo el spec de la pantalla tocada (`... specs/partidas`).
+
 ## Correr varias veces a la vez
 
 `reuseExistingServer` hace que quien arranca el servidor lo apague al terminar. Si dos

@@ -8,7 +8,8 @@
       "save": "Save",
       "login": "Login",
       "register": "Register",
-      "continue": "Continue"
+      "continue": "Continue",
+      "back": "Back"
     },
     "time": {
       "unlimited": "Unlimited",
@@ -1181,12 +1182,9 @@
     "title": "Woodpecker method",
     "subtitle": "Repeat the same set until you recognise the patterns without thinking.",
     "homeCard": {
-      "description": "Build a fixed set of exercises and repeat it over several rounds, each one faster.",
       "cycleOf": "Round {{cycle}} of {{cycles}}",
       "completed": "Set completed",
-      "start": "Build my set",
-      "continue": "Continue",
-      "view": "See results"
+      "start": "Build my set"
     },
     "intro": {
       "title": "How does it work?",

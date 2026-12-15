@@ -3,7 +3,7 @@
     <app-navbar></app-navbar>
 
     <div class="container mx-auto px-2 pb-28 lg:px-6">
-      <div class="lg:max-w-3xl lg:mx-auto">
+      <div class="cc-page">
 
       <!-- Header -->
       <div class="mb-6">
@@ -47,7 +47,7 @@
 
       <!-- Cargando planes -->
       } @else if (customPlansLoading$ | async) {
-        <div class="space-y-3">
+        <div class="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3">
           @for (i of [1,2,3,4]; track i) {
             <div class="card bg-base-100 shadow-sm border border-base-content/10">
               <div class="card-body p-4">
@@ -81,7 +81,7 @@
           </div>
 
         } @else {
-          <div class="space-y-3">
+          <div class="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3">
             @for (plan of plans; track plan.uid) {
               <div class="card bg-base-100 shadow-sm border border-base-content/10">
                 <div class="card-body p-4">

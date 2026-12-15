@@ -202,6 +202,7 @@ describe('CustomPlansListPage', () => {
       expect(modalController.create).toHaveBeenCalledWith({
         component: LoginComponent,
         componentProps: { segmentEmailPassword: 'login' },
+        cssClass: 'login-modal',
       });
       expect(modal.present).toHaveBeenCalledTimes(1);
       expect(modal.onDidDismiss).toHaveBeenCalledTimes(1);
