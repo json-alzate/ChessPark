@@ -1,13 +1,12 @@
-// Escena del banner a escala real del juego (pixel art 1:1, sin suavizado). Las capas siguen
-// assets/images/runner-zones/zones.json: todas apoyadas abajo (cielo 256×148, montes 256×96, árboles 256×72,
-// suelo 128×22) y cada una corre a su ritmo (cielo 0,02 · montes 0,1 · árboles 0,25 · suelo 0,55): con el suelo
-// a 140 px/s, un mosaico tarda 50 s, 10 s, 4 s y 0,91 s.
-$ground-h: 22px;
-$feet: $ground-h - 3px; // las patas pisan 3 px dentro del suelo, como en la carrera
-
-// Un lanzamiento dura $cycle: el proyectil cae desde la derecha, rueda hacia la manada y cada monstruo
-// salta cuando le pasa por debajo (su momento lo da `jumpAt` en el componente).
-$cycle: 2.8s;
+// Escena del banner a escala real del juego (pixel art 1:1, sin suavizado), con la parte de abajo del lienzo de
+// la carrera (176 px de alto): abajo la madera (14 px), encima el suelo de tablero (la tira `scene-floor`, 32×20)
+// y, apoyadas 6 px detrás de él, las capas de la zona (assets/images/runner-zones/zones.json: cielo 256×148,
+// montes 256×96, árboles 256×72, suelo 128×22). Cada una corre a su ritmo (cielo 0,02 · montes 0,1 · árboles 0,25 ·
+// suelo 0,55 · tablero 1, el de las piezas): con el tablero a 140 px/s, un mosaico tarda 50 s, 10 s, 4 s, 0,91 s y 0,23 s.
+$wood-h: 14px;
+$floor-h: 20px;
+$scenery-bottom: $wood-h + $floor-h - 6px;
+$feet: $wood-h + $floor-h - 8px; // los pies y la base de las piezas, en mitad de las casillas (`FEET_Y` en la carrera)
 
 // Sombra «de videojuego» para los textos sobre la escena: dura, sin difuminar.
 $hard-shadow: 0 2px 0 rgb(0 0 0 / 0.85), 0 0 12px rgb(0 0 0 / 0.35);
@@ -50,7 +49,7 @@ $hard-shadow: 0 2px 0 rgb(0 0 0 / 0.85), 0 0 12px rgb(0 0 0 / 0.35);
 .layer {
   position: absolute;
   inset-inline: 0;
-  bottom: 0;
+  bottom: $scenery-bottom;
   background-repeat: repeat-x;
   background-position: 0 bottom;
   image-rendering: pixelated;
@@ -76,9 +75,44 @@ $hard-shadow: 0 2px 0 rgb(0 0 0 / 0.85), 0 0 12px rgb(0 0 0 / 0.35);
 }
 
 .layer-ground {
-  height: $ground-h;
+  height: 22px;
   --tile: 128px;
   animation-duration: 0.91s;
+}
+
+// ---------- El suelo de tablero ----------
+
+.floor {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: $wood-h + $floor-h;
+  background-color: #3a2418; // la madera de debajo (`WOOD` en la carrera); la tira va en la plantilla
+  background-size: 32px $floor-h;
+  background-repeat: repeat-x;
+  image-rendering: pixelated;
+  --tile: 32px;
+  animation: scroll 0.2286s linear infinite;
+}
+
+// El piso de la tienda: el filo de luz y las casillas, pintados sobre la tira (la madera queda igual)
+.floor-edge,
+.floor-squares {
+  position: absolute;
+  inset-inline: 0;
+  background-size: 32px 100%;
+  background-repeat: repeat-x;
+  animation: scroll 0.2286s linear infinite;
+}
+
+.floor-edge {
+  top: 0;
+  height: 1px;
+}
+
+.floor-squares {
+  top: 1px;
+  height: 11px;
 }
 
 @keyframes scroll {
@@ -95,50 +129,18 @@ $hard-shadow: 0 2px 0 rgb(0 0 0 / 0.85), 0 0 12px rgb(0 0 0 / 0.35);
 .track {
   position: absolute;
   inset: 0;
-
-  @media (min-width: 1024px) {
-    right: -70px; // la manada se corre a la derecha y la portada queda a la izquierda
-  }
 }
 
-// ---------- Lo que lanzan los jefes ----------
+// ---------- Las piezas ----------
 
-// Entra por arriba a la derecha (el jefe está fuera de cuadro), cae al camino y rueda hasta salir.
-.projectile {
+// Apoyada en el suelo como en la carrera, con su centro en el borde derecho: el componente la corre con `transform`.
+.piece {
   position: absolute;
-  right: -30px;
-  bottom: $feet + 2px;
-  width: 30px;
-  height: 15px;
-  background-repeat: no-repeat;
-  background-position: center;
-  image-rendering: pixelated;
-  opacity: 0;
-  animation: throw $cycle linear infinite;
-}
-
-@keyframes throw {
-  0% {
-    opacity: 1;
-    transform: translate(0, -70px) rotate(0deg);
-  }
-  7% {
-    transform: translate(-50px, -40px) rotate(-150deg);
-  }
-  14% {
-    transform: translate(-90px, 0) rotate(-300deg);
-  }
-  68% {
-    opacity: 1;
-  }
-  75% {
-    opacity: 0;
-    transform: translate(-480px, 0) rotate(-1200deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-480px, 0) rotate(-1200deg);
-  }
+  right: -15px; // la mitad de su ancho (`PIECE_SIZE`)
+  bottom: $feet - 2px; // la base de las piezas, 2 px más abajo que los pies, como en la carrera
+  visibility: hidden;
+  will-change: transform;
+  -webkit-user-drag: none;
 }
 
 // ---------- La manada ----------
@@ -146,8 +148,7 @@ $hard-shadow: 0 2px 0 rgb(0 0 0 / 0.85), 0 0 12px rgb(0 0 0 / 0.35);
 .runner {
   position: absolute;
   bottom: $feet;
-  animation: jump $cycle ease-in-out infinite;
-  animation-delay: var(--jump-delay);
+  will-change: transform; // el salto lo pone el componente cuando le pasa una pieza
 }
 
 .runner-sprite {
@@ -156,6 +157,8 @@ $hard-shadow: 0 2px 0 rgb(0 0 0 / 0.85), 0 0 12px rgb(0 0 0 / 0.35);
   background-repeat: no-repeat;
   background-size: calc(var(--cell-w) * 4) var(--cell-h);
   image-rendering: pixelated;
+  transform: scale(var(--scale, 1)); // achicada si en el ancho no cabe la manada (ver `MIN_GAP`)
+  transform-origin: 50% 100%;
   animation: run 0.34s steps(4) infinite;
 }
 
@@ -165,17 +168,6 @@ $hard-shadow: 0 2px 0 rgb(0 0 0 / 0.85), 0 0 12px rgb(0 0 0 / 0.35);
   }
   to {
     background-position-x: calc(var(--cell-w) * -4);
-  }
-}
-
-@keyframes jump {
-  0%,
-  18%,
-  100% {
-    transform: translateY(0);
-  }
-  9% {
-    transform: translateY(-28px);
   }
 }
 
@@ -369,13 +361,15 @@ $hard-shadow: 0 2px 0 rgb(0 0 0 / 0.85), 0 0 12px rgb(0 0 0 / 0.35);
 // Escena quieta y solo la portada.
 @media (prefers-reduced-motion: reduce) {
   .layer,
-  .runner,
+  .floor,
+  .floor-edge,
+  .floor-squares,
   .runner-sprite,
   .zone--entering {
     animation: none;
   }
 
-  .projectile {
+  .piece {
     display: none;
   }
 

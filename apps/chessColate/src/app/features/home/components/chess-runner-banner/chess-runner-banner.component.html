@@ -12,16 +12,28 @@
   </div>
   }
 
-  <!-- La pista: lo que lanzan los jefes y la manada. Todo se mide desde su borde derecho para que los
-       saltos coincidan con el proyectil en cualquier ancho; en web se corre a la derecha para dejarle sitio a la portada -->
-  <div class="track">
-    <!-- Lo que lanza el jefe de la zona (el jefe no sale): cae desde la derecha y rueda hacia la manada -->
-    <div class="projectile" [style.background-image]="projectile(current().zone)" aria-hidden="true"></div>
+  <!-- El suelo de tablero del juego (con el piso de la tienda pintado encima) y la madera de debajo; no cambia con la zona -->
+  <div class="floor" style="background-image: url(assets/images/runner/scene-floor.png)" aria-hidden="true">
+    @if (floor(); as f) {
+    <div class="floor-edge" [style.background-color]="f.edge"></div>
+    <div class="floor-squares"
+      [style.background-image]="'linear-gradient(90deg, ' + f.light + ' 50%, ' + f.dark + ' 50%)'"></div>
+    }
+  </div>
 
-    <!-- La manada de monstruos, con Choco al frente -->
-    @for (r of runners; track r.id) {
-    <div class="runner" [style.right.px]="r.right" [style.--jump-delay]="r.jumpAt - 0.25 + 's'" aria-hidden="true">
-      <div class="runner-sprite" [style.--cell-w]="r.cellW + 'px'" [style.--cell-h]="r.cellH + 'px'"
+  <!-- La pista: las piezas y la manada, repartida a lo ancho. Todo se mide desde su borde derecho (por ahí
+       entran las piezas); las mueve el componente cuadro a cuadro -->
+  <div class="track" #track>
+    <!-- Las piezas del set elegido, por el suelo como en la carrera (cada hueco se reutiliza) -->
+    @for (slot of pieceSlots(); track slot) {
+    <img #piece class="piece" alt="" [style.width.px]="pieceSize()" [style.height.px]="pieceSize()"
+      [style.right.px]="-pieceSize() / 2" aria-hidden="true" />
+    }
+
+    <!-- Toda la manada en fila, con Choco al frente -->
+    @for (r of runners(); track r.id) {
+    <div #runner class="runner" [style.right.px]="r.right" aria-hidden="true">
+      <div class="runner-sprite" [style.--scale]="scale()" [style.--cell-w]="r.cellW + 'px'" [style.--cell-h]="r.cellH + 'px'"
         [style.background-image]="'url(assets/images/pack/pack-' + r.id + '-run.png)'"></div>
     </div>
     }

@@ -2,9 +2,11 @@ import { Injectable, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 
 import { ProfileService } from '@core/account/profile.service';
+import { PiecesStyle } from '@chesspark/models';
 
 import { RunnerCampaign } from '../campaign/runner-campaign.model';
 import { newCampaign, sanitizeCampaign } from '../campaign/runner-campaign.util';
+import { DEFAULT_FLOOR, RunnerFloor, floorById } from '../campaign/runner-looks';
 import { RunnerCloudRepository } from './runner-cloud.repository';
 
 /** Cuánto se espera tras un cambio antes de subirlo a la nube (se juntan los guardados seguidos de una carrera). */
@@ -82,6 +84,21 @@ export class RunnerRecordService {
   /** La campaña guardada, o una nueva si no hay o está rota. */
   loadCampaign(): RunnerCampaign {
     return this.readLocal() ?? newCampaign();
+  }
+
+  /**
+   * El set de piezas elegido en la tienda del Runner, o `null` si nunca compró ninguno (solo tiene el gratis, así que no eligió
+   * nada). Lo usa el banner del home, que sin elección cae a las piezas de Ajustes.
+   */
+  shopPieces(): PiecesStyle | null {
+    const { pieceSets, pieces } = this.loadCampaign();
+    return pieceSets.length > 1 ? pieces : null;
+  }
+
+  /** El piso elegido en la tienda del Runner (sus casillas claras y oscuras), o `null` si es el de siempre. */
+  shopFloor(): RunnerFloor | null {
+    const { floor } = this.loadCampaign();
+    return floor === DEFAULT_FLOOR ? null : floorById(floor);
   }
 
   /** Borra todo el progreso del runner, en el dispositivo y en la nube (el botón de desarrollo de la pantalla inicial). */

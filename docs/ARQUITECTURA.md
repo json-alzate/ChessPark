@@ -139,7 +139,7 @@ utils/*.util.ts                      Funciones PURAS: calculan, no inyectan nada
   funcionalidad que necesita algo de otra lo importa de su `services/` o `utils/`, y lo que
   usan varias sin ser de ninguna va a `shared/` (p. ej. `shared/utils/date.util.ts`).
   Dependencias que hay hoy (sacadas de los imports):
-  `training` → `records`, `reminders`, `app-review` · `home` → `training`, `records`, `woodpecker` ·
+  `training` → `records`, `reminders`, `app-review` · `home` → `training`, `records`, `woodpecker`, `chess-runner` (el banner lee el set de piezas del Runner) ·
   `streak` → `records`, `reminders` · `woodpecker` → `streak` (la lista de temas que no son tácticos), `reminders`, `custom-puzzles` ·
   `chess-runner` → `streak` (ídem), `reminders` · `topo` → ninguna (solo `core/account` y `libs/`) ·
   `game-analytics` → `games`, `training` · `games` → `game-reflection` ·
@@ -221,7 +221,7 @@ ruta está en `features/<funcionalidad>/pages/`.
 
 | Ruta | Funcionalidad | Servicios principales |
 |---|---|---|
-| `home` | `home` (menú de rutinas en `containers/training-menu`; banner del Chess Runner en `components/chess-runner-banner`, que solo usa imágenes del juego y enlaza a `/chess-runner`) | `BlockService`, `PlanService`, `InfinityPuzzlePoolService`, `StreakStorageService`, `Reto333StorageService` |
+| `home` | `home` (menú de rutinas en `containers/training-menu`; banner del Chess Runner en `components/chess-runner-banner`: toda la manada, en fila y repartida a lo ancho (achicada si no cabe), corre sobre el suelo de tablero del juego —con el piso de la tienda, `RunnerRecordService.shopFloor()`— por las zonas saltando piezas (las mueve el componente cuadro a cuadro, en pausa mientras no se ve) del set elegido en la tienda del Runner —`RunnerRecordService.shopPieces()`— o, si nunca compró uno, del de Ajustes; enlaza a `/chess-runner`) | `BlockService`, `PlanService`, `InfinityPuzzlePoolService`, `StreakStorageService`, `Reto333StorageService`, `RunnerRecordService`, `RunnerPiecesService` |
 | `puzzles/training` | `training` · **Entrenamiento (rutina)** | ver flujo 5.1 |
 | `puzzles/plan-played` | `training` · Resumen de la rutina | `PlanFacadeService`, `PlanStorageService` |
 | `puzzles/plans-history` | `training` · Historial | `PlanStorageService` |
