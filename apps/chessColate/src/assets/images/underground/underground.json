@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "finds": {
+  "dino": {
+   "file": "dino.png",
+   "frameW": 78,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1
+  },
+  "brachio": {
+   "file": "brachio.png",
+   "frameW": 86,
+   "frameH": 40,
+   "frames": 1,
+   "fps": 1
+  },
+  "lazy-skeleton": {
+   "file": "lazy-skeleton.png",
+   "frameW": 74,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1
+  },
+  "dog-bone": {
+   "file": "dog-bone.png",
+   "frameW": 20,
+   "frameH": 10,
+   "frames": 1,
+   "fps": 1
+  },
+  "skull-worm": {
+   "file": "skull-worm.png",
+   "frameW": 28,
+   "frameH": 24,
+   "frames": 4,
+   "fps": 2
+  },
+  "pirate-chest": {
+   "file": "pirate-chest.png",
+   "frameW": 36,
+   "frameH": 26,
+   "frames": 3,
+   "fps": 3
+  },
+  "amphora": {
+   "file": "amphora.png",
+   "frameW": 34,
+   "frameH": 20,
+   "frames": 1,
+   "fps": 1
+  },
+  "knight-armor": {
+   "file": "knight-armor.png",
+   "frameW": 38,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1
+  },
+  "king-statue": {
+   "file": "king-statue.png",
+   "frameW": 30,
+   "frameH": 46,
+   "frames": 1,
+   "fps": 1
+  },
+  "bottle": {
+   "file": "bottle.png",
+   "frameW": 28,
+   "frameH": 14,
+   "frames": 1,
+   "fps": 1
+  },
+  "anchor": {
+   "file": "anchor.png",
+   "frameW": 30,
+   "frameH": 30,
+   "frames": 1,
+   "fps": 1
+  }
+ }
+}

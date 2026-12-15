@@ -19,7 +19,7 @@ export interface RunnerMapNode {
   key: string;
   /** Estrellas del mejor intento (0 si todavía no se ha vencido). */
   stars: number;
-  /** Es el último: el Rey de las Sombras. */
+  /** Es el último: Antirex. */
   boss: boolean;
   /** El nombre del patrón de ese capítulo (vacío si no se pasaron). */
   name: string;
@@ -33,7 +33,7 @@ export interface RunnerMapNode {
 const PER_ROW = 5;
 
 /**
- * El camino del perrito: una escalera de guardianes, uno por patrón, hasta el Rey de las Sombras. Se ve de un vistazo
+ * El camino del perrito: una escalera de guardianes, uno por patrón, hasta Antirex. Se ve de un vistazo
  * hasta dónde ha llegado (los vencidos con sus estrellas, el actual resaltado y los que faltan en sombra), qué patrón guarda
  * cada uno, qué poder da y cuáles lleva ya. Las piezas son las del set del usuario.
  */

@@ -1,0 +1,70 @@
+rules_version = '2';
+
+// Reglas de Firestore del proyecto chesspark-53bce. El repo es la fuente de verdad:
+// se despliegan con `npm run firebase:deploy:rules`, no se editan en la consola
+// (un despliegue reemplaza todo lo que haya allá).
+//
+// Ojo: las reglas se suman. Si un bloque permite algo, ningún otro lo puede quitar;
+// por eso cada colección tiene un solo bloque.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /puzzles/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    match /Users/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    match /userPuzzles/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    match /coordinatesPuzzles/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Apodos únicos: el id del documento es el apodo en minúsculas.
+    // Lo escribe ProfileRepository.claimNickname en una transacción.
+    match /nickNames/{nick} {
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
+        && request.resource.data.uidUser == request.auth.uid
+        && request.resource.data.nickname == nick
+        && nick.matches('^[a-z0-9_]{3,20}$');
+
+      // Solo el dueño, y sin pasárselo a otro
+      allow update: if request.auth != null
+        && resource.data.uidUser == request.auth.uid
+        && request.resource.data.uidUser == request.auth.uid
+        && request.resource.data.nickname == nick;
+
+      // Soltar el apodo anterior (también las reservas viejas con id aleatorio)
+      allow delete: if request.auth != null
+        && resource.data.uidUser == request.auth.uid;
+    }
+
+    match /plans/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    match /custom-plans/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    match /public-plans/{document=**} {
+      allow read, write: if true;
+    }
+
+    match /plan-interactions/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    match /plansElos/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

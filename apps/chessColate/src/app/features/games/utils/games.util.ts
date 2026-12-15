@@ -198,6 +198,52 @@ export function pieceSymbol(piece: Pick<TrackedPiece, 'color' | 'type'>): string
   return (piece.color === 'w' ? WHITE_SYMBOLS : BLACK_SYMBOLS)[piece.type];
 }
 
+/** Una media jugada en la tabla de jugadas: la figura de la pieza y el resto del SAN. */
+export interface MoveCell {
+  /** 1 es la primera jugada de blancas. */
+  ply: number;
+  /** Figura de la pieza que mueve ('' en las de peón). */
+  figurine: string;
+  /** El SAN sin la letra de la pieza; una coronación lleva la figura (e8=♕). */
+  text: string;
+}
+
+/** Una fila de la tabla de jugadas, como en chess.com: número, blancas y negras. */
+export interface MoveRow {
+  number: number;
+  white: MoveCell;
+  black: MoveCell | null;
+}
+
+const SAN_PIECES: Record<string, PieceKind> = { K: 'k', Q: 'q', R: 'r', B: 'b', N: 'n' };
+
+/**
+ * El SAN con figuras en vez de letras (Cf3 → ♘f3), para que la lista no dependa del idioma.
+ * Las blancas van con figura hueca y las negras con figura llena.
+ */
+export function figurineMove(san: string, color: 'w' | 'b'): Omit<MoveCell, 'ply'> {
+  const symbols = color === 'w' ? WHITE_SYMBOLS : BLACK_SYMBOLS;
+  const withPromotion = san.replace(/=([QRBN])/, (_, letter: string) => '=' + symbols[SAN_PIECES[letter]]);
+  const kind = SAN_PIECES[san.charAt(0)];
+  return kind
+    ? { figurine: symbols[kind], text: withPromotion.slice(1) }
+    : { figurine: '', text: withPromotion };
+}
+
+/** Las jugadas de la partida en filas de dos (blancas y negras). */
+export function moveRows(sanMoves: readonly string[]): MoveRow[] {
+  const rows: MoveRow[] = [];
+  for (let index = 0; index < sanMoves.length; index += 2) {
+    const black = sanMoves[index + 1];
+    rows.push({
+      number: index / 2 + 1,
+      white: { ply: index + 1, ...figurineMove(sanMoves[index], 'w') },
+      black: black === undefined ? null : { ply: index + 2, ...figurineMove(black, 'b') },
+    });
+  }
+  return rows;
+}
+
 /** El número de jugada de una media jugada: la 1 y la 2 son la jugada 1. */
 export function moveNumberOfPly(ply: number): number {
   return Math.ceil(ply / 2);

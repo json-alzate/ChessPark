@@ -140,6 +140,8 @@ const RUN_TAIL_SECONDS = 2.4;
 const WALL_SECONDS = 1;
 /** Tope de piezas en una carrera, para que una posición con pocas piezas no se haga eterna. */
 const MAX_RUN_PIECES = 26;
+/** En la antesala, cada cuántas piezas hay un respiro con galletas. */
+const ANTECHAMBER_WAVE = 6;
 
 /**
  * Cuántos segundos va a durar una carrera, más o menos (con el suelo a la velocidad media del nivel). La usa
@@ -241,6 +243,39 @@ export function buildRunnerSequence(fen: string, seed: string, level = 1): Runne
     sequence[index] = { ...sequence[index], wall: WALL_COUNT };
   }
   return sequence;
+}
+
+/**
+ * La antesala de una puerta (`levels/`): **todas** las piezas del ejercicio, una vez cada una y con su color, para que al abrirse el tablero
+ * no aparezca ninguna que no se haya saltado (aunque la carrera dure más). Primero un ejemplar de cada tipo, de la más baja a la más alta
+ * (la presentación), y luego el resto, mezclado; cada `ANTECHAMBER_WAVE` piezas, un respiro con galletas. Sin falanges (la estrella y los
+ * vacíos los pone el tramo del nivel). `calm` deja un hueco holgado tras cada una (los primeros niveles y el campamento). `parade` ya no
+ * cambia nada: todas las puertas enseñan todas las piezas. Determinista: la misma `seed` da lo mismo.
+ */
+export function buildAntechamber(fen: string, seed: string, options: { level: number; parade: boolean; calm: boolean }): RunnerPiece[] {
+  const all = piecesOfFen(fen);
+  if (all.length === 0) {
+    return [];
+  }
+  const random = seededRandom(hashString(seed));
+  const beat = (piece: RunnerPiece): RunnerPiece => ({
+    kind: piece.kind,
+    color: piece.color,
+    beat: options.calm ? 0.45 + random() * 0.45 : beatFor(options.level, random),
+  });
+  const bySize = [...all].sort((a, b) => sizeOf(a) - sizeOf(b));
+  const presentation = bySize.filter((piece, i) => bySize.findIndex((p) => p.kind === piece.kind) === i);
+  const rest = [...all];
+  for (const shown of presentation) {
+    rest.splice(rest.indexOf(shown), 1);
+  }
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  const sequence = [...presentation, ...rest].map(beat);
+  // Un respiro cada tanto: con 20 o 30 piezas seguidas no se aguanta la atención
+  return sequence.map((piece, i) => ((i + 1) % ANTECHAMBER_WAVE === 0 && i < sequence.length - 1 ? { ...piece, rest: REST_SECONDS } : piece));
 }
 
 const LETTER_OF_KIND: Record<RunnerPieceKind, string> = {

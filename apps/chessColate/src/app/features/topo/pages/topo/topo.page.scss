@@ -1,0 +1,11 @@
+// Estilos vía DaisyUI/Tailwind en la plantilla. El tablero va en `.cc-board-column` (global.scss), igual que en
+// Entrenamiento y Racha: aquí no se fija su tamaño.
+// La barra superior es propia de la pantalla (no usa app-navbar): respeta ella misma el notch.
+.navbar {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+}
+
+// La entrada va al final de la columna: deja el respiro del borde inferior del móvil.
+.topo-footer {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem);
+}

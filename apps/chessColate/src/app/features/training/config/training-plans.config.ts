@@ -37,6 +37,7 @@ const PLAN_IMAGE_TYPES: ReadonlySet<string> = new Set([
   'plan30',
   'warmup',
   'backToCalm',
+  'topo',
   'custom',
 ]);
 

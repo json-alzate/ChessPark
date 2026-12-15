@@ -15,6 +15,12 @@
     max-width: 100%;
     max-height: 100%;
   }
+
+  // Columna del tablero: la fija el modal (`--cc-solution-board` en global.scss de la app) para que
+  // el tablero llene el alto del diálogo; 480 px si el modal no la define.
+  .board-solution-column {
+    width: var(--cc-solution-board, 480px);
+  }
 }
 
 // Asegurar que el contenedor padre tenga dimensiones

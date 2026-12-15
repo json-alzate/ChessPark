@@ -448,6 +448,7 @@ describe('AppComponent', () => {
       expect(modalController.create).toHaveBeenCalledWith({
         component: LoginComponent,
         componentProps: { segmentEmailPassword: 'login' },
+        cssClass: 'login-modal',
       });
       expect(modal.present).toHaveBeenCalledTimes(1);
     });

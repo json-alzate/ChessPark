@@ -57,6 +57,11 @@ declare module 'cm-chessboard' {
     addArrow(arrow: any, from: string, to: string): void;
     showPromotionDialog(square: string, color: any, callback: (result: PromotionResult | null) => void): void;
     setPiece(square: string, piece: string | undefined, animated?: boolean): void;
+    
+    // Selección de casilla (tocar una casilla sin mover piezas)
+    enableSquareSelect(eventType: string, handler: (event: { square?: string | null; eventType: string }) => void): void;
+    disableSquareSelect(eventType: string): void;
+    isSquareSelectEnabled(): boolean;
   }
 
   export const COLOR: any;

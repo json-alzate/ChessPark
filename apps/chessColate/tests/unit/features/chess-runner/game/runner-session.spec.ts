@@ -6,7 +6,7 @@ describe('RunnerSession', () => {
     const sesion = new RunnerSession();
 
     expect(sesion.hearts).toBe(MAX_HEARTS);
-    expect([sesion.strikes, sesion.solved, sesion.meters, sesion.cookies, sesion.cookieStreak]).toEqual([0, 0, 0, 0, 0]);
+    expect([sesion.strikes, sesion.solved, sesion.cookies, sesion.cookieStreak]).toEqual([0, 0, 0, 0]);
     expect(sesion.outOfStrikes).toBe(false);
   });
 

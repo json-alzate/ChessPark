@@ -49,6 +49,7 @@ import {
 
 import { AnalyticsService } from '@core/analytics/analytics.service';
 import { GameReflectionComponent } from '@features/game-reflection/containers/game-reflection/game-reflection.component';
+import { BoardResizeHandleComponent } from '@shared/components/board-resize-handle/board-resize-handle.component';
 import { GamesService } from '@features/games/services/games.service';
 import { GameReviewService } from '@features/games/services/game-review.service';
 import {
@@ -61,12 +62,14 @@ import {
   formatTimeControlValue,
   moveAnnotation,
   moveNumberOfPly,
+  moveRows,
   moveTimes,
   nextPosition,
   pieceSymbol,
   rankedPieces,
   ratingTone,
 } from '@features/games/utils/games.util';
+import type { MoveRow } from '@features/games/utils/games.util';
 
 addIcons({
   arrowBackOutline,
@@ -118,6 +121,7 @@ const VIEWER_TABS: { mode: ViewerMode; labelKey: string }[] = [
     BoardHeatmapComponent,
     BoardPlayerInfoComponent,
     GameReflectionComponent,
+    BoardResizeHandleComponent,
   ],
 })
 export class GamesViewerPage implements OnInit, OnDestroy {
@@ -180,6 +184,8 @@ export class GamesViewerPage implements OnInit, OnDestroy {
   // — Tiempo por jugada ——————————————————————————————————————————
 
   /** Segundos pensados en cada jugada; null donde no se pudo calcular. */
+  /** Las jugadas en filas de blancas y negras, para la tabla de escritorio (como en chess.com). */
+  moveTable: MoveRow[] = [];
   moveTimeSeconds: (number | null)[] = [];
   /** Altura (%) de cada barra, ya escalada al máximo de la partida. */
   moveTimeBarHeights: number[] = [];
@@ -382,6 +388,7 @@ export class GamesViewerPage implements OnInit, OnDestroy {
     this.unreadableInARow = 0;
 
     this.game = game;
+    this.moveTable = moveRows(game.sanMoves);
     this.currentIndex = index;
     this.currentMove = 0;
     // Las listas siguen donde estaban en la partida anterior: de vuelta al inicio
@@ -573,28 +580,36 @@ export class GamesViewerPage implements OnInit, OnDestroy {
     }
 
     const root = this.host.nativeElement;
-    for (const selector of ['[data-move-list]', '[data-move-times]']) {
+    for (const selector of ['[data-move-list]', '[data-move-times]', '[data-move-table]']) {
       const container = root.querySelector<HTMLElement>(selector);
       if (!container) {
         continue;
       }
 
-      let left = 0;
+      // La tira del móvil y las barras se desplazan de lado; la tabla de escritorio, hacia abajo
+      const vertical = container.scrollHeight > container.clientHeight;
+      let offset = 0;
       const target = container.querySelector<HTMLElement>(`[data-ply="${this.currentMove}"]`);
       if (target) {
         const targetBox = target.getBoundingClientRect();
         const containerBox = container.getBoundingClientRect();
         // Centrada en la lista; el navegador recorta lo que se pase de los extremos
-        left =
-          container.scrollLeft +
-          (targetBox.left - containerBox.left) -
-          (container.clientWidth - targetBox.width) / 2;
+        offset = vertical
+          ? container.scrollTop +
+            (targetBox.top - containerBox.top) -
+            (container.clientHeight - targetBox.height) / 2
+          : container.scrollLeft +
+            (targetBox.left - containerBox.left) -
+            (container.clientWidth - targetBox.width) / 2;
       }
 
+      const behavior: ScrollBehavior = smooth ? 'smooth' : 'auto';
       if (typeof container.scrollTo === 'function') {
-        container.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+        container.scrollTo(vertical ? { top: offset, behavior } : { left: offset, behavior });
+      } else if (vertical) {
+        container.scrollTop = offset;
       } else {
-        container.scrollLeft = left;
+        container.scrollLeft = offset;
       }
     }
   }

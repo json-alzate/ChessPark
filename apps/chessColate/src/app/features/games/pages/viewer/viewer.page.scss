@@ -2,17 +2,60 @@
   display: block;
 }
 
-// La cabecera es propia de la pantalla (no usa app-navbar ni ion-header),
-// así que tiene que respetar ella misma el notch en iOS; el pie necesita lo
-// mismo con la barra de gestos de abajo.
-.viewer-header {
-  padding-top: env(safe-area-inset-top, 0px);
+// La barra es propia de la pantalla (no usa app-navbar ni ion-header), así que
+// tiene que respetar ella misma el notch en iOS; el pie necesita lo mismo con
+// la barra de gestos de abajo.
+.viewer-toolbar {
+  padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
 }
 
-.container {
+.viewer-container {
   // calc() en vez de solo env(): una declaración de padding-bottom pisa a la
   // otra entera, así que hay que sumar aquí el pb-16 (4rem) de la plantilla
   // en vez de dejar que esta regla, más específica, lo reemplace por el solo
   // valor del notch —que en un dispositivo sin notch sería 0.
   padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  .viewer-toolbar {
+    padding-top: 0.5rem;
+  }
+
+  // En escritorio no hay barra de gestos: con el respiro móvil el tablero
+  // grande ya no cabría sin desplazarse.
+  .viewer-container {
+    padding-bottom: 1rem;
+  }
+
+  // El panel mide lo que el tablero (y se desplaza por dentro); con un tablero
+  // muy pequeño no baja de esto, para que quepan pestañas, jugadas y controles.
+  .viewer-panel {
+    min-height: 30rem;
+  }
+
+  // Tablero + panel marcan el ancho; «Mi reflexión» va debajo y lo toma sin ensancharlo
+  // (width 0 + min-width 100 %), así sigue al tablero cuando se agranda con el asa.
+  .viewer-body {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .viewer-reflection {
+    width: 0;
+    min-width: 100%;
+  }
+}
+
+// Figura de la pieza en la tabla de jugadas (♘f3). Los símbolos de ajedrez salen muy pequeños en
+// las fuentes del sistema: se agrandan y se bajan un poco para que asienten en la línea del texto.
+.move-figurine {
+  display: inline-block;
+  margin-right: 0.1rem;
+  font-family: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', serif;
+  font-size: 1.5em;
+  font-weight: 400;
+  line-height: 0.8;
+  vertical-align: -0.12em;
 }

@@ -10,7 +10,7 @@ import {
   RunnerWardrobeItem,
 } from '@features/chess-runner/components/runner-game-over/runner-game-over.component';
 
-const FIN: RunnerGameOver = { reason: 'hits', meters: 321, record: 500, newRecord: false, chapter: 4, round: 1, rating: 1050, ratingGain: 30, solved: 7, cookies: 88 };
+const FIN: RunnerGameOver = { reason: 'hits', chapter: 4, round: 1, rating: 1050, ratingGain: 30, solved: 7, cookies: 88 };
 const ARMARIO: RunnerWardrobeItem[] = [
   { id: 'choco', price: 0, swatch: '#8c5a43', state: 'worn' },
   { id: 'golden', price: 300, swatch: '#d9a441', state: 'affordable' },
@@ -59,20 +59,14 @@ describe('RunnerGameOverComponent', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('enseña el motivo, la distancia, y el récord que sigue vigente si no se superó', () => {
+  it('enseña el motivo y ni distancia ni récord: lo que cuenta es lo entrenado', () => {
     pintar();
 
     expect(el('game-over-reason')!.textContent).toContain('gameOver.hits');
-    expect(el('game-over-meters')!.textContent).toContain('meters');
-    expect(el('game-over-record')).not.toBeNull();
-    expect(el('new-record')).toBeNull();
-  });
-
-  it('con un récord nuevo lo anuncia en vez de enseñar el anterior', () => {
-    pintar({ over: { ...FIN, newRecord: true, record: 321 } });
-
-    expect(el('new-record')).not.toBeNull();
+    expect(el('game-over-meters')).toBeNull();
     expect(el('game-over-record')).toBeNull();
+    expect(el('new-record')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('meters');
   });
 
   it('cuenta el capítulo, el ELO con lo ganado, los resueltos y las galletas', () => {
@@ -101,8 +95,11 @@ describe('RunnerGameOverComponent', () => {
     expect(el('game-over-round')).not.toBeNull();
   });
 
-  it('el camino enseña un nodo por capítulo, y los poderes ganados con su nombre y lo que hacen', () => {
+  it('el camino enseña un nodo por capítulo, y los poderes ganados con su nombre y lo que hacen', async () => {
     pintar();
+    // el mapa del mundo carga `map.json` antes de enseñar el camino (aquí no hay mapa: cae al de guardianes)
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     expect(todos('map-node')).toHaveLength(CHAPTERS.length);
     expect(todos('power-item')).toHaveLength(2);
@@ -154,19 +151,17 @@ describe('RunnerGameOverComponent', () => {
     expect(imagenes[0].getAttribute('src')).toBe('data:perro-dorado');
   });
 
-  it('al entrar (panel «lobby») no enseña metros ni récord nuevo y el botón dice «Jugar»', () => {
-    pintar({ over: { ...FIN, reason: 'lobby', meters: 0, ratingGain: 0 } });
+  it('es siempre el final de una partida: el título es «Fin de la partida» (al entrar se ve la pantalla inicial)', () => {
+    pintar();
 
-    expect(el('game-over-title')!.textContent).toContain('CHESS_RUNNER.title');
-    expect(el('game-over-meters')).toBeNull();
-    expect(el('game-over-record')).not.toBeNull();
-    expect(el('play-again')!.textContent).toContain('gameOver.play');
+    expect(el('game-over-title')!.textContent).toContain('gameOver.title');
+    expect(el('play-again')!.textContent).toContain('gameOver.again');
   });
 
-  it('al salir a mitad (quit) sí enseña lo corrido y el botón dice «Jugar otra vez»', () => {
+  it('al salir a mitad (quit) cuenta lo de la partida y el botón dice «Jugar otra vez»', () => {
     pintar({ over: { ...FIN, reason: 'quit' } });
 
-    expect(el('game-over-meters')).not.toBeNull();
+    expect(el('game-over-solved')!.textContent).toContain('7');
     expect(el('game-over-reason')!.textContent).toContain('gameOver.quit');
     expect(el('play-again')!.textContent).toContain('gameOver.again');
   });

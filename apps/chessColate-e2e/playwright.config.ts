@@ -22,6 +22,10 @@ export default defineConfig({
   outputDir: '../../dist/.playwright/apps/chessColate-e2e/test-output',
   snapshotPathTemplate: '{testDir}/../snapshots/{testFilePath}/{arg}{ext}',
   fullyParallel: true,
+  // Dos navegadores a la vez: por defecto Playwright abre uno por cada dos núcleos (4 aquí) y,
+  // con pantalla retina y la app de desarrollo en cada uno, llena los 8 GB del equipo.
+  // Se sube con `E2E_WORKERS=4`.
+  workers: Number(process.env['E2E_WORKERS']) || 2,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 2 : 0,
   reporter: process.env['CI'] ? [['html'], ['list']] : 'list',

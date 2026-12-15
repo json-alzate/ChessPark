@@ -38,7 +38,7 @@ import { lessonFor } from '@features/chess-runner/lessons/runner-lessons.data';
 import { RunnerLessonModalComponent } from '@features/chess-runner/components/runner-lesson-modal/runner-lesson-modal.component';
 import { RunnerCardComponent } from '@features/chess-runner/components/runner-card/runner-card.component';
 import { RunnerGameOverComponent } from '@features/chess-runner/components/runner-game-over/runner-game-over.component';
-import { RunnerMapComponent } from '@features/chess-runner/components/runner-map/runner-map.component';
+import { RunnerStartComponent } from '@features/chess-runner/components/runner-start/runner-start.component';
 import { StoryScene } from '@features/chess-runner/story/story-scenes';
 import { RunnerPiece, RunnerStats } from '@features/chess-runner/models/runner.model';
 import { TrainingReminderService } from '@features/reminders/services/training-reminder.service';
@@ -60,6 +60,7 @@ class LienzoFalso {
   @Input() sequence: RunnerPiece[] = [];
   @Input() difficulty: RunnerDifficulty | null = null;
   @Input() world: string | null = null;
+  @Input() chapter = 0;
   @Input() gear: readonly string[] = [];
   @Input() mods: { shields: number } | null = null;
   @Input() boss: string | null = null;
@@ -136,8 +137,8 @@ describe('ChessRunnerPage', () => {
 
   async function entrar() {
     page.ionViewWillEnter();
-    // Quien ya jugó vuelve al panel: las pruebas que quieren la carrera le dan a «Jugar»
-    if (page.gameOver?.reason === 'lobby') {
+    // Quien ya jugó vuelve a la pantalla inicial: las pruebas que quieren la carrera le dan a «Jugar»
+    if (page.status === 'start') {
       page.playAgain();
     }
     await vaciarPromesas();
@@ -252,6 +253,7 @@ describe('ChessRunnerPage', () => {
             EscenaFalsa,
             RunnerCardComponent,
             RunnerGameOverComponent,
+            RunnerStartComponent,
           ],
         },
       })
@@ -355,6 +357,88 @@ describe('ChessRunnerPage', () => {
       await vaciarPromesas();
       fixture.detectChanges();
       expect(page.status).toBe('running');
+    });
+
+    describe('la pantalla de carga nunca se queda sola', () => {
+      it('si el catálogo se queda colgado, se ve el spinner y a los 20 s el error con «Reintentar»; reintentar lo arregla', async () => {
+        // Una descarga que no responde nunca
+        puzzles.next.mockReturnValueOnce(new Promise<Puzzle | null>(() => undefined));
+        page.ionViewWillEnter();
+        await vaciarPromesas();
+        fixture.detectChanges();
+
+        expect(page.status).toBe('loading');
+        expect(el('loading')!.querySelector('.loading-spinner')).not.toBeNull();
+
+        jest.advanceTimersByTime(19_000);
+        await vaciarPromesas();
+        fixture.detectChanges();
+        expect(page.status).toBe('loading');
+
+        jest.advanceTimersByTime(1_000);
+        await vaciarPromesas();
+        fixture.detectChanges();
+        expect(page.status).toBe('error');
+        expect(el('error')!.textContent).toContain('CHESS_RUNNER.error.retry');
+
+        page.retry();
+        expect(page.status).toBe('loading');
+        await vaciarPromesas();
+        fixture.detectChanges();
+        expect(page.status).toBe('running');
+        expect(lienzo()).toBeDefined();
+      });
+
+      it('la precarga colgada tampoco deja la pantalla esperando: cuenta dentro del mismo tiempo máximo', async () => {
+        await entrarYCorrer();
+        // La precarga del siguiente (que se pide mientras se resuelve este) no responde nunca
+        puzzles.next.mockReturnValue(new Promise<Puzzle | null>(() => undefined));
+        terminarCarrera();
+        page.onPuzzleSolved(page.puzzleToPlay as Puzzle);
+        jest.advanceTimersByTime(1600);
+        await vaciarPromesas();
+        expect(page.status).toBe('loading');
+
+        jest.advanceTimersByTime(20_000);
+        await vaciarPromesas();
+        expect(page.status).toBe('error');
+      });
+
+      it('si pedir el ejercicio falla con una excepción, también sale el error (no se queda cargando)', async () => {
+        jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        puzzles.next.mockRejectedValueOnce(new Error('se rompió'));
+
+        await entrar();
+
+        expect(page.status).toBe('error');
+      });
+
+      it('un ejercicio que llega después del tiempo máximo no cambia nada: el error sigue a la vista', async () => {
+        const tarde = diferida<Puzzle | null>();
+        puzzles.next.mockReturnValueOnce(tarde.promesa);
+        page.ionViewWillEnter();
+        jest.advanceTimersByTime(20_000);
+        await vaciarPromesas();
+        expect(page.status).toBe('error');
+
+        tarde.resolver(ejercicio('tarde', { fen: FEN }));
+        await vaciarPromesas();
+
+        expect(page.status).toBe('error');
+        expect(page.puzzle).toBeNull();
+      });
+
+      it('si el set de piezas se queda colgado, la carrera arranca igual pasado su tiempo (sin quedarse cargando)', async () => {
+        piezas.load.mockReturnValue(new Promise(() => undefined));
+        page.ionViewWillEnter();
+        await vaciarPromesas();
+        expect(page.status).toBe('loading');
+
+        jest.advanceTimersByTime(8_000);
+        await vaciarPromesas();
+
+        expect(page.status).toBe('running');
+      });
     });
   });
 
@@ -508,7 +592,7 @@ describe('ChessRunnerPage', () => {
     });
   });
 
-  describe('la partida: corazones, fallos, distancia y récord', () => {
+  describe('la partida: corazones, fallos y galletas (sin metros ni récord)', () => {
     const progreso = (extra: Partial<RunnerProgress> = {}): RunnerProgress => ({
       cleared: 0,
       total: 6,
@@ -528,14 +612,15 @@ describe('ChessRunnerPage', () => {
     const corazonesLlenos = () => fixture.nativeElement.querySelectorAll('[data-testid=hearts] [data-full=true]').length;
     const registro = () => TestBed.inject(RunnerRecordService);
 
-    it('empieza con tres corazones, ningún fallo y la distancia a cero', async () => {
+    it('empieza con tres corazones y ningún fallo; la carrera no enseña metros ni récord', async () => {
       await entrarYCorrer();
 
       expect(page.hearts).toBe(MAX_HEARTS);
       expect(page.strikes).toBe(0);
-      expect(page.meters).toBe(0);
       expect(corazonesLlenos()).toBe(3);
-      expect(el('meters')!.textContent).toContain('CHESS_RUNNER.meters');
+      expect(el('meters')).toBeNull();
+      expect(el('record')).toBeNull();
+      expect(el('stats')!.textContent).not.toContain('CHESS_RUNNER.meters');
     });
 
     it('un choque cuesta un corazón y se ve', async () => {
@@ -557,12 +642,10 @@ describe('ChessRunnerPage', () => {
       chocar();
 
       expect(page.status).toBe('gameover');
-      expect(page.gameOver).toMatchObject({ reason: 'hits', meters: 87, newRecord: true, chapter: 1, round: 1, solved: 0 });
+      expect(page.gameOver).toEqual({ reason: 'hits', chapter: 1, round: 1, rating: page.rating, ratingGain: 0, solved: 0, cookies: 0 });
       expect(lienzo()).toBeUndefined();
       expect(el('game-over')).not.toBeNull();
-      expect(eventos('chess_runner_game_over')).toEqual([
-        { reason: 'hits', meters: 87, level: 1, solved: 0, cookies: 0, new_record: true },
-      ]);
+      expect(eventos('chess_runner_game_over')).toEqual([{ reason: 'hits', level: 1, solved: 0, cookies: 0 }]);
     });
 
     describe('la misión de la carrera', () => {
@@ -914,126 +997,35 @@ describe('ChessRunnerPage', () => {
       });
     });
 
-    describe('distancia y récord', () => {
-      it('los metros de la carrera en curso suben, y al terminarla pasan a la cuenta de la partida', async () => {
-        await entrarYCorrer();
-        lienzo()!.progress.emit(progreso({ meters: 40 }));
-        expect(page.meters).toBe(40);
-
-        terminarCarrera({ ...STATS_LIMPIAS, meters: 150 });
-        expect(page.meters).toBe(150);
-
-        page.onPuzzleSolved(page.puzzleToPlay as Puzzle);
-        jest.advanceTimersByTime(1600);
-        await vaciarPromesas();
-        fixture.detectChanges();
-        lienzo()!.progress.emit(progreso({ meters: 25 }));
-
-        expect(page.meters).toBe(175);
-      });
-
-      it('«Saltar carrera» no pierde lo corrido hasta ese momento', async () => {
-        await entrarYCorrer();
-        lienzo()!.progress.emit(progreso({ meters: 33 }));
-
-        page.skipRun();
-
-        expect(page.meters).toBe(33);
-        expect(registro().best()).toBe(33);
-      });
-
-      it('el récord se guarda al terminar cada carrera', async () => {
-        await entrarYCorrer();
-        terminarCarrera({ ...STATS_LIMPIAS, meters: 150 });
-
-        expect(registro().best()).toBe(150);
-        expect(page.record).toBe(150);
-      });
-
-      it('mientras se corre se ve el récord y los metros', async () => {
-        registro().save(321);
-        await entrarYCorrer();
-
-        expect(el('record')!.textContent).toContain('CHESS_RUNNER.meters');
-        expect(page.bestMeters).toBe(321);
-        expect(el('meters')).not.toBeNull();
-      });
-
-      it('el récord a mostrar sube con la partida aunque todavía no se haya guardado', async () => {
-        registro().save(100);
-        await entrarYCorrer();
-        expect(page.bestMeters).toBe(100);
-
-        lienzo()!.progress.emit(progreso({ meters: 130 }));
-
-        expect(page.bestMeters).toBe(130);
-      });
-
-      it('al pasar el récord de distancia sale un aviso, una sola vez, y se va solo', async () => {
-        registro().save(100);
-        await entrarYCorrer();
-        lienzo()!.progress.emit(progreso({ meters: 90 }));
-        expect(page.recordBannerVisible).toBe(false);
-
-        lienzo()!.progress.emit(progreso({ meters: 101 }));
-        fixture.detectChanges();
-        expect(page.recordBannerVisible).toBe(true);
-        expect(el('record-banner')).not.toBeNull();
-        expect(sounds.playCheckmateSound).toHaveBeenCalledTimes(1);
-
-        jest.advanceTimersByTime(2700);
-        fixture.detectChanges();
-        expect(page.recordBannerVisible).toBe(false);
-        expect(el('record-banner')).toBeNull();
-
-        // No vuelve a salir en la misma partida
-        lienzo()!.progress.emit(progreso({ meters: 150 }));
-        expect(page.recordBannerVisible).toBe(false);
-        expect(sounds.playCheckmateSound).toHaveBeenCalledTimes(1);
-      });
-
-      it('sin récord anterior (la primera partida) no hay aviso: todo lo que se corre sería récord', async () => {
-        await entrarYCorrer();
-        lienzo()!.progress.emit(progreso({ meters: 500 }));
-
-        expect(page.recordBannerVisible).toBe(false);
-      });
-
-      it('al acabar, anuncia el nuevo récord y lo guarda', async () => {
-        registro().save(50);
+    describe('el final de la partida (sin metros ni récord de distancia)', () => {
+      it('ni la carrera ni el final cuentan metros, y no se guarda ningún récord', async () => {
         await entrarYCorrer();
         lienzo()!.progress.emit(progreso({ meters: 200 }));
-        chocar();
-        chocar();
-        chocar();
+        fixture.detectChanges();
+        expect(el('meters')).toBeNull();
+        expect(el('record')).toBeNull();
+        expect(el('record-banner')).toBeNull();
 
-        expect(page.gameOver).toMatchObject({ newRecord: true, record: 200, meters: 200 });
-        expect(registro().best()).toBe(200);
-        expect(el('new-record')).not.toBeNull();
+        terminarCarrera({ ...STATS_LIMPIAS, meters: 150 });
+        page.exit();
+        fixture.detectChanges();
+
+        expect(page.status).toBe('gameover');
+        expect(el('game-over-meters')).toBeNull();
         expect(el('game-over-record')).toBeNull();
-        expect(el('game-over-meters')!.textContent).toContain('CHESS_RUNNER.meters');
-      });
-
-      it('si no lo supera, enseña el récord que sigue vigente', async () => {
-        registro().save(500);
-        await entrarYCorrer();
-        lienzo()!.progress.emit(progreso({ meters: 80 }));
-        chocar();
-        chocar();
-        chocar();
-
-        expect(page.gameOver).toMatchObject({ newRecord: false, record: 500, meters: 80 });
         expect(el('new-record')).toBeNull();
-        expect(el('game-over-record')).not.toBeNull();
+        expect(el('game-over')!.textContent).not.toContain('CHESS_RUNNER.meters');
+        expect(localStorage.getItem('chessColate_runner_best_m')).toBeNull();
       });
 
-      it('salir a mitad de partida guarda lo corrido como récord', async () => {
+      it('salir a mitad de partida deja la campaña guardada tal cual', async () => {
+        sembrar({ chapter: 2, puzzles: 12, cookies: 40 });
         await entrarYCorrer();
         lienzo()!.progress.emit(progreso({ meters: 64 }));
 
         page.ionViewWillLeave();
 
-        expect(registro().best()).toBe(64);
+        expect(registro().loadCampaign()).toMatchObject({ chapter: 2, puzzles: 12, cookies: 40 });
       });
 
       it('la pantalla de fin enseña el camino: dónde va el perrito, con sus estrellas y sus poderes', async () => {
@@ -1042,6 +1034,9 @@ describe('ChessRunnerPage', () => {
         chocar();
         chocar();
         chocar();
+        // el mapa del mundo carga `map.json` antes de enseñar el camino (aquí no hay mapa: cae al de guardianes)
+        await vaciarPromesas();
+        fixture.detectChanges();
 
         const mapa = el('map')!;
         expect(mapa).not.toBeNull();
@@ -1185,7 +1180,7 @@ describe('ChessRunnerPage', () => {
     });
 
     describe('«Jugar otra vez»', () => {
-      it('empieza una partida nueva con todo a cero, salvo el récord y lo que se lleva de la campaña', async () => {
+      it('empieza una partida nueva con todo a cero, salvo lo que se lleva de la campaña', async () => {
         await entrarYCorrer();
         await resolverYSeguir();
         await resolverYSeguir();
@@ -1203,11 +1198,8 @@ describe('ChessRunnerPage', () => {
         expect(page.gameOver).toBeNull();
         expect(page.hearts).toBe(MAX_HEARTS);
         expect(page.strikes).toBe(0);
-        expect(page.meters).toBe(0);
         expect(page.cookiesTotal).toBe(0);
         expect(page.solvedCount).toBe(0);
-        // Los dos ejercicios resueltos (140 m cada carrera) más lo corrido antes de perder
-        expect(page.record).toBe(370);
         // La campaña sigue donde iba: el mismo capítulo, con dos ejercicios del bloque ya hechos
         expect(page.step).toMatchObject({ chapter: 0, index: 2, theme: CHAPTERS[0].theme });
         expect(page.campaign.solvedInBlock).toBe(2);
@@ -1282,6 +1274,8 @@ describe('ChessRunnerPage', () => {
 
         expect(page.world).toBe(CHAPTERS[2].world);
         expect(lienzo()!.world).toBe(CHAPTERS[2].world);
+        // y el capítulo, con el que el lienzo elige el fondo de la zona del mapa
+        expect(lienzo()!.chapter).toBe(2);
       });
 
       it('las carreras llevan falanges según el capítulo', async () => {
@@ -1295,7 +1289,7 @@ describe('ChessRunnerPage', () => {
       });
     });
 
-    it('al volver a entrar, partida nueva (corazones, fallos, distancia) pero la campaña, donde quedó', async () => {
+    it('al volver a entrar, partida nueva (corazones, fallos) pero la campaña, donde quedó', async () => {
       await entrarYCorrer();
       chocar();
       await resolverYSeguir();
@@ -1334,21 +1328,16 @@ describe('ChessRunnerPage', () => {
       expect(TestBed.inject(RunnerRecordService).loadCampaign().seen).toEqual(expect.arrayContaining(['prologue', 'intro:0']));
     });
 
-    it('al acabar el prólogo, el camino hasta el frasco; después lo que toque: la lección del primer patrón y la carrera', async () => {
+    it('al acabar el prólogo va directo a lo que toque, sin tarjeta del camino: la lección del primer patrón y la carrera', async () => {
       TestBed.inject(RunnerRecordService).saveCampaign(newCampaign());
       await entrarYCorrer();
 
       escena()!.finished.emit();
       fixture.detectChanges();
-      expect(page.status).toBe('card');
-      expect(page.card).toEqual({ kind: 'journey' });
-      expect(el('journey-title')).not.toBeNull();
-      expect(fixture.debugElement.queryAll(By.directive(RunnerMapComponent))).toHaveLength(1);
-
-      (el('card-continue') as HTMLButtonElement).click();
-      fixture.detectChanges();
       expect(page.status).toBe('lesson');
       expect(page.card).toBeNull();
+      expect(el('card')).toBeNull();
+      expect(el('journey-title')).toBeNull();
 
       page.skipLesson();
       fixture.detectChanges();
@@ -1361,7 +1350,7 @@ describe('ChessRunnerPage', () => {
       await entrarYCorrer();
       (el('story') as HTMLElement).click();
       fixture.detectChanges();
-      expect(page.status).toBe('card');
+      expect(page.status).toBe('lesson');
 
       TestBed.inject(RunnerRecordService).saveCampaign(newCampaign());
       await entrar();
@@ -1369,7 +1358,7 @@ describe('ChessRunnerPage', () => {
       fixture.detectChanges();
       (el('story-skip') as HTMLButtonElement).click();
       fixture.detectChanges();
-      expect(page.status).toBe('card');
+      expect(page.status).toBe('lesson');
     });
 
     it('si la escena no puede dibujarse, la partida sigue sin ella', async () => {
@@ -1379,17 +1368,17 @@ describe('ChessRunnerPage', () => {
       escena()!.failed.emit();
       fixture.detectChanges();
 
-      expect(page.status).toBe('card');
+      expect(page.status).toBe('lesson');
     });
 
-    it('«Seguir» solo cierra la tarjeta que se está viendo: un doble toque no se salta lo que viene', async () => {
+    it('si el lienzo de la escena nunca avisa (los dibujos se quedan colgados), la escena acaba sola pasado su tiempo', async () => {
       TestBed.inject(RunnerRecordService).saveCampaign(newCampaign());
       await entrarYCorrer();
-      escena()!.finished.emit();
-      fixture.detectChanges();
+      const duracion = page.scene!.duration * 1000;
 
-      page.closeCard();
-      page.closeCard();
+      jest.advanceTimersByTime(duracion + 7_000);
+      expect(page.status).toBe('story');
+      jest.advanceTimersByTime(1_000);
       fixture.detectChanges();
 
       expect(page.status).toBe('lesson');
@@ -1400,14 +1389,14 @@ describe('ChessRunnerPage', () => {
       await entrarYCorrer();
       const vieja = escena()!;
       vieja.finished.emit();
+      // La historia ya vista no vuelve: tras el prólogo, directo a la carrera
+      expect(page.status).toBe('running');
 
       page.onStoryFinished();
       page.skipStory();
+      jest.advanceTimersByTime(60_000);
 
-      // Se quedó en la tarjeta del camino (lo tardío no se salta nada)...
-      expect(page.status).toBe('card');
-      page.closeCard();
-      // ...y la historia ya vista no vuelve
+      // Lo tardío no se salta nada ni cambia de pantalla
       expect(page.status).toBe('running');
     });
 
@@ -1493,6 +1482,55 @@ describe('ChessRunnerPage', () => {
         expect(page.campaign.chapter).toBe(2);
       });
 
+      it('sin tocar nada, tras vencer al guardián se celebra y se sigue solo: escena, poder y la siguiente carrera', async () => {
+        await aPuntoDeCerrar(1);
+        page.onPuzzleSolved(page.puzzleToPlay as Puzzle);
+        jest.advanceTimersByTime(2400);
+        await vaciarPromesas();
+        expect(page.scene?.id).toBe('victory');
+
+        // La escena acaba sola (aquí el lienzo falso no avisa: la pantalla no se queda esperándolo)
+        jest.advanceTimersByTime(page.scene!.duration * 1000 + 8_000);
+        await vaciarPromesas();
+        fixture.detectChanges();
+        expect(page.status).toBe('card');
+        // La tarjeta del poder se ve un momento, con el botón llenándose, y sigue sola
+        expect(el('card-auto')).not.toBeNull();
+        jest.advanceTimersByTime(6_900);
+        expect(page.status).toBe('card');
+        jest.advanceTimersByTime(100);
+        await vaciarPromesas();
+        fixture.detectChanges();
+
+        expect(page.card).toBeNull();
+        expect(page.status).toBe('running');
+        expect(page.campaign.chapter).toBe(2);
+      });
+
+      it('tocar la tarjeta del poder sigue antes; un doble toque no se salta lo que viene', async () => {
+        await aPuntoDeCerrar(1);
+        page.onPuzzleSolved(page.puzzleToPlay as Puzzle);
+        jest.advanceTimersByTime(2400);
+        fixture.detectChanges();
+        escena()!.finished.emit();
+        fixture.detectChanges();
+        expect(page.status).toBe('card');
+
+        (el('card') as HTMLElement).click();
+        page.closeCard();
+        expect(page.status).toBe('loading');
+        await vaciarPromesas();
+        fixture.detectChanges();
+        expect(page.status).toBe('running');
+
+        // El tiempo de la tarjeta ya no cuenta: no arranca nada más
+        const pedidos = puzzles.next.mock.calls.length;
+        jest.advanceTimersByTime(10_000);
+        await vaciarPromesas();
+        expect(page.status).toBe('running');
+        expect(puzzles.next.mock.calls.length).toBe(pedidos);
+      });
+
       it('el poder ganado se queda en la campaña y el perrito lo lleva en la carrera siguiente', async () => {
         await aPuntoDeCerrar(1);
         page.onPuzzleSolved(page.puzzleToPlay as Puzzle);
@@ -1535,9 +1573,13 @@ describe('ChessRunnerPage', () => {
 
         page.ionViewWillLeave();
         page.skipStory();
+        // Ni el tiempo máximo de la escena arranca nada
+        jest.advanceTimersByTime(60_000);
+        await vaciarPromesas();
 
         expect(page.scene).toBeNull();
         expect(page.status).toBe('story');
+        expect(page.card).toBeNull();
       });
 
       it('la escena de victoria se puede saltar', async () => {
@@ -2472,8 +2514,29 @@ describe('ChessRunnerPage', () => {
     });
   });
 
+  describe('el atajo al laboratorio de la manada', () => {
+    it('en desarrollo hay un botón que lleva al laboratorio', async () => {
+      await entrar();
+      fixture.detectChanges();
+
+      expect(page.devTools).toBe(true);
+      expect(el('open-lab')).not.toBeNull();
+
+      page.openLab();
+      expect(router.navigate).toHaveBeenCalledWith(['/chess-runner/laboratorio']);
+    });
+
+    it('en la versión publicada no se ve el botón', async () => {
+      await entrar();
+      (page as { devTools: boolean }).devTools = false;
+      fixture.detectChanges();
+
+      expect(el('open-lab')).toBeNull();
+    });
+  });
+
   describe('salir', () => {
-    it('la equis a mitad de partida lleva al panel, con lo corrido guardado; desde el panel, al inicio', async () => {
+    it('la equis a mitad de partida lleva al panel, con la campaña guardada; desde el panel, al inicio', async () => {
       await entrarYCorrer();
       lienzo()!.progress.emit({ cleared: 2, total: 6, stumbles: 0, combo: 2, meters: 60, cookies: 0, perfects: 0, bestCombo: 2, stars: 0 });
 
@@ -2482,10 +2545,10 @@ describe('ChessRunnerPage', () => {
 
       expect(router.navigate).not.toHaveBeenCalled();
       expect(page.status).toBe('gameover');
-      expect(page.gameOver).toMatchObject({ reason: 'quit', meters: 60 });
+      expect(page.gameOver).toMatchObject({ reason: 'quit', solved: 0, chapter: 1 });
       expect(el('game-over')).not.toBeNull();
       expect(lienzo()).toBeUndefined();
-      expect(TestBed.inject(RunnerRecordService).best()).toBe(60);
+      expect(localStorage.getItem('chessColate_runner_best_m')).toBeNull();
 
       page.exit();
       expect(router.navigate).toHaveBeenCalledWith(['/home']);
@@ -2513,21 +2576,26 @@ describe('ChessRunnerPage', () => {
       expect(page.status).toBe('running');
     });
 
-    it('quien ya jugó vuelve al panel (sin partida a medias) y el juego empieza con «Jugar»', async () => {
+    it('quien ya jugó vuelve a la pantalla inicial (sin partida a medias) y el juego empieza con un toque en «Jugar»', async () => {
       sembrar({ chapter: 2, puzzles: 12 });
       page.ionViewWillEnter();
       await vaciarPromesas();
       fixture.detectChanges();
 
-      expect(page.status).toBe('gameover');
-      expect(page.gameOver).toMatchObject({ reason: 'lobby', meters: 0, solved: 0, chapter: 3 });
+      expect(page.status).toBe('start');
+      expect(page.gameOver).toBeNull();
+      expect(el('start')).not.toBeNull();
+      expect(el('game-over')).toBeNull();
       expect(lienzo()).toBeUndefined();
-      expect(el('game-over-meters')).toBeNull();
-      expect(el('game-over-title')!.textContent).toContain('title');
-      expect(el('play-again')!.textContent).toContain('gameOver.play');
+      // El siguiente tema táctico, el capítulo y nada de récord
+      expect(el('start-next-theme')!.textContent).toContain('Tema fork');
+      expect(el('start-chapter')!.textContent).toContain('start.chapter');
+      expect(el('game-over-record')).toBeNull();
+      // En la barra no se repiten la racha ni «Resueltos: 0» (aún no hay partida)
+      expect(el('session')).toBeNull();
       expect(eventos('chess_runner_game_over')).toEqual([]);
 
-      (el('play-again') as HTMLButtonElement).click();
+      (el('start-play') as HTMLButtonElement).click();
       await vaciarPromesas();
       fixture.detectChanges();
 
@@ -2543,13 +2611,13 @@ describe('ChessRunnerPage', () => {
       await vaciarPromesas();
       fixture.detectChanges();
 
-      expect(page.status).toBe('gameover');
+      expect(page.status).toBe('start');
       expect(piezas.load).toHaveBeenCalled();
       expect(page.pieceImages.get('bp')).toBe('data:peon');
       expect(page.pieceUrl({ kind: 'knight', color: 'w' })).toBe('data:caballo');
     });
 
-    it('cerrar y volver a entrar cae en el panel, no en la partida que se dejó a medias', async () => {
+    it('cerrar y volver a entrar cae en la pantalla inicial, no en la partida que se dejó a medias', async () => {
       await entrarYCorrer();
       await resolverYSeguir();
       expect(page.status).toBe('running');
@@ -2559,12 +2627,58 @@ describe('ChessRunnerPage', () => {
       await vaciarPromesas();
       fixture.detectChanges();
 
-      expect(page.status).toBe('gameover');
-      expect(page.gameOver?.reason).toBe('lobby');
+      expect(page.status).toBe('start');
       expect(page.campaign.puzzles).toBe(1);
     });
 
-    it('la equis lleva al inicio a quien ya está en el panel', async () => {
+    it('la pantalla inicial sugiere un tema flojo y uno dominado; tocar uno abre su lección sin cambiar lo que se juega', async () => {
+      sembrar({
+        chapter: 4,
+        puzzles: 30,
+        stars: [3, 2, 1, 2],
+        mastery: {
+          hangingPiece: { solved: 6, failed: 0, lastSeen: 5 },
+          mateIn1: { solved: 5, failed: 1, lastSeen: 12 },
+          fork: { solved: 5, failed: 4, lastSeen: 20 },
+          pin: { solved: 5, failed: 1, lastSeen: 28 },
+        },
+      });
+      page.ionViewWillEnter();
+      await vaciarPromesas();
+      fixture.detectChanges();
+
+      expect(page.startReviews.map((r) => [r.theme, r.kind])).toEqual([
+        ['fork', 'weak'],
+        ['hangingPiece', 'mastered'],
+      ]);
+      const chips = Array.from(fixture.nativeElement.querySelectorAll('[data-testid=start-review]')) as HTMLButtonElement[];
+      expect(chips).toHaveLength(2);
+      chips[0].click();
+      await vaciarPromesas();
+
+      expect(modalController.create).toHaveBeenCalledWith(
+        expect.objectContaining({ component: RunnerLessonModalComponent, componentProps: { lesson: lessonFor('fork'), title: 'Tema fork' } })
+      );
+      expect(page.status).toBe('start');
+      expect(page.step.theme).toBe(CHAPTERS[4].theme);
+    });
+
+    it('la meta de hoy sale del último día jugado: cumplida si ya resolvió hoy', async () => {
+      const hoy = new Date();
+      const clave = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+      sembrar({ chapter: 1, puzzles: 5, days: 3, lastDay: clave });
+      page.ionViewWillEnter();
+      await vaciarPromesas();
+      fixture.detectChanges();
+
+      expect(page.todayGoal).toBe('done');
+      expect(el('start-goal')!.getAttribute('data-state')).toBe('done');
+      expect(el('start-streak')!.textContent).toContain('start.streakMany');
+      // La racha ya se cuenta en la pantalla: la barra no la repite
+      expect(el('day-streak')).toBeNull();
+    });
+
+    it('la equis lleva al inicio a quien ya está en la pantalla inicial', async () => {
       sembrar({ chapter: 1, puzzles: 5 });
       page.ionViewWillEnter();
       await vaciarPromesas();

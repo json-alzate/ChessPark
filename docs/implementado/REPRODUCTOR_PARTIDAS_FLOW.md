@@ -84,10 +84,11 @@ el `.pgn` en `players/`, añadir nombre y años en `players.meta.json`, ejecutar
 **Catálogo actual: los 22 campeones del mundo**, de Steinitz a Gukesh, con los de
 FIDE 1999–2006 (Khalifman, Ponomariov, Kasimdzhanov, Topalov). Los `.pgn` son el
 archivo de [PGN Mentor](https://www.pgnmentor.com/files.html) tal cual (suman
-~50.000 partidas; el más pesado, Carlsen, son 5,5 MB con 7.818). El catálogo se
-pinta en el orden del índice, y `build-index.mjs` lo toma del orden de
-`players.meta.json`, que va **cronológico por reinado**. Al añadir uno, hay que
-colocarlo en su sitio del archivo, no al final.
+~50.000 partidas; el más pesado, Carlsen, son 5,5 MB con 7.818). El índice va
+en el orden de `players.meta.json`, que es **cronológico por reinado**
+(`build-index.mjs` lo respeta), y la app lo pinta **al revés**: el campeón
+vigente arriba y Steinitz al final. Al añadir uno, hay que colocarlo en su
+sitio del archivo (un campeón nuevo, al final).
 
 La copia de respaldo dentro de la app
 ([`games-index.fallback.json`](../../libs/games-provider/src/lib/games-index.fallback.json))

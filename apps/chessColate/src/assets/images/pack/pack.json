@@ -1,0 +1,963 @@
+{
+ "version": 1,
+ "characters": {
+  "choco": {
+   "name": "Choco",
+   "family": "lab",
+   "size": "M",
+   "collar": "#7fd35a",
+   "cellW": 54,
+   "cellH": 43,
+   "animations": {
+    "run": {
+     "file": "pack-choco-run.png",
+     "frames": 4,
+     "fps": 12
+    },
+    "jump": {
+     "file": "pack-choco-jump.png",
+     "frames": 3,
+     "fps": 1
+    },
+    "hurt": {
+     "file": "pack-choco-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "happy": {
+     "file": "pack-choco-happy.png",
+     "frames": 2,
+     "fps": 6
+    },
+    "idle": {
+     "file": "pack-choco-idle.png",
+     "frames": 2,
+     "fps": 3
+    }
+   },
+   "portrait": "pack-choco-portrait.png",
+   "marker": "pack-choco-marker.png"
+  },
+  "choco_monstruo": {
+   "name": "Chocolate (monstruo)",
+   "family": "monstruo",
+   "size": "M",
+   "collar": "#7fd35a",
+   "cellW": 54,
+   "cellH": 44,
+   "animations": {
+    "run": {
+     "file": "pack-choco_monstruo-run.png",
+     "frames": 4,
+     "fps": 12,
+     "parts": "pack-choco_monstruo-run-parts.png"
+    },
+    "jump": {
+     "file": "pack-choco_monstruo-jump.png",
+     "frames": 3,
+     "fps": 1,
+     "parts": "pack-choco_monstruo-jump-parts.png"
+    },
+    "hurt": {
+     "file": "pack-choco_monstruo-hurt.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-choco_monstruo-hurt-parts.png"
+    },
+    "idle": {
+     "file": "pack-choco_monstruo-idle.png",
+     "frames": 2,
+     "fps": 2,
+     "parts": "pack-choco_monstruo-idle-parts.png"
+    },
+    "happy": {
+     "file": "pack-choco_monstruo-happy.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-choco_monstruo-happy-parts.png"
+    },
+    "howl": {
+     "file": "pack-choco_monstruo-howl.png",
+     "frames": 3,
+     "fps": 3,
+     "parts": "pack-choco_monstruo-howl-parts.png"
+    },
+    "dash": {
+     "file": "pack-choco_monstruo-dash.png",
+     "frames": 2,
+     "fps": 12,
+     "parts": "pack-choco_monstruo-dash-parts.png"
+    },
+    "stare": {
+     "file": "pack-choco_monstruo-stare.png",
+     "frames": 2,
+     "fps": 3,
+     "parts": "pack-choco_monstruo-stare-parts.png"
+    }
+   },
+   "portrait": "pack-choco_monstruo-portrait.png",
+   "style": "minimalista"
+  },
+  "gatita": {
+   "name": "La gatita",
+   "family": "cat",
+   "size": "S",
+   "collar": "#9be7ff",
+   "cellW": 35,
+   "cellH": 29,
+   "animations": {
+    "run": {
+     "file": "pack-gatita-run.png",
+     "frames": 4,
+     "fps": 12
+    },
+    "jump": {
+     "file": "pack-gatita-jump.png",
+     "frames": 3,
+     "fps": 1
+    },
+    "hurt": {
+     "file": "pack-gatita-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "idle": {
+     "file": "pack-gatita-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "happy": {
+     "file": "pack-gatita-happy.png",
+     "frames": 2,
+     "fps": 6
+    }
+   },
+   "portrait": "pack-gatita-portrait.png",
+   "marker": "pack-gatita-marker.png"
+  },
+  "gatita_monstruo": {
+   "name": "NG (monstruo)",
+   "family": "monstruo",
+   "size": "S",
+   "collar": "#b79be6",
+   "cellW": 35,
+   "cellH": 30,
+   "animations": {
+    "run": {
+     "file": "pack-gatita_monstruo-run.png",
+     "frames": 4,
+     "fps": 12,
+     "parts": "pack-gatita_monstruo-run-parts.png"
+    },
+    "jump": {
+     "file": "pack-gatita_monstruo-jump.png",
+     "frames": 3,
+     "fps": 1,
+     "parts": "pack-gatita_monstruo-jump-parts.png"
+    },
+    "hurt": {
+     "file": "pack-gatita_monstruo-hurt.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-gatita_monstruo-hurt-parts.png"
+    },
+    "idle": {
+     "file": "pack-gatita_monstruo-idle.png",
+     "frames": 2,
+     "fps": 2,
+     "parts": "pack-gatita_monstruo-idle-parts.png"
+    },
+    "happy": {
+     "file": "pack-gatita_monstruo-happy.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-gatita_monstruo-happy-parts.png"
+    },
+    "howl": {
+     "file": "pack-gatita_monstruo-howl.png",
+     "frames": 3,
+     "fps": 3,
+     "parts": "pack-gatita_monstruo-howl-parts.png"
+    },
+    "flip": {
+     "file": "pack-gatita_monstruo-flip.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-gatita_monstruo-flip-parts.png"
+    },
+    "curious": {
+     "file": "pack-gatita_monstruo-curious.png",
+     "frames": 2,
+     "fps": 3,
+     "parts": "pack-gatita_monstruo-curious-parts.png"
+    }
+   },
+   "portrait": "pack-gatita_monstruo-portrait.png",
+   "style": "minimalista"
+  },
+  "kiana": {
+   "name": "Kiana",
+   "family": "husky",
+   "size": "L",
+   "collar": "#4fa3ff",
+   "cellW": 58,
+   "cellH": 47,
+   "animations": {
+    "run": {
+     "file": "pack-kiana-run.png",
+     "frames": 4,
+     "fps": 12
+    },
+    "jump": {
+     "file": "pack-kiana-jump.png",
+     "frames": 3,
+     "fps": 1
+    },
+    "hurt": {
+     "file": "pack-kiana-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "idle": {
+     "file": "pack-kiana-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "happy": {
+     "file": "pack-kiana-happy.png",
+     "frames": 2,
+     "fps": 6
+    }
+   },
+   "portrait": "pack-kiana-portrait.png",
+   "marker": "pack-kiana-marker.png"
+  },
+  "kiana_monstruo": {
+   "name": "Kiana (monstruo)",
+   "family": "monstruo",
+   "size": "L",
+   "collar": "#c98a9c",
+   "cellW": 58,
+   "cellH": 47,
+   "animations": {
+    "run": {
+     "file": "pack-kiana_monstruo-run.png",
+     "frames": 4,
+     "fps": 12,
+     "parts": "pack-kiana_monstruo-run-parts.png"
+    },
+    "jump": {
+     "file": "pack-kiana_monstruo-jump.png",
+     "frames": 3,
+     "fps": 1,
+     "parts": "pack-kiana_monstruo-jump-parts.png"
+    },
+    "hurt": {
+     "file": "pack-kiana_monstruo-hurt.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-kiana_monstruo-hurt-parts.png"
+    },
+    "idle": {
+     "file": "pack-kiana_monstruo-idle.png",
+     "frames": 2,
+     "fps": 2,
+     "parts": "pack-kiana_monstruo-idle-parts.png"
+    },
+    "happy": {
+     "file": "pack-kiana_monstruo-happy.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-kiana_monstruo-happy-parts.png"
+    },
+    "howl": {
+     "file": "pack-kiana_monstruo-howl.png",
+     "frames": 3,
+     "fps": 3,
+     "parts": "pack-kiana_monstruo-howl-parts.png"
+    },
+    "dig": {
+     "file": "pack-kiana_monstruo-dig.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-kiana_monstruo-dig-parts.png"
+    },
+    "sleep": {
+     "file": "pack-kiana_monstruo-sleep.png",
+     "frames": 2,
+     "fps": 2,
+     "parts": "pack-kiana_monstruo-sleep-parts.png"
+    }
+   },
+   "portrait": "pack-kiana_monstruo-portrait.png",
+   "style": "minimalista"
+  },
+  "luna": {
+   "name": "Luna",
+   "family": "small",
+   "size": "S",
+   "collar": "#36d1c4",
+   "cellW": 38,
+   "cellH": 32,
+   "animations": {
+    "run": {
+     "file": "pack-luna-run.png",
+     "frames": 4,
+     "fps": 12
+    },
+    "jump": {
+     "file": "pack-luna-jump.png",
+     "frames": 3,
+     "fps": 1
+    },
+    "hurt": {
+     "file": "pack-luna-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "idle": {
+     "file": "pack-luna-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "happy": {
+     "file": "pack-luna-happy.png",
+     "frames": 2,
+     "fps": 6
+    }
+   },
+   "portrait": "pack-luna-portrait.png",
+   "marker": "pack-luna-marker.png"
+  },
+  "luna_monstruo": {
+   "name": "Luna (monstruo)",
+   "family": "monstruo",
+   "size": "S",
+   "collar": "#ea9ec4",
+   "cellW": 38,
+   "cellH": 34,
+   "animations": {
+    "run": {
+     "file": "pack-luna_monstruo-run.png",
+     "frames": 4,
+     "fps": 14,
+     "parts": "pack-luna_monstruo-run-parts.png"
+    },
+    "jump": {
+     "file": "pack-luna_monstruo-jump.png",
+     "frames": 3,
+     "fps": 1,
+     "parts": "pack-luna_monstruo-jump-parts.png"
+    },
+    "hurt": {
+     "file": "pack-luna_monstruo-hurt.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-luna_monstruo-hurt-parts.png"
+    },
+    "idle": {
+     "file": "pack-luna_monstruo-idle.png",
+     "frames": 2,
+     "fps": 2,
+     "parts": "pack-luna_monstruo-idle-parts.png"
+    },
+    "happy": {
+     "file": "pack-luna_monstruo-happy.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-luna_monstruo-happy-parts.png"
+    },
+    "howl": {
+     "file": "pack-luna_monstruo-howl.png",
+     "frames": 3,
+     "fps": 3,
+     "parts": "pack-luna_monstruo-howl-parts.png"
+    },
+    "bite": {
+     "file": "pack-luna_monstruo-bite.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-luna_monstruo-bite-parts.png"
+    }
+   },
+   "portrait": "pack-luna_monstruo-portrait.png",
+   "style": "minimalista"
+  },
+  "maryluna": {
+   "name": "Maryluna",
+   "family": "small",
+   "size": "S",
+   "collar": "#ff6fb0",
+   "cellW": 41,
+   "cellH": 34,
+   "animations": {
+    "run": {
+     "file": "pack-maryluna-run.png",
+     "frames": 4,
+     "fps": 12
+    },
+    "jump": {
+     "file": "pack-maryluna-jump.png",
+     "frames": 3,
+     "fps": 1
+    },
+    "hurt": {
+     "file": "pack-maryluna-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "idle": {
+     "file": "pack-maryluna-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "happy": {
+     "file": "pack-maryluna-happy.png",
+     "frames": 2,
+     "fps": 6
+    }
+   },
+   "portrait": "pack-maryluna-portrait.png",
+   "marker": "pack-maryluna-marker.png"
+  },
+  "maryluna_monstruo": {
+   "name": "Maryluna (monstruo)",
+   "family": "monstruo",
+   "size": "S",
+   "collar": "#e8338a",
+   "cellW": 41,
+   "cellH": 36,
+   "animations": {
+    "run": {
+     "file": "pack-maryluna_monstruo-run.png",
+     "frames": 4,
+     "fps": 12,
+     "parts": "pack-maryluna_monstruo-run-parts.png"
+    },
+    "jump": {
+     "file": "pack-maryluna_monstruo-jump.png",
+     "frames": 3,
+     "fps": 1,
+     "parts": "pack-maryluna_monstruo-jump-parts.png"
+    },
+    "hurt": {
+     "file": "pack-maryluna_monstruo-hurt.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-maryluna_monstruo-hurt-parts.png"
+    },
+    "idle": {
+     "file": "pack-maryluna_monstruo-idle.png",
+     "frames": 2,
+     "fps": 2,
+     "parts": "pack-maryluna_monstruo-idle-parts.png"
+    },
+    "happy": {
+     "file": "pack-maryluna_monstruo-happy.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-maryluna_monstruo-happy-parts.png"
+    },
+    "howl": {
+     "file": "pack-maryluna_monstruo-howl.png",
+     "frames": 3,
+     "fps": 3,
+     "parts": "pack-maryluna_monstruo-howl-parts.png"
+    },
+    "listen": {
+     "file": "pack-maryluna_monstruo-listen.png",
+     "frames": 2,
+     "fps": 4,
+     "parts": "pack-maryluna_monstruo-listen-parts.png"
+    },
+    "scared": {
+     "file": "pack-maryluna_monstruo-scared.png",
+     "frames": 2,
+     "fps": 10,
+     "parts": "pack-maryluna_monstruo-scared-parts.png"
+    }
+   },
+   "portrait": "pack-maryluna_monstruo-portrait.png",
+   "style": "minimalista"
+  },
+  "nannukk": {
+   "name": "Nannukk",
+   "family": "malamute",
+   "size": "XL",
+   "collar": "#ee6f86",
+   "cellW": 70,
+   "cellH": 56,
+   "animations": {
+    "run": {
+     "file": "pack-nannukk-run.png",
+     "frames": 4,
+     "fps": 12
+    },
+    "jump": {
+     "file": "pack-nannukk-jump.png",
+     "frames": 3,
+     "fps": 1
+    },
+    "hurt": {
+     "file": "pack-nannukk-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "idle": {
+     "file": "pack-nannukk-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "happy": {
+     "file": "pack-nannukk-happy.png",
+     "frames": 2,
+     "fps": 6
+    }
+   },
+   "portrait": "pack-nannukk-portrait.png",
+   "marker": "pack-nannukk-marker.png"
+  },
+  "nannukk_monstruo": {
+   "name": "Nannukk (monstruo)",
+   "family": "monstruo",
+   "size": "XL",
+   "collar": "#ee6f86",
+   "cellW": 72,
+   "cellH": 58,
+   "animations": {
+    "run": {
+     "file": "pack-nannukk_monstruo-run.png",
+     "frames": 4,
+     "fps": 12,
+     "parts": "pack-nannukk_monstruo-run-parts.png"
+    },
+    "jump": {
+     "file": "pack-nannukk_monstruo-jump.png",
+     "frames": 3,
+     "fps": 1,
+     "parts": "pack-nannukk_monstruo-jump-parts.png"
+    },
+    "hurt": {
+     "file": "pack-nannukk_monstruo-hurt.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-nannukk_monstruo-hurt-parts.png"
+    },
+    "idle": {
+     "file": "pack-nannukk_monstruo-idle.png",
+     "frames": 2,
+     "fps": 3,
+     "parts": "pack-nannukk_monstruo-idle-parts.png"
+    },
+    "happy": {
+     "file": "pack-nannukk_monstruo-happy.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-nannukk_monstruo-happy-parts.png"
+    },
+    "howl": {
+     "file": "pack-nannukk_monstruo-howl.png",
+     "frames": 3,
+     "fps": 4,
+     "parts": "pack-nannukk_monstruo-howl-parts.png"
+    },
+    "land": {
+     "file": "pack-nannukk_monstruo-land.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-nannukk_monstruo-land-parts.png"
+    },
+    "eat": {
+     "file": "pack-nannukk_monstruo-eat.png",
+     "frames": 4,
+     "fps": 4,
+     "parts": "pack-nannukk_monstruo-eat-parts.png"
+    }
+   },
+   "portrait": "pack-nannukk_monstruo-portrait.png",
+   "style": "minimalista"
+  },
+  "romeo": {
+   "name": "Romeo",
+   "family": "small",
+   "size": "S–M",
+   "collar": "#e5483f",
+   "cellW": 45,
+   "cellH": 36,
+   "animations": {
+    "run": {
+     "file": "pack-romeo-run.png",
+     "frames": 4,
+     "fps": 12
+    },
+    "jump": {
+     "file": "pack-romeo-jump.png",
+     "frames": 3,
+     "fps": 1
+    },
+    "hurt": {
+     "file": "pack-romeo-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "idle": {
+     "file": "pack-romeo-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "happy": {
+     "file": "pack-romeo-happy.png",
+     "frames": 2,
+     "fps": 6
+    }
+   },
+   "portrait": "pack-romeo-portrait.png",
+   "marker": "pack-romeo-marker.png"
+  },
+  "romeo_monstruo": {
+   "name": "Romeo (monstruo)",
+   "family": "monstruo",
+   "size": "S–M",
+   "collar": "#e5483f",
+   "cellW": 45,
+   "cellH": 39,
+   "animations": {
+    "run": {
+     "file": "pack-romeo_monstruo-run.png",
+     "frames": 4,
+     "fps": 12,
+     "parts": "pack-romeo_monstruo-run-parts.png"
+    },
+    "jump": {
+     "file": "pack-romeo_monstruo-jump.png",
+     "frames": 3,
+     "fps": 1,
+     "parts": "pack-romeo_monstruo-jump-parts.png"
+    },
+    "hurt": {
+     "file": "pack-romeo_monstruo-hurt.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-romeo_monstruo-hurt-parts.png"
+    },
+    "idle": {
+     "file": "pack-romeo_monstruo-idle.png",
+     "frames": 2,
+     "fps": 2,
+     "parts": "pack-romeo_monstruo-idle-parts.png"
+    },
+    "happy": {
+     "file": "pack-romeo_monstruo-happy.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-romeo_monstruo-happy-parts.png"
+    },
+    "howl": {
+     "file": "pack-romeo_monstruo-howl.png",
+     "frames": 3,
+     "fps": 3,
+     "parts": "pack-romeo_monstruo-howl-parts.png"
+    },
+    "bark": {
+     "file": "pack-romeo_monstruo-bark.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-romeo_monstruo-bark-parts.png"
+    },
+    "brave": {
+     "file": "pack-romeo_monstruo-brave.png",
+     "frames": 2,
+     "fps": 4,
+     "parts": "pack-romeo_monstruo-brave-parts.png"
+    }
+   },
+   "portrait": "pack-romeo_monstruo-portrait.png",
+   "style": "minimalista"
+  },
+  "tony": {
+   "name": "Tony",
+   "family": "lab",
+   "size": "M",
+   "collar": "#ff8a2b",
+   "cellW": 54,
+   "cellH": 43,
+   "animations": {
+    "run": {
+     "file": "pack-tony-run.png",
+     "frames": 4,
+     "fps": 12
+    },
+    "jump": {
+     "file": "pack-tony-jump.png",
+     "frames": 3,
+     "fps": 1
+    },
+    "hurt": {
+     "file": "pack-tony-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "idle": {
+     "file": "pack-tony-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "happy": {
+     "file": "pack-tony-happy.png",
+     "frames": 2,
+     "fps": 6
+    }
+   },
+   "portrait": "pack-tony-portrait.png",
+   "marker": "pack-tony-marker.png"
+  },
+  "tony_monstruo": {
+   "name": "Tony (monstruo)",
+   "family": "monstruo",
+   "size": "M",
+   "collar": "#3d7be0",
+   "cellW": 54,
+   "cellH": 44,
+   "animations": {
+    "run": {
+     "file": "pack-tony_monstruo-run.png",
+     "frames": 4,
+     "fps": 12,
+     "parts": "pack-tony_monstruo-run-parts.png"
+    },
+    "jump": {
+     "file": "pack-tony_monstruo-jump.png",
+     "frames": 3,
+     "fps": 1,
+     "parts": "pack-tony_monstruo-jump-parts.png"
+    },
+    "hurt": {
+     "file": "pack-tony_monstruo-hurt.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-tony_monstruo-hurt-parts.png"
+    },
+    "idle": {
+     "file": "pack-tony_monstruo-idle.png",
+     "frames": 2,
+     "fps": 2,
+     "parts": "pack-tony_monstruo-idle-parts.png"
+    },
+    "happy": {
+     "file": "pack-tony_monstruo-happy.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-tony_monstruo-happy-parts.png"
+    },
+    "howl": {
+     "file": "pack-tony_monstruo-howl.png",
+     "frames": 3,
+     "fps": 3,
+     "parts": "pack-tony_monstruo-howl-parts.png"
+    },
+    "pounce": {
+     "file": "pack-tony_monstruo-pounce.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-tony_monstruo-pounce-parts.png"
+    },
+    "scared": {
+     "file": "pack-tony_monstruo-scared.png",
+     "frames": 2,
+     "fps": 10,
+     "parts": "pack-tony_monstruo-scared-parts.png"
+    }
+   },
+   "portrait": "pack-tony_monstruo-portrait.png",
+   "style": "minimalista"
+  },
+  "tormenta": {
+   "name": "Tormenta",
+   "family": "lab",
+   "size": "M",
+   "collar": "#ffd23f",
+   "cellW": 54,
+   "cellH": 43,
+   "animations": {
+    "run": {
+     "file": "pack-tormenta-run.png",
+     "frames": 4,
+     "fps": 12
+    },
+    "jump": {
+     "file": "pack-tormenta-jump.png",
+     "frames": 3,
+     "fps": 1
+    },
+    "hurt": {
+     "file": "pack-tormenta-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "idle": {
+     "file": "pack-tormenta-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "happy": {
+     "file": "pack-tormenta-happy.png",
+     "frames": 2,
+     "fps": 6
+    }
+   },
+   "portrait": "pack-tormenta-portrait.png",
+   "marker": "pack-tormenta-marker.png"
+  },
+  "tormenta_monstruo": {
+   "name": "Tormenta (monstruo)",
+   "family": "monstruo",
+   "size": "M",
+   "collar": "#2a2a31",
+   "cellW": 54,
+   "cellH": 44,
+   "animations": {
+    "run": {
+     "file": "pack-tormenta_monstruo-run.png",
+     "frames": 4,
+     "fps": 12,
+     "parts": "pack-tormenta_monstruo-run-parts.png"
+    },
+    "jump": {
+     "file": "pack-tormenta_monstruo-jump.png",
+     "frames": 3,
+     "fps": 1,
+     "parts": "pack-tormenta_monstruo-jump-parts.png"
+    },
+    "hurt": {
+     "file": "pack-tormenta_monstruo-hurt.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-tormenta_monstruo-hurt-parts.png"
+    },
+    "idle": {
+     "file": "pack-tormenta_monstruo-idle.png",
+     "frames": 2,
+     "fps": 4,
+     "parts": "pack-tormenta_monstruo-idle-parts.png"
+    },
+    "happy": {
+     "file": "pack-tormenta_monstruo-happy.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-tormenta_monstruo-happy-parts.png"
+    },
+    "howl": {
+     "file": "pack-tormenta_monstruo-howl.png",
+     "frames": 3,
+     "fps": 3,
+     "parts": "pack-tormenta_monstruo-howl-parts.png"
+    },
+    "spin": {
+     "file": "pack-tormenta_monstruo-spin.png",
+     "frames": 4,
+     "fps": 14,
+     "parts": "pack-tormenta_monstruo-spin-parts.png"
+    },
+    "dizzy": {
+     "file": "pack-tormenta_monstruo-dizzy.png",
+     "frames": 2,
+     "fps": 4,
+     "parts": "pack-tormenta_monstruo-dizzy-parts.png"
+    }
+   },
+   "portrait": "pack-tormenta_monstruo-portrait.png",
+   "style": "minimalista"
+  },
+  "zack": {
+   "name": "Zack",
+   "family": "husky",
+   "size": "L",
+   "collar": "#b46cff",
+   "cellW": 58,
+   "cellH": 47,
+   "animations": {
+    "run": {
+     "file": "pack-zack-run.png",
+     "frames": 4,
+     "fps": 12
+    },
+    "jump": {
+     "file": "pack-zack-jump.png",
+     "frames": 3,
+     "fps": 1
+    },
+    "hurt": {
+     "file": "pack-zack-hurt.png",
+     "frames": 2,
+     "fps": 8
+    },
+    "idle": {
+     "file": "pack-zack-idle.png",
+     "frames": 2,
+     "fps": 3
+    },
+    "happy": {
+     "file": "pack-zack-happy.png",
+     "frames": 2,
+     "fps": 6
+    }
+   },
+   "portrait": "pack-zack-portrait.png",
+   "marker": "pack-zack-marker.png"
+  },
+  "zack_monstruo": {
+   "name": "Zack (monstruo)",
+   "family": "monstruo",
+   "size": "L",
+   "collar": "#ffd447",
+   "cellW": 58,
+   "cellH": 47,
+   "animations": {
+    "run": {
+     "file": "pack-zack_monstruo-run.png",
+     "frames": 4,
+     "fps": 10,
+     "parts": "pack-zack_monstruo-run-parts.png"
+    },
+    "jump": {
+     "file": "pack-zack_monstruo-jump.png",
+     "frames": 3,
+     "fps": 1,
+     "parts": "pack-zack_monstruo-jump-parts.png"
+    },
+    "hurt": {
+     "file": "pack-zack_monstruo-hurt.png",
+     "frames": 2,
+     "fps": 8,
+     "parts": "pack-zack_monstruo-hurt-parts.png"
+    },
+    "idle": {
+     "file": "pack-zack_monstruo-idle.png",
+     "frames": 2,
+     "fps": 2,
+     "parts": "pack-zack_monstruo-idle-parts.png"
+    },
+    "happy": {
+     "file": "pack-zack_monstruo-happy.png",
+     "frames": 2,
+     "fps": 6,
+     "parts": "pack-zack_monstruo-happy-parts.png"
+    },
+    "howl": {
+     "file": "pack-zack_monstruo-howl.png",
+     "frames": 3,
+     "fps": 3,
+     "parts": "pack-zack_monstruo-howl-parts.png"
+    },
+    "freeze": {
+     "file": "pack-zack_monstruo-freeze.png",
+     "frames": 2,
+     "fps": 4,
+     "parts": "pack-zack_monstruo-freeze-parts.png"
+    }
+   },
+   "portrait": "pack-zack_monstruo-portrait.png",
+   "style": "minimalista"
+  }
+ }
+}

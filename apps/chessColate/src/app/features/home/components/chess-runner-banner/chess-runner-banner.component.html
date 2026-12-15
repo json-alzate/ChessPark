@@ -1,0 +1,68 @@
+<a class="runner-banner group relative block w-full overflow-hidden rounded-2xl border border-base-300 shadow-sm transition-transform active:scale-[0.99]"
+  [class.is-intro]="phase() === 'intro'" [routerLink]="['/chess-runner']" data-testid="chess-runner-banner"
+  [attr.aria-label]="('CHESS_RUNNER.title' | transloco) + ': ' + ('HOME.runnerBanner.intro' | transloco)">
+
+  <!-- Las zonas del juego; la nueva entra con una cortina desde la derecha -->
+  @for (s of shown(); track s.key) {
+  <div class="zone" [class.zone--entering]="s.key > 0" aria-hidden="true">
+    <div class="layer layer-sky" [style.background-image]="layer(s.zone, 'sky')"></div>
+    <div class="layer layer-far" [style.background-image]="layer(s.zone, 'far')"></div>
+    <div class="layer layer-near" [style.background-image]="layer(s.zone, 'near')"></div>
+    <div class="layer layer-ground" [style.background-image]="layer(s.zone, 'ground')"></div>
+  </div>
+  }
+
+  <!-- El suelo de tablero del juego (con el piso de la tienda pintado encima) y la madera de debajo; no cambia con la zona -->
+  <div class="floor" style="background-image: url(assets/images/runner/scene-floor.png)" aria-hidden="true">
+    @if (floor(); as f) {
+    <div class="floor-edge" [style.background-color]="f.edge"></div>
+    <div class="floor-squares"
+      [style.background-image]="'linear-gradient(90deg, ' + f.light + ' 50%, ' + f.dark + ' 50%)'"></div>
+    }
+  </div>
+
+  <!-- La pista: las piezas y la manada, repartida a lo ancho. Todo se mide desde su borde derecho (por ahí
+       entran las piezas); las mueve el componente cuadro a cuadro -->
+  <div class="track" #track>
+    <!-- Las piezas del set elegido, por el suelo como en la carrera (cada hueco se reutiliza) -->
+    @for (slot of pieceSlots(); track slot) {
+    <img #piece class="piece" alt="" [style.width.px]="pieceSize()" [style.height.px]="pieceSize()"
+      [style.right.px]="-pieceSize() / 2" aria-hidden="true" />
+    }
+
+    <!-- Toda la manada en fila, con Choco al frente -->
+    @for (r of runners(); track r.id) {
+    <div #runner class="runner" [style.right.px]="r.right" aria-hidden="true">
+      <div class="runner-sprite" [style.--scale]="scale()" [style.--cell-w]="r.cellW + 'px'" [style.--cell-h]="r.cellH + 'px'"
+        [style.background-image]="'url(assets/images/pack/pack-' + r.id + '-run.png)'"></div>
+    </div>
+    }
+  </div>
+
+  <!-- Portada estilo videojuego -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro-title">
+      <span class="text-white">Chess</span><span class="ml-[0.25em] text-primary">Runner</span>
+    </div>
+    <div class="intro-tagline">{{ 'HOME.runnerBanner.intro' | transloco }}</div>
+    <span class="play-btn btn btn-primary btn-sm mt-1 gap-1.5 rounded-xl px-5 font-bold">
+      <ion-icon name="play"></ion-icon>
+      {{ 'HOME.runnerBanner.cta' | transloco }}
+    </span>
+  </div>
+
+  <!-- Recorrido: rótulo de cada zona al entrar y «Jugar» a mano -->
+  @for (p of zonePop() ? [zonePop()!] : []; track p.key) {
+  <div class="zone-pop" aria-hidden="true">
+    <div class="zone-pop-kicker">{{ 'CHESS_RUNNER.world.zone' | transloco: { n: p.zone.zone } }}</div>
+    <div class="zone-pop-name">{{ 'CHESS_RUNNER.world.zoneNames.' + p.zone.zone | transloco }}</div>
+  </div>
+  }
+  <div class="run-hud" aria-hidden="true">
+    <span class="run-logo"><span class="text-white">Chess</span><span class="ml-[0.25em] text-primary">Runner</span></span>
+    <span class="btn btn-primary btn-sm gap-1.5 rounded-xl px-4 font-bold">
+      <ion-icon name="play"></ion-icon>
+      {{ 'HOME.runnerBanner.cta' | transloco }}
+    </span>
+  </div>
+</a>

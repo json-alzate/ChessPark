@@ -13,7 +13,7 @@ test.describe.configure({ timeout: 60_000 });
  * que los guarda la app y se comprueba la lista y el estado real de IndexedDB.
  */
 
-const grupos = (page: Page) => page.locator('app-storage ul.flex-col > li');
+const grupos = (page: Page) => page.locator('app-storage [data-testid=storage-groups] > li');
 const aviso = (page: Page) => page.locator('ion-alert');
 
 /** Abre la app, siembra las descargas y abre la pantalla de gestión. */

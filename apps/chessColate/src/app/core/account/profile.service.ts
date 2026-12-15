@@ -22,6 +22,7 @@ import { User as FirebaseUser } from 'firebase/auth';
 
 // services
 import { ProfileRepository } from './profile.repository';
+import { AvatarRepository } from './avatar.repository';
 import { AppService } from '../app/app.service';
 import { LanguageService, SupportedLang } from '../app/language.service';
 import { EloCalculatorService } from '@chesspark/common-utils';
@@ -55,6 +56,7 @@ export class ProfileService implements IProfileService {
     private store: Store<AuthState>,
     private appService: AppService,
     private profileRepository: ProfileRepository,
+    private avatarRepository: AvatarRepository,
     private languageService: LanguageService,
     private eloCalculator: EloCalculatorService
   ) {
@@ -145,6 +147,11 @@ export class ProfileService implements IProfileService {
     const profile = await this.profileRepository.getProfile(dataAuth?.uid);
     if (profile) {
       await this.setProfile(profile);
+      // Perfiles de antes de la foto: la de Google queda como foto por defecto
+      // (una sola escritura; después ya viene en el perfil)
+      if (!profile.photoURL && dataAuth?.photoURL) {
+        this.requestUpdateProfile({ photoURL: dataAuth.photoURL });
+      }
     } else {
       await this.setInitialProfile(dataAuth);
     }
@@ -215,6 +222,47 @@ export class ProfileService implements IProfileService {
     return this.profileRepository.checkNickname(_nickname);
   }
 
+  /** ¿El apodo está libre (o ya es de este usuario)? */
+  isNicknameAvailable(nickname: string): Promise<boolean> {
+    const uid = this.profile?.uid;
+    if (!uid) {
+      return Promise.resolve(false);
+    }
+    return this.profileRepository.isNicknameAvailable(nickname, uid);
+  }
+
+  /**
+   * Reserva el apodo y lo pone en el perfil (Firestore + store). Falla con
+   * `NicknameTakenError` si otro usuario se lo ganó.
+   */
+  async setNickname(nickname: string): Promise<void> {
+    const uid = this.profile?.uid;
+    if (!uid) {
+      throw new Error('No profile');
+    }
+    const name = nickname.trim();
+    if (name === this.profile?.name) {
+      return;
+    }
+    await this.profileRepository.claimNickname(uid, name, this.profile?.name);
+    this.store.dispatch(updateProfile({ profile: { name } }));
+  }
+
+  /**
+   * Sube la foto de perfil (ya recortada con `toAvatarJpeg`), borra la que
+   * había subido antes y guarda la URL nueva en el perfil.
+   */
+  async setPhoto(image: Blob): Promise<string> {
+    const uid = this.profile?.uid;
+    if (!uid) {
+      throw new Error('No profile');
+    }
+    const photoURL = await this.avatarRepository.upload(uid, image, this.profile?.photoURL);
+    await this.updateProfile({ photoURL });
+    this.store.dispatch(updateProfile({ profile: { photoURL } }));
+    return photoURL;
+  }
+
   addNewNickName(_nickname: string, _uidUser: string): Promise<void> {
     return this.profileRepository.addNewNickName(_nickname, _uidUser).then(() => { }).catch(() => { throw new Error('Error al agregar nuevo nickname'); });
   }
@@ -222,6 +270,8 @@ export class ProfileService implements IProfileService {
   /**
    * Calcula y actualiza los elos de un plan por defecto (warmup, plan1, plan3, etc.)
    * Este método actualiza los elos dentro del objeto Profile.elos
+   *
+   * @param defaultElo elo de partida de un plan sin elo todavía (1500; Topo empieza más bajo)
    */
   calculateEloPuzzlePlan(
     puzzleElo: number,
@@ -229,10 +279,11 @@ export class ProfileService implements IProfileService {
     planType: PlanTypes,
     themes: string[],
     openingFamily: string,
+    defaultElo = 1500,
   ): DefaultPlanRecordInfo {
     // Usar Record para permitir acceso dinámico a propiedades
     const elos: Record<string, any> = this.profile?.elos ? { ...this.profile.elos } : {};
-    let eloOpening = 1500;
+    let eloOpening = defaultElo;
 
     const recordInfo: DefaultPlanRecordInfo = {
       isNewTotalRecord: false,
@@ -252,12 +303,12 @@ export class ProfileService implements IProfileService {
         const openingsKey = `${planType}Openings` as keyof typeof this.profile.elos;
         const openings = this.profile.elos[openingsKey] as { [key: string]: number } | undefined;
         if (openings) {
-          const currentElo = openings[openingFamily] || 1500;
+          const currentElo = openings[openingFamily] || defaultElo;
           eloOpening = this.eloCalculator.calculateElo(currentElo, puzzleElo, result).newElo;
         }
       }
     } else {
-      eloOpening = this.eloCalculator.calculateElo(1500, puzzleElo, result).newElo;
+      eloOpening = this.eloCalculator.calculateElo(defaultElo, puzzleElo, result).newElo;
     }
 
     // Inicializar máximos si no existen
@@ -268,7 +319,7 @@ export class ProfileService implements IProfileService {
     if (!elos[maxTotalKey]) {
       const currentTotal = this.profile?.elos && (this.profile.elos as Record<string, any>)[`${planType}Total`]
         ? ((this.profile.elos as Record<string, any>)[`${planType}Total`] as number)
-        : 1500;
+        : defaultElo;
       elos[maxTotalKey] = currentTotal;
     }
     if (!elos[maxThemesKey]) {
@@ -282,7 +333,7 @@ export class ProfileService implements IProfileService {
       if (!elos[planType]) {
         elos[planType] = {}; // Crea planType si no existe
       }
-      const currentThemeElo = (elos[planType] && elos[planType][theme]) || 1500;
+      const currentThemeElo = (elos[planType] && elos[planType][theme]) || defaultElo;
       const newThemeElo = this.eloCalculator.calculateElo(currentThemeElo, puzzleElo, result).newElo;
       elos[planType][theme] = newThemeElo;
 
@@ -299,7 +350,7 @@ export class ProfileService implements IProfileService {
     const totalKey = `${planType}Total`;
     const currentTotalElo = this.profile?.elos && (this.profile.elos as Record<string, any>)[totalKey]
       ? ((this.profile.elos as Record<string, any>)[totalKey] as number)
-      : 1500;
+      : defaultElo;
     const newTotalElo = this.eloCalculator.calculateElo(currentTotalElo, puzzleElo, result).newElo;
     recordInfo.newTotalElo = newTotalElo;
     recordInfo.totalEloChange = newTotalElo - currentTotalElo;
@@ -357,6 +408,10 @@ export class ProfileService implements IProfileService {
       lang: this.languageService.getCurrentLang(),
       createAt: new Date().getTime()
     };
+    // Con Google, su foto queda de entrada como foto de perfil
+    if (dataAuth.photoURL) {
+      profileForSet.photoURL = dataAuth.photoURL;
+    }
 
     await this.profileRepository.createProfile(profileForSet);
     await this.setProfile(profileForSet);

@@ -1,33 +1,46 @@
-<section class="bg-base-100 border border-base-content/10 rounded-box p-4 mt-4">
-  <h3 class="text-xl font-semibold mb-1">{{ 'GAME_REFLECTION.title' | transloco }}</h3>
+<!-- Móvil: una tarjeta con todo en columna, debajo de los controles de la partida.
+     Escritorio: va debajo del tablero y del panel, a lo ancho de los dos, y se reparte en tres
+     columnas: qué es (título y explicación), lo que hice bien y lo que tengo que mejorar. -->
+<section class="bg-base-100 border border-base-content/10 rounded-box p-4 mt-4
+                lg:grid lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-6 lg:p-5">
+  <div class="lg:pr-2">
+    <h3 class="text-xl font-semibold mb-1">{{ 'GAME_REFLECTION.title' | transloco }}</h3>
+    @if (canSave && !loading) {
+      <p class="text-sm text-base-content/70 mb-3 lg:mb-0">{{ 'GAME_REFLECTION.subtitle' | transloco }}</p>
+    }
+  </div>
 
   @if (!canSave) {
-    <p class="text-sm text-base-content/70 mb-3">{{ 'GAME_REFLECTION.needsLogin' | transloco }}</p>
-    <button type="button" class="btn btn-primary btn-block" (click)="openLogin()">
-      {{ 'GAME_REFLECTION.login' | transloco }}
-    </button>
+    <div class="lg:col-span-2 lg:flex lg:items-center lg:gap-4 lg:border-l lg:border-base-content/10 lg:pl-6">
+      <p class="text-sm text-base-content/70 mb-3 lg:mb-0 lg:flex-1">{{ 'GAME_REFLECTION.needsLogin' | transloco }}</p>
+      <button type="button" class="btn btn-primary btn-block lg:w-auto lg:px-6" (click)="openLogin()">
+        {{ 'GAME_REFLECTION.login' | transloco }}
+      </button>
+    </div>
   } @else if (loading) {
-    <span class="loading loading-spinner loading-sm"></span>
+    <div class="lg:col-span-2 lg:flex lg:items-center lg:border-l lg:border-base-content/10 lg:pl-6">
+      <span class="loading loading-spinner loading-sm"></span>
+    </div>
   } @else {
-    <p class="text-sm text-base-content/70 mb-3">{{ 'GAME_REFLECTION.subtitle' | transloco }}</p>
-
     @for (list of lists; track list) {
-      <app-tag-picker
-        [title]="titleOf(list)"
-        [max]="limits[list]"
-        [selected]="selectedOptions(list)"
-        [options]="optionsFor(list)"
-        [canCreate]="canCreate(list)"
-        [query]="queries[list]"
-        [disabled]="saving"
-        (queryChange)="setQuery(list, $event)"
-        (picked)="pick(list, $event)"
-        (removed)="remove(list, $event)"
-        (created)="create(list)" />
+      <div class="lg:border-l lg:border-base-content/10 lg:pl-6">
+        <app-tag-picker
+          [title]="titleOf(list)"
+          [max]="limits[list]"
+          [selected]="selectedOptions(list)"
+          [options]="optionsFor(list)"
+          [canCreate]="canCreate(list)"
+          [query]="queries[list]"
+          [disabled]="saving"
+          (queryChange)="setQuery(list, $event)"
+          (picked)="pick(list, $event)"
+          (removed)="remove(list, $event)"
+          (created)="create(list)" />
+      </div>
     }
 
     @if (failed) {
-      <p class="text-sm text-error" role="alert">{{ 'GAME_REFLECTION.saveFailed' | transloco }}</p>
+      <p class="text-sm text-error lg:col-span-3 lg:mt-3" role="alert">{{ 'GAME_REFLECTION.saveFailed' | transloco }}</p>
     }
   }
 </section>

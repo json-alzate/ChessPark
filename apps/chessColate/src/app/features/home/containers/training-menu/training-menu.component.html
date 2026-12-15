@@ -28,103 +28,34 @@
     }
 </div>
 
-<!-- Tarjeta de rutina (compartida mobile/desktop) -->
+<!-- Tarjeta de rutina (compartida mobile/desktop): el animal es el protagonista; se toca entera -->
 <ng-template #cardTpl let-preset>
-    <div class="card bg-base-100 border border-base-300 rounded-2xl shadow-sm w-full h-full flex flex-col">
+    <div class="card ion-activatable ripple-parent relative h-full w-full cursor-pointer overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm transition-colors hover:bg-base-200/40 active:scale-[0.98]"
+        role="button" tabindex="0" [attr.aria-label]="preset.titleKey | transloco"
+        (click)="createPlan(preset.plan)" (keydown.enter)="createPlan(preset.plan)">
+        <ion-ripple-effect></ion-ripple-effect>
 
-        <!-- Cabecera (siempre visible, también con "Qué entrenas" abierto): icono + nombre · ELO -->
-        <div class="ion-activatable ripple-parent relative flex items-start justify-between gap-2 cursor-pointer overflow-hidden rounded-t-2xl p-4 hover:bg-base-200/30 transition-colors"
-            role="button" tabindex="0" (click)="createPlan(preset.plan)"
-            (keydown.enter)="createPlan(preset.plan)">
-            <ion-ripple-effect></ion-ripple-effect>
-
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="flex h-10 w-10 items-center justify-center shrink-0">
-                    <img [src]="imageFor(preset)" [alt]="preset.titleKey | transloco"
-                        class="h-10 w-10 object-contain" />
-                </div>
-                <div class="font-bold leading-tight">
-                    {{ preset.titleKey | transloco }}
-                </div>
-            </div>
-            <div class="text-right shrink-0" [class.opacity-50]="isEloProvisional(preset.plan)">
-                <div class="text-xl font-extrabold leading-none text-primary">
-                    {{ getEloDisplayForPlan(preset.plan) }}
-                </div>
-            </div>
-        </div>
-
-        <!-- Cuerpo: el título inicia la rutina; el panel "Qué entrenas" lo cubre (la cabecera queda libre) -->
-        <div class="relative flex flex-1 flex-col">
-            <div class="ion-activatable ripple-parent relative flex-1 cursor-pointer overflow-hidden px-4 pt-4 pb-2 hover:bg-base-200/30 transition-colors"
-                role="button" tabindex="0" (click)="createPlan(preset.plan)"
-                (keydown.enter)="createPlan(preset.plan)">
-                <ion-ripple-effect></ion-ripple-effect>
-
-                <!-- Título protagonista: inicio resaltado + descripción -->
-                <p class="text-center text-lg font-bold leading-snug text-base-content">
-                    <span class="text-primary">{{ preset.leadKey | transloco }}</span>
-                    {{ preset.summaryKey | transloco }}
-                </p>
-            </div>
-
-            <!-- Pie: duración (reloj) + icono discreto que abre "Qué entrenas" -->
-            <div class="flex items-center justify-between px-4 pb-3">
-                <span class="inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-base-content/60">
+        <div class="flex h-full flex-col items-center px-3 pb-3 pt-3 text-center">
+            <!-- Duración · ELO -->
+            <div class="flex w-full items-center justify-between text-sm font-semibold tabular-nums">
+                <span class="inline-flex items-center gap-1 text-base-content/60">
                     <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
                     {{ preset.minutes }}
                 </span>
-                <div class="flex items-center gap-2">
-                    <button type="button" class="btn btn-soft btn-circle btn-sm text-base-content/70"
-                        [attr.aria-label]="'TRAINING.viewBlocks' | transloco"
-                        (click)="toggleBlocks(preset.plan, $event)">
-                        <ion-icon name="eye-outline" aria-hidden="true"></ion-icon>
-                    </button>
-                    <!-- Acción principal a la vista: sin ella, la tarjeta solo se sabe tocable por costumbre -->
-                    <button type="button" class="btn btn-primary btn-circle btn-sm"
-                        [attr.aria-label]="'TRAINING.startRoutine' | transloco"
-                        (click)="createPlan(preset.plan)">
-                        <ion-icon name="play-outline" aria-hidden="true"></ion-icon>
-                    </button>
-                </div>
+                <span class="text-[var(--cc-elo)]" [class.opacity-60]="isEloProvisional(preset.plan)">
+                    {{ getEloDisplayForPlan(preset.plan) }}
+                </span>
             </div>
 
-            <!-- Qué entrenas: panel sobre el cuerpo (no empuja el contenido ni tapa la cabecera) -->
-            @if (revealedPlan === preset.plan) {
-            <div class="absolute inset-0 z-10 flex flex-col overflow-y-auto rounded-b-2xl bg-base-100 p-4">
-                <div class="mb-3 flex items-center justify-between">
-                    <span class="text-[10px] font-semibold uppercase tracking-wide text-base-content/60">
-                        {{ 'TRAINING.viewBlocks' | transloco }}
-                    </span>
-                    <button type="button" class="btn btn-soft btn-circle btn-sm text-base-content/70"
-                        [attr.aria-label]="'TRAINING.viewBlocks' | transloco"
-                        (click)="toggleBlocks(preset.plan, $event)">
-                        <ion-icon name="eye-off-outline" aria-hidden="true"></ion-icon>
-                    </button>
-                </div>
-                <div class="flex flex-col gap-2">
-                    @for (block of preset.blocks; track block.labelKey) {
-                    <ng-container [ngTemplateOutlet]="blockRow"
-                        [ngTemplateOutletContext]="{ $implicit: block }"></ng-container>
-                    }
-                </div>
-
-                <!-- Iniciar desde el panel: no hace falta cerrarlo para jugar -->
-                <button type="button" class="btn btn-sm btn-soft btn-primary mt-auto w-full"
-                    (click)="createPlan(preset.plan)">
-                    <ion-icon name="play-outline" aria-hidden="true"></ion-icon>
-                    {{ 'TRAINING.startRoutine' | transloco }}
-                </button>
+            <!-- Animal -->
+            <div class="flex flex-1 items-center justify-center py-2">
+                <img [src]="imageFor(preset)" [alt]="preset.titleKey | transloco"
+                    class="h-24 w-24 object-contain lg:h-16 lg:w-16 xl:h-20 xl:w-20" />
             </div>
-            }
+
+            <!-- Nombre + una línea de apoyo -->
+            <div class="text-lg font-bold leading-tight">{{ preset.titleKey | transloco }}</div>
+            <div class="mt-0.5 text-xs leading-snug text-base-content/60">{{ preset.leadKey | transloco }}</div>
         </div>
-    </div>
-</ng-template>
-
-<!-- Fila de bloque: nombre · duración -->
-<ng-template #blockRow let-block>
-    <div class="flex items-center gap-2 text-xs">
-        <span class="min-w-0 flex-1 truncate text-base-content/80">{{ block.labelKey | transloco }}</span>
-        <span class="shrink-0 tabular-nums text-base-content/60">{{ formatDuration(block.seconds) }}</span>
     </div>
 </ng-template>

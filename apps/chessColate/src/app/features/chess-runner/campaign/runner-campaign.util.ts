@@ -22,11 +22,15 @@ import {
   START_RATING_OFFSET,
 } from './runner-curriculum';
 import { DEFAULT_SKIN, isSkinId } from '../rendering/dog-skins';
+import { cleanOutfit, isAccessoryId, outfitKey, RunnerOutfit } from './runner-accessories';
+import { DEFAULT_FLOOR, DEFAULT_PIECES, sanitizeLooks } from './runner-looks';
 import { CampaignEvent, CampaignStep, PatternStat, RunnerCampaign } from './runner-campaign.model';
+import { migratePack, sanitizePack } from './runner-pack.util';
+import { eloAfterPuzzle, withThemeElo } from './runner-theme-elo.util';
 
 export function newCampaign(): RunnerCampaign {
   return {
-    version: 2,
+    version: 3,
     round: 0,
     chapter: 0,
     rating: 0,
@@ -35,8 +39,11 @@ export function newCampaign(): RunnerCampaign {
     failsInBlock: 0,
     puzzles: 0,
     mastery: {},
+    themeElos: {},
     powers: [],
     stars: [],
+    medals: {},
+    pack: null,
     review: null,
     seen: [],
     cookies: 0,
@@ -44,9 +51,32 @@ export function newCampaign(): RunnerCampaign {
     lastDay: '',
     skin: DEFAULT_SKIN,
     skins: [DEFAULT_SKIN],
+    accessories: [],
+    outfits: {},
+    pieceSets: [DEFAULT_PIECES],
+    pieces: DEFAULT_PIECES,
+    floors: [DEFAULT_FLOOR],
+    floor: DEFAULT_FLOOR,
   };
 }
 
+/** Los accesorios y los conjuntos guardados, sin nada que no exista o no se tenga (las partidas viejas no traen ninguno). */
+function sanitizeWardrobe(data: Record<string, unknown>): { accessories: string[]; outfits: Record<string, RunnerOutfit> } {
+  const accessories = Array.isArray(data['accessories']) ? [...new Set(data['accessories'].filter(isAccessoryId))] : [];
+  const outfits: Record<string, RunnerOutfit> = {};
+  const raw = data['outfits'];
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+      const outfit = cleanOutfit(value, accessories);
+      if (/^[a-z_]{1,24}$/.test(id) && outfitKey(outfit)) {
+        outfits[id] = outfit;
+      }
+    }
+  }
+  return { accessories, outfits };
+}
+
+const LEVEL_ID = /^\d{1,2}:\d{1,3}$/;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -55,7 +85,8 @@ const natural = (value: unknown, max = Number.MAX_SAFE_INTEGER): number =>
 
 /**
  * Lo que había guardado, a salvo de datos rotos o de otra versión: lo que no se entienda se descarta y se parte de
- * una campaña nueva (perder el progreso es mejor que dejar el juego sin arrancar).
+ * una campaña nueva (perder el progreso es mejor que dejar el juego sin arrancar). La versión 2 no llevaba ELO por tema ni
+ * rutas: se conserva todo, cada tema empieza en el general y lo jugado lo lleva Choco (`migratePack`).
  */
 export function sanitizeCampaign(raw: unknown): RunnerCampaign {
   const base = newCampaign();
@@ -63,8 +94,17 @@ export function sanitizeCampaign(raw: unknown): RunnerCampaign {
     return base;
   }
   const data = raw as Partial<Record<keyof RunnerCampaign, unknown>>;
-  if (data.version !== 2) {
+  if (data.version !== 2 && data.version !== 3) {
     return base;
+  }
+
+  const themeElos: Record<string, number> = {};
+  if (data.themeElos && typeof data.themeElos === 'object') {
+    for (const [theme, elo] of Object.entries(data.themeElos as Record<string, unknown>)) {
+      if (natural(elo, MAX_RATING) > 0) {
+        themeElos[theme] = natural(elo, MAX_RATING);
+      }
+    }
   }
 
   const mastery: Record<string, PatternStat> = {};
@@ -86,32 +126,51 @@ export function sanitizeCampaign(raw: unknown): RunnerCampaign {
   const stars = Array.isArray(data.stars) ? data.stars.map((s) => Math.min(Math.max(natural(s), 1), 3)) : [];
   const seen = Array.isArray(data.seen) ? [...new Set(data.seen.filter((s): s is string => typeof s === 'string'))] : [];
 
+  const medals: Record<string, number> = {};
+  if (data.medals && typeof data.medals === 'object') {
+    for (const [id, medal] of Object.entries(data.medals as Record<string, unknown>)) {
+      if (LEVEL_ID.test(id) && isNumber(medal)) {
+        medals[id] = Math.min(Math.max(Math.floor(medal), 1), 3);
+      }
+    }
+  }
+
   let review: RunnerCampaign['review'] = null;
   const pending = data.review as Partial<{ theme: unknown; left: unknown }> | null | undefined;
   if (pending && typeof pending.theme === 'string' && natural(pending.left) > 0) {
     review = { theme: pending.theme, left: natural(pending.left, REVIEW_SIZE) };
   }
 
+  const round = natural(data.round, 999);
+  const chapter = natural(data.chapter, CHAPTERS.length - 1);
+  const puzzles = natural(data.puzzles);
+  const pack = sanitizePack(data.pack) ?? migratePack({ round, chapter, puzzles, medals });
+
   const rating = natural(data.rating, MAX_RATING);
   const skins = Array.isArray(data.skins) ? [...new Set([DEFAULT_SKIN, ...data.skins.filter(isSkinId)])] : [DEFAULT_SKIN];
   const skin = isSkinId(data.skin) && skins.includes(data.skin) ? data.skin : DEFAULT_SKIN;
   return {
-    version: 2,
+    version: 3,
     cookies: natural(data.cookies),
     days: natural(data.days, 9999),
     lastDay: typeof data.lastDay === 'string' && DAY_PATTERN.test(data.lastDay) ? data.lastDay : '',
     skin,
     skins,
-    round: natural(data.round, 999),
-    chapter: natural(data.chapter, CHAPTERS.length - 1),
+    ...sanitizeWardrobe(data as Record<string, unknown>),
+    ...sanitizeLooks(data as Record<string, unknown>),
+    round,
+    chapter,
     rating,
     peakRating: Math.max(natural(data.peakRating, MAX_RATING), rating),
     solvedInBlock: natural(data.solvedInBlock, BLOCK_SIZE - 1),
     failsInBlock: natural(data.failsInBlock, 99),
-    puzzles: natural(data.puzzles),
+    puzzles,
     mastery,
+    themeElos,
     powers,
     stars: stars.slice(0, CHAPTERS.length),
+    medals,
+    pack,
     review,
     seen,
   };
@@ -226,7 +285,8 @@ export function applyResult(
 ): { campaign: RunnerCampaign; events: CampaignEvent[] } {
   const step = currentStep(campaign);
   const events: CampaignEvent[] = [];
-  let next = withStat(campaign, step.theme, solved);
+  // El ELO del tema, antes de apuntar el resultado: si cuesta o no se decide con lo que había al pedir el ejercicio
+  let next = withStat(withThemeElo(campaign, step.theme, solved, puzzleRating), step.theme, solved);
 
   if (puzzleRating !== undefined && Number.isFinite(puzzleRating) && campaign.rating > 0) {
     const rating = ratingAfter(campaign.rating, puzzleRating, solved, campaign.puzzles);
@@ -285,6 +345,35 @@ export function applyResult(
     events.push({ kind: 'reviewStart', theme });
   }
   return { campaign: next, events };
+}
+
+/**
+ * Lo que cambia al acabar el ejercicio de la puerta de un nivel (`levels/`): cuenta el ejercicio en las estadísticas del tema y,
+ * como en una sesión de las rutinas, mueve el ELO del tema y el general con el mismo K, pero **no avanza el capítulo ni el bloque**
+ * (el nivel lleva su propio avance).
+ */
+export function applyLevelResult(
+  campaign: RunnerCampaign,
+  theme: string,
+  solved: boolean,
+  puzzleRating?: number
+): { campaign: RunnerCampaign; events: CampaignEvent[] } {
+  const events: CampaignEvent[] = [];
+  let next = withStat(withThemeElo(campaign, theme, solved, puzzleRating), theme, solved);
+  if (puzzleRating !== undefined && Number.isFinite(puzzleRating) && campaign.rating > 0) {
+    const rating = eloAfterPuzzle(campaign.rating, puzzleRating, solved);
+    next = { ...next, rating, peakRating: Math.max(next.peakRating, rating) };
+    if (rating !== campaign.rating) {
+      events.push({ kind: 'rating', from: campaign.rating, to: rating });
+    }
+    events.push({ kind: 'themeRating', theme, to: next.themeElos[theme] });
+  }
+  return { campaign: next, events };
+}
+
+/** Guarda la medalla de un nivel si mejora la que había (repetirlo peor no la quita). */
+export function withMedal(campaign: RunnerCampaign, id: string, medal: number): RunnerCampaign {
+  return (campaign.medals[id] ?? 0) >= medal ? campaign : { ...campaign, medals: { ...campaign.medals, [id]: medal } };
 }
 
 /** Marca algo de la historia o de las lecciones como visto. */

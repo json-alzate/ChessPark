@@ -97,6 +97,7 @@ export class GameReflectionComponent implements OnInit, OnChanges {
   async openLogin(): Promise<void> {
     const modal = await this.modalController.create({
       component: LoginComponent,
+      cssClass: 'login-modal',
       componentProps: { segmentEmailPassword: 'login' },
     });
     await modal.present();

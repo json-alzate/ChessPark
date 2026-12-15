@@ -41,7 +41,7 @@ describe('RunnerGame', () => {
     expect(game.step.kind).toBe('block');
     expect(game.campaign.powers).toEqual([]);
     expect(game.session.hearts).toBe(game.mods.maxHearts);
-    expect(game.session.meters).toBe(0);
+    expect(game.session.solved).toBe(0);
   });
 
   it('resolver avanza el bloque y lo guarda; fallar no avanza', () => {
@@ -135,32 +135,26 @@ describe('RunnerGame', () => {
     expect(store.loadCampaign().seen).toEqual(expect.arrayContaining(['prologue', 'intro:0']));
   });
 
-  it('bank suma los metros a la partida y los guarda como récord si lo son', () => {
-    game.bank(80);
-    game.bank(50);
-
-    expect(game.session.meters).toBe(130);
-    expect(game.record).toBe(130);
-    expect(store.best()).toBe(130);
-  });
-
-  it('saveRecord dice si supera el récord', () => {
-    expect(game.saveRecord(200)).toBe(true);
-    expect(game.saveRecord(150)).toBe(false);
-    expect(game.record).toBe(200);
-  });
-
-  it('newMatch reinicia la partida pero conserva campaña y récord', () => {
+  it('newMatch reinicia la partida pero conserva la campaña', () => {
     game.recordSolved();
     game.recordFailed();
-    game.bank(90);
+    game.session.addCookies(5);
 
     game.newMatch();
 
     expect(game.session.strikes).toBe(0);
-    expect(game.session.meters).toBe(0);
+    expect(game.session.solved).toBe(0);
+    expect(game.session.cookies).toBe(0);
     expect(game.campaign.solvedInBlock).toBe(1);
-    expect(game.record).toBe(90);
+  });
+
+  it('ya no hay récord de distancia: no se guarda nada aparte de la campaña', () => {
+    game.recordSolved();
+    game.earn(10);
+
+    expect(localStorage.getItem('chessColate_runner_best_m')).toBeNull();
+    const claves = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+    expect(claves).toEqual(['chessColate_runner_campaign']);
   });
 
   it('enter vuelve a leer lo guardado', () => {

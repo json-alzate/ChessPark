@@ -96,6 +96,27 @@ describe('drawStage', () => {
     expect(ctx.drawImage).toHaveBeenCalled();
   });
 
+  it('con el fondo de la zona del capítulo, la escena se ve en esa zona (no en el escenario de siempre)', () => {
+    const { ctx } = contexto();
+    const cielo = { id: 'cielo de la pradera' };
+    const conZona: StageAssets = {
+      ...assets(),
+      backdrop: {
+        id: '2',
+        name: 'Praderas',
+        points: 8,
+        darkness: 1,
+        clouds: false,
+        layers: [{ name: 'sky', image: cielo as unknown as CanvasImageSource, w: 256, h: 148, y: 0, speed: 0.02 }],
+      },
+    };
+
+    pintar(ctx, conZona, ANCHO, 0, marco());
+
+    expect(imagenes(ctx)).toContain(cielo);
+    expect(imagenes(ctx)).not.toContain(conZona.sprites.get('scene-sky')?.image);
+  });
+
   describe('el perrito', () => {
     const imagenDe = (pose: StageDog['pose']) => {
       const { ctx } = contexto();

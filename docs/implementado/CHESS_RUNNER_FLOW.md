@@ -5,7 +5,7 @@ piezas del ejercicio; al superarlas aparece el tablero con su reloj. Lo que impo
 quitar fricción y para que cada patrón se grabe por **repetición** (los ejercicios de un capítulo son todos del mismo tema),
 no para entretener a costa del entrenamiento.
 
-El perrito persigue al **Rey de las Sombras**, que le ha robado el frasco de galletas doradas del reino. Recorre **20 mundos**,
+El perrito persigue al **Antirex** (el caballero de hojalata, ficha en [`jefes/rey.md`](../personajes/jefes/rey.md)), que le ha robado el frasco de galletas doradas del reino. Recorre **20 mundos**,
 cada uno guardado por una pieza y cada uno con un patrón táctico; en cada uno aprende el patrón (con una lección explicada),
 vence al guardián y sube su **ELO**; cada dos capítulos gana un **poder**. Al final recupera el frasco… y empieza otra ronda con
 los mismos patrones, más difíciles. **La historia no usa letreros**: se cuenta con imágenes y globos con dibujitos.
@@ -15,12 +15,25 @@ los mismos patrones, más difíciles. **La historia no usa letreros**: se cuenta
 
 ---
 
+## El recorrido de la manada (2026-10-30)
+
+> **Manda sobre lo que este documento cuenta de capítulos**: la pantalla ya no entra en el flujo por capítulos, aunque su código sigue ahí. El detalle técnico, en [`ARQUITECTURA.md`](../ARQUITECTURA.md) §5.2c.
+
+- **La primera vez:** prólogo (Choco salta a tiempo de la última lata y a Luna y NG se las llevan) → mapa de papel → primer punto. No se elige: siempre se empieza con Choco; Luna y NG solo se rescatan.
+- **Después:** la pantalla inicial enseña a la manada arriba (carita y estado de cada uno; se toca para jugar con él), el mapa con la **ruta del personaje activo** y un solo botón: **Jugar** abre lo que le toca.
+- **Cada uno recorre los 55 puntos** con sus propias medallas y corre con su propio dibujo. Volver a un punto ya pasado es un repaso: no mueve la ruta y sus ejercicios son del ELO de ahora.
+- **Rescates:** al llegar a una jaula con alguien dentro, se abre y quien sale empieza desde `1:1`. Las vacías se pasan de largo.
+- **Luna y NG** se despiden al llegar a `5:6` y `6:6`, con una tarjeta que se queda hasta que se toque.
+- **Castillo:** quien acaba `7:8` se para en su casilla; con los ocho se abre la puerta y `7:9`, el Rey. Al vencerlo, el panadero queda libre.
+- **Examen (jefes y Rey):** se pasa con 4 de 5. Con 2 fallos, una tarjeta que sugiere el campamento; con 3, antes acaba la partida por el límite de 3 fallos. El **campamento** no cuenta fallos para ese límite.
+- **ELO:** cada ejercicio mueve el general y el de su tema, con el K de las rutinas. El panel de resultado enseña los dos.
+
 ## Qué hace el usuario
 
 Pantalla `/chess-runner` (menú → Práctica → Chess Runner). El control es **uno**: tocar para saltar (Espacio, ↑ o W con
 teclado); **dos toques seguidos, doble salto**. Una vuelta del modo es:
 
-**ejercicio nuevo → (historia / camino / lección / poder, solo la primera vez) → carrera de ~25–30 s con su misión → ejercicio
+**ejercicio nuevo → (historia / lección / poder, solo la primera vez) → carrera de ~25–30 s con su misión → ejercicio
 con reloj → resultado (con el ELO) → otra carrera.**
 
 | Con | Qué hace |
@@ -30,8 +43,10 @@ con reloj → resultado (con el ELO) → otra carrera.**
 
 - **El ejercicio** sale con **60 s** de reloj (**+10 s** si se cumplió la misión de la carrera); la carrera **no descuenta**
   tiempo. Al **resolverlo**: confeti, el ELO sube y, a los 1,6 s, **empieza sola la siguiente carrera** (con el ejercicio ya
-  descargado). **Fallarlo o quedarse sin tiempo** no avanza solo: se queda el tablero con «Ver solución», «Ver el patrón» y
-  «Otro ejercicio»; **al cerrar la solución el juego sigue**.
+  descargado). **Fallarlo o quedarse sin tiempo** no avanza solo: se queda el tablero con el panel del resultado (un sello,
+  y en fichas el ELO, el del tema y las galletas): la acción destacada es **«Inténtalo otra vez»** (abre el tablero de la
+  solución para volver a jugarlo con pista y la solución a mano), y debajo «Siguiente carrera» y «Ver el tema táctico»; **al
+  cerrar ese tablero el juego sigue**.
 - **«Saltar carrera»** va directo al ejercicio, siempre disponible (lo corrido hasta entonces cuenta para la distancia).
 - **No toca el ELO del usuario** (el ELO del juego es el del perrito, aparte) y **no crea un `Plan`**. Cada ejercicio cuenta
   para el recordatorio de entrenamiento.
@@ -96,17 +111,24 @@ perrito, objetos —con **globos de dibujitos**—, oscurecido y destello) que `
 tamaño del de la carrera. Todas se saltan tocando.
 
 1. **Prólogo** (~8 s, solo la primera vez de la vida): el perrito duerme junto al frasco y sueña con galletas (un globo con
-   galleta y corazón); llega el Rey de las Sombras (la pieza negra del set, teñida de violeta, con ojos rojos) con un globo
+   galleta y corazón); llega el rey ladrón (la pieza negra del set, teñida de hojalata, con ojos rojos; hoy el prólogo con Antirex es `story/prologue.ts`) con un globo
    del frasco, se lo lleva y deja una estela de galletas; el perrito despierta (alerta), un globo con una lágrima y el frasco
    dice que lo echa en falta, y otro con fuego y el rey, que va a por él.
-2. **El camino hasta el frasco** (tarjeta tras el prólogo): el mapa con los 20 guardianes, sus patrones y los poderes que dan.
-3. **Llegada a un mundo** (~4 s, una vez por capítulo): el ladrón cruza el fondo con el frasco (globo con frasco y flecha); de
+   Al acabar sigue **directo** a lo que toque (la lección del primer patrón y la carrera): ya no hay tarjeta del camino.
+2. **Llegada a un mundo** (~4 s, una vez por capítulo): el ladrón cruza el fondo con el frasco (globo con frasco y flecha); de
    la nada sube el guardián (más grande según se avanza, `guardianScale`); el perrito frena y se pone en guardia (fuego).
-4. **Victoria** (~6 s, al cerrar un capítulo): el guardián tiembla, destella y se deshace en galletas; si trae poder, vuela
-   hasta el perrito y salen las estrellas. **Si el poder es nuevo, una tarjeta** enseña su icono, su nombre y lo que hace.
-5. **Final** (~10 s, al cerrar el último de la primera ronda): el perrito, con todo su equipo, salta (dos veces) contra el rey
+3. **Victoria** (~6 s, al cerrar un capítulo): el guardián tiembla, destella y se deshace en galletas; si trae poder, vuela
+   hasta el perrito y salen las estrellas. **Si el poder es nuevo, una tarjeta** enseña su icono, su nombre y lo que hace, y
+   **sigue sola a los 7 s** (el botón «Seguir» se va llenando; tocar la tarjeta sigue antes). Tras vencer a un guardián no hay
+   que pulsar nada: escena → tarjeta → la siguiente carrera (o la llegada y la lección del patrón nuevo, que sí espera a
+   «Empezar»: hay que leerla).
+4. **Final** (~10 s, al cerrar el último de la primera ronda): el perrito, con todo su equipo, salta (dos veces) contra el rey
    gigante; este se encoge y se deshace, el frasco vuelve a su peldaño, **amanece**, llueven galletas y un globo celebra el
    frasco y el corazón.
+
+Ninguna escena deja la pantalla parada: mientras llegan los dibujos se ve un spinner; si tardan más de 6 s la escena se salta;
+si cambia la escena en el mismo lienzo, la nueva empieza de cero; y la pantalla da cada escena por terminada a su duración
++ 8 s aunque el lienzo no avise.
 
 El perrito **cambia de aspecto con cada poder** (`rendering/dog-gear.ts`): muelles en las patas, bufanda roja, venda verde,
 cascabel, corazón en el pecho, ojos cian, capa violeta, corona dorada, brillo en el hocico y una burbuja azul con el escudo.
@@ -188,24 +210,49 @@ quieta) y coinciden con él al llegar.
 
 ## La partida (`game/runner-session.ts`, dirigida por `game/runner-game.ts`)
 
-`RunnerGame` reúne campaña, partida y récord: la pantalla solo decide qué se ve y cuándo; qué cambia con cada ejercicio
-(`recordSolved`/`recordFailed`), cada poder ganado y cada carrera (`bank`) está ahí y se prueba sin Angular.
+`RunnerGame` reúne campaña y partida: la pantalla solo decide qué se ve y cuándo; qué cambia con cada ejercicio
+(`recordSolved`/`recordFailed`), cada poder ganado y cada galleta está ahí y se prueba sin Angular.
 
 - **3 corazones** (4 con el poder del corazón): cada choque cuesta uno; sin ninguno se acaba la partida **en el acto**.
   Resolver un ejercicio **cura uno** (dos con la corona); 60 galletas, otro.
 - **3 ejercicios fallidos** (también cuenta quedarse sin tiempo): con el tercero solo se puede ver la solución y terminar.
-- **Récord de distancia**, como el dinosaurio de Chrome: se corren **metros** (8 px de carrera = 1 m) y se acumulan a lo largo
-  de toda la partida. El mejor se guarda; **al pasarlo sale un aviso** («¡Récord superado!», una vez por partida).
-- **Las galletas se guardan** (la cartera) y compran **pelajes del perrito** en el **armario** (pantalla de fin): chocolate
+- **Sin metros ni récord de distancia** (se quitaron: ya no aplicaban). La carrera no los enseña y no se guardan; el antiguo
+  `chessColate_runner_best_m` se borra del dispositivo. El motor sigue midiendo la distancia por dentro (el escenario y la
+  analítica de cada carrera), pero no se ve.
+- **Las galletas se guardan** (la cartera) y compran **pelajes del perrito** en el **armario** (pantalla inicial y de fin): chocolate
   (el de siempre), dorado, nieve, noche, fresa y cielo, de 300 a 3200 galletas. No hay imágenes nuevas: cada pelaje es una tabla
   de colores que se aplica a las hojas de sprites (`rendering/dog-skins.ts`).
 - **Días seguidos**: resolver un ejercicio cuenta como jugar hoy; con días consecutivos la racha sube (una llama en la barra).
-- **Pantalla de fin**: distancia y récord, capítulo (y ronda), ELO (con lo ganado), resueltos y galletas, «Jugar otra vez», el
-  camino de los guardianes (**nombre de cada patrón, estrellas, el poder de cada uno, una barrita con lo que se acierta**),
-  la lista de poderes con lo que hace cada uno y el armario.
-- **La equis y el panel**: la equis de la barra, a mitad de partida, lleva al **panel** (lo corrido queda guardado); desde el panel, al
-  inicio. Quien ya ha jugado, al volver a entrar ve ese mismo panel (con «Jugar») en vez de caer en una partida; la primera vez va
-  directo al juego.
+- **Pantalla de fin**: capítulo (y ronda), ELO (con lo ganado), resueltos y galletas de la partida, «Jugar otra vez», el
+  mapa con la zona en que va el perrito (o, sin mapa, el camino de los guardianes (**nombre de cada patrón, estrellas, el poder de cada uno, una barrita con lo que se acierta**)),
+  la lista de poderes con lo que hace cada uno y el armario (los dos últimos en `components/runner-locker`, compartido con la
+  pantalla inicial).
+- **Pantalla inicial** (`components/runner-start`, estado `start` de la página): la ve **quien ya ha jugado** al entrar (la
+  primera vez se va directo al prólogo, de ~8,4 s y que se salta con un toque). Pensada para quitar fricción: sin hacer scroll en
+  un móvil de 393×852 se ve
+  1. **dónde va**: el mapa en su versión **compacta** (`runner-world-map` con `compact`: solo la zona del perrito, una ventana de
+     240 px de alto centrada en su punto, con el nombre de la zona encima; sin selector ni puntos que se toquen);
+  2. **lo que sigue**: el siguiente tema táctico (o «Repaso del tema táctico» si hay un repaso pendiente), su capítulo, lo que lleva
+     del bloque o «Turno del guardián», presentado por el **monstruo líder** (`components/runner-leader`: Nannukk en monstruo, su
+     tira `idle` de `pack.json`, quieto con `prefers-reduced-motion`; si `pack.json` o el PNG no cargan, el perrito con su pelaje);
+  3. **un solo botón «Jugar»** (empieza la partida donde iba la campaña);
+  4. **«Conviene repasar»**: hasta dos temas (`campaign/runner-start.util.ts`, `startReviews`): el que más se falla de los
+     aprendidos, **solo si de verdad cuesta** («te cuesta», `isWeak`: jugado 2 o más veces y fallado el 30 % o más; un tema que
+     solo lleva tiempo sin verse no sale así), y el dominado (3 estrellas o ≥ 80 % de acierto con 3 o más resueltos) que hace
+     más que no se ve («no lo olvides»). Solo salen temas con lección. **Tocar uno abre su lección** (el modal del tablero pequeño); no cambia lo que se
+     juega, que lo sigue decidiendo la campaña;
+  5. **el hábito**: los días seguidos (desde 2) y la **meta de hoy**, «resolver 1» (`todayGoal`: la campaña solo guarda el último día
+     jugado, así que no se puede contar más de uno al día sin guardar algo nuevo).
+
+  Debajo del pliegue, los poderes y el armario, cada uno con su título. El ELO va discreto en la barra, que en esta pantalla no repite la racha ni
+  «Resueltos: 0».
+- **La equis**: a mitad de partida lleva a la pantalla de fin (la campaña ya está guardada); desde la pantalla inicial, la de fin o
+  el error, al inicio de la app. Volver a entrar lleva a la pantalla inicial, nunca a la partida que se dejó.
+- **La carga nunca deja la pantalla vacía**: mientras llega el ejercicio se ve un spinner («Buscando un ejercicio…»); la espera
+  tiene un **tiempo máximo de 20 s** (la precarga y el reintento cuentan dentro) y, pasado, sale el error con «Reintentar». Un
+  ejercicio que llegue tarde se ignora. El set de piezas espera 8 s como mucho (luego se sigue sin él) y los dibujos de la carrera
+  10 s (luego se juega el ejercicio a secas). Antes una descarga colgada (la caché del catálogo en IndexedDB, o un `fetch` que no
+  atiende su cancelación) dejaba la pantalla en «Buscando…» para siempre.
 - **La racha** (piezas seguidas sin chocar) se enciende a partir de tres.
 
 ## Los poderes (`config/runner-powers.ts`)
@@ -226,8 +273,8 @@ los convierte en las reglas de la carrera (`RunnerModifiers`). Un poder ganado c
 | Capa | Un toque dado antes de aterrizar se guarda más tiempo |
 | Corona | Resolver un ejercicio cura dos corazones |
 
-Cuando se gana uno **sale una tarjeta** con su icono grande, su nombre y lo que hace; después se pueden repasar en la pantalla
-de fin.
+Cuando se gana uno **sale una tarjeta** con su icono grande, su nombre y lo que hace (sigue sola a los 7 s, o al tocarla); después
+se pueden repasar en la pantalla de fin.
 
 ## El motor (`utils/runner-engine.util.ts`)
 
@@ -267,6 +314,20 @@ la franja del centro de la ventana (entre el 12 % y el 50 % de ella), y la estre
 
 - `scenery.ts`: cielo, astro de cada mundo, nubes, horizonte de piezas gigantes, colinas, el tono del mundo, estrellas,
   niebla, lluvia con relámpagos y el suelo de tablero. Lo comparten la carrera y las escenas.
+- **Fondo por zona del mapa** (carrera y escenas): el capítulo de la campaña cae en una de las siete zonas del mapa con el mismo
+  reparto proporcional que el mapa (`zoneIndexForChapter` en `utils/runner-world.util.ts`: con 20 capítulos, 1–3 bosque, 4–6
+  praderas, 7–9 selva, 10–12 cañón, 13–15 sabana, 16–17 pantano y 18–20 guarida) y la carrera se corre con el fondo de esa zona:
+  cielo, lejanía, lo cercano y el borde de tierra (`assets/images/runner-zones/`, ver `personajes/ASSETS_SPEC.md`), sin las colinas
+  ni el horizonte de piezas; el tono del mundo va encima, más suave (`ZONE_TINT_ALPHA`: 0,6 del tono, y 0,15 en la niebla, que es
+  clara y aclararía la sabana por encima del cañón de noche; sus bancos de niebla también van más tenues).
+  `RunnerSpritesService.loadZoneForChapter(capítulo, capítulos)` baja `zones.json` una vez y **solo las cuatro capas de esa zona**
+  (unos KB; cada zona una vez) y **nunca falla**: con el manifiesto roto (sin cielo primero, sin fila, ancho o paralaje), una capa que
+  no carga o sin red da `null` y no se queda guardado (se reintenta). El lienzo lo espera como mucho 4 s y, sin él, corre con el
+  escenario de siempre. Las **escenas de la historia** usan el mismo fondo (`StageAssets.backdrop`): la intro y la victoria, el de su
+  capítulo (antes de correr en la pradera se ve la pradera); el prólogo, el bosque; el epílogo, la guarida. Si la siguiente escena es
+  de otro capítulo, su fondo entra mientras sale del negro. En el **pantano y la guarida** (`darkness >= 5`) el perrito y las piezas
+  negras llevan un **filo claro** de 1 px (su silueta cacheada, un píxel a cada lado), que si no se pierden contra el fondo oscuro.
+  Cada capa es un tile que se repite con `drawImage`: nada se calcula píxel a píxel por fotograma.
 - `pixel-art.ts` (galleta, la estrella del poder, frasco, peldaño, alerta, estrella de capítulo y los **dibujitos de los
   globos**), `power-icons.ts` (un icono por poder), `dog-gear.ts` (el equipo), `dog-skins.ts` (los pelajes),
   `stage.ts` (un fotograma de escena, con los globos). Todo **dibujado con código**: no hay archivos de imagen nuevos.
@@ -281,21 +342,22 @@ la franja del centro de la ventana (entre el 12 % y el 50 % de ella), y la estre
 ```mermaid
 flowchart TD
   P["ChessRunnerPage · el flujo"] --> CA["campaign/ · currículo, bloques, ELO, repaso, qué toca"]
-  P --> G["game/RunnerGame · campaña + partida + récord + armario, sin Angular"]
-  G --> SS["game/RunnerSession · corazones, fallos, metros"]
+  P --> G["game/RunnerGame · campaña + partida + armario, sin Angular"]
+  G --> SS["game/RunnerSession · corazones, fallos, resueltos, galletas"]
   G --> CA
   P --> MI["game/runner-missions · la misión de cada carrera"]
   P --> RS["RunnerPuzzleService · el ejercicio de un patrón"]
-  P --> RR["RunnerRecordService · récord y campaña (localStorage)"]
+  P --> RR["RunnerRecordService · la campaña (localStorage)"]
   P --> C["RunnerCanvasComponent · la carrera"]
   P --> L["RunnerLessonComponent · tablero pequeño + frases"]
   P --> ST["RunnerStoryComponent · escenas con globos"]
-  P --> M["RunnerMapComponent · el camino"]
+  P --> SP["RunnerStartComponent · la pantalla inicial: mapa compacto, monstruo líder, Jugar, repasos, racha"]
+  P --> GO["RunnerGameOverComponent · el final, con el mapa"]
   P --> B["board-puzzle · el tablero de siempre"]
   C --> E["runner-engine.util · simulación pura"]
   E --> CK["runner-cookies.util · figuras de galletas"]
   C --> RN["RunnerRenderer · dibuja"]
-  RN --> SC["rendering/scenery · escenario"]
+  RN --> SC["rendering/scenery · escenario (fondo de la zona del capítulo, o el de siempre)"]
   ST --> SG["rendering/stage + story/ · escenas (funciones del tiempo)"]
   L --> LE["lessons/ · ejemplos y animación (puras)"]
   P --> PW["config/runner-powers · poderes → reglas"]
@@ -306,7 +368,7 @@ flowchart TD
 
 `chess_runner_started` (`obstacles`, `level`), `chess_runner_finished` (`obstacles`, `stumbles`, `clean`, `duration_ms`,
 `meters`, `cookies`, `hearts`, `best_combo`, `level`, `skipped`), `chess_runner_game_over` (`reason`: `hits` o `strikes`,
-`meters`, `level`, `solved`, `cookies`, `new_record`) y `chess_runner_skin` (`skin`, `action`). El ejercicio emite
+`meters`, `level`, `solved`, `cookies`, `new_record`) `chess_runner_skin` (`skin`, `action`), `chess_runner_level_started` (`level_id`) y `chess_runner_level_done` (`level_id`, `medal`, `solved`). El ejercicio emite
 `puzzle_started` y `puzzle_completed` con `routine_kind: 'runner'`.
 
 ## Ideas tomadas de otros juegos (solo mecánicas, sin copiar arte ni marcas)
@@ -339,7 +401,7 @@ flowchart TD
 7. **Los poderes ayudan, no dan trucos**, y cada uno se explica al ganarlo.
 8. **La carrera no descuenta tiempo** del ejercicio: 60 s fijos (más si se cumple la misión). **Resolver encadena la siguiente
    carrera sin botón.**
-9. **Piezas del set del usuario** (coherencia con el tablero); los guardianes y el rey de las sombras son esas mismas piezas teñidas.
+9. **Piezas del set del usuario** (coherencia con el tablero); los guardianes y el rey ladrón son esas mismas piezas teñidas de hojalata (las piezas de Antirex).
 10. **Todo el arte nuevo es código** (píxeles dibujados y tablas de colores), no archivos.
 11. **Sin final**: al vencer al rey empieza otra ronda con los mismos patrones; el repaso y el ELO hacen que no sea lo mismo.
 
@@ -361,7 +423,7 @@ flowchart TD
 - **Aviso del doble salto al empezar la carrera**: la primera falange queda lejos; sale justo antes de ella.
 - **Miniaturas de las piezas por superar**: con 15–25 piezas por carrera no cabían; las sustituye una barra de progreso con
   una marca en cada respiro.
-- **Teñir con `ctx.filter`**: no existe en Safari; el rey de las sombras se tiñe con una copia en un lienzo aparte.
+- **Teñir con `ctx.filter`**: no existe en Safari; las piezas teñidas de hojalata se pintan con una copia en un lienzo aparte.
 - **Que el poder de la huella marque un punto fijo en el suelo**: engañaba con las piezas que se deslizan; se calcula con la
   hora de llegada real.
 - **Un ejemplo de «capturar al defensor» con una torre y jaque con el alfil**: el caballo estaba clavado, no «defendía»; se
@@ -383,14 +445,16 @@ flowchart TD
 - Unitarias en [`tests/unit/features/chess-runner/`](../../apps/chessColate/tests/unit/features/chess-runner/): el motor (física,
   ventanas de acierto, doble salto, falanges, movimiento de cada pieza, galletas y sus figuras, saltos perfectos, estrella,
   poderes), el **equilibrio con jugadores simulados**, la secuencia en oleadas y su ritmo, la campaña (currículo, bloques, ELO,
-  rondas, repaso, estrellas, días seguidos, datos rotos), el decisor de lo que se enseña antes de correr, las lecciones (con
+  rondas, repaso, estrellas, días seguidos, datos rotos, qué repasar y la meta de hoy), el decisor de lo que se enseña antes de correr, las lecciones (con
   `chess.js` y con sus frases en los dos idiomas), las escenas y sus globos, el dibujo (escenario, píxeles, equipo, pelajes,
-  escena) con un canvas simulado, los componentes (carrera, lección, escena, mapa, ventana), la partida (corazones, galletas,
-  armario, días) y la pantalla (el flujo historia → camino → lección → carrera → ejercicio → victoria → poder, misiones, ELO,
-  récord, armario).
+  escena) con un canvas simulado, los componentes (carrera, lección, escena, mapa y su versión compacta, monstruo líder y su
+  respaldo, pantalla inicial, ventana), la partida (corazones, galletas,
+  armario, días) y la pantalla (el flujo historia → lección → carrera → ejercicio → victoria → poder que sigue solo, misiones,
+  ELO, armario, sin metros ni récord, y los tiempos máximos: la carga que se cuelga acaba en el error con «Reintentar»).
 - Python: [`test_runner_assets.py`](../../tools/stream-assets/test_runner_assets.py) (`./.venv/bin/python -m unittest`).
 - E2E en [`specs/chess-runner.spec.ts`](../../apps/chessColate-e2e/specs/chess-runner.spec.ts): una captura de la pantalla, el
-  prólogo, el camino y la lección (con sus frases), una carrera completa jugada con el teclado (y que dura lo que toca), otra
-  sin tocar nada (fin de partida con récord y mapa de 20), el doble salto, toques reales (CDP), los poderes, resolver un
+  prólogo y la lección sin tarjeta de por medio (con sus frases), una carrera completa jugada con el teclado (y que dura lo que
+  toca), otra sin tocar nada (fin de partida sin metros ni récord, con el mapa), el doble salto, toques reales (CDP), los poderes, resolver un
   ejercicio (que avanza el bloque), cerrar un capítulo (victoria, tarjeta del poder y ELO), el armario, fallar (y ver el
-  patrón) y el agotamiento del catálogo.
+  patrón), la pantalla inicial (el botón «Play» a la vista a 393×852, el mapa compacto, el monstruo y los repasos que abren su
+  lección), el agotamiento del catálogo y el catálogo colgado (spinner y después el error con «Reintentar», que lo arregla).

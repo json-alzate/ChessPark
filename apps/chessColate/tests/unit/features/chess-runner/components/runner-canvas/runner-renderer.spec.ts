@@ -8,7 +8,7 @@ import {
 import { WORLDS } from '@features/chess-runner/campaign/runner-curriculum';
 import { RunnerRenderer, FEET_Y } from '@features/chess-runner/components/runner-canvas/runner-renderer';
 import { RunnerObstacle, RunnerState } from '@features/chess-runner/models/runner.model';
-import { RunnerSprite } from '@features/chess-runner/services/runner-sprites.service';
+import { RunnerSprite, RunnerZoneBackdrop } from '@features/chess-runner/services/runner-sprites.service';
 import { modifiersFor } from '@features/chess-runner/config/runner-powers';
 import { CONTACT_X, createRun } from '@features/chess-runner/utils/runner-engine.util';
 
@@ -504,5 +504,68 @@ describe('RunnerRenderer: lo que enseñan los poderes', () => {
     pintor.draw(con([]));
 
     expect(ctx.fillRect.mock.calls.length).toBeGreaterThan(base);
+  });
+
+  describe('el filo claro en las zonas oscuras', () => {
+    const IMAGEN_TORRE_NEGRA = { id: 'torre negra' } as unknown as CanvasImageSource;
+    const SILUETA = { id: 'silueta' };
+    const zona = (darkness: number): RunnerZoneBackdrop => ({
+      id: String(darkness + 1),
+      name: 'zona',
+      points: 8,
+      darkness,
+      clouds: false,
+      layers: [{ name: 'sky', image: { id: 'cielo' } as unknown as CanvasImageSource, w: 256, h: 148, y: 0, speed: 0.02 }],
+    });
+    const estadoCon = (color: 'w' | 'b'): RunnerState => {
+      const inicial = createRun([{ kind: 'rook', color }], ANCHO);
+      return { ...inicial, obstacles: [obstaculo('rook', 120, { color })] };
+    };
+    const siluetas = () => ctx.drawImage.mock.calls.filter((c) => c[0] === SILUETA);
+
+    beforeEach(() => {
+      // jsdom no dibuja: el lienzo de la silueta es un doble que se reconoce al pintarlo
+      jest.spyOn(document, 'createElement').mockImplementation(() => {
+        const lienzo = Object.assign(SILUETA, { width: 0, height: 0 });
+        return Object.assign(lienzo, {
+          getContext: () => ({ drawImage: jest.fn(), fillRect: jest.fn(), globalCompositeOperation: '', fillStyle: '' }),
+        }) as unknown as HTMLElement;
+      });
+      pintor = new RunnerRenderer(ctx, sprites(), new Map([['wr', IMAGEN_TORRE], ['br', IMAGEN_TORRE_NEGRA]]), ANCHO);
+    });
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it('en el pantano y la guarida el perrito y las piezas negras llevan filo: su silueta, un píxel a cada lado, debajo', () => {
+      pintor.backdrop = zona(6);
+      pintor.draw(estadoCon('b'));
+
+      // cuatro de la torre negra y cuatro del perrito, cada grupo justo antes de su dibujo
+      expect(siluetas()).toHaveLength(8);
+      const orden = imagenesDibujadas(ctx);
+      const torreEn = orden.indexOf(IMAGEN_TORRE_NEGRA);
+      const perroEn = orden.indexOf(IMAGEN_PERRO);
+      expect(orden.slice(torreEn - 4, torreEn)).toEqual([SILUETA, SILUETA, SILUETA, SILUETA]);
+      expect(orden.slice(perroEn - 4, perroEn)).toEqual([SILUETA, SILUETA, SILUETA, SILUETA]);
+      const torre = ctx.drawImage.mock.calls[torreEn];
+      const filos = ctx.drawImage.mock.calls.slice(torreEn - 4, torreEn).map((c) => [c[5] - torre[1], c[6] - torre[2]]);
+      expect(filos).toEqual(expect.arrayContaining([[-1, 0], [1, 0], [0, -1], [0, 1]]));
+    });
+
+    it('las piezas blancas no lo necesitan (se ven solas sobre lo oscuro)', () => {
+      pintor.backdrop = zona(5);
+      pintor.draw(estadoCon('w'));
+
+      expect(siluetas()).toHaveLength(4);
+    });
+
+    it('en las zonas claras, o sin fondo de zona, no hay filo', () => {
+      pintor.backdrop = zona(4);
+      pintor.draw(estadoCon('b'));
+      pintor.backdrop = null;
+      pintor.draw(estadoCon('b'));
+
+      expect(siluetas()).toHaveLength(0);
+    });
   });
 });

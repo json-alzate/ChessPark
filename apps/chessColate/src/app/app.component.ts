@@ -65,6 +65,8 @@ import { switchMap, filter } from 'rxjs/operators';
 // Environment
 import { environment } from '@environments/environment';
 import { LoginComponent } from '@shared/components/login/login.component';
+import { ProfileModalComponent } from '@shared/components/profile-modal/profile-modal.component';
+import { countryFlag } from '@core/account/countries.util';
 
 interface MenuOption {
   title: string;
@@ -129,7 +131,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   displayName = '';
   displayEmail = '';
   photoURL = '';
+  /** Bandera emoji del país del perfil (vacía si no eligió). */
+  countryFlag = '';
   version = environment.version;
+  /** La ventanita de «arma tu perfil» ya se abrió en esta sesión. */
+  private profilePromptShown = false;
 
   // Opciones del menú
   // Organizadas por grupos lógicos (separados por `divider`):
@@ -319,11 +325,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         if (profile) {
           this.displayName = profile.name || '';
           this.displayEmail = this.truncateEmail(profile.email);
-          this.photoURL = ''; // Firebase user photoURL puede agregarse al Profile model
+          this.photoURL = profile.photoURL || '';
+          this.countryFlag = countryFlag(profile.country);
         } else {
           this.displayName = '';
           this.displayEmail = '';
           this.photoURL = '';
+          this.countryFlag = '';
+          // Otro usuario que entre en esta sesión también debe ver la ventanita
+          this.profilePromptShown = false;
         }
       }
     );
@@ -431,6 +441,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     try {
       // Usuario autenticado - obtener o crear perfil
       await this.profileService.checkProfile(dataAuth);
+      // Sin apodo todavía: ofrecer armar el perfil (sin esperar, no frena el arranque)
+      void this.maybeAskForProfile();
       // Récords del Reto 333 y de la Racha: fusionar lo del dispositivo
       // con lo del perfil antes de marcar la app como inicializada, para
       // que el inicio ya pinte las marcas buenas
@@ -576,10 +588,49 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return '?';
   }
 
+  /**
+   * Abre una vez la ventanita de foto, apodo y país si el usuario aún no tiene
+   * apodo y no la ha visto (`profileSetupSeen`). Espera a que se cierre
+   * cualquier otra ventanita abierta (el login cerrándose, el onboarding).
+   */
+  private async maybeAskForProfile(): Promise<void> {
+    const needsProfile = () => {
+      const profile = this.profileService.getProfile;
+      return !!profile?.uid && !profile.name && !profile.profileSetupSeen;
+    };
+    if (this.profilePromptShown || !needsProfile()) {
+      return;
+    }
+    this.profilePromptShown = true;
+
+    let top = await this.modalController.getTop();
+    while (top) {
+      await top.onDidDismiss();
+      top = await this.modalController.getTop();
+    }
+    if (!needsProfile()) {
+      return;
+    }
+
+    const modal = await this.modalController.create({
+      component: ProfileModalComponent,
+      cssClass: 'profile-modal',
+      componentProps: { firstTime: true },
+      backdropDismiss: false,
+    });
+    await modal.present();
+  }
+
+  /** La foto del perfil no cargó (p. ej. la de Google caducó): se muestran las iniciales. */
+  onPhotoError(): void {
+    this.photoURL = '';
+  }
+
   openLoginModal() {
     this.modalController
       .create({
         component: LoginComponent,
+        cssClass: 'login-modal',
         componentProps: {
           segmentEmailPassword: 'login',
         },

@@ -2,7 +2,7 @@
   <div class="main-container">
     <app-navbar></app-navbar>
 
-    <div class="container mx-auto px-4 pt-2 max-w-lg pb-16">
+    <div class="cc-page container mx-auto px-4 pt-2 max-w-lg pb-16">
 
       <!-- Header -->
       <div class="mb-6">
@@ -68,15 +68,18 @@
         </div>
       } @else {
 
+        <!-- En escritorio, modo TV, búsqueda y filtros van en una sola fila -->
+        <div class="lg:flex lg:items-center lg:gap-3 lg:mb-4">
+
         <!-- Modo TV: el corazón de la pantalla -->
-        <button class="btn btn-primary btn-block mb-4" (click)="startTv()"
+        <button class="btn btn-primary btn-block mb-4 lg:w-auto lg:mb-0 lg:px-6" (click)="startTv()"
           [disabled]="visibleGames.length === 0">
           <ion-icon name="play-outline" class="text-xl"></ion-icon>
           {{ 'GAMES.watchTv' | transloco }}
         </button>
 
         <!-- Búsqueda por rival -->
-        <label class="input input-bordered input-sm flex items-center gap-2 mb-3">
+        <label class="input input-bordered input-sm flex items-center gap-2 mb-3 lg:mb-0 lg:flex-1">
           <ion-icon name="search-outline" class="opacity-60"></ion-icon>
           <input type="text" class="grow" [(ngModel)]="filters.opponent"
             (ngModelChange)="applyFilters()"
@@ -84,7 +87,7 @@
         </label>
 
         <!-- Filtros -->
-        <div class="flex flex-wrap gap-1.5 mb-4">
+        <div class="flex flex-wrap gap-1.5 mb-4 lg:mb-0">
           <button class="btn btn-xs" [class.btn-primary]="filters.result === 'all' && filters.color === 'all'"
             (click)="setResultFilter('all'); setColorFilter('all')">
             {{ 'GAMES.filters.all' | transloco }}
@@ -107,15 +110,17 @@
           </button>
         </div>
 
+        </div>
+
         @if (visibleGames.length === 0) {
           <div class="bg-base-100 border border-base-content/10 rounded-box p-6 text-center">
             <p class="text-sm opacity-70">{{ 'GAMES.noGamesMatch' | transloco }}</p>
           </div>
         } @else {
-          <ul class="flex flex-col divide-y divide-base-content/10">
+          <ul class="flex flex-col divide-y divide-base-content/10 lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0">
             @for (game of pagedGames; track game.index) {
               <li>
-                <button class="w-full text-left py-3 px-1" (click)="openGame(game)">
+                <button class="w-full text-left py-3 px-1 lg:px-4 lg:bg-base-100 lg:border lg:border-base-content/10 lg:rounded-box" (click)="openGame(game)">
                   <div class="flex items-baseline justify-between gap-3">
                     <span class="text-sm font-medium truncate">
                       {{ game.white }} – {{ game.black }}

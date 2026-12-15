@@ -199,7 +199,7 @@ test.describe('Partidas', () => {
     await expect(pieza(page, 'f7', 'wq')).toHaveCount(1);
     await expect(pieza(page, 'f7', 'bp')).toHaveCount(0);
 
-    await expect(page.locator('app-games-viewer .container')).toHaveScreenshot('mate-del-pastor-final.png');
+    await expect(page.locator('app-games-viewer .main-container')).toHaveScreenshot('mate-del-pastor-final.png');
   });
 
   test('"Play" reproduce la partida sola hasta el final', async ({ page }) => {

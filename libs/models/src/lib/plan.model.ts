@@ -9,6 +9,7 @@ export type PlanTypes =
   | 'plan20'
   | 'plan30'
   | 'backToCalm'
+  | 'topo'
   | 'custom'
   | 'infinity'
   | 'reto333';

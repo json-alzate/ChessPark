@@ -1,6 +1,6 @@
 /**
  * La historia del Chess Runner, contada sin una sola palabra: un perrito que duerme junto al frasco de galletas
- * doradas del reino, el Rey de las Sombras que se lo lleva, y el camino tras él por seis mundos, uno por cada grupo
+ * doradas del reino, Antirex que se lo lleva, y el camino tras él por seis mundos, uno por cada grupo
  * de patrones. En cada mundo un guardián le corta el paso; el perrito aprende el patrón, lo vence y gana un poder.
  * Al final recupera el frasco.
  *
@@ -8,11 +8,12 @@
  * escenario (`StageFrame`). Así se prueban sin dibujar y el dibujo (`rendering/stage.ts`) no sabe de la historia.
  */
 
+import { SceneCue, SceneSound } from '../audio/runner-scene-sound';
 import { CHAPTERS, RunnerPowerId, RunnerWorld } from '../campaign/runner-curriculum';
 import { BubbleIcon } from '../rendering/pixel-art';
-import { StageFrame, StageProp } from '../rendering/stage';
+import { StageFrame, StagePose, StageProp } from '../rendering/stage';
 
-export type StorySceneId = 'prologue' | 'intro' | 'victory' | 'epilogue';
+export type StorySceneId = 'prologue' | 'prologueEscape' | 'intro' | 'victory' | 'epilogue' | 'door' | 'rescue' | 'zoneIntro' | 'bossFreed' | 'farewell' | 'finale' | 'bakery' | 'comic';
 
 export interface StoryScene {
   /** Qué escena es y, si es de un capítulo, cuál. */
@@ -20,6 +21,15 @@ export interface StoryScene {
   chapter?: number;
   /** Segundos que dura. */
   duration: number;
+  /** Personajes de la manada que salen en la escena (ids de `pack.json`), para cargar sus tiras. */
+  cast?: readonly string[];
+  /** Jefes que salen en la escena (ids de `bosses.json`, el Rey: `rey`), para cargar sus tiras. */
+  bosses?: readonly string[];
+  /**
+   * Lo que suena (fondo y efectos), con los mismos segundos que el dibujo de `frame`: si se mueve un momento de la animación, se
+   * mueve aquí también. Sin él, la escena va en silencio.
+   */
+  sound?: SceneSound;
   /** El fotograma en el segundo `t`, para una pantalla de `width` de ancho lógico. */
   frame(t: number, width: number): StageFrame;
 }
@@ -42,7 +52,7 @@ export const fadeAround = (t: number, duration: number, fadeIn = 0.45, fadeOut =
  * Un globo con dibujitos que sale entre `from` y `to` (con un fundido corto al entrar y al salir), o nada si no es su momento.
  * `x` e `y` son el centro de abajo del globo y `tail` hacia dónde apunta la colita.
  */
-function bubble(t: number, from: number, to: number, x: number, y: number, icons: readonly BubbleIcon[], tail = x): StageProp[] {
+export function bubble(t: number, from: number, to: number, x: number, y: number, icons: readonly BubbleIcon[], tail = x): StageProp[] {
   if (t < from || t > to) {
     return [];
   }
@@ -73,77 +83,6 @@ function worldOf(chapter: number): RunnerWorld {
   return CHAPTERS[Math.min(Math.max(chapter, 0), CHAPTERS.length - 1)].world;
 }
 
-// ------------------------------------------------------------------------------- el prólogo
-
-const PROLOGUE_SECONDS = 8.4;
-
-/** El perrito duerme junto al frasco; llega el Rey de las Sombras, se lo lleva, y el perrito despierta y corre tras él. */
-export const prologue: StoryScene = {
-  id: 'prologue',
-  duration: PROLOGUE_SECONDS,
-  frame(t, w) {
-    const pedestalX = Math.round(w * 0.74);
-    const dogHome = Math.round(w * 0.22);
-    const props: StageProp[] = [{ kind: 'pedestal', x: pedestalX }];
-
-    // El rey entra por la derecha, llega al frasco, se lo lleva y se va
-    const arrive = ease(span(t, 2.4, 3.6));
-    const leave = ease(span(t, 4.4, 6.2));
-    const kingX = t < 4.4 ? lerp(w + 40, pedestalX + 26, arrive) : lerp(pedestalX + 26, w + 60, leave);
-    const kingVisible = t >= 2.4 && t < 6.4;
-
-    // El frasco: sobre el peldaño, luego en la mano del rey
-    const lift = ease(span(t, 3.6, 4.2));
-    const jarOnPedestal = t < 3.6;
-    const jarX = jarOnPedestal ? pedestalX : lerp(pedestalX, kingX - 15, lift);
-    const jarY = jarOnPedestal ? 2 : lerp(2, 16, lift);
-    const glow = 0.5 + 0.5 * Math.sin(t * 4);
-    if (t > 1.0 && t < 2.2) {
-      props.push({ kind: 'spark', x: pedestalX + 6, y: 20, phase: t });
-    }
-    if (kingVisible) {
-      props.push({ kind: 'piece', key: 'bk', x: kingX, y: 0, scale: 1.5, tint: 'shadow', eyes: ease(span(t, 2.8, 3.4)) });
-    }
-    // El frasco va después: en la mano del rey se ve delante de él
-    if (t < 6.4) {
-      props.push({ kind: 'jar', x: jarX, y: jarY, glow: t < 4.2 ? glow : 0.3 });
-    }
-
-    // Va soltando galletas por el camino
-    [4.8, 5.3, 5.8].forEach((dropAt, i) => {
-      if (t >= dropAt) {
-        const x = lerp(pedestalX + 26, w + 60, ease(span(dropAt, 4.4, 6.2))) - 18 - i * 3;
-        props.push({ kind: 'cookie', x, y: Math.max(0, 16 - (t - dropAt) * 70) });
-      }
-    });
-
-    // Los globos cuentan la historia: el perrito sueña con galletas, el rey quiere el frasco, el perrito lo echa en falta
-    // y, decidido, va a por el rey
-    props.push(...bubble(t, 0.3, 2.3, dogHome + 4, 50, ['cookie', 'heart'], dogHome));
-    props.push(...bubble(t, 3.0, 4.4, kingX - 4, 82, ['jar'], kingX));
-    props.push(...bubble(t, 5.0, 6.0, dogHome + 4, 56, ['tear', 'jar'], dogHome));
-    props.push(...bubble(t, 6.0, 7.2, dogHome + 6 + (t - 6.0) * 30, 60, ['fire', 'king'], dogHome + 6 + (t - 6.0) * 30));
-
-    // El perrito: duerme, despierta atento, salta y corre detrás
-    let dog: StageFrame['dog'];
-    let scroll = 0;
-    if (t < 5.0) {
-      dog = { x: dogHome, y: 0, pose: 'sleep' };
-    } else if (t < 6.2) {
-      dog = { x: dogHome, y: 0, pose: 'idle' };
-      props.push({ kind: 'alert', x: dogHome + 6, y: 40 });
-    } else if (t < 6.7) {
-      const up = span(t, 6.2, 6.7);
-      dog = { x: dogHome + 6 * up, y: Math.sin(up * Math.PI) * 18, pose: 'jump' };
-    } else {
-      const run = t - 6.7;
-      scroll = run * 150;
-      dog = { x: dogHome + 6 + ease(span(t, 6.7, 8.4)) * (w * 0.32), y: 0, pose: 'run' };
-    }
-    return { world: 'night', scroll, dog, props, fade: fadeAround(t, PROLOGUE_SECONDS, 0.5, 0.7), flash: 0 };
-  },
-};
-
 // -------------------------------------------------------------- llegada a un mundo (un capítulo)
 
 const INTRO_SECONDS = 3.8;
@@ -154,6 +93,19 @@ export function introScene(chapter: number): StoryScene {
     id: 'intro',
     chapter,
     duration: INTRO_SECONDS,
+    // El ladrón corretea y suelta una galleta; el suelo retumba, el guardián abre los ojos («tan, tan, taaán») y se planta; el
+    // perrito frena en seco, alerta
+    sound: {
+      cues: [
+        { at: 0.1, sfx: 'scurry', every: 0.11, until: 1.6 },
+        { at: 0.7, sfx: 'cookiePop' },
+        { at: 0.9, sfx: 'rumble' },
+        { at: 1.6, jingle: 'guardian' },
+        { at: 1.8, sfx: 'hit', vol: 0.6 },
+        { at: 2.5, sfx: 'skid' },
+        { at: 2.55, sfx: 'alert' },
+      ],
+    },
     frame(t, w) {
       const props: StageProp[] = [];
       const guardianX = Math.round(w * 0.8);
@@ -203,6 +155,98 @@ export function introScene(chapter: number): StoryScene {
   };
 }
 
+// ------------------------------------------------------------- la puerta de un nivel (se explica una vez)
+
+const DOOR_SECONDS = 7.4;
+
+/**
+ * El perrito llega a una puerta cerrada y la empuja sin éxito; sobre la puerta, un globo cuenta cómo se abre: el tablero de un
+ * ejercicio, una flecha y una llave. Tras resolverlo, la cerradura brilla, la puerta se abre y salen galletas. Se ve la primera vez
+ * que se llega a una puerta (`seenKeys.doorIntro`); después, el ejercicio sale directo.
+ */
+export function doorScene(chapter: number): StoryScene {
+  return {
+    id: 'door',
+    chapter,
+    duration: DOOR_SECONDS,
+    // De puntillas hasta la puerta; frena, se extraña y la empuja dos veces (dos golpes); el globo piensa el ejercicio; la
+    // cerradura brilla, hace clic y la puerta cruje al abrirse; salen galletas y una alegría
+    sound: {
+      beds: [
+        { at: 0, bed: 'curious' },
+        { at: 5.3, bed: null },
+      ],
+      cues: [
+        { at: 1.6, sfx: 'skid' },
+        { at: 1.7, sfx: 'alert' },
+        { at: 2.6, sfx: 'question' },
+        { at: 2.75, sfx: 'knock' },
+        { at: 3.25, sfx: 'knock' },
+        { at: 3.9, sfx: 'think' },
+        { at: 5.3, sfx: 'sparkle' },
+        { at: 5.45, sfx: 'unlock' },
+        { at: 5.5, sfx: 'creak' },
+        { at: 5.9, sfx: 'coin' },
+        { at: 5.95, sfx: 'cookiePop', every: 0.1, until: 6.25 },
+        { at: 6.5, jingle: 'happy' },
+      ],
+    },
+    frame(t, w) {
+      const props: StageProp[] = [];
+      const doorX = Math.round(w * 0.74);
+      const stopX = w * 0.44;
+
+      // Llega corriendo, se frena ante la puerta, la empuja dos veces y, abierta, se alegra
+      const arriving = t < 1.6;
+      let dogX = arriving ? lerp(-10, stopX, ease(span(t, 0, 1.6))) : stopX;
+      if (t >= 2.5 && t < 3.5) {
+        const push = Math.abs(Math.sin(((t - 2.5) / 1.0) * Math.PI * 2));
+        dogX += push * 9;
+      }
+      const pose: StagePose = arriving ? 'run' : t >= 6.2 ? 'happy' : 'idle';
+
+      // La puerta tiembla con cada empujón; la cerradura late hasta que se abre
+      const shake = t >= 2.5 && t < 3.5 ? Math.sin((t - 2.5) * 50) * 1.2 : 0;
+      const open = ease(span(t, 5.5, 6.4));
+      props.push({ kind: 'door', x: doorX + shake, open, glow: open > 0 ? 0 : 0.5 + 0.5 * Math.sin(t * 6) });
+      if (t >= 1.7 && t < 2.5) {
+        props.push({ kind: 'alert', x: dogX + 6, y: 40 });
+      }
+
+      // Los globos: primero la duda; luego, sobre la puerta, cómo se abre (el ejercicio, una flecha y la llave); al final, la alegría
+      props.push(...bubble(t, 2.6, 3.9, dogX + 4, 52, ['question'], dogX));
+      props.push(...bubble(t, 3.9, 5.5, doorX, 70, ['board', 'arrow', 'key'], doorX));
+      props.push(...bubble(t, 6.5, 7.2, dogX + 4, 52, ['cookie', 'heart'], dogX));
+
+      // La cerradura brilla un instante y, al abrirse, salen galletas
+      if (t >= 5.3 && t < 6.0) {
+        props.push({ kind: 'spark', x: doorX + 4, y: 20, phase: t });
+      }
+      if (t >= 5.9) {
+        const since = t - 5.9;
+        for (let i = 0; i < 6; i++) {
+          const spread = (i / 5 - 0.5) * 2;
+          props.push({
+            kind: 'cookie',
+            x: doorX - 18 + spread * 26 * Math.min(1, since * 1.6),
+            y: Math.max(0, 22 + 40 * since - 110 * since * since),
+            alpha: 1 - span(t, 6.8, 7.2),
+          });
+        }
+      }
+
+      return {
+        world: worldOf(chapter),
+        scroll: arriving ? t * 130 : 1.6 * 130,
+        dog: { x: dogX, y: 0, pose },
+        props,
+        fade: fadeAround(t, DOOR_SECONDS, 0.4, 0.5),
+        flash: Math.max(0.5 * (1 - span(t, 5.45, 5.75)) * span(t, 5.4, 5.45), 0),
+      };
+    },
+  };
+}
+
 // ----------------------------------------------------------------- victoria: el poder y las estrellas
 
 const VICTORY_SECONDS = 5.8;
@@ -218,6 +262,29 @@ export interface VictoryOptions {
   gearBefore: readonly RunnerPowerId[];
 }
 
+/**
+ * Lo que suena en la victoria: el guardián tiembla y recibe el golpe, se deshace en galletas, el poder sube y vuela al perrito, una
+ * campanita por estrella (sorda si no se ganó) y, al final, una alegría.
+ */
+function victorySound(stars: number, power: boolean): SceneSound {
+  const cues: SceneCue[] = [
+    { at: 0.4, sfx: 'rumble', vol: 0.5 },
+    { at: 0.45, sfx: 'hit' },
+    { at: 1.2, sfx: 'poof' },
+    { at: 1.2, sfx: 'sparkle' },
+    { at: 1.25, sfx: 'cookiePop', every: 0.1, until: 1.65 },
+  ];
+  if (power) {
+    cues.push({ at: 1.6, sfx: 'powerRise' }, { at: 2.3, sfx: 'whoosh', vol: 0.6 }, { at: 2.9, sfx: 'powerUp' });
+  }
+  const dings = ['starDing1', 'starDing2', 'starDing3'] as const;
+  for (let i = 0; i < 3; i++) {
+    cues.push({ at: 3.3 + i * 0.45, sfx: i < stars ? dings[i] : 'starEmpty' });
+  }
+  if (stars > 0) cues.push({ at: 4.6, jingle: 'rescue' });
+  return { cues };
+}
+
 /** El guardián cae en una lluvia de galletas, el poder vuela al perrito y las estrellas dicen lo bien que lo hizo. */
 export function victoryScene(options: VictoryOptions): StoryScene {
   const { chapter, stars, power, gearBefore } = options;
@@ -225,6 +292,7 @@ export function victoryScene(options: VictoryOptions): StoryScene {
     id: 'victory',
     chapter,
     duration: VICTORY_SECONDS,
+    sound: victorySound(stars, power !== null),
     frame(t, w) {
       const props: StageProp[] = [];
       const guardianX = Math.round(w * 0.74);
@@ -300,11 +368,33 @@ export function victoryScene(options: VictoryOptions): StoryScene {
 
 const EPILOGUE_SECONDS = 9.6;
 
-/** El perrito, con todo su equipo, se enfrenta al Rey de las Sombras y recupera el frasco: amanece. */
+/** El perrito, con todo su equipo, se enfrenta a Antirex y recupera el frasco: amanece. */
 export function epilogueScene(gear: readonly RunnerPowerId[]): StoryScene {
   return {
     id: 'epilogue',
     duration: EPILOGUE_SECONDS,
+    // La tormenta del castillo; salto, doble salto y el golpe al rey (silencio de golpe), que se encoge y se deshace; el frasco cae
+    // en su peldaño y amanece: música ancha, chispas y lluvia de galletas
+    sound: {
+      beds: [
+        { at: 0, bed: 'tension' },
+        { at: 2.6, bed: null },
+        { at: 4.6, bed: 'dawn' },
+      ],
+      cues: [
+        { at: 0.05, sfx: 'thunder' },
+        { at: 1.5, sfx: 'jump' },
+        { at: 2.0, sfx: 'doubleJump' },
+        { at: 2.6, sfx: 'bigHit' },
+        { at: 2.75, sfx: 'shrink' },
+        { at: 2.9, sfx: 'whoosh', vol: 0.6 },
+        { at: 3.7, sfx: 'land', vol: 0.6 },
+        { at: 4.0, sfx: 'poof' },
+        { at: 4.55, sfx: 'sparkle' },
+        { at: 5.2, sfx: 'sparkle' },
+        { at: 5.2, sfx: 'cookiePop', every: 0.18, until: 6.5, vol: 0.7 },
+      ],
+    },
     frame(t, w) {
       const props: StageProp[] = [];
       const kingX = Math.round(w * 0.72);

@@ -569,6 +569,30 @@ Para botones fijos en mobile:
 
 ---
 
+## 🖥️ Escritorio: ancho estándar de las páginas
+
+En móvil cada página llena el ancho con su contenedor de siempre. En escritorio (≥1024 px) el contenido se
+centra con **uno de tres anchos**, según el tipo de pantalla (clases en `global.scss`):
+
+| Tipo de pantalla | Clase | Ancho | Ejemplos |
+|---|---|---|---|
+| Listas, ajustes, historiales, resúmenes | `cc-page` | 64rem (1024 px) | Ajustes, Almacenamiento, Partidas, Historial, Sesiones públicas, Pájaro carpintero |
+| Lectura y formularios de un paso | `cc-page cc-page--narrow` | 48rem (768 px) | Privacidad, Créditos, Donar, Recordatorios, Análisis, Crear sesión |
+| Tablero + panel | `cc-board-layout` + `cc-board-panel` | tablero + 360 px | Reproductor de partidas (y el mismo patrón en Entrenamiento, Racha…) |
+
+- `cc-page` va en el contenedor de la página (junto a `container mx-auto px-4 …`) o en su envoltorio
+  interior. No pongas `lg:max-w-3xl`, `lg:max-w-4xl` ni anchos a mano: si una pantalla nueva no encaja en
+  ninguno de los tres, primero se discute el estándar.
+- Lo que es una lista de tarjetas o de secciones pasa a **dos columnas** en escritorio: `cc-page-grid`
+  (si la lista ya tenía su propio espaciado en móvil, `lg:grid lg:grid-cols-2 lg:items-start lg:gap-3`).
+  Ajustes reparte sus secciones en dos columnas fijas (apariencia a la izquierda, el resto a la derecha).
+- El fin es que en una ventana de 1440×900 la pantalla quepa sin desplazarse siempre que se pueda, y que
+  no quede media pantalla vacía a los lados.
+- El `pb-16` del móvil (barra de gestos) se reduce solo a 2rem en escritorio cuando el contenedor lleva `cc-page`.
+- Con ratón no se pinta la barra de scroll de 1 px que Ionic deja en modo iOS (`global.scss`).
+
+---
+
 ## ♟️ Pantallas con tablero
 
 En escritorio la columna del tablero lleva la clase `cc-board-column` (y `cc-board-column--compact`
@@ -576,6 +600,40 @@ si hay título y ajustes encima), es `relative` y contiene `<app-board-resize-ha
 puede cambiar su tamaño y la preferencia es la misma en todas. No fijes el ancho del tablero a mano con
 `lg:w-[…]`. Detalle y pasos para una pantalla nueva en
 [`implementado/TABLERO_REDIMENSIONABLE_FLOW.md`](implementado/TABLERO_REDIMENSIONABLE_FLOW.md).
+
+Si lo que va encima o debajo del tablero (nombres de los jugadores, por ejemplo) está dentro de la columna,
+el asa va en un envoltorio `relative` que contiene solo el tablero, para que quede en su esquina.
+
+Botones bajo un tablero (avanzar, retroceder, girar): **44 px** como mínimo en móvil (`size-11`), con
+iconos `text-2xl`; en escritorio pueden bajar a `lg:size-9`.
+
+Si la pantalla lleva **título encima del tablero** (Coordenadas, Recorrido del caballo, Chess960), el
+contenedor lleva `cc-board-page` y el bloque del título `cc-board-page-header`: en escritorio el contenedor
+mide lo que tablero + panel y el título queda alineado con el borde del tablero aunque se agrande con el asa.
+
+### Barra superior de las pantallas de juego
+
+Las pantallas a pantalla completa (Entrenamiento, Racha, Topo, Pájaro carpintero, Chess Runner, reproductor de
+partidas) llevan su propia barra en vez de `app-navbar`. Reglas:
+
+- A la izquierda, qué es la pantalla (el título del bloque, «Entrenamiento continuo», los jugadores…): la barra
+  nunca queda vacía.
+- Salir: botón con la ✕ y la clase `cc-exit-btn`; en escritorio lleva la palabra al lado
+  (`<span class="hidden lg:inline">{{ 'APP.components.exit' | transloco }}</span>`). Una ✕ suelta en la esquina
+  de una barra ancha no se entiende.
+- Volver (el reproductor): flecha y, en escritorio, «Volver» (`COMMON.actions.back`).
+
+### Diálogos de confirmación
+
+Los `ion-alert` (AlertController) salen con la apariencia de DaisyUI sin hacer nada: `global.scss` los pinta como
+una `modal-box` (tarjeta del tema, título en negrita, cancelar en ghost, la acción en primario y
+`role: 'destructive'` en rojo). No les pases `cssClass` para cambiar colores ni uses `mode`.
+
+### Lista de jugadas de una partida
+
+En el móvil es una tira que se desplaza de lado. En escritorio es una tabla como la de chess.com: número,
+jugada de blancas y de negras con la figura de la pieza (♘f3, sin letras que dependan del idioma) y, a la
+derecha, el tiempo de cada jugada con su barra (`moveRows`/`figurineMove` en `games.util.ts`).
 
 ---
 

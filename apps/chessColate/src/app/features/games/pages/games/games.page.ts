@@ -118,7 +118,9 @@ export class GamesPage implements OnInit {
         this.gamesService.getDownloadedIds(),
       ]);
 
-      this.rows = collections.map((collection) => ({
+      // El índice va en orden cronológico (de Steinitz al último campeón); se
+      // pinta al revés para que el campeón vigente salga arriba.
+      this.rows = [...collections].reverse().map((collection) => ({
         collection,
         downloaded: downloaded.includes(collection.id),
       }));
