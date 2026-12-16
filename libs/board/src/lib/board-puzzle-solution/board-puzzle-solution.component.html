@@ -9,7 +9,7 @@
         <ion-icon name="close-outline" class="text-2xl"></ion-icon>
       </button>
       <div class="flex items-center gap-3">
-        <span class="badge badge-md font-bold" style="background-color: #bf811c; color: white;">{{ puzzle.rating }}</span>
+        <span class="badge badge-md font-bold" style="background-color: var(--cc-elo, #e8a857); color: var(--cc-elo-content, #1b1206);">{{ puzzle.rating }}</span>
         <label class="flex items-center gap-1.5 cursor-pointer">
           <span class="text-xs text-base-content/60">Stockfish</span>
           <input
@@ -68,7 +68,7 @@
     <!-- Header (desktop only) -->
     <div class="hidden lg:flex items-center justify-between px-3 py-2 flex-shrink-0 border-b border-base-200">
       <div class="flex items-center gap-3">
-        <span class="badge badge-md font-bold" style="background-color: #bf811c; color: white;">{{ puzzle.rating }}</span>
+        <span class="badge badge-md font-bold" style="background-color: var(--cc-elo, #e8a857); color: var(--cc-elo-content, #1b1206);">{{ puzzle.rating }}</span>
         <label class="flex items-center gap-1.5 cursor-pointer">
           <span class="text-xs text-base-content/60">Stockfish</span>
           <input
@@ -89,7 +89,13 @@
       <div class="flex flex-col gap-3 px-4 py-3">
 
         <!-- Feedback con DaisyUI alert -->
-        @if (allowMoveArrows) {
+        @if (allowMoveArrows && solutionHelped) {
+          <!-- Se llegó al final con ayuda (mostrar jugada o reproducir): no es un acierto, es la solución -->
+          <div role="status" class="alert">
+            <ion-icon name="bulb-outline" class="text-xl"></ion-icon>
+            <span class="font-semibold">{{ 'PUZZLE_SOLUTION.feedback.solutionShown' | transloco }}</span>
+          </div>
+        } @else if (allowMoveArrows) {
           <div role="alert" class="alert alert-success">
             <ion-icon name="checkmark-circle-outline" class="text-xl"></ion-icon>
             <span class="font-semibold">{{ 'PUZZLE_SOLUTION.feedback.goodDone' | transloco }}</span>
@@ -127,26 +133,35 @@
           </div>
         }
 
-        <!-- Botones pista / solución -->
+        <!-- Ayudas, todas en neutro: pista, mostrar la jugada siguiente o reproducir la solución entera -->
         @if (!allowMoveArrows) {
-          <div class="flex gap-2">
+          <div class="grid grid-cols-2 gap-2">
             <button
-              class="btn btn-outline flex-1"
+              class="btn btn-outline"
               [disabled]="isClueActive || isAnyActionInProgress"
               (click)="showClue()">
               <ion-icon name="bulb-outline"></ion-icon>
               {{ 'PUZZLE_SOLUTION.actions.clue' | transloco }}
             </button>
             <button
-              class="btn btn-outline flex-1"
+              class="btn btn-outline"
               [disabled]="isAnyActionInProgress"
               (click)="puzzleMoveResponse('user')">
               @if (isShowingSolution) {
                 <span class="loading loading-spinner loading-xs"></span>
               } @else {
-                <ion-icon name="eye-outline"></ion-icon>
+                <ion-icon name="chevron-forward-outline"></ion-icon>
               }
-              {{ 'PUZZLE_SOLUTION.actions.solution' | transloco }}
+              {{ 'PUZZLE_SOLUTION.actions.showMove' | transloco }}
+            </button>
+            <button class="btn btn-outline col-span-2" [disabled]="isAnyActionInProgress" (click)="startMoves()">
+              @if (isPlaying) {
+                <span class="loading loading-spinner loading-sm"></span>
+                {{ 'PUZZLE_SOLUTION.actions.playing' | transloco }}
+              } @else {
+                <ion-icon name="play-outline"></ion-icon>
+                {{ 'PUZZLE_SOLUTION.actions.playSolution' | transloco }}
+              }
             </button>
           </div>
         }
@@ -156,23 +171,14 @@
           <span class="text-3xl font-bold tabular-nums">{{ time | secondsToMinutesSeconds }}</span>
         </div>
 
-        <!-- Botón principal -->
-        @if (allowMoveArrows) {
-          <button class="btn btn-primary btn-block" (click)="closeModal()">
-            {{ 'PUZZLE_SOLUTION.actions.close' | transloco }}
-          </button>
-        } @else {
-          <button class="btn btn-primary btn-block" [disabled]="isAnyActionInProgress" (click)="startMoves()">
-            @if (isPlaying) {
-              <span class="loading loading-spinner loading-sm"></span>
-              {{ 'PUZZLE_SOLUTION.actions.playing' | transloco }}
-            } @else if (isClosing) {
-              {{ 'PUZZLE_SOLUTION.actions.closing' | transloco }}
-            } @else {
-              {{ 'PUZZLE_SOLUTION.actions.playAndClose' | transloco }}
-            }
-          </button>
-        }
+        <!-- Cerrar: neutro mientras se resuelve; al terminar es la única acción que queda -->
+        <button
+          class="btn btn-block"
+          [class.btn-primary]="allowMoveArrows"
+          [disabled]="isAnyActionInProgress"
+          (click)="closeModal()">
+          {{ 'PUZZLE_SOLUTION.actions.close' | transloco }}
+        </button>
 
         <!-- Temas -->
         @if (themesTranslated.length) {

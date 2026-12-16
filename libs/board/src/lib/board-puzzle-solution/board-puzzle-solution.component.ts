@@ -28,6 +28,7 @@ import {
   chevronForwardOutline,
   playSkipForwardOutline,
   playForwardOutline,
+  playOutline,
   bulbOutline
 } from 'ionicons/icons';
 
@@ -116,6 +117,8 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
   time = 0;
 
   isClueActive = false;
+  /** Se pidió ver la jugada o reproducir la solución: al llegar al final no se felicita como un acierto. */
+  solutionHelped = false;
   okTextShow = false;
   wrongTextShow = false;
 
@@ -139,6 +142,7 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
       chevronForwardOutline,
       playSkipForwardOutline,
       playForwardOutline,
+      playOutline,
       bulbOutline
     });
   }
@@ -439,6 +443,7 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
   async puzzleMoveResponse(origin?: 'user') {
     // Si se llama desde el botón de usuario, desactivar por 3 segundos
     if (origin === 'user') {
+      this.solutionHelped = true;
       this.isShowingSolution = true;
       // Resetear después de 3 segundos
       setTimeout(() => {
@@ -537,13 +542,18 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
     turnBoard(this.board, orientation);
   }
 
+  /**
+   * Reproduce la solución desde la jugada actual hasta el final. Al terminar no cierra el modal: el
+   * tablero queda en la posición final, con las flechas para repasarla, y cerrar es otro botón.
+   */
   async startMoves() {
     this.isPlaying = true;
+    this.solutionHelped = true;
     // eslint-disable-next-line @typescript-eslint/prefer-for-of
     for (let i = this.currentMoveNumber + 1; i < this.arrayFenSolution.length; i++) {
       if (this.closeCancelMoves) {
         this.isPlaying = false;
-        break;
+        return;
       }
       let lastMove;
       if (!this.arrayFenSolution[i - 1]) {
@@ -551,24 +561,30 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
       } else {
         lastMove = this.arrayFenSolution[i - 1];
       }
+      this.board.removeMarkers();
       await this.board.setPosition(this.arrayFenSolution[i], true);
       this.soundsService.determineChessMoveType(lastMove, this.arrayFenSolution[i]);
+      this.currentMoveNumber = i;
+      // La jugada que lleva a la posición i es la i-1 de la solución
+      const move = this.arrayMovesSolution[i - 1];
+      if (move) {
+        this.showLastMove(move.slice(0, 2), move.slice(2, 4));
+      }
 
       await new Promise<void>((resolve) => {
         setTimeout(() => resolve(), 1000);
       });
-
-      if (this.arrayMovesSolution[i]) {
-        const from = this.arrayMovesSolution[i].slice(0, 2);
-        const to = this.arrayMovesSolution[i].slice(2, 4);
-        this.showLastMove(from, to);
-      }
     }
     this.isPlaying = false;
-    this.isClosing = true;
-    setTimeout(() => {
-      this.closeModal();
-    }, 1500);
+    if (this.closeCancelMoves) return;
+
+    // Mismo estado que al terminar el ejercicio: posición final y flechas para repasar
+    const lastIndex = this.arrayFenSolution.length - 1;
+    this.currentMoveNumber = lastIndex;
+    this.chessInstance.load(this.arrayFenSolution[lastIndex]);
+    this.fenToCompareAndPlaySound = this.chessInstance.fen();
+    this.allowMoveArrows = true;
+    this.stopTimer();
   }
 
   showLastMove(from?: string, to?: string) {
@@ -665,6 +681,8 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
   }
 
   ngOnDestroy() {
+    // Si el modal se cierra a mitad de «Reproducir solución» (fondo, atrás), el bucle se detiene
+    this.closeCancelMoves = true;
     // El facade es dueño del worker: termina el motor y detiene cualquier análisis en curso
     this.engine.dispose();
     this.stopTimer();

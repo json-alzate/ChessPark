@@ -23,8 +23,10 @@
         </span>
       </button>
       }
-      <button class="btn btn-ghost btn-square" (click)="turnRoundBoard()" [attr.aria-label]="'PUZZLE_SOLUTION.controls.flip' | transloco">
-        <ion-icon name="swap-vertical-outline" class="text-lg"></ion-icon>
+      <!-- Lo que la app ponga al lado de girar (p. ej. «Opciones del tablero»): <x boardControls /> -->
+      <ng-content select="[boardControls]"></ng-content>
+      <button class="btn btn-ghost btn-square size-11 lg:size-9" (click)="turnRoundBoard()" [attr.aria-label]="'PUZZLE_SOLUTION.controls.flip' | transloco">
+        <ion-icon name="swap-vertical-outline" class="text-xl"></ion-icon>
       </button>
     </div>
   </div>

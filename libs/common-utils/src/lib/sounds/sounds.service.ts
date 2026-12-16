@@ -22,6 +22,12 @@ export class SoundsService {
   castle: Howl;
   lowTime: Howl;
 
+  /**
+   * Interruptor general: apagado, ningún sonido de este servicio suena (jugadas, acierto,
+   * error, poco tiempo). La app lo fija al arrancar con el ajuste «Sonido» del usuario.
+   */
+  private enabled = true;
+
   constructor() {
     this.loadSounds();
   }
@@ -111,42 +117,57 @@ export class SoundsService {
       return 'move';
     }
 
+  /** Enciende o apaga todos los sonidos del servicio. */
+  setEnabled(enabled: boolean) {
+    this.enabled = enabled;
+  }
+
+  isEnabled(): boolean {
+    return this.enabled;
+  }
+
+  private play(sound: Howl) {
+    if (this.enabled) {
+      sound.play();
+    }
+  }
+
   playMoveSound() {
-    this.move.play();
+    this.play(this.move);
   }
 
   playCaptureSound() {
-    this.capture.play();
+    this.play(this.capture);
   }
 
   playCheckSound() {
-    this.check.play();
+    this.play(this.check);
   }
 
   playCheckmateSound() {
-    this.checkMate.play();
+    this.play(this.checkMate);
   }
 
   playCastleSound() {
-    this.castle.play();
+    this.play(this.castle);
   }
 
 
 
   playSelect() {
-    this.select.play();
+    this.play(this.select);
   }
 
   playLowTime() {
-    this.lowTime.play();
+    this.play(this.lowTime);
   }
 
   playError() {
-    this.error.play();
+    this.play(this.error);
   }
 
   playGood() {
-    this.good.play();
+    this.play(this.good);
   }
 
 }
