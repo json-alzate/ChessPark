@@ -52,8 +52,16 @@
 
 /* Variables globales de marca (chessColate) */
 :root {
-  /* Dorado de acento del ELO (según el diseño de referencia) */
+  /* Dorado del ELO: el único color de toda cifra de ELO (texto, gráficas e insignias). En los temas
+     claros (sin `ion-palette-dark`, que pone AppearanceService) se oscurece para leerse sobre blanco
+     (4,7:1); en los oscuros es el dorado de siempre. */
+  --cc-elo: #a0660f;
+  --cc-elo-content: #ffffff;
+}
+
+:root.ion-palette-dark {
   --cc-elo: #e8a857;
+  --cc-elo-content: #1b1206;
 }
 
 /* Tablero redimensionable en escritorio
@@ -304,6 +312,165 @@ body.cc-board-resizing {
   }
 }
 
+/* Menú lateral (app.component.html)
+ * ----------------------------------------------------------------------------
+ * Compacto para que en escritorio quepa entero sin desplazarse (probado a 1440×900, 1366×768 y 1280×720):
+ * ítems de 34 px, rótulos de grupo pequeños sin divisores y un pie de una línea. En el móvil (cajón) los
+ * ítems crecen a 40 px para el dedo. Desde 1280 px es fijo (`ion-split-pane`) y se puede contraer a una
+ * franja de iconos (`.cc-menu-collapsed`): los nombres pasan a ser solo para lectores de pantalla y el
+ * nombre sale como `title` al pasar el ratón. */
+.cc-menu-item {
+  @apply flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-[0.9375rem] leading-tight whitespace-nowrap transition-colors;
+  min-height: 2.25rem;
+
+  ion-icon {
+    @apply shrink-0 text-xl;
+  }
+
+  .cc-menu-label {
+    @apply min-w-0 truncate;
+  }
+
+  &:hover {
+    @apply bg-base-200;
+  }
+
+  &.menu-active {
+    @apply bg-primary/15 font-semibold text-primary;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-[-2px] outline-primary;
+  }
+}
+
+.cc-menu-section {
+  @apply px-3 pt-2.5 pb-0.5 text-xs font-semibold tracking-wide text-base-content/60 uppercase whitespace-nowrap;
+
+  // El separador de «Cerrar sesión» es un hueco con una línea, sin rótulo
+  &:empty {
+    @apply mx-3 my-1.5 h-px bg-base-content/10 p-0;
+  }
+}
+
+.cc-menu-collapsed-only,
+.cc-pane-only {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .cc-menu-item {
+    min-height: 2.125rem;
+    padding-block: 0.375rem;
+  }
+}
+
+/* Ventana baja (escritorio a 1366×768 o 1280×720, o un móvil con la barra del navegador): todavía más apretado,
+   porque el menú no se desplaza nunca. */
+@media (min-width: 1024px) and (max-height: 820px), (max-height: 760px) {
+  .cc-menu-item {
+    min-height: 1.875rem;
+    padding-block: 0.25rem;
+    font-size: 0.875rem;
+
+    ion-icon {
+      font-size: 1.125rem;
+    }
+  }
+
+  .cc-menu-section {
+    padding-top: 0.375rem;
+  }
+
+  .cc-menu-header img,
+  .cc-menu-header button > span:first-child {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .cc-menu-header {
+    padding-block: 0.25rem;
+  }
+
+  .cc-menu-footer .btn {
+    width: 1.75rem;
+    height: 1.75rem;
+    min-height: 1.75rem;
+  }
+}
+
+.cc-split-pane {
+  --side-width: 260px;
+  --side-min-width: 260px;
+  --side-max-width: 260px;
+  --border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+.cc-split-pane.split-pane-visible {
+  // Con el menú fijo: la hamburguesa, el «Iniciar sesión» y el avatar de la barra sobran (están en el menú)
+  .cc-menu-toggle,
+  .cc-hide-with-pane {
+    display: none !important;
+  }
+
+  .cc-pane-only {
+    display: inline-flex !important;
+  }
+
+  // Contraído: una franja de iconos
+  &.cc-menu-collapsed {
+    --side-width: 68px;
+    --side-min-width: 68px;
+    --side-max-width: 68px;
+
+    .cc-menu-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .cc-menu-collapsed-only {
+      display: inline-flex !important;
+    }
+
+    .cc-menu-item {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .cc-menu-section {
+      @apply mx-3 my-1.5 h-px bg-base-content/10 p-0;
+    }
+
+    .cc-menu-header > button {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .cc-menu-login {
+      padding-inline: 0;
+    }
+
+    .cc-menu-footer {
+      justify-content: center;
+      padding-inline: 0;
+    }
+  }
+}
+
+/* Tamaño táctil: un botón pequeño con texto (`btn-xs`/`btn-sm`: filtros, conmutadores, «Editar», «Sí/No») mide 44 px
+ * de alto en el móvil y vuelve a su tamaño en escritorio, donde se usa el ratón. Los de solo icono usan
+ * `size-11 lg:size-9` (ver STYLE_GUIDE, «Tamaño táctil»). */
+@media (max-width: 1023.98px) {
+  .btn.cc-tap {
+    height: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
 /* Ionic (modo iOS) deja dos píxeles fuera del área de scroll para el rebote del dedo. Con ratón ese
  * píxel de más pinta una barra de scroll en todas las pantallas aunque el contenido quepa. */
 @media (hover: hover) and (pointer: fine) {
@@ -425,6 +592,21 @@ ion-modal.profile-modal .ion-page {
   }
 }
 
+/* Presentación del bloque: en escritorio, diálogo centrado y opaco sobre la sesión (en móvil sigue a pantalla completa) */
+@media (min-width: 1024px) {
+  ion-modal.block-presentation-modal {
+    --width: 480px;
+    --height: min(600px, 86vh);
+    --border-radius: 16px;
+    --backdrop-opacity: 0.85;
+  }
+
+  ion-modal.block-presentation-modal::part(content) {
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+    box-shadow: 0 24px 48px rgb(0 0 0 / 35%);
+  }
+}
+
 /* Modal de añadir bloque: diálogo centrado en desktop con altura fija y scroll interno */
 @media (min-width: 1024px) {
   ion-modal.block-settings-modal-desktop {
@@ -458,6 +640,36 @@ ion-modal.profile-modal .ion-page {
   ion-modal.kt-settings-modal::part(content) {
     border-radius: 16px;
     animation: none;
+  }
+}
+
+/* Opciones del tablero (`app-board-options-button`): mide lo que su contenido. En el móvil es una
+   hoja inferior (breakpoints [0, 1]); en escritorio, un diálogo centrado. El fondo no se oscurece
+   tanto: los cambios se ven en el tablero de atrás. `.ion-page` relativo es el truco de Ionic para
+   que el modal tome el alto de su contenido. */
+ion-modal.board-options-modal {
+  --height: auto;
+  --border-radius: 16px;
+}
+
+ion-modal.board-options-modal .ion-page {
+  position: relative;
+  display: block;
+  contain: content;
+}
+
+ion-modal.board-options-modal .board-options-sheet {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+@media (min-width: 1024px) {
+  ion-modal.board-options-modal {
+    --width: 460px;
+  }
+
+  ion-modal.board-options-modal::part(content) {
+    border-radius: 16px;
   }
 }
 
@@ -560,5 +772,124 @@ ion-modal.profile-modal .ion-page {
     padding-inline: 0.75rem;
     gap: 0.375rem;
     border-radius: var(--radius-field, 0.5rem);
+  }
+}
+
+/* Estilo con alma de juego
+ * ----------------------------------------------------------------------------
+ * Piezas pequeñas que vienen del Chess Runner y que usa toda la app para que jugar y lograr algo se
+ * sienta como en un juego, sin mascotas ni pasos extra. Todo sale de los colores del tema y respeta
+ * «reducir movimiento». Ver STYLE_GUIDE, «Estilo con alma de juego».
+ *   .cc-stat            ficha de marcador: rótulo pequeño en mayúsculas y número grande
+ *   .cc-win-title       título de logro con sombra de píxel (solo cuando se logra algo)
+ *   .cc-seal            insignia que cae con un rebote («¡Nuevo récord!», «64/64»)
+ *   .cc-rise            panel o tarjeta de resultado que sube al aparecer
+ *   .cc-pop / .cc-shake el tablero o la pieza al acertar o al fallar
+ *   .cc-press           botón de acción que se hunde un poco al pulsarlo */
+.cc-stat {
+  @apply flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-base-100 px-2 py-2.5 text-center ring-1 ring-base-content/10;
+}
+
+.cc-stat-label {
+  @apply flex items-center gap-1 text-xs font-bold tracking-wide text-base-content/60 uppercase;
+}
+
+.cc-stat-value {
+  @apply text-2xl leading-tight font-black tabular-nums;
+}
+
+/* Las insignias pequeñas de DaisyUI quedan con el texto pegado al borde: un poco más de aire en toda la app */
+.badge-sm {
+  padding-inline: 0.625rem;
+}
+
+.badge-xs {
+  padding-inline: 0.4375rem;
+}
+
+/* Chip de dato (piezas, color, ELO del ejercicio): una cápsula con aire, no una insignia apretada */
+.cc-chip {
+  @apply inline-flex h-7 items-center gap-1.5 rounded-full bg-base-200 px-3 text-xs font-semibold whitespace-nowrap text-base-content/80 ring-1 ring-base-content/10;
+}
+
+.cc-win-title {
+  text-shadow: 2px 2px 0 color-mix(in oklab, var(--color-base-content) 18%, transparent);
+}
+
+.cc-seal {
+  animation: cc-seal 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+
+  // Como insignia de DaisyUI su relleno es justo: el sello es un premio y necesita aire alrededor del texto
+  &.badge {
+    @apply h-auto gap-1.5 px-4 py-1.5 leading-tight whitespace-nowrap;
+  }
+}
+
+.cc-rise {
+  animation: cc-rise 0.3s ease-out both;
+}
+
+.cc-pop {
+  animation: cc-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cc-shake {
+  animation: cc-shake 0.28s ease-in-out;
+}
+
+.cc-press {
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--color-base-content) 22%, transparent);
+
+  &:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--color-base-content) 22%, transparent);
+  }
+}
+
+@keyframes cc-seal {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cc-pop {
+  40% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes cc-shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-seal,
+  .cc-rise,
+  .cc-pop,
+  .cc-shake {
+    animation: none;
   }
 }

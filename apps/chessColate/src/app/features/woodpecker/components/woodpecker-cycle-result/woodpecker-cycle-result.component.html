@@ -1,9 +1,7 @@
-<div class="grid grid-cols-2 gap-2">
-  <div class="rounded-box bg-base-200 px-3 py-2" data-testid="result-accuracy">
-    <div class="text-[11px] font-bold uppercase tracking-wide text-base-content/60">
-      {{ 'WOODPECKER.progress.accuracy' | transloco }}
-    </div>
-    <div class="text-2xl font-extrabold text-primary">{{ roundedPercent(current.accuracy) }} %</div>
+<div class="flex gap-2">
+  <div class="cc-stat" data-testid="result-accuracy">
+    <span class="cc-stat-label">{{ 'WOODPECKER.progress.accuracy' | transloco }}</span>
+    <span class="cc-stat-value text-primary">{{ roundedPercent(current.accuracy) }} %</span>
     <div class="text-xs text-base-content/60">{{ current.solved }} / {{ current.answered }}</div>
     @if (accuracyTrend && accuracyTrend !== 'same') {
     <div class="mt-1 text-xs font-semibold" [class.text-success]="accuracyTrend === 'better'"
@@ -17,11 +15,9 @@
     }
   </div>
 
-  <div class="rounded-box bg-base-200 px-3 py-2" data-testid="result-time">
-    <div class="text-[11px] font-bold uppercase tracking-wide text-base-content/60">
-      {{ 'WOODPECKER.progress.time' | transloco }}
-    </div>
-    <div class="text-2xl font-extrabold">{{ formatDuration(current.totalTimeMs) }}</div>
+  <div class="cc-stat" data-testid="result-time">
+    <span class="cc-stat-label">{{ 'WOODPECKER.progress.time' | transloco }}</span>
+    <span class="cc-stat-value">{{ formatDuration(current.totalTimeMs) }}</span>
     <div class="text-xs text-base-content/60">
       {{ 'WOODPECKER.progress.perExercise' | transloco: { time: formatDuration(current.avgTimeMs) } }}
     </div>

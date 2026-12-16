@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AlertController, IonContent, IonIcon } from '@ionic/angular/standalone';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
@@ -44,7 +44,7 @@ addIcons({
 @Component({
   selector: 'app-storage',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe, IonContent, IonIcon, NavbarComponent],
+  imports: [RouterLink, CommonModule, TranslocoPipe, IonContent, IonIcon, NavbarComponent],
   templateUrl: './storage.page.html',
   styleUrls: ['./storage.page.scss'],
 })

@@ -1,13 +1,13 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonIcon, ModalController, MenuController, ToastController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { logoApple, logoGooglePlaystore } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
 import { LoginComponent } from '../login/login.component';
-import { DonationModalComponent } from '../donation-modal/donation-modal.component';
+import { ProfileModalComponent } from '../profile-modal/profile-modal.component';
 import { ProfileService } from '@core/account/profile.service';
 import { Capacitor } from '@capacitor/core';
 import { AuthService } from '@core/account/auth.service';
@@ -20,7 +20,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, IonIcon, TranslocoPipe],
+  imports: [CommonModule, IonIcon, RouterLink, TranslocoPipe],
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.scss'],
 })
@@ -119,10 +119,13 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
 
-  logout() {
-    this.authService.logout().subscribe(() => {
-      console.log('Sesión cerrada');
+  /** La foto y el nombre de la barra abren el perfil: foto, apodo y país. */
+  async openProfile(): Promise<void> {
+    const modal = await this.modalController.create({
+      component: ProfileModalComponent,
+      cssClass: 'profile-modal',
     });
+    await modal.present();
   }
 
   /**

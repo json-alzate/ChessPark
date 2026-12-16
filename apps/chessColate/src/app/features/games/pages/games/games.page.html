@@ -9,7 +9,7 @@
         <div class="breadcrumbs text-sm mb-1">
           <ul>
             <li>
-              <a (click)="goToHome()" class="cursor-pointer gap-1">
+              <a routerLink="/home" class="cursor-pointer gap-1">
                 <ion-icon name="home-outline" class="h-4 w-4"></ion-icon>
                 <span>{{ 'MENU.navigation.home' | transloco }}</span>
               </a>
@@ -18,9 +18,9 @@
         </div>
         <div class="flex items-center justify-between gap-3">
           <h2 class="text-2xl font-bold">{{ 'GAMES.title' | transloco }}</h2>
-          <button class="btn btn-ghost btn-sm btn-circle" (click)="refresh()"
+          <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-9" (click)="refresh()"
             [attr.aria-label]="'GAMES.refresh' | transloco">
-            <ion-icon name="refresh-outline" class="text-xl"></ion-icon>
+            <ion-icon name="refresh-outline" class="text-xl" aria-hidden="true"></ion-icon>
           </button>
         </div>
         <p class="text-sm opacity-60 mt-1">{{ 'GAMES.subtitle' | transloco }}</p>
@@ -50,8 +50,8 @@
             <ul class="cc-page-grid">
               @for (row of downloadedRows; track row.collection.id) {
                 <li>
-                  <button class="w-full text-left bg-base-100 border border-base-content/10
-                                 rounded-box p-4 flex items-center justify-between gap-3"
+                  <button type="button" class="w-full text-left bg-base-100 border border-base-content/10
+                                 rounded-box p-4 flex items-center justify-between gap-3 transition-colors hover:bg-base-200/40 active:scale-[0.99]"
                     (click)="openCollection(row)">
                     <div class="min-w-0">
                       <div class="text-base font-bold truncate">{{ row.collection.name }}</div>
@@ -76,38 +76,44 @@
             </h3>
             <ul class="cc-page-grid">
               @for (row of availableRows; track row.collection.id) {
-                <li class="bg-base-100 border border-base-content/10 rounded-box p-4">
-                  <div class="flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                      <div class="text-base font-bold truncate">{{ row.collection.name }}</div>
-                      <div class="text-xs opacity-60 mt-0.5">{{ row.collection.reign }}</div>
-                      <div class="text-xs opacity-60">
-                        {{ 'GAMES.gamesCount' | transloco: { count: row.collection.games } }}
-                        · {{ formatBytes(row.collection.sizeBytes) }}
+                <!-- Toda la tarjeta descarga (no solo el botón): luego la colección pasa a «En tu dispositivo» -->
+                <li>
+                  <button type="button"
+                    class="w-full text-left bg-base-100 border border-base-content/10 rounded-box p-4 transition-colors hover:bg-base-200/40 active:scale-[0.99]"
+                    [class.cursor-default]="row.progress !== undefined"
+                    [attr.aria-busy]="row.progress !== undefined"
+                    (click)="download(row)" [attr.data-testid]="'collection-' + row.collection.id">
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="text-base font-bold truncate">{{ row.collection.name }}</div>
+                        <div class="text-xs opacity-60 mt-0.5">{{ row.collection.reign }}</div>
+                        <div class="text-xs opacity-60">
+                          {{ 'GAMES.gamesCount' | transloco: { count: row.collection.games } }}
+                          · {{ formatBytes(row.collection.sizeBytes) }}
+                        </div>
                       </div>
+
+                      @if (row.progress === undefined) {
+                        <span class="btn btn-circle btn-primary size-11 lg:size-9 shrink-0 pointer-events-none">
+                          <ion-icon [name]="row.failed ? 'refresh-outline' : 'download-outline'" class="text-lg" aria-hidden="true"></ion-icon>
+                          <span class="sr-only">{{ (row.failed ? 'GAMES.retry' : 'GAMES.download') | transloco }}</span>
+                        </span>
+                      } @else if (progressPercent(row) !== null) {
+                        <span class="text-sm font-mono shrink-0">{{ progressPercent(row) }}%</span>
+                      } @else {
+                        <span class="loading loading-spinner loading-sm shrink-0"></span>
+                      }
                     </div>
 
-                    @if (row.progress === undefined) {
-                      <button class="btn btn-sm btn-circle btn-primary shrink-0"
-                        (click)="download(row)"
-                        [attr.aria-label]="'GAMES.download' | transloco">
-                        <ion-icon name="download-outline" class="text-lg"></ion-icon>
-                      </button>
-                    } @else if (progressPercent(row) !== null) {
-                      <span class="text-sm font-mono shrink-0">{{ progressPercent(row) }}%</span>
-                    } @else {
-                      <span class="loading loading-spinner loading-sm shrink-0"></span>
+                    @if (row.progress !== undefined) {
+                      <progress class="progress progress-primary w-full mt-3 h-1.5"
+                        [value]="progressPercent(row) ?? 0" max="100"></progress>
                     }
-                  </div>
 
-                  @if (row.progress !== undefined) {
-                    <progress class="progress progress-primary w-full mt-3 h-1.5"
-                      [value]="progressPercent(row) ?? 0" max="100"></progress>
-                  }
-
-                  @if (row.failed) {
-                    <p class="text-xs text-error mt-2">{{ 'GAMES.downloadFailed' | transloco }}</p>
-                  }
+                    @if (row.failed) {
+                      <p class="text-xs text-error mt-2" role="alert">{{ 'GAMES.downloadFailed' | transloco }}</p>
+                    }
+                  </button>
                 </li>
               }
             </ul>
@@ -116,8 +122,9 @@
 
         <!-- PGN propio -->
         <section>
-          <button class="w-full bg-base-100 border border-base-content/10 rounded-box p-4
+          <button type="button" class="w-full bg-base-100 border border-base-content/10 rounded-box p-4
                          flex items-center gap-3 text-left"
+            [attr.aria-expanded]="showPasteForm"
             (click)="togglePasteForm()">
             <ion-icon name="document-text-outline" class="text-xl opacity-60"></ion-icon>
             <span class="text-base">{{ 'GAMES.ownPgn' | transloco }}</span>
@@ -126,11 +133,12 @@
           @if (showPasteForm) {
             <div class="bg-base-100 border border-base-content/10 border-t-0 rounded-box p-4 mt-2">
               <textarea class="textarea textarea-bordered w-full h-32 text-xs font-mono"
+                [attr.aria-label]="'GAMES.ownPgn' | transloco"
                 [(ngModel)]="pastedPgn"
                 [placeholder]="'GAMES.pastePlaceholder' | transloco"></textarea>
 
               <div class="flex items-center gap-2 mt-3">
-                <button class="btn btn-sm btn-primary" (click)="openPastedPgn()"
+                <button type="button" class="btn btn-sm btn-primary" (click)="openPastedPgn()"
                   [disabled]="!pastedPgn.trim()">
                   {{ 'GAMES.openPgn' | transloco }}
                 </button>

@@ -156,7 +156,7 @@ function readSeen(): Record<string, string> {
       @if (!compact) {
       <div class="flex flex-wrap justify-center gap-1" role="group" [attr.aria-label]="'CHESS_RUNNER.world.chooseZone' | transloco">
         @for (z of map.zones; track z.id) {
-        <button type="button" class="btn btn-xs" data-testid="world-zone" [attr.data-reached]="reached(z.id)"
+        <button type="button" class="btn btn-xs cc-tap" data-testid="world-zone" [attr.data-reached]="reached(z.id)"
           [class.btn-primary]="z.id === zone?.id" [class.btn-ghost]="z.id !== zone?.id" [attr.aria-pressed]="z.id === zone?.id"
           (click)="zoneId = z.id">
           {{ z.id }}@if (!reached(z.id)) {<ion-icon name="lock-closed" aria-hidden="true"></ion-icon>}
@@ -230,11 +230,11 @@ function readSeen(): Record<string, string> {
         </span>
         <!-- Para mirar las demás zonas (y volver a un nivel de una anterior) -->
         <div class="absolute right-2 top-2 z-10 flex gap-1" data-testid="world-zone-nav">
-          <button type="button" class="btn btn-circle btn-xs bg-base-100/85" data-testid="world-zone-prev" [disabled]="zoneNumber <= 1"
+          <button type="button" class="btn btn-circle size-11 lg:size-9 bg-base-100/85" data-testid="world-zone-prev" [disabled]="zoneNumber <= 1"
             [attr.aria-label]="'CHESS_RUNNER.world.prevZone' | transloco" (click)="stepZone(-1)">
             <ion-icon name="chevron-back" aria-hidden="true"></ion-icon>
           </button>
-          <button type="button" class="btn btn-circle btn-xs bg-base-100/85" data-testid="world-zone-next" [disabled]="zoneNumber >= map.zones.length"
+          <button type="button" class="btn btn-circle size-11 lg:size-9 bg-base-100/85" data-testid="world-zone-next" [disabled]="zoneNumber >= map.zones.length"
             [attr.aria-label]="'CHESS_RUNNER.world.nextZone' | transloco" (click)="stepZone(1)">
             <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
           </button>

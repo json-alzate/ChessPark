@@ -11,7 +11,7 @@
           <div class="breadcrumbs">
             <ul>
               <li>
-                <a (click)="goToHome()" class="cursor-pointer text-sm gap-2">
+                <a routerLink="/home" class="cursor-pointer text-sm gap-2">
                   <ion-icon name="home-outline" class="h-4 w-4"></ion-icon>
                   <span>{{ 'MENU.navigation.home' | transloco }}</span>
                 </a>
@@ -24,10 +24,14 @@
           <h2 class="text-2xl font-bold transition-all duration-300">
             {{ 'COORDINATES.title' | transloco }}
           </h2>
-          <button class="btn btn-circle btn-ghost btn-sm" id="settings-trigger" [attr.aria-label]="'APP.components.settings' | transloco">
-            <ion-icon name="settings-outline" class="text-xl"></ion-icon>
-          </button>
+          <div class="flex items-center gap-1">
+            <app-how-to-play-button mode="coordinates" />
+            <button class="btn btn-circle btn-ghost btn-sm" id="settings-trigger" [attr.aria-label]="'APP.components.settings' | transloco">
+              <ion-icon name="settings-outline" class="text-xl"></ion-icon>
+            </button>
+          </div>
         </div>
+        <p class="text-sm text-base-content/70 mt-1">{{ 'COORDINATES.subtitle' | transloco }}</p>
       </div>
 
       <!-- Body: 1 columna en mobile, 2 columnas en desktop -->
@@ -44,13 +48,19 @@
             <app-board-resize-handle [reserve]="240"></app-board-resize-handle>
           </div>
 
-          <!-- Timer -->
-          <app-timer [time]="time" [progressValue]="progressValue" [timeColor]="timeColor"
-            [infiniteMode]="gameSettings.infiniteMode"></app-timer>
+          <!-- Timer y, a su derecha, opciones del tablero (fila bajo el tablero; aquí no hay botón de girar) -->
+          <div class="flex items-center gap-2">
+            <app-timer class="min-w-0 flex-1" [time]="time" [progressValue]="progressValue" [timeColor]="timeColor"
+              [infiniteMode]="gameSettings.infiniteMode"></app-timer>
+            <app-board-options-button class="mt-2" />
+          </div>
         </div>
 
         <!-- COLUMNA DERECHA: Controles -->
         <div class="flex flex-col gap-2 mt-2 lg:mt-0 lg:w-[360px] lg:flex-shrink-0">
+
+          <!-- Cómo se juega: la primera vez sale sola (y se esconde mientras se juega) -->
+          <app-how-to-play mode="coordinates" [steps]="howToSteps" [hideAuto]="isPlaying" />
 
           <!-- Controles de orientación (solo si !isPlaying) -->
           <app-board-orientation-controls [boardOrientation]="boardOrientation" [isPlaying]="isPlaying"
@@ -64,22 +74,27 @@
           }
 
           @if (!isPlaying) {
-          <button class="btn btn-lg btn-primary w-full" (click)="play()">
+          <button class="btn btn-lg btn-primary cc-press w-full font-bold" (click)="play()">
+            <ion-icon name="play" aria-hidden="true"></ion-icon>
             {{ 'COORDINATES.actions.play' | transloco }}
           </button>
 
           <!-- Scoreboard -->
-          <app-scoreboard [bestScores]="bestScores" [userStats]="userStats"></app-scoreboard>
+          <app-scoreboard [bestScores]="bestScores" [bestByColor]="bestScoresByColor" [userStats]="userStats"></app-scoreboard>
           }
 
           <!-- Estadísticas del juego actual -->
           <app-game-stats [currentGameStats]="currentGameStats" [isPlaying]="isPlaying"></app-game-stats>
 
-          @if (isPlaying && gameSettings.infiniteMode) {
-          <div class="flex justify-center" (click)="stopGame()">
-            <button class="btn btn-error w-50">
+          @if (isPlaying) {
+          <div class="flex flex-col items-center gap-1">
+            <button class="btn btn-outline h-11 min-w-40 lg:btn-sm" (click)="endRound()">
+              <ion-icon name="stop-outline" aria-hidden="true"></ion-icon>
               {{ 'COORDINATES.actions.stopGame' | transloco }}
             </button>
+            @if (!gameSettings.infiniteMode) {
+            <span class="text-xs text-base-content/60">{{ 'COORDINATES.actions.stopGameHint' | transloco }}</span>
+            }
           </div>
           }
         </div>
@@ -93,7 +108,8 @@
     [squaresGood]="squaresGood" [squaresBad]="squaresBad" [currentColorInBoard]="currentColorInBoard"
     [currentGameStats]="currentGameStats"
     [bestScoreByColor]="getBestScoreByColor(currentColorInBoard === 'white' ? 'w' : 'b')"
-    (closeModal)="closeResultsModal()"></app-game-results-modal>
+    [previousBestByColor]="previousBestByColor" [infiniteMode]="lastRoundInfinite"
+    (closeModal)="closeResultsModal()" (playAgain)="playAgain()"></app-game-results-modal>
 
   <!-- Menú Lateral de Configuración -->
   <app-settings-side-menu [settings]="gameSettings" [isPlaying]="isPlaying" [appVersion]="'v1.0.2'"

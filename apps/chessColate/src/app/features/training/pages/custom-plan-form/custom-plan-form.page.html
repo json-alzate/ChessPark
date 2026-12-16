@@ -84,7 +84,7 @@
             <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/60">
               {{ 'COMMON.chess.blocks' | transloco }}
             </h3>
-            <span class="text-xs text-base-content/40">{{ blocks.length }} / 5</span>
+            <span class="text-xs text-base-content/60">{{ blocks.length }} / 5</span>
           </div>
 
           @if (!canModifyBlocks(planElos)) {
@@ -157,7 +157,7 @@
                   @if (canModifyBlocks(planElos)) {
                     <button
                       type="button"
-                      class="btn btn-ghost btn-square btn-xs text-error shrink-0"
+                      class="btn btn-ghost btn-square size-11 lg:size-9 text-error shrink-0"
                       (click)="removeBlock($index)"
                       [attr.aria-label]="'CUSTOM_TRAINING.actions.removeBlock' | transloco"
                     >

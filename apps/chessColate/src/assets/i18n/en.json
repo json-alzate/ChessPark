@@ -6,8 +6,8 @@
       "close": "Close",
       "add": "Add",
       "save": "Save",
-      "login": "Login",
-      "register": "Register",
+      "login": "Log in",
+      "register": "Create account",
       "continue": "Continue",
       "back": "Back"
     },
@@ -17,13 +17,13 @@
       "minSec": "min:sec"
     },
     "chess": {
-      "whites": "Whites",
-      "blacks": "Blacks",
+      "whites": "White",
+      "blacks": "Black",
       "block": "Block",
       "blocks": "Blocks",
       "puzzles": "Exercises",
       "total": "Total",
-      "start": "Start",
+      "start": "Play",
       "score": "Score",
       "theme": "Theme",
       "opening": "Opening",
@@ -36,19 +36,19 @@
   },
   "AUTH": {
     "login": {
-      "menuBar": "Login / Sign up",
-      "withGoogle": "Login with Google",
-      "emailPassword": "Email and Password",
+      "menuBar": "Log in",
+      "withGoogle": "Log in with Google",
+      "emailPassword": "Email and password",
       "emailPlaceholder": "Email",
-      "emailInput": "Login with email",
+      "emailInput": "Log in with your email",
       "passwordPlaceholder": "Password",
-      "loginButton": "Sign in",
+      "loginButton": "Log in",
       "segments": {
-        "loginSegment": "Login with email",
-        "registerSegment": "Sign up"
+        "loginSegment": "Log in",
+        "registerSegment": "Create account"
       },
       "resetPasswordButton": "Reset password",
-      "passwordResetTitle": "Reset Password",
+      "passwordResetTitle": "Reset password",
       "passwordResetEmailSent": "An email has been sent to reset your password"
     },
     "register": {
@@ -56,14 +56,14 @@
       "registerInput": "Sign up with your email",
       "createPasswordPlaceholder": "Create a password",
       "confirmPasswordPlaceholder": "Confirm password",
-      "registerButton": "Sign up",
-      "passwordRequired": "Password is required",
-      "confirmPasswordRequired": "Password confirmation is required",
+      "registerButton": "Create account",
+      "passwordRequired": "Enter your password.",
+      "confirmPasswordRequired": "Repeat the password.",
       "passwordsDoNotMatch": "Passwords do not match",
       "termsAndConditions": "By signing up, you agree to our Terms of Service and Privacy Policy."
     },
     "resetPassword": {
-      "title": "Reset Password",
+      "title": "Reset password",
       "message": "Email sent with password reset instructions",
       "instructions": "We sent you an email with instructions on how to reset your password",
       "button": "Reset password",
@@ -71,50 +71,54 @@
       "emailSentMessage": "An email has been sent to reset your password"
     },
     "errors": {
-      "loginError": "Login Error",
-      "loginFailed": "Failed to sign in. Please check your credentials.",
-      "registerError": "Register Error",
-      "registerFailed": "Error signing up. Please try with another email.",
+      "loginError": "Couldn't log in",
+      "loginFailed": "We couldn't log you in. Check your email and password.",
+      "registerError": "Couldn't create the account",
+      "registerFailed": "Couldn't create the account. Try another email.",
       "passwordsNoMatch": "Passwords do not match",
       "emailInUse": "Email is already in use",
       "emailRequired": "Email is required",
       "emailInvalid": "The email is not valid",
-      "passwordRequired": "Password is required",
+      "passwordRequired": "Enter your password.",
       "passwordMinLength": "Password must have at least 8 characters",
-      "confirmPasswordRequired": "Password confirmation is required",
+      "confirmPasswordRequired": "Repeat the password.",
       "confirmPasswordNotMatch": "Passwords do not match"
     },
     "divider": "OR"
   },
   "MENU": {
-    "sections": {"train": "Train", "study": "Study", "practice": "Practice", "account": "App and account"},
+    "sections": {"train": "Train", "study": "Study", "challenges": "Challenges", "account": "App and account"},
     "navigation": {
       "home": "Home",
-      "training": "Training",
+      "training": "Sessions",
       "coordinates": "Coordinates",
+      "reto333": "333 Challenge",
       "squares": "Squares",
-      "privacy": "Privacy"
-    }
+      "privacy": "Privacy",
+      "analytics": "Game analysis"
+    },
+    "collapse": "Collapse menu",
+    "expand": "Expand menu"
   },
   "PUZZLES": {
     "menu": {
-      "title": "Training",
-      "warmup": "Warmup",
-      "customTraining": "Custom Training",
+      "title": "Sessions",
+      "warmup": "Warm-up",
+      "customTraining": "My sessions",
       "history": "History"
     },
     "general": {
       "puzzles": "Exercises",
       "total": "Total",
-      "start": "Start",
+      "start": "Play",
       "score": "Score",
       "theme": "Theme",
       "opening": "Opening",
       "panel": "Panel",
-      "continueTraining": "Continue training",
+      "continueTraining": "Keep playing",
       "continuousTraining": "Continuous training",
-      "resolveUnlimited": "Solve unlimited exercises",
-      "trainNow": "Train now"
+      "resolveUnlimited": "Endless exercises, one after another",
+      "trainNow": "Play"
     },
     "loader": {
       "creatingRoutine": "Creating session…",
@@ -128,15 +132,15 @@
       "anyColor": "Any color"
     },
     "elo": {
-      "yours": "Your rating"
+      "yours": "Your ELO"
     },
     "with": " with ",
     "modes": {
       "randomThemeWith": "Random theme with ",
       "weaknessWith": "Weakness with ",
       "sameOpeningAndTheme": "Same opening and theme",
-      "sameThemeLessTime": "Same theme less time",
-      "sameOpeningRandomThemeBlind": "Same opening random theme blindfold",
+      "sameThemeLessTime": "Same theme, less time",
+      "sameOpeningRandomThemeBlind": "Same random theme, blindfold",
       "sameRandomTheme": "Same random theme",
       "weaknessWithAnyColor": "Weakness with any color",
       "randomThemeWithAnyColor": "Random theme with any color",
@@ -157,18 +161,27 @@
       "blackToMove": "Black to move."
     },
     "exitTraining": {
-      "title": "Exit training",
-      "message": "Are you sure you want to exit the training?",
-      "cancel": "Cancel",
-      "confirm": "Exit"
+      "title": "Leave the session?",
+      "message": "Sure you want to leave the session?",
+      "messagePlayed": "Exercises played: {{count}}. If you leave now, the session isn't saved to your history and you won't see its summary.",
+      "messageEmpty": "If you leave now, the session isn't saved to your history.",
+      "cancel": "Keep playing",
+      "confirm": "Leave"
     }
   },
   "TRAINING": {
     "noPuzzles": {"title": "We couldn't load the exercises", "message": "Check your connection and try again."},
+    "feedback": {"good": "Nice!", "bad": "That's not the best move", "timeOut": "Time's up"},
+    "blocks": {"chip": "Block {{current}}/{{total}}", "sessionTime": "Time left in the block"},
+    "continuousStats": {
+      "guestTitle": "Your strong and weak themes",
+      "guestMessage": "Log in and every exercise will add to your ELO per theme. You'll see which themes you do best at and which ones to practice.",
+      "empty": "No exercises solved yet. Solve a few and your themes will show up here."
+    },
     "loadingPuzzles": "Loading exercises…",
-    "starting": "Starting training…",
+    "starting": "Getting continuous training ready…",
     "menu": {
-      "customTrainingSlideTitle": "Your custom sessions",
+      "customTrainingSlideTitle": "My sessions",
       "warmup": "Warmup",
       "backToCalm": "Back to calm"
     },
@@ -233,7 +246,7 @@
       },
       "plan30": {
         "title": "Classical",
-        "lead": "Deep training",
+        "lead": "Deep session",
         "summary": "of stamina, blindfold calculation and endgames.",
         "phases": {
           "p1": "Warmup",
@@ -250,7 +263,8 @@
     "skip": "Skip",
     "back": "Back",
     "next": "Next",
-    "start": "Start training",
+    "start": "Play",
+    "goToStep": "Go to step {{step}} of {{total}}",
     "slides": {
       "tactics": {
         "title": "Tactics are your biggest lever",
@@ -271,13 +285,13 @@
       },
       "habit": {
         "title": "Build the habit, enjoy the ride",
-        "description": "Streaks, ELO and challenges make training every day feel natural. Your chess ritual starts here."
+        "description": "Your ELO, days in a row and challenges turn training into a habit. Your chess ritual starts here."
       }
     }
   },
   "CUSTOM_TRAINING": {
     "form": {
-      "title": "Create your training session",
+      "title": "Create your session",
       "description1": "A session consists of up to 5 blocks.",
       "description2": "Each block can contain a series of exercises with the adjustments you define."
     },
@@ -290,20 +304,20 @@
       "nameLabel": "Name of the session"
     },
     "errors": {
-      "nameRequired": "The name is required",
-      "nameMaxLength": "The name is too long"
+      "nameRequired": "Give the session a name.",
+      "nameMaxLength": "The name is too long."
     },
     "actions": {
       "addBlock": "Add block",
-      "removeBlock": "Remove block",
-      "editAndPlay": "Edit and play",
-      "editOnly": "Edit only",
+      "removeBlock": "Delete block",
+      "editAndPlay": "Save and play",
+      "editOnly": "Save",
       "saveAndPlay": "Save and play",
       "cancel": "Cancel",
       "login": "Log in"
     },
-    "authRequired": "Sign in to create a custom session.",
-    "blocksLockedReason": "Blocks cannot be modified because this session has already been played."
+    "authRequired": "Log in to create a custom session.",
+    "blocksLockedReason": "This session has already been played, so its blocks can't be changed."
   },
   "NEW_BLOCK": {
     "form": {
@@ -317,11 +331,11 @@
       "time": "time",
       "unlimited": "Unlimited",
       "puzzlesCount": "Number of exercises",
-      "timeByPuzzle": "Time by exercise"
+      "timeByPuzzle": "Time per exercise"
     },
     "options": {
-      "showSolution": "Show solution",
-      "stream": "Stream",
+      "showSolution": "See solution after a miss",
+      "stream": "Play the solution on the board",
       "showElo": "Show exercise ELO",
       "blind": "Blindfold",
       "timeVisible": "Time visible"
@@ -374,11 +388,17 @@
     "like": "Like",
     "unlike": "Unlike",
     "repeatPlan": "Repeat session",
-    "selectRoutine": "Select another session",
+    "selectRoutine": "Choose another session",
+    "sessionDone": "Session finished",
+    "newRecord": "New record!",
+    "achievement": {"perfect": "Perfect session!", "great": "Great session!"},
+    "stats": {"solved": "Solved", "accuracy": "Accuracy", "time": "Time", "elo": "ELO"},
+    "blockScore": "{{solved}} of {{played}} solved",
+    "guestElo": "Log in to keep your ELO: every session moves it and you see how much you gained.",
     "loginRequired": {
-      "title": "Sign in to view your statistics",
-      "message": "By signing in, you'll be able to view and track your progress in real time. Your statistics will be automatically saved every time you complete a session.",
-      "loginButton": "Sign in"
+      "title": "Your strong and weak themes",
+      "message": "Log in and every session will add to your ELO per theme. You'll see which themes you do best at and which ones to practice.",
+      "loginButton": "Log in"
     }
   },
   "PLAN_CHART": {
@@ -389,39 +409,43 @@
     "list": "List"
   },
   "PLANS_HISTORY": {
-    "deleteConfirm": {"title": "Delete session", "message": "Are you sure you want to delete this session from your history?"},
+    "deleteConfirm": {"title": "Delete this session?", "message": "It's removed from this device's history and can't be recovered. Your ELO isn't affected."},
     "title": "History",
     "more": "All history",
-    "empty": "No saved sessions",
-    "emptyDescription": "Sessions you complete will be automatically saved here",
+    "empty": "You haven't finished a session yet",
+    "emptyDescription": "When you finish one, you'll see your score, your time and how your ELO moved here.",
+    "emptyAction": "Choose a session",
+    "daysInARow": "{{ count }} days in a row",
+    "dayInARow": "{{ count }} day in a row",
+    "daysInARowHint": "Days in a row with at least one session",
     "viewDetails": "View details",
     "delete": "Delete",
     "puzzlesPlayed": "Exercises played",
     "elo": "ELO",
     "blocks": "Blocks",
     "successRate": "Success rate",
-    "streak": "Streak",
+    "streak": "Days in a row",
     "days": "days",
     "day": "day",
     "today": "Today",
     "yesterday": "Yesterday",
     "planSaved": "{{ count }} saved session",
     "plansSaved": "{{ count }} saved sessions",
-    "correct": "{{ percent }}% correct",
+    "correct": "{{ percent }}% accuracy",
     "types": {
       "warmup": "Warm-up",
       "backToCalm": "Cool-down",
-      "custom": "Custom",
-      "infinity": "Infinite",
-      "reto333": "Challenge 333"
+      "custom": "Custom session",
+      "infinity": "Continuous training",
+      "reto333": "333 Challenge"
     },
     "daysAgo": "{{ days }} days ago"
   },
   "CUSTOM_PLANS": {
     "listTitle": "My sessions",
-    "shortTitle": "Custom",
+    "shortTitle": "My sessions",
     "cardSubtitle": "Create your own sessions",
-    "empty": "You haven't created any custom sessions yet.",
+    "empty": "You haven't created any sessions yet.",
     "createFirst": "Create my first session",
     "untitled": "Untitled",
     "public": "Public",
@@ -429,18 +453,18 @@
     "play": "Play",
     "create": "Create session",
     "isPublic": "Public session (visible to others)",
-    "saveOnly": "Save and go back",
+    "saveOnly": "Save",
     "elo": "ELO",
     "timesPlayed": "Times played",
-    "authRequired": "Log in to create and manage your custom sessions"
+    "authRequired": "Log in to create and save your sessions."
   },
   "PUBLIC_PLANS": {
     "loadError": "We couldn't load the public sessions. Check your connection and try again.",
-    "retry": "Try again",
+    "retry": "Retry",
       "saveSession": "Save session",
       "unsaveSession": "Remove from saved",
     "title": "Public sessions",
-    "shortTitle": "Public",
+    "shortTitle": "Public sessions",
     "cardSubtitle": "Sessions ready to play",
     "tabs": {
       "public": "Public",
@@ -455,9 +479,9 @@
       "liked": "Liked",
       "played": "Played",
       "saved": "Saved",
-      "empty": "You have no interactions in this category"
+      "empty": "No sessions here yet."
     },
-    "empty": "No public sessions available",
+    "empty": "No public sessions yet.",
     "untitled": "Untitled",
     "viewBlocks": "View blocks",
     "block": "Block",
@@ -472,10 +496,24 @@
     "cannotLikeOwn": "You cannot like your own session"
   },
   "COORDINATES": {
-    "title": "Chess Coordinates",
+    "title": "Coordinates",
+    "subtitle": "Find squares on the board as fast as you can.",
+    "howTo": {
+      "s1": "Tap \"Play\": a square like \"e4\" shows up over the board.",
+      "s2": "Tap it on the board. Each hit scores a point.",
+      "s3": "You have 60 seconds. Play as White, Black or at random."
+    },
     "actions": {
       "play": "Play",
-      "stopGame": "Stop game"
+      "playAgain": "Play again",
+      "stopGame": "End",
+      "stopGameHint": "If you end early, the round is not saved."
+    },
+    "orientation": {
+      "group": "Color you play with",
+      "white": "Play as White",
+      "random": "Random color",
+      "black": "Play as Black"
     },
     "game": {
       "playingWith": "Playing with",
@@ -483,48 +521,53 @@
       "blacks": "Blacks",
       "currentRecord": "Current record:",
       "points": "points",
-      "beatRecord": "Beat your record!",
+      "beatRecord": "Beat your record",
       "firstTime": "First time",
-      "setRecord": "Set your record!",
-      "infinite": "Infinite Mode"
+      "setRecord": "Set your first record",
+      "infinite": "Infinite mode"
     },
     "stats": {
       "correct": "Correct",
       "errors": "Errors",
       "accuracy": "Accuracy",
-      "bestScores": "Best Scores",
+      "bestScores": "Best scores",
       "rounds": "Rounds",
       "noScores": "No scores yet.",
-      "playFirst": "Play your first game!"
+      "playFirst": "Play a round and your scores will show up here."
     },
     "results": {
-      "title": "Game Result",
-      "newRecord": "NEW RECORD!",
-      "newRecordShort": "New RECORD with",
-      "finalScore": "Final Score",
-      "congratulations": "Congratulations!",
-      "doubleRecord": "You achieved a DOUBLE RECORD playing with",
-      "overallRecord": "New OVERALL RECORD playing with",
-      "colorRecord": "New RECORD playing with",
-      "goodGame": "Good game",
-      "recordTied": "Record tied!",
-      "tiedRecordWith": "You matched your best with",
-      "bestScoreWith": "Your best score with",
-      "is": "is",
-      "continue": "Continue"
+      "timeUp": "Time's up",
+      "finished": "Round over",
+      "playedWith": "As {{color}}",
+      "colorNames": {
+        "white": "White",
+        "black": "Black"
+      },
+      "correct": "correct",
+      "record": "Record",
+      "newRecord": "New record!",
+      "recordTied": "Record tied",
+      "message": {
+        "firstRecord": "Your first score as {{color}}. Now go beat it.",
+        "overallRecord": "Your best score ever.",
+        "colorRecord": "Your best score as {{color}}.",
+        "tied": "You matched your record as {{color}}: {{score}}.",
+        "zero": "Tap the square shown on the board before time runs out.",
+        "belowRecord": "You were {{diff}} short of your record as {{color}} ({{best}}).",
+        "infinite": "Infinite mode rounds don't count toward your records."
+      }
     },
     "settings": {
       "title": "Settings",
-      "showCoordinates": "Show Coordinates",
+      "lockedWhilePlaying": "These settings stay fixed during a round. Pieces, board and sound: use the button below the board.",
+      "showCoordinates": "Show coordinates",
       "showCoordinatesDesc": "Shows the letters and numbers on the board",
-      "showPieces": "Show Pieces",
+      "showPieces": "Show pieces",
       "showPiecesDesc": "Shows the chess pieces on the board",
-      "showRandomPieces": "Show Pieces in Random Positions",
+      "showRandomPieces": "Pieces in random positions",
       "showRandomPiecesDesc": "Places pieces in random positions on the board",
-      "infiniteMode": "Infinite Mode",
-      "infiniteModeDesc": "Play without time limit",
-      "playSound": "Play Sound",
-      "playSoundDesc": "Plays a sound when a square is touched"
+      "infiniteMode": "Infinite mode",
+      "infiniteModeDesc": "Play without time limit"
     }
   },
   "COORDINATES_PUZZLES": {
@@ -546,7 +589,7 @@
   "USER_PROFILE": {
     "section": "Profile",
     "edit": "Edit",
-    "welcomeTitle": "Set up your profile!",
+    "welcomeTitle": "Set up your profile",
     "welcomeDesc": "Choose how others see you on ChessColate: your photo, nickname and country.",
     "editTitle": "Your profile",
     "editDesc": "Change your photo, nickname or country whenever you want.",
@@ -577,6 +620,11 @@
     "storage": "Storage",
     "support": "Support the app",
     "about": "About"
+  },
+  "BOARD_OPTIONS": {
+    "title": "Board options",
+    "sound": "Sound",
+    "soundHint": "Moves, hits, misses and celebrations"
   },
   "APPEARANCE": {
     "themeTab": "Theme",
@@ -667,7 +715,7 @@
       "tagThemes": "optional: themes separated by spaces, like fork or mateIn2. Catalogue themes show with their translated name.",
       "exampleTitle": "Example",
       "copy": "Copy",
-      "copied": "Copied!",
+      "copied": "Copied",
       "download": "Download",
       "lichess": "Does your position already start with your turn, like in a Lichess study? Use the FEN from one move earlier and put the opponent's last move first."
     }
@@ -680,8 +728,8 @@
     "searchPlaceholder": "Search or create a tag",
     "create": "Create \"{{tag}}\"",
     "removeTag": "Remove {{tag}}",
-    "login": "Sign in",
-    "needsLogin": "Sign in to note what you did well and what you want to improve in your games, and to get personal statistics later.",
+    "login": "Log in",
+    "needsLogin": "Log in to note what you did well and what you want to improve in your games, and to get personal statistics later.",
     "saveFailed": "Couldn't save. Check your connection and try again.",
     "systemTags": {
       "dynamism": "Dynamism",
@@ -708,12 +756,14 @@
     "download": "Download",
     "downloading": "Downloading",
     "downloadFailed": "Download failed. Check your connection and try again.",
+    "downloaded": "{{name}}'s games are now on your device",
+    "retry": "Retry",
     "preparing": "Preparing the games…",
     "openFailed": "The games could not be opened.",
     "catalogUnavailable": "The catalog could not be loaded. Go online to see the available champions.",
     "refresh": "Refresh catalog",
     "championOf": "World champion {{reign}}",
-    "watchTv": "Watch in TV mode",
+    "watchTv": "Play all",
     "searchOpponent": "Search opponent…",
     "noGamesMatch": "No games match your search.",
     "showMore": "Show more",
@@ -797,12 +847,12 @@
     "refresh": "Refresh games",
     "syncing": "Downloading your games…",
     "noGames": "We found no games in that period. Try a longer history.",
-    "notEnoughData": "Not enough games yet to draw the rating chart.",
+    "notEnoughData": "Not enough games yet to draw the ELO chart.",
     "accounts": "Connected accounts",
     "disconnect": "Disconnect",
     "disconnectTitle": "Disconnect this account?",
     "disconnectMessage": "This deletes {{username}}'s games on {{platform}} stored on this device. You can connect it again whenever you want.",
-    "ratingProgress": "Rating progress",
+    "ratingProgress": "ELO progress",
     "byColor": "As White and as Black",
     "statsTab": "Statistics",
     "accountsAndHistory": "Accounts and download",
@@ -869,7 +919,7 @@
     "practice": {
       "title": "Practice",
       "record": "{{percent}}% score in {{games}} games",
-      "action": "Practice",
+      "action": "Play",
       "hint": "Exercises from those openings, at your level.",
       "empty": "Once you have at least 3 games in an opening that has exercises, it will show up here.",
       "colorTitle": "Which color do you want to practice?",
@@ -883,15 +933,15 @@
     "intro": "ChessColate uses other people's work. Here are the authors and the licenses we use it under.",
     "piecesTitle": "Pieces and boards",
     "piecesIntro": "The piece sets and the flat board colors come from the Lichess repository.",
-    "puzzlesTitle": "Puzzles",
-    "puzzlesText": "The puzzles come from the open Lichess database, published under the CC0 license.",
+    "puzzlesTitle": "Exercises",
+    "puzzlesText": "The exercises come from the open Lichess database, published under the CC0 license.",
     "musicTitle": "Livestream music",
-    "musicIntro": "The ChessColate YouTube channel streams puzzles around the clock with this instrumental music, under Creative Commons licenses.",
+    "musicIntro": "The ChessColate YouTube channel streams exercises around the clock with this instrumental music, under Creative Commons licenses.",
     "musicSummary": "{{tracks}} tracks by {{authors}} authors",
     "musicShowAll": "Show all tracks",
     "musicSource": "View on {{source}}",
     "settingsRowTitle": "Credits and licenses",
-    "settingsRowDesc": "Authors of the pieces, the puzzles and the music"
+    "settingsRowDesc": "Authors of the pieces, the exercises and the music"
   },
   "STORAGE": {
     "pageTitle": "Downloaded exercises",
@@ -949,8 +999,8 @@
       "daysHint": "If you don't pick any, it will fire every day.",
       "labelLabel": "Label (optional)",
       "labelPlaceholder": "E.g. Tactics before bed",
-      "deleteTitle": "Delete reminder",
-      "deleteMessage": "Are you sure you want to delete this reminder?",
+      "deleteTitle": "Delete this reminder?",
+      "deleteMessage": "It will stop reminding you at that time. You can create it again whenever you want.",
       "deleteConfirm": "Delete"
     },
     "test": {
@@ -991,18 +1041,21 @@
       "continue": "Continue…"
     },
     "feedback": {
-      "goodDone": "Good done!",
+      "goodDone": "Well done!",
       "goodMove": "The best move!",
       "continue": "Continue…",
-      "wrongMove": "Ups!, that's not the best move",
+      "wrongMove": "That's not the best move.",
       "tryAgain": "Try something different…",
-      "wrong": "Incorrect!",
-      "excellent": "Excellent!"
+      "wrong": "That's not the best move.",
+      "excellent": "Excellent!",
+      "solutionShown": "This is the solution"
     },
     "actions": {
       "clue": "Ask a clue",
-      "solution": "See the solution",
+      "solution": "See solution",
       "playAndClose": "Play and close",
+      "showMove": "Show move",
+      "playSolution": "Play solution",
       "playing": "Playing…",
       "closing": "Closing…",
       "close": "Close"
@@ -1013,11 +1066,16 @@
     "user": {
       "guest": "Guest",
       "user": "User",
-      "signInMessage": "Sign in for more options"
+      "signInMessage": "Log in for more options"
     },
     "menu": {
-      "logout": "Logout",
-      "installApp": "Install App"
+      "logout": "Log out",
+      "installApp": "Install the app"
+    },
+    "logout": {
+      "title": "Log out?",
+      "message": "Your progress stays saved in your account. Log back in whenever you want.",
+      "confirm": "Log out"
     },
     "components": {
       "markAsRead": "Mark as read",
@@ -1031,10 +1089,10 @@
       "resizeBoardHint": "Drag to resize. Double-click to reset.",
       "reminders": "Reminders",
       "donate": "Donate",
-      "googleLogo": "Google Logo",
-      "chessColateLogo": "ChessColate Logo",
-      "whiteKing": "White King",
-      "blackKing": "Black King",
+      "googleLogo": "Google logo",
+      "chessColateLogo": "ChessColate logo",
+      "whiteKing": "White king",
+      "blackKing": "Black king",
       "timeout": "Timeout",
       "correct": "Correct",
       "incorrect": "Incorrect"
@@ -1043,24 +1101,60 @@
       "version": "Version",
       "notifications": "Notifications",
       "noNotifications": "No notifications",
-      "notifyWhenNew": "We'll notify you when you have new activities",
+      "notifyWhenNew": "App notices will show up here when there are any.",
       "markAllAsRead": "Mark all as read",
-      "privacyPolicy": "Privacy Policy"
+      "privacyPolicy": "Privacy policy"
     }
+  },
+  "HOW_TO_PLAY": {
+    "title": "How to play",
+    "gotIt": "Got it"
   },
   "CHESS960": {
     "title": "Chess960",
-    "description": "A variant created by Bobby Fischer where the pieces on the first rank are set up almost randomly, giving the game entirely new dimensions from the very first move.",
+    "description": "Generate one of Fischer's 960 starting positions to study it here or play it in another app.",
+    "howTo": {
+      "s1": "Tap \"Random\" or type a number from 0 to 959 to see a starting position.",
+      "s2": "Move the pieces to study it: White and Black take turns.",
+      "s3": "To castle, drop the king on its rook.",
+      "s4": "Copy the FEN or open it in Lichess to play it."
+    },
     "rules": {
-      "title": "Basic Rules",
-      "p1": "- Kings are placed somewhere between the two rooks.",
-      "p2": "- The arrangement is symmetrical for both colors.",
-      "p3": "- Castling follows rules where the King and Rook land on their normal destination squares: g1/c1 and f1/d1."
+      "title": "Basic rules",
+      "p1": "Pawns stay as usual; the pieces on the first rank switch places.",
+      "p2": "The king sits between the two rooks, and the bishops on squares of different colors.",
+      "p3": "Black mirrors White.",
+      "p4": "When castling, king and rook end up where they do in regular chess: g1 and f1, or c1 and d1."
     },
     "controls": {
-      "positionLabel": "Position ID (0-959)",
+      "positionLabel": "Position (0–959)",
       "randomButton": "Random",
-      "standardInfo": "Position 518 is the standard chess setup."
+      "standardInfo": "Position 518 is regular chess."
+    },
+    "board": {
+      "turnWhite": "White to move",
+      "turnBlack": "Black to move",
+      "check": "Check",
+      "checkmateWhite": "Checkmate: White wins",
+      "checkmateBlack": "Checkmate: Black wins",
+      "draw": "Draw",
+      "flip": "Flip",
+      "flipLabel": "Flip the board",
+      "reset": "Reset",
+      "resetLabel": "Back to the starting position"
+    },
+    "export": {
+      "title": "Take it to another app",
+      "hint": "The FEN describes the board position: paste it into any chess app.",
+      "copyFen": "Copy FEN",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Select the FEN and copy it by hand.",
+      "openLichess": "Open in Lichess"
+    },
+    "error": {
+      "title": "Couldn't load the positions",
+      "message": "Check your connection and try again.",
+      "retry": "Retry"
     }
   },
   "DONATION": {
@@ -1068,8 +1162,9 @@
     "page": {
       "title": "Support",
       "subtitle": "ChessColate is an independent project made with passion. Your support lets us keep it <strong>ad-free</strong> and keep developing <strong>new features</strong>.",
-      "mostPopular": "⭐ Most popular",
+      "mostPopular": "Most popular",
       "supportWith": "Support with",
+      "monthly": "It's a monthly contribution: cancel anytime.",
       "chooseAmount": "Choose the amount you prefer. Every contribution keeps ChessColate alive and improving.",
       "whatsIncluded": "Your support makes possible",
       "features": {
@@ -1081,13 +1176,13 @@
       "security": "Recurring subscriptions processed by RevenueCat, App Store, and Google Play.",
       "cancel": "Cancel anytime from your device settings.",
       "restorePurchases": "Restore purchases",
-      "loginRequired": "Sign in to donate",
+      "loginRequired": "Log in to donate",
       "loginRequiredDesc": "You need an account to process your donation and recover it in the future."
     },
     "homeCard": {
       "title": "Support ChessColate",
       "description": "ChessColate is an independent project. Your donation helps us keep it <strong>ad-free</strong> and keep improving it.",
-      "button": "Make a donation",
+      "button": "Donate",
       "woodpeckerTitle": "New features on the way",
       "comingSoon": "Coming soon…"
     },
@@ -1101,8 +1196,8 @@
       "errorWith": "Error: {{message}}",
       "unknownError": "Unknown error",
       "processFailed": "The donation could not be processed",
-      "processing": "Processing donation...",
-      "restoring": "Restoring purchases...",
+      "processing": "Processing the donation…",
+      "restoring": "Restoring purchases…",
       "restored": "Purchases restored",
       "restoreFailed": "Could not restore purchases",
       "mobileOnly": "Donations are only available on mobile devices"
@@ -1128,35 +1223,54 @@
     "streak": "Streak",
     "record": "Best",
     "time": "Time",
-    "crowned": "Challenge Crowned!",
-    "title": "The Ultimate Challenge",
+    "crowned": "Challenge completed",
+    "title": "The ultimate challenge",
     "description": "Solve 333 exercises in a row without making a single mistake.",
-    "tryAgain": "Try Again",
-    "acceptChallenge": "Accept Challenge",
-    "loading": "Starting Challenge 333…",
-    "completedTitle": "Challenge Completed!",
-    "goodTry": "Good Try!",
+    "tryAgain": "Play again",
+    "acceptChallenge": "Play",
+    "loading": "Getting the 333 Challenge ready…",
+    "completedTitle": "Challenge completed!",
+    "completedNote": "You solved all 333 mates in 1 in a row.",
+    "endTitle": "Challenge over",
+    "reachedExercise": "You reached exercise {{n}}",
+    "newRecord": "New best!",
+    "seeSolution": "See solution",
+    "presentation": {
+      "title": "333 Challenge",
+      "description": "333 mates in 1. How many can you solve in a row? One mistake ends the challenge."
+    },
     "puzzlesSolved": "Exercises solved",
     "totalTime": "Total time",
-    "eloReached": "ELO Reached",
-    "backToHome": "Back to Home",
-    "retry": "Try again"
+    "eloReached": "ELO reached",
+    "backToHome": "Back to home",
+    "retry": "Play again",
+    "exit": {
+      "title": "Leave the challenge?",
+      "message": "You're at {{score}} of 333. If you leave, this attempt won't count.",
+      "cancel": "Keep playing",
+      "confirm": "Leave"
+    }
   },
   "STREAK": {
     "title": "Streak",
     "suddenDeath": "Sudden death",
     "record": "Best",
-    "puzzleElo": "Exercise rating",
+    "puzzleElo": "Exercise ELO",
     "toBeatRecord": "To beat your best",
     "beatingRecord": "You're beating your best!",
     "rules": "No clock: take all the time you need. Every solve nudges the difficulty up, and a single mistake ends the streak.",
+    "howTo": {
+      "s1": "Solve puzzles one after another, with no clock: take all the time you need.",
+      "s2": "Each solve adds one to your streak and nudges the difficulty up.",
+      "s3": "A single mistake ends the streak. If one gets you stuck, you have one skip."
+    },
     "homeCard": {
       "description": "Chain exercises that get harder and harder. One mistake and it's over.",
       "lastRun": "last run"
     },
     "actions": {
-      "start": "Start streak",
-      "retry": "New streak",
+      "start": "Play",
+      "retry": "Play again",
       "skip": "Skip exercise",
       "backToHome": "Back to home"
     },
@@ -1164,7 +1278,9 @@
       "title": "Streak over",
       "newRecord": "New best!",
       "solvedInARow": "exercises in a row",
-      "maxElo": "Top difficulty"
+      "maxElo": "Top difficulty",
+      "tiedRecord": "You tied your best!",
+      "seeSolution": "See solution"
     },
     "exit": {
       "title": "Leave the streak?",
@@ -1173,7 +1289,7 @@
       "confirm": "Leave"
     },
     "error": {
-      "retry": "Try again",
+      "retry": "Retry",
       "title": "We couldn't load the exercise",
       "message": "Check your connection and try again."
     }
@@ -1275,8 +1391,8 @@
       "noClock": "No clock",
       "played": "{{played}} of {{total}} exercises",
       "solvedCount": "Solved: {{count}}",
-      "start": "Start round {{cycle}}",
-      "resume": "Continue round {{cycle}}",
+      "start": "Play round {{cycle}}",
+      "resume": "Resume round {{cycle}}",
       "completedTitle": "Set completed",
       "completedMessage": "You finished all {{cycles}} rounds. Below you can see how much you improved.",
       "newSet": "Build another set",
@@ -1321,8 +1437,8 @@
         "resume": "You pick up at exercise {{current}}.",
         "firstCycleHint": "This round sets your starting point: don't rush and focus on getting them right.",
         "laterHint": "Same exercises, less time: now it's about going faster.",
-        "start": "Start",
-        "continue": "Continue",
+        "start": "Play",
+        "continue": "Resume",
         "back": "Back to the set"
       },
       "feedback": {
@@ -1333,10 +1449,11 @@
       },
       "done": {
         "title": "Round {{cycle}} finished",
-        "finalTitle": "Set completed",
+        "finalTitle": "Set completed!",
+        "improved": "You improved!",
         "baseNote": "This is your baseline: from here on we measure how much you improve each round.",
         "finalNote": "You finished every round. Check your progress in the set.",
-        "nextCycle": "Start round {{cycle}}",
+        "nextCycle": "Play round {{cycle}}",
         "backToSet": "Back to the set",
         "seeResults": "See results"
       }
@@ -1442,7 +1559,7 @@
       "rescueDescMany": "They join the pack!",
       "bossBeaten": {"ardilla": "Zip lets you through!", "conejo": "Boing lets you through!", "mono": "Barbanana lets you through!", "caballo": "Cataclop lets you through!", "elefante": "Splash lets you through!", "tortuga": "Nitro lets you through!"},
       "bakerTitle": "The baker is free!",
-      "bakerDesc": "The pack made it. You can now replay any level with puzzles at your current rating.",
+      "bakerDesc": "The pack made it. You can now replay any level with challenges at your current ELO.",
       "examTitle": "So close! You knocked off {{solved}} of {{needed}} armor pieces",
       "examDesc": "You lose nothing. Train at the camp and come back for a rematch.",
       "kind": {"rescue": "Open the cage", "boss": "Zone boss", "camp": "Camp", "door": "Portal", "king": "Antirex"},
@@ -1472,9 +1589,15 @@
     "openLab": "Pack lab",
     "music": { "on": "Turn game sound on", "off": "Turn game sound off" },
     "pause": { "button": "Pause", "title": "Paused", "resume": "Resume", "volume": "Volume", "quit": "Quit" },
+    "quit": {
+      "title": "Leave the game?",
+      "message": "You lose the {{count}} cookies at stake. What's already in your bag stays safe.",
+      "stay": "Keep playing",
+      "confirm": "Leave"
+    },
     "volume": { "open": "Volume", "title": "Volume", "sound": "Sound", "music": "Music", "sfx": "Effects", "up": "Turn {{name}} up", "down": "Turn {{name}} down", "done": "Done" },
-    "canvasLabel": "Run: jump over the puzzle's pieces",
-    "loading": "Getting your puzzle ready…",
+    "canvasLabel": "Run: jump over the challenge's pieces",
+    "loading": "Getting your challenge ready…",
     "session": "Solved: {{count}}",
     "exit": "Exit",
     "skip": "Skip the run",
@@ -1529,7 +1652,7 @@
       },
       "hp": "{{left}} of {{total}} armor pieces left",
       "clock": "{{seconds}} s",
-      "start": "Dodge what {{name}} throws. Each solved puzzle knocks off an armor piece: {{seconds}} s per puzzle.",
+      "start": "Dodge what {{name}} throws. Each solved challenge knocks off an armor piece: {{seconds}} s per challenge.",
       "hitTitle": "Armor piece off!",
       "hitLeft": "{{who}} has {{left}} armor pieces left.",
       "hitLast": "{{name}} has no armor left!",
@@ -1546,10 +1669,10 @@
     },
     "replay": {
       "title": "Replay level {{n}} of {{zone}}?",
-      "body": "Puzzles at your current rating, no hearts lost and fewer cookies.",
+      "body": "Challenges at your current ELO, no hearts lost and fewer cookies.",
       "theme": "Tactical theme",
       "point": "Special level",
-      "accept": "Let's play!",
+      "accept": "Play",
       "cancel": "Cancel"
     },
     "comics": {
@@ -1823,7 +1946,7 @@
       "title": "The baker's trail",
       "zone": "Zone {{n}} · {{name}}",
       "goal": "Antirex is holding the baker in his castle workshop, at the end of the trail.",
-      "how": "Cross the 7 zones: each puzzle opens a door and each zone ends with a boss. At the castle you need the whole pack.",
+      "how": "Cross the 7 zones: each challenge opens a door and each zone ends with a boss. At the castle you need the whole pack.",
       "go": "On the trail!"
     },
     "story": {
@@ -1838,13 +1961,13 @@
       "intro": "The puppy reaches a new world and a boss blocks the way",
       "victory": "The puppy defeats the boss and wins a power",
       "epilogue": "The puppy gets the jar back and dawn breaks",
-      "door": "The door is locked: it opens by solving a puzzle"
+      "door": "The door is locked: it opens by solving a challenge"
     },
     "levelHint": {
-      "first": "Jump the puzzle's pieces",
+      "first": "Jump the challenge's pieces",
       "doubleJump": "New: two taps in a row, double jump",
       "review": "One more lap",
-      "boss": "Boss · rating {{rating}}",
+      "boss": "Boss · ELO {{rating}}",
       "holes": "Jump the gaps in the ground",
       "discovery": "New: {{name}}",
       "lap": "{{name}}'s version: this level changed"
@@ -1879,15 +2002,11 @@
     "heartsLabel": "{{count}} hearts",
     "cookiesHint": "Every {{count}} cookies you win back a heart",
     "strikes": "Misses: {{count}} of {{max}}",
-    "legend": {
-      "touch": "Tap to jump.",
-      "keyboard": "Space or ↑ to jump"
-    },
     "result": {
       "solved": "That was the move.",
       "chapterDone": "Tactical theme mastered!",
       "stars": "{{count}} of 3 stars",
-      "lastStrike": "Three misses: game over!",
+      "lastStrike": "Three misses: game over.",
       "finish": "See result",
       "wrong": "There was a better move.",
       "timeout": "The clock hit zero.",
@@ -1899,25 +2018,24 @@
       "next": "Next run"
     },
     "gameOver": {
-      "toStart": "Back to start",
+      "toMap": "Back to the map",
       "point": "Level",
-      "title": "Game over!",
+      "title": "Game over",
       "hits": "You ran out of hearts.",
-      "strikes": "Three puzzles missed.",
-      "quit": "Your progress is saved.",
+      "strikes": "Three challenges missed.",
       "level": "Level",
       "solved": "Solved",
       "cookies": "Cookies",
-      "again": "Play again!"
+      "again": "Play again"
     },
     "error": {
-      "title": "We couldn't fetch the puzzle",
+      "title": "We couldn't fetch the challenge",
       "message": "Check your connection and try again.",
-      "retry": "Try again",
+      "retry": "Retry",
       "back": "Back to home"
     },
     "round": "Round {{count}}",
-    "rating": "Rating",
+    "rating": "ELO",
     "lessons": {
       "hangingPiece": {
         "idea": "An undefended piece can be captured for free",
@@ -1951,8 +2069,8 @@
         "idea": "You attack a valuable piece; when it steps aside, the one behind falls",
         "see": "The black king and rook are on the same rank.",
         "play": "The rook gives check to the king.",
-        "play2": "The king has to step aside...",
-        "play3": "...and the rook captures the piece behind it.",
+        "play2": "The king has to step aside…",
+        "play3": "…and the rook captures the piece behind it.",
         "why": "A skewer! The valuable piece goes first, then the other falls.",
         "tip": "It's a pin in reverse: the valuable piece is in front."
       },
@@ -1960,8 +2078,8 @@
         "idea": "Moving one piece unmasks the attack of another behind it",
         "see": "The bishop blocks the rook's file. At the end of that file stands the black queen.",
         "play": "The bishop captures with check: the king must respond.",
-        "play2": "The black king takes the bishop...",
-        "play3": "...and the rook, no longer blocked, captures the queen.",
+        "play2": "The black king takes the bishop…",
+        "play3": "…and the rook, no longer blocked, captures the queen.",
         "why": "A discovered attack! Two threats at once and only one can be stopped.",
         "tip": "Look for your own pieces that block your rook, bishop or queen."
       },
@@ -1998,8 +2116,8 @@
         "idea": "Mate in two: first box the king in, then deliver mate",
         "see": "Two rooks against the king in the corner.",
         "play": "One rook cuts off the 7th rank: the king can't step down.",
-        "play2": "The king can only go to g8...",
-        "play3": "...and the other rook delivers mate on the 8th rank.",
+        "play2": "The king can only go to g8…",
+        "play3": "…and the other rook delivers mate on the 8th rank.",
         "why": "One rook cuts, the other finishes: ladder mate!",
         "tip": "Think two moves ahead: which move leaves the king with no squares?"
       },
@@ -2008,14 +2126,14 @@
         "see": "The e5 pawn is protected only by the knight on c6.",
         "play": "The bishop captures the knight that was protecting the pawn.",
         "why": "Without its defender, the e5 pawn hangs!",
-        "play2": "Black recaptures with the pawn...",
-        "play3": "...and the white knight takes the e5 pawn, now unprotected.",
+        "play2": "Black recaptures with the pawn…",
+        "play3": "…and the white knight takes the e5 pawn, now unprotected.",
         "tip": "Ask yourself: who defends that piece? Can I remove the defender?"
       },
       "deflection": {
         "idea": "You force a piece to leave its defensive post",
         "see": "The black king is the only defender of the rook on g6.",
-        "play": "The pawn promotes with check. The king must capture the queen...",
+        "play": "The pawn promotes with check. The king must capture the queen…",
         "why": "Deflected! The king moved away and the rook lost its defender.",
         "then": "The white king captures the rook.",
         "tip": "Find the piece that holds another one up and force it away with a check or capture."
@@ -2024,8 +2142,8 @@
         "idea": "You lure a piece (often the king) to a square where you can punish it",
         "see": "The a7 pawn is one step from promoting, but the black rook watches the 8th rank.",
         "play": "You sacrifice the rook on e8 with check.",
-        "play2": "The king captures and lands on e8...",
-        "play3": "...and the pawn promotes with check: you win.",
+        "play2": "The king captures and lands on e8…",
+        "play3": "…and the pawn promotes with check: you win.",
         "why": "The king was lured to the fatal square.",
         "tip": "A sacrifice can be bait: ask what happens if the piece captures it."
       },
@@ -2042,8 +2160,8 @@
         "idea": "An in-between move (often a check) before the expected capture",
         "see": "Your rook is attacked by the bishop, and the pawn could capture the black rook.",
         "play": "Before capturing, check with the rook: the opponent has no time to take it.",
-        "play2": "The king steps aside...",
-        "play3": "...and now the pawn captures the rook.",
+        "play2": "The king steps aside…",
+        "play3": "…and now the pawn captures the rook.",
         "why": "An in-between move! A check saved your rook.",
         "tip": "Before recapturing, look for a check or a bigger threat."
       },
@@ -2191,7 +2309,7 @@
       },
       "crown": {
         "name": "Crown",
-        "desc": "Solving a puzzle heals two hearts instead of one."
+        "desc": "Solving a challenge heals two hearts instead of one."
       }
     },
     "world": {
@@ -2241,8 +2359,8 @@
       "mastered": "keep it fresh",
       "streakMany": "{{count}} days in a row",
       "goalDone": "Today's goal done",
-      "goalKeep": "Solve 1 today to keep your streak",
-      "goalStart": "Today's goal: solve 1 puzzle"
+      "goalKeep": "Solve 1 today to add another day in a row",
+      "goalStart": "Today's goal: solve 1 challenge"
     },
     "missions": {
       "perfects": "Perfect {{current}}/{{target}}",
@@ -2285,7 +2403,7 @@
       "label": "at stake",
       "banked": "+{{count}} cookies to your bag",
       "lost": "You lose the {{count}} cookies at stake",
-      "bannedHint": "Solve the puzzle to keep this run's cookies"
+      "bannedHint": "Solve the challenge to keep this run's cookies"
     },
     "hud": {
       "place": "{{zone}} · Level {{n}}",
@@ -2295,10 +2413,30 @@
   },
   "KNIGHT_TOUR": {
     "title": "Knight tour",
-    "gameOver": "Game over",
-    "noMoreMoves": "There are no valid moves left.",
-    "close": "Close",
-    "restart": "Restart",
+    "subtitle": "Take the knight across all 64 squares without landing on any twice.",
+    "newTour": "New tour",
+    "startsFrom": "Starts on {{square}}",
+    "startsFromRandom": "Starts on a random square",
+    "confirmNewTour": {
+      "header": "Start a new tour?",
+      "message": "You will lose the {{count}} squares you have visited.",
+      "confirm": "Start over"
+    },
+    "result": {
+      "completedTitle": "Tour complete!",
+      "completedText": "You visited all 64 squares without repeating any.",
+      "stuckTitle": "No moves left",
+      "stuckText": "The knight has no free squares within reach.",
+      "newRecord": "New record!",
+      "newBestVisited": "Your best",
+      "firstTour": "Your first tour",
+      "yourTime": "Your time",
+      "bestTime": "Best time",
+      "bestMark": "Best",
+      "visited": "squares visited",
+      "playAgain": "Play again",
+      "viewBoard": "View board"
+    },
     "visitedSquares": "Visited squares",
     "time": "Time",
     "settings": "Settings",
@@ -2311,15 +2449,10 @@
     "a8": "a8 (top left corner)",
     "h8": "h8 (top right corner)",
     "showVisitedSquares": "Show visited squares",
-    "readyToStart": "Ready to start!",
-    "gameStartsWhenMove": "The game will start when you move the knight for the first time",
-    "congratulations": "Congratulations!",
-    "completedTour": "You have completed the knight tour",
-    "instructions": "Instructions",
-    "rule1": "Click on a square to move the knight",
+    "gameStartsWhenMove": "The clock starts with your first jump.",
+    "rule1": "Tap a square to move the knight; tap the knight to see its jumps",
     "rule2": "The knight moves in an L shape",
-    "rule3": "You cannot revisit squares",
-    "rule4": "Complete all 64 squares to win"
+    "rule3": "You cannot revisit squares"
   },
   "PACK_LAB": {
     "title": "Pack lab",
@@ -2457,7 +2590,7 @@
     "paper": {
       "title": "Paper map",
       "empty": "There is no paper map yet.",
-      "progress": "Progress: {{n}} of {{total}} checkpoints",
+      "progress": "Progress: {{n}} of {{total}} stops",
       "openAll": "Open all",
       "closeAll": "Close all",
       "stopHint": "Tap a stop to open or close its zone.",
@@ -2485,6 +2618,12 @@
   "TOPO": {
     "title": "Topo",
     "subtitle": "Blindfold chess",
+    "howTo": {
+      "s1": "The board is empty: I read you the position and you picture it.",
+      "s2": "Ask whatever you need: tap a square or say \"where is the white king?\".",
+      "s3": "When you've got it, say or type your move: \"knight f3\".",
+      "s4": "Solving raises your ELO; giving up may lower it."
+    },
     "homeCard": "Blindfold: I read you the position",
     "loading": "Finding an exercise with up to {{pieces}} pieces…",
     "pieces": "{{count}} pieces",
@@ -2502,14 +2641,22 @@
     "quick": {
       "repeat": "Repeat",
       "lastMove": "Last move",
-      "help": "Help",
+      "help": "What to ask",
       "giveUp": "Give up"
     },
     "result": {
       "solved": "Solved blindfold!",
       "failed": "That wasn't the move",
       "gaveUp": "You gave up",
-      "questions": "{{count}} questions"
+      "questions": "{{count}} questions",
+      "questionsLabel": "Questions"
+    },
+    "giveUp": {
+      "title": "Give up?",
+      "message": "You lose {{elo}} ELO and see the solution.",
+      "messageNoLoss": "You'll see the solution and the exercise counts as missed.",
+      "cancel": "Keep playing",
+      "confirm": "Give up"
     },
     "error": {
       "title": "No exercise",

@@ -1,14 +1,28 @@
-import { Component, ElementRef, HostListener, inject, OnDestroy, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, isDevMode, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { IonButton, IonContent, IonHeader, IonIcon, IonModal, IonTitle, IonToolbar, ViewWillEnter, ViewWillLeave } from '@ionic/angular/standalone';
+import {
+  AlertController,
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonModal,
+  IonTitle,
+  IonToolbar,
+  ViewWillEnter,
+  ViewWillLeave,
+} from '@ionic/angular/standalone';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import {
   arrowForwardOutline,
+  bulbOutline,
+  chatbubbleEllipsesOutline,
   chatbubblesOutline,
+  eyeOffOutline,
   checkmarkCircle,
   closeCircle,
   closeOutline,
@@ -29,6 +43,10 @@ import {
 
 import { FenBoardComponent } from '@chesspark/board';
 import { BoardResizeHandleComponent } from '@shared/components/board-resize-handle/board-resize-handle.component';
+import { HowToPlayButtonComponent } from '@shared/components/how-to-play/how-to-play-button.component';
+import { BoardOptionsButtonComponent } from '@shared/components/board-options/board-options-button.component';
+import { HowToPlayComponent } from '@shared/components/how-to-play/how-to-play.component';
+import { CelebrationService } from '@shared/celebration/celebration.service';
 import { Puzzle } from '@chesspark/models';
 
 import { BlindColor, BlindFact, BlindLang, BlindMoveInfo, BlindQuery } from '../../models/topo.model';
@@ -82,6 +100,7 @@ const EMPTY_BOARD_FEN = '8/8/8/8/8/8/8/8';
   selector: 'app-topo',
   standalone: true,
   imports: [
+    BoardOptionsButtonComponent,
     CommonModule,
     FormsModule,
     TranslocoPipe,
@@ -95,6 +114,8 @@ const EMPTY_BOARD_FEN = '8/8/8/8/8/8/8/8';
     FenBoardComponent,
     BoardResizeHandleComponent,
     TopoMessageTextComponent,
+    HowToPlayButtonComponent,
+    HowToPlayComponent,
   ],
   templateUrl: './topo.page.html',
   styleUrls: ['./topo.page.scss'],
@@ -104,10 +125,18 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
   private transloco = inject(TranslocoService);
   private puzzles = inject(TopoPuzzleService);
   private storage = inject(TopoStorageService);
+  private alertController = inject(AlertController);
+  private celebration = inject(CelebrationService);
   readonly speech = inject(TopoSpeechService);
   readonly llm = inject(TopoLlmService);
 
   @ViewChild('log') private logRef?: ElementRef<HTMLElement>;
+
+  /**
+   * Pasos de «Cómo se juega» (sale la primera vez; luego, con el botón de la barra). No es lo mismo que
+   * «Qué preguntar», que en mitad del ejercicio da ejemplos de preguntas y jugadas.
+   */
+  readonly howToSteps = ['TOPO.howTo.s1', 'TOPO.howTo.s2', 'TOPO.howTo.s3', 'TOPO.howTo.s4'];
 
   status: TopoStatus = 'loading';
   round: BlindRound | null = null;
@@ -136,6 +165,11 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
   llmEnabled = false;
   /** Chat visible: ayuda de desarrollo (el producto final no lleva chat). Se recuerda entre sesiones. */
   showChat = false;
+  /** El chat es solo una ayuda de desarrollo: en producción ni se ofrece. */
+  readonly devMode = isDevMode();
+  /** Tras fallar o rendirse: la solución en texto (con las piezas dibujadas) y sus casillas en el tablero. */
+  solutionText: string | null = null;
+  private solutionSquares: string[] = NO_SQUARES;
   /** El modelo local está pensando (traduciendo una frase libre). */
   thinking = false;
 
@@ -151,7 +185,10 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
   constructor() {
     addIcons({
       arrowForwardOutline,
+      bulbOutline,
+      chatbubbleEllipsesOutline,
       createOutline,
+      eyeOffOutline,
       mic,
       stop,
       chatbubblesOutline,
@@ -180,7 +217,7 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     this.speechRate = prefs.speechRate;
     this.confirmVoiceMoves = prefs.confirmVoiceMoves;
     this.llmEnabled = prefs.llmEnabled;
-    this.showChat = prefs.chatVisible;
+    this.showChat = this.devMode && prefs.chatVisible;
     // Si el usuario ya activó la IA y el modelo está en la caché, se carga solo (sin volver a descargar).
     if (this.llmEnabled && !this.llm.ready) {
       void this.llm.isDownloaded().then((downloaded) => downloaded && this.llm.enable());
@@ -235,6 +272,8 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     this.status = 'loading';
     this.round = null;
     this.result = null;
+    this.solutionText = null;
+    this.solutionSquares = NO_SQUARES;
     this.recorded = false;
     this.messages = [];
     this.speech.lastHeard.set('');
@@ -345,8 +384,41 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     if (!this.round || !this.puzzle || !this.round.finished || this.recorded) return;
     this.recorded = true;
     // Rendirse cuenta como fallo; preguntar no penaliza.
-    this.result = this.storage.recordResult(this.puzzle, this.round.state === 'solved');
+    const solved = this.round.state === 'solved';
+    this.result = this.storage.recordResult(this.puzzle, solved);
+    if (solved) {
+      // Un jingle corto, solo si Topo tiene el sonido (la voz) encendido y nunca mientras escucha el micrófono
+      if (this.voiceEnabled && !this.speech.listening()) this.celebration.play('improve');
+    } else {
+      // La solución no solo por la voz o el chat: también en el panel y marcada en el tablero
+      const solution = this.round.remainingSolution();
+      this.solutionText = solution.length ? phraseFor({ kind: 'failed', solution }, this.lang).text : null;
+      this.solutionSquares = solution.length ? [solution[0].from, solution[0].to] : NO_SQUARES;
+    }
     this.status = 'finished';
+  }
+
+  /** «Me rindo» cuesta ELO: se confirma antes, diciendo cuánto. Rendirse por voz o escrito sigue siendo directo. */
+  async confirmGiveUp(): Promise<void> {
+    if (!this.round || !this.puzzle || this.status !== 'playing') return;
+    const loss = this.storage.eloLossIfFailed(this.puzzle);
+    const alert = await this.alertController.create({
+      header: this.transloco.translate('TOPO.giveUp.title'),
+      message: loss > 0
+        ? this.transloco.translate('TOPO.giveUp.message', { elo: loss })
+        : this.transloco.translate('TOPO.giveUp.messageNoLoss'),
+      buttons: [
+        { text: this.transloco.translate('TOPO.giveUp.cancel'), role: 'cancel' },
+        {
+          text: this.transloco.translate('TOPO.giveUp.confirm'),
+          role: 'destructive',
+          handler: () => {
+            if (this.status === 'playing') this.quick('giveUp');
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
   /**
@@ -402,8 +474,9 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     if (next[0] !== this.spokenSquares[0]) this.spokenSquares = next;
   }
 
-  /** Lo que se resalta en el tablero: solo mientras la voz habla y se juega. */
+  /** Lo que se resalta en el tablero: mientras se juega, la casilla que dice la voz; al fallar, la jugada de la solución. */
   get highlightedSquares(): string[] {
+    if (this.status === 'finished') return this.solutionSquares;
     return this.status === 'playing' && this.speech.speaking() ? this.spokenSquares : NO_SQUARES;
   }
 
@@ -462,6 +535,7 @@ export class TopoPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
   // ---------------------------------------------------------------- ajustes
 
   toggleChat(): void {
+    if (!this.devMode) return;
     this.showChat = !this.showChat;
     this.storage.update({ chatVisible: this.showChat });
     this.scrollToEnd();

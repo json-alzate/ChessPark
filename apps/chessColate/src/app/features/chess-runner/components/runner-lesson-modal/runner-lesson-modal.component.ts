@@ -19,7 +19,7 @@ import { RunnerLessonComponent } from '../runner-lesson/runner-lesson.component'
     <div class="flex flex-col items-center gap-4 p-4" data-testid="lesson-modal">
       <div class="flex w-full items-center justify-between gap-2">
         <span class="badge badge-primary badge-lg min-w-0 truncate font-bold" data-testid="lesson-modal-title">{{ title }}</span>
-        <button class="btn btn-ghost btn-sm btn-circle" (click)="close()" [attr.aria-label]="'CHESS_RUNNER.lessonClose' | transloco"
+        <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-9" (click)="close()" [attr.aria-label]="'CHESS_RUNNER.lessonClose' | transloco"
           data-testid="lesson-modal-close">
           <ion-icon name="close-outline" class="h-5 w-5"></ion-icon>
         </button>

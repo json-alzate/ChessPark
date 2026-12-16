@@ -4,13 +4,13 @@
 }
 
 .progress-success {
-  background-color: hsl(var(--su));
+  background-color: var(--color-success);
 }
 
 .progress-warning {
-  background-color: hsl(var(--wa));
+  background-color: var(--color-warning);
 }
 
 .progress-error {
-  background-color: hsl(var(--er));
+  background-color: var(--color-error);
 }

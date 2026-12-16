@@ -8,12 +8,12 @@
 }
 
 .btn-soft {
-  background-color: hsl(var(--p));
-  color: hsl(var(--pc));
+  background-color: var(--color-primary);
+  color: var(--color-primary-content);
 }
 
 .btn-ghost {
   &:hover {
-    background-color: hsl(var(--bc));
+    background-color: var(--color-base-content);
   }
 }

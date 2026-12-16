@@ -9,13 +9,13 @@
         <div class="breadcrumbs text-sm mb-1">
           <ul>
             <li>
-              <a (click)="goToHome()" class="cursor-pointer gap-1">
+              <a routerLink="/home" class="cursor-pointer gap-1">
                 <ion-icon name="home-outline" class="h-4 w-4"></ion-icon>
                 <span>{{ 'MENU.navigation.home' | transloco }}</span>
               </a>
             </li>
             <li>
-              <a (click)="goToSettings()" class="cursor-pointer gap-1">
+              <a routerLink="/settings" class="cursor-pointer gap-1">
                 <ion-icon name="settings-outline" class="h-4 w-4"></ion-icon>
                 <span>{{ 'SETTINGS.title' | transloco }}</span>
               </a>
@@ -70,7 +70,7 @@
                       · {{ formatBytes(pack.sizeBytes) }}
                     </div>
                   </div>
-                  <button class="btn btn-ghost btn-sm btn-circle shrink-0"
+                  <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-9 shrink-0"
                     (click)="confirmDeletePack(pack)"
                     [attr.aria-label]="'GAMES.delete' | transloco">
                     <ion-icon name="trash-outline" class="text-lg opacity-60"></ion-icon>
@@ -99,7 +99,7 @@
                       · {{ formatBytes(account.sizeBytes) }}
                     </div>
                   </div>
-                  <button class="btn btn-ghost btn-sm btn-circle shrink-0"
+                  <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-9 shrink-0"
                     (click)="confirmDeleteAccount(account)"
                     [attr.aria-label]="'ANALYTICS.disconnect' | transloco">
                     <ion-icon name="trash-outline" class="text-lg opacity-60"></ion-icon>
@@ -132,7 +132,7 @@
                     </div>
                   </div>
                 </button>
-                <button class="btn btn-ghost btn-sm btn-square text-error shrink-0"
+                <button type="button" class="btn btn-ghost btn-square size-11 lg:size-9 text-error shrink-0"
                   [attr.aria-label]="'STORAGE.deleteGroup' | transloco: { name: group.name }"
                   (click)="confirmDeleteGroup(group)">
                   <ion-icon name="trash-outline" class="text-lg"></ion-icon>
@@ -151,7 +151,7 @@
                         }
                         <span class="opacity-60"> · {{ fileSizeLabel(file) }}</span>
                       </div>
-                      <button class="btn btn-ghost btn-xs btn-square text-error shrink-0"
+                      <button type="button" class="btn btn-ghost btn-square size-11 lg:size-9 text-error shrink-0"
                         [attr.aria-label]="'STORAGE.deleteFile' | transloco: { range: file.eloLabel }"
                         (click)="confirmDeleteFile(group, file)">
                         <ion-icon name="trash-outline" class="text-base"></ion-icon>

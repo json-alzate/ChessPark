@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonContent, IonIcon, AlertController } from '@ionic/angular/standalone';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
@@ -11,6 +11,7 @@ import {
   playOutline,
   searchOutline,
   trashOutline,
+  refreshOutline,
 } from 'ionicons/icons';
 
 import { GameCollectionInfo, GameHeader } from '@chesspark/games-provider';
@@ -34,6 +35,7 @@ addIcons({
   playOutline,
   searchOutline,
   trashOutline,
+  refreshOutline,
 });
 
 /**
@@ -46,6 +48,7 @@ addIcons({
   styleUrls: ['./player.page.scss'],
   standalone: true,
   imports: [
+    RouterLink,
     CommonModule,
     FormsModule,
     TranslocoPipe,
@@ -147,6 +150,17 @@ export class GamesPlayerPage implements OnInit {
       this.loading = false;
       this.progress = null;
     }
+  }
+
+  /** «Reintentar» cuando la colección no se pudo abrir (sin conexión a mitad de la descarga, por ejemplo). */
+  async retry(): Promise<void> {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) {
+      return;
+    }
+    this.error = false;
+    this.loading = true;
+    await this.loadCollection(id);
   }
 
   // — Filtros ————————————————————————————————————————————————

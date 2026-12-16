@@ -10,7 +10,7 @@
         <div class="breadcrumbs text-sm mb-1">
           <ul>
             <li>
-              <a (click)="goToHome()" class="cursor-pointer gap-1">
+              <a routerLink="/home" class="cursor-pointer gap-1">
                 <ion-icon name="home-outline" class="h-4 w-4"></ion-icon>
                 <span>{{ 'MENU.navigation.home' | transloco }}</span>
               </a>
@@ -104,7 +104,7 @@
                         @if (planElos === undefined) {
                           <span class="skeleton h-3 w-28 inline-block rounded"></span>
                         } @else if (planElos) {
-                          <span class="text-xs text-base-content/40">
+                          <span class="text-xs text-base-content/60">
                             ELO {{ planElos.total || '-' }} · {{ planElos.timesPlayed || 0 }}x
                           </span>
                         }
@@ -112,11 +112,11 @@
                     </div>
 
                     <div class="flex gap-1.5 shrink-0">
-                      <button type="button" class="btn btn-ghost btn-xs" (click)="goToEdit(plan)">
+                      <button type="button" class="btn btn-ghost btn-xs cc-tap" (click)="goToEdit(plan)">
                         <ion-icon name="create-outline"></ion-icon>
                         {{ 'CUSTOM_PLANS.edit' | transloco }}
                       </button>
-                      <button type="button" class="btn btn-primary btn-xs" (click)="play(plan)">
+                      <button type="button" class="btn btn-primary btn-xs cc-tap" (click)="play(plan)">
                         <ion-icon name="play-outline"></ion-icon>
                         {{ 'CUSTOM_PLANS.play' | transloco }}
                       </button>
@@ -146,7 +146,7 @@
                             </div>
                             <!-- Info -->
                             <span class="text-xs font-medium flex-1 truncate">{{ getThemeName(block.theme) }}</span>
-                            <span class="text-xs text-base-content/40 shrink-0">
+                            <span class="text-xs text-base-content/60 shrink-0">
                               @if (getBlockConfig(block); as config) {
                                 @if (config.type === 'time') { {{ config.time | secondsToMinutesSeconds }} }
                                 @else if (config.type === 'puzzles') { {{ config.puzzles }} puz }

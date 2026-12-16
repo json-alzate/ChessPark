@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import {
+  AlertController,
   IonContent,
   IonIcon,
   ModalController,
@@ -180,8 +181,6 @@ const SOLVED_PAUSE_MS = 1600;
 const CHAPTER_PAUSE_MS = 2400;
 /** Lo que se ve morir al personaje antes de la tarjeta: caer por el vacío, o el brinco al tumbarlo el jefe (dura más). */
 const FALL_PAUSE_MS = { hole: 950, boss: 1250 } as const;
-/** Cuánto se queda a la vista el aviso del doble salto. */
-const WALL_HINT_MS = 2800;
 const EMPTY_PROGRESS: RunnerProgress = { cleared: 0, total: 0, stumbles: 0, combo: 0, meters: 0, cookies: 0, perfects: 0, bestCombo: 0, stars: 0 };
 /** El ELO de la barra tarda ~0,7 s en llegar al valor nuevo. */
 const RATING_STEPS = 14;
@@ -285,6 +284,7 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   private transloco = inject(TranslocoService);
   private records = inject(RunnerRecordService);
   private modalController = inject(ModalController);
+  private alertController = inject(AlertController);
   private spritesService = inject(RunnerSpritesService);
   private music = inject(RunnerMusicService);
   /** Lo que lleva puesto cada monstruo, a la vista de todos los que lo dibujan (la carrera, las escenas, la tienda). */
@@ -361,10 +361,9 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.volumeOpen = false;
   }
 
-  /** Salir desde la pausa: como la equis de la barra. */
+  /** Salir desde la pausa: como la equis de la barra (si se cancela la confirmación, sigue en pausa). */
   quitFromPause(): void {
-    this.clearPause();
-    this.exit();
+    void this.exit();
   }
 
   /** Sin pausa ni panel (al empezar una carrera o salir de ella). */
@@ -491,11 +490,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
   stakeResult: { kind: 'banked' | 'lost'; count: number } | null = null;
   /** Lo que dijo la última partida. */
   gameOver: RunnerGameOver | null = null;
-  /** En qué pieza de la carrera sale el aviso del doble salto (la anterior a la primera falange), si toca. */
-  private wallHintAt: number | null = null;
-  /** El aviso del doble salto está a la vista. */
-  wallHintVisible = false;
-  private wallHintTimeout: ReturnType<typeof setTimeout> | null = null;
   /** La misión de la carrera en curso, cómo va y los segundos que ganó para el ejercicio. */
   mission: Mission | null = null;
   missionState: 'active' | 'done' | 'failed' = 'active';
@@ -1331,8 +1325,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.runCookies = 0;
     this.stake = 0;
     this.stakeResult = null;
-    this.wallHintAt = null;
-    this.wallHintVisible = false;
     this.gameOver = null;
     this.chapterDone = null;
     this.progress = { ...EMPTY_PROGRESS };
@@ -1366,7 +1358,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.afterScene = null;
     this.card = null;
     this.afterCard = null;
-    this.clearWallHint();
     this.forceStopBoardTimer = true;
     this.puzzleToPlay = null;
     this.sequence = [];
@@ -1703,30 +1694,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     return 'none';
   }
 
-  /**
-   * El doble salto se explica justo antes de la primera falange (no al empezar la carrera, que queda lejos): se anota en qué
-   * pieza saltará el aviso, y solo la primera vez que se encuentra una.
-   */
-  private planWallHint(): void {
-    this.wallHintAt = null;
-    this.wallHintVisible = false;
-    const firstWall = this.sequence.findIndex((piece) => (piece.wall ?? 1) > 1);
-    if (firstWall > 0 && !this.game.hasSeen(seenKeys.doubleJumpHint)) {
-      this.wallHintAt = firstWall - 1;
-    }
-  }
-
-  /** Sale el aviso del doble salto un momento y se da por visto. */
-  private showWallHint(): void {
-    this.wallHintAt = null;
-    this.wallHintVisible = true;
-    this.game.see(seenKeys.doubleJumpHint);
-    this.wallHintTimeout = setTimeout(() => {
-      this.wallHintTimeout = null;
-      this.wallHintVisible = false;
-    }, WALL_HINT_MS);
-  }
-
   private startRun(): void {
     // Las misiones de la carrera (y su tiempo extra) se quitaron: no se entendían
     this.mission = null;
@@ -1798,9 +1765,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     if (fresh > 0) {
       this.collectCookies(fresh);
       this.stake += fresh;
-    }
-    if (this.wallHintAt !== null && progress.cleared >= this.wallHintAt && this.status === 'running') {
-      this.showWallHint();
     }
     this.checkMission();
   }
@@ -2160,11 +2124,8 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.leaveLevel();
   }
 
-  /** Se sale del nivel: de vuelta a la pantalla inicial, con la campaña como estaba. */
-  private leaveLevel(): void {
-    // Si el nivel abrió la página del cómic que vive en su punto, se enseña al volver (la primera vez)
-    const passedPoint = this.levelDef?.id ?? null;
-    const passedHero = this.activeId;
+  /** Fuera del nivel y de vuelta a la pantalla inicial (el mapa), con la campaña como estaba. */
+  private backToMap(): void {
     this.levelDef = null;
     this.levelRun = null;
     this.game.newMatch();
@@ -2176,6 +2137,14 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     this.showStart();
     // La URL deja de pedir el nivel, para que recargar no lo vuelva a abrir
     void this.router.navigate([], { queryParams: { nivel: null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  /** Se sale del nivel: de vuelta a la pantalla inicial, con la campaña como estaba. */
+  private leaveLevel(): void {
+    // Si el nivel abrió la página del cómic que vive en su punto, se enseña al volver (la primera vez)
+    const passedPoint = this.levelDef?.id ?? null;
+    const passedHero = this.activeId;
+    this.backToMap();
     // La tira de quien jugó, si vive en el punto que acaba de terminar y aún no la vio
     const strips = COMIC_IN_GAME && passedPoint ? heroComic(passedHero) : null;
     const strip = strips && passedPoint ? strips.pages[stripAt(strips, passedPoint)] : undefined;
@@ -2386,13 +2355,62 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
     void this.loadNext();
   }
 
-  /** La equis de la barra: a mitad de partida lleva al panel (la campaña ya está guardada); desde un panel, al inicio. */
-  exit(): void {
+  /**
+   * La equis de la barra (y «Salir» de la pausa). Desde un panel, al inicio de la app. A mitad de partida vuelve al mapa del
+   * Chess Runner: salir no es perder, así que no sale «¡Fin de la partida!». Si hay galletas en juego, antes pregunta, porque se pierden.
+   */
+  async exit(): Promise<void> {
     if (this.status === 'start' || this.status === 'gameover' || this.status === 'error') {
       this.goToHome();
-    } else {
-      this.endGame('quit');
+      return;
     }
+    if (this.stake > 0) {
+      // Dos toques rápidos en la equis no abren dos preguntas
+      if (this.askingQuit) return;
+      this.askingQuit = true;
+      const leave = await this.confirmQuit(this.stake).finally(() => (this.askingQuit = false));
+      // Si mientras se decidía la partida terminó sola, se queda en su pantalla de fin
+      // (el estado pudo cambiar mientras la alerta estaba abierta: se lee de nuevo sin el estrechamiento de arriba)
+      if (!leave || (this.status as string) === 'gameover') return;
+    }
+    this.quitToMap();
+  }
+
+  /** Si ya está abierta la pregunta de salir. */
+  private askingQuit = false;
+
+  /** «¿Salir de la partida?» con lo que se pierde. La carrera queda en pausa mientras se decide (si se podía pausar). */
+  private async confirmQuit(count: number): Promise<boolean> {
+    const wasPaused = this.paused;
+    this.pauseRace();
+    const alert = await this.alertController.create({
+      header: this.transloco.translate('CHESS_RUNNER.quit.title'),
+      message: this.transloco.translate('CHESS_RUNNER.quit.message', { count }),
+      buttons: [
+        { text: this.transloco.translate('CHESS_RUNNER.quit.stay'), role: 'cancel' },
+        { text: this.transloco.translate('CHESS_RUNNER.quit.confirm'), role: 'destructive' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    const leave = role === 'destructive';
+    if (!leave && !wasPaused) {
+      this.resumeRace();
+    }
+    return leave;
+  }
+
+  /** Salir a propósito a mitad de partida: lo que estaba en juego se pierde y se vuelve al mapa, sin pantalla de derrota. */
+  private quitToMap(): void {
+    void this.analytics.logEvent('chess_runner_game_over', {
+      reason: 'quit',
+      level: this.level,
+      solved: this.solvedCount,
+      cookies: this.cookiesTotal,
+    });
+    this.loseStake();
+    this.stopEverything();
+    this.backToMap();
   }
 
   /** Solo en desarrollo: borra todo el progreso del Chess Runner y vuelve a entrar como alguien nuevo (prólogo y elegir personaje). */
@@ -2411,15 +2429,6 @@ export class ChessRunnerPage implements ViewWillEnter, ViewWillLeave, OnDestroy 
 
   goToHome(): void {
     void this.router.navigate(['/home']);
-  }
-
-  private clearWallHint(): void {
-    if (this.wallHintTimeout) {
-      clearTimeout(this.wallHintTimeout);
-      this.wallHintTimeout = null;
-    }
-    this.wallHintVisible = false;
-    this.wallHintAt = null;
   }
 
   private clearStoryTimer(): void {

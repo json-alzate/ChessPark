@@ -6,7 +6,7 @@
     >
       <img
         [src]="currentColorInBoard | kingImage"
-        [alt]="currentColorInBoard === 'white' ? 'Rey Blanco' : 'Rey Negro'"
+        [alt]="(currentColorInBoard === 'white' ? 'COORDINATES.game.whites' : 'COORDINATES.game.blacks') | transloco"
         class="p-1"
       />
     </div>
@@ -14,21 +14,21 @@
   
   @if (showLabel) {
   <div class="ml-3">
-    <p class="text-[10px] uppercase font-bold opacity-40 leading-tight tracking-wider">{{ 'COORDINATES.game.playingWith' | transloco }}</p>
+    <p class="text-xs uppercase font-bold text-base-content/60 leading-tight tracking-wider">{{ 'COORDINATES.game.playingWith' | transloco }}</p>
     <p class="text-sm font-black uppercase tracking-tight">
       {{ currentColorInBoard === 'white' ? ('COORDINATES.game.whites' | transloco) : ('COORDINATES.game.blacks' | transloco) }}
     </p>
 
     @if (showRecord && bestScore > 0) {
     <div class="mt-1 p-1.5 bg-base-100/50 rounded-lg border border-base-content/5">
-      <p class="text-[9px] uppercase font-bold opacity-30 tracking-tight">{{ 'COORDINATES.game.currentRecord' | transloco }}</p>
+      <p class="text-xs uppercase font-bold text-base-content/60 tracking-tight">{{ 'COORDINATES.game.currentRecord' | transloco }}</p>
       <p class="text-xs font-black text-primary">
         {{ bestScore }} {{ 'COORDINATES.game.points' | transloco }}
       </p>
     </div>
     } @else if (showRecord) {
     <div class="mt-1 p-1.5 bg-base-100/50 rounded-lg border border-base-content/5">
-      <p class="text-[9px] uppercase font-bold opacity-30 tracking-tight">{{ 'COORDINATES.game.firstTime' | transloco }}</p>
+      <p class="text-xs uppercase font-bold text-base-content/60 tracking-tight">{{ 'COORDINATES.game.firstTime' | transloco }}</p>
       <p class="text-xs font-black text-success">
         {{ 'COORDINATES.game.setRecord' | transloco }}
       </p>

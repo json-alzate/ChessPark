@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { InAppReview } from '@capacitor-community/in-app-review';
 
 import { AnalyticsService } from '../../../core/analytics/analytics.service';
+import { STORE_LINKS } from '../../../core/app/store-links';
 import { AppReviewStorageService } from './app-review-storage.service';
 import {
   registerRoutine,
@@ -91,24 +92,41 @@ export class AppReviewService {
     });
   }
 
+  /** «Califícanos» solo tiene sentido con la app instalada: en web no hay ficha propia que abrir. */
+  get canRateApp(): boolean {
+    return Capacitor.isNativePlatform();
+  }
+
   /**
-   * Botón "Califícanos" de Ajustes: abre la ficha de la tienda. No pasa por el
-   * API nativo, así que no tiene cuota ni cooldown.
+   * Botón "Califícanos" de Ajustes: abre la tienda de la plataforma. No pasa por
+   * el API nativo de Android, así que allí no tiene cuota ni cooldown.
+   *
+   * - Android: la ficha de la Play Store.
+   * - iOS: la ficha del App Store para escribir la reseña (`STORE_LINKS.appStore`);
+   *   mientras no esté publicada, la tarjeta nativa del sistema.
+   * - Web: nada (la fila no se muestra).
    */
   openStoreListing(): void {
-    void this.analytics.logEvent('app_review_store_opened');
-
-    const isAndroid = Capacitor.getPlatform() === 'android';
-    const url =
-      Capacitor.isNativePlatform() && isAndroid
-        ? PLAY_STORE_APP_URL
-        : PLAY_STORE_WEB_URL;
-
-    try {
-      window.open(url, '_blank');
-    } catch (error) {
-      console.warn('[AppReview] No se pudo abrir la ficha de la tienda:', error);
-      window.open(PLAY_STORE_WEB_URL, '_blank');
+    const platform = Capacitor.getPlatform();
+    if (platform === 'android') {
+      void this.analytics.logEvent('app_review_store_opened');
+      try {
+        window.open(PLAY_STORE_APP_URL, '_blank');
+      } catch (error) {
+        console.warn('[AppReview] No se pudo abrir la ficha de la tienda:', error);
+        window.open(PLAY_STORE_WEB_URL, '_blank');
+      }
+      return;
+    }
+    if (platform === 'ios') {
+      void this.analytics.logEvent('app_review_store_opened');
+      if (STORE_LINKS.appStore) {
+        window.open(`${STORE_LINKS.appStore}?action=write-review`, '_blank');
+        return;
+      }
+      InAppReview.requestReview().catch((error: unknown) => {
+        console.warn('[AppReview] requestReview falló:', error);
+      });
     }
   }
 

@@ -52,7 +52,7 @@ const ROWS: readonly VolumeRow[] = [
           <span class="font-black tabular-nums" [ngClass]="row.text" [attr.data-testid]="'volume-' + row.kind + '-value'">{{ percent(row.kind) }}%</span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" class="btn btn-square btn-sm btn-ghost bg-base-200" (click)="nudge(row.kind, -1)"
+          <button type="button" class="btn btn-square size-11 lg:size-9 btn-ghost bg-base-200" (click)="nudge(row.kind, -1)"
             [attr.aria-label]="'CHESS_RUNNER.volume.down' | transloco: { name: ('CHESS_RUNNER.volume.' + row.kind | transloco) }">
             <ion-icon name="remove" class="h-5 w-5"></ion-icon>
           </button>
@@ -67,7 +67,7 @@ const ROWS: readonly VolumeRow[] = [
               (click)="set(row.kind, step + 1 === level(row.kind) ? step : step + 1)" [attr.aria-hidden]="true"></button>
             }
           </div>
-          <button type="button" class="btn btn-square btn-sm btn-ghost bg-base-200" (click)="nudge(row.kind, 1)"
+          <button type="button" class="btn btn-square size-11 lg:size-9 btn-ghost bg-base-200" (click)="nudge(row.kind, 1)"
             [attr.aria-label]="'CHESS_RUNNER.volume.up' | transloco: { name: ('CHESS_RUNNER.volume.' + row.kind | transloco) }">
             <ion-icon name="add" class="h-5 w-5"></ion-icon>
           </button>

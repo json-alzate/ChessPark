@@ -1,12 +1,12 @@
 <div class="navbar">
   <!-- En pantallas pequeñas ocupa el espacio libre (no el 50 % fijo) y puede encoger: con el texto del sistema grande el rótulo pasa a varias líneas en vez de pisar la campana -->
   <div class="navbar-start min-w-0 max-lg:w-auto max-lg:flex-1">
-    <div tabindex="0" role="button" class="btn btn-ghost btn-circle" (click)="openSideMenu()"
+    <button type="button" class="cc-menu-toggle btn btn-ghost btn-circle" (click)="openSideMenu()"
       [attr.aria-label]="'APP.components.openMenu' | transloco">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
       </svg>
-    </div>
+    </button>
 
     @if (!isInitialized) {
     <!-- Estado de carga durante inicialización -->
@@ -15,7 +15,8 @@
       <span class="text-sm text-base-content/60">{{ 'APP.components.loading' | transloco }}</span>
     </div>
     } @else if (!isAuthenticated) {
-    <div class="flex min-w-0 gap-2">
+    <!-- Con el menú fijo (escritorio) ya está «Iniciar sesión» arriba del menú: aquí sobra -->
+    <div class="cc-hide-with-pane flex min-w-0 gap-2">
       <!-- Con el texto del sistema al máximo el rótulo pasa a dos líneas en vez de pisar la campana -->
       <button class="btn btn-outline btn-sm h-auto min-h-8 min-w-0 shrink whitespace-normal py-1 leading-tight" (click)="openLoginModal()">
         {{ 'AUTH.login.menuBar' | transloco }}
@@ -23,37 +24,31 @@
     </div>
     }
 
-    <!-- Usuario autenticado -->
+    <!-- Usuario autenticado: la foto y el nombre abren su perfil (foto, apodo y país) -->
     @if (isInitialized && isAuthenticated) {
-    <div class="flex items-center gap-2">
-
-      <div tabindex="0" class="btn btn-ghost btn-circle avatar">
-        <!-- Foto del usuario si existe -->
-        @if (photoURL) {
-        <div class="w-10 rounded-full">
-          <img [alt]="displayName || displayEmail" [src]="photoURL" referrerpolicy="no-referrer" (error)="onPhotoError()" />
-        </div>
-        }
-        <!-- Avatar con iniciales si no hay foto -->
-        @if (!photoURL) {
-        <div class="w-8 rounded-full bg-primary text-primary-content flex items-center justify-center">
-          <span class="text-lg font-bold">{{ getInitials() }}</span>
-        </div>
-        }
-      </div>
-
-      <div class="max-w-[110px] truncate text-sm font-medium lg:max-w-[260px]" [title]="displayName || displayEmail">
+    <!-- Con el menú fijo (escritorio) la foto y el nombre ya están en su cabecera: aquí se ocultan -->
+    <button type="button" class="cc-hide-with-pane btn btn-ghost h-auto min-h-10 min-w-0 gap-2 rounded-full px-1 pr-3 font-medium" (click)="openProfile()"
+      [attr.aria-label]="'USER_PROFILE.editTitle' | transloco" data-testid="navbar-profile">
+      <!-- Foto del usuario si existe -->
+      @if (photoURL) {
+      <img class="h-9 w-9 shrink-0 rounded-full object-cover" [alt]="displayName || displayEmail" [src]="photoURL" referrerpolicy="no-referrer" (error)="onPhotoError()" />
+      } @else {
+      <!-- Avatar con iniciales si no hay foto -->
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content" aria-hidden="true">
+        <span class="text-lg font-bold">{{ getInitials() }}</span>
+      </span>
+      }
+      <span class="max-w-[110px] truncate text-sm lg:max-w-[260px]" [title]="displayName || displayEmail">
         {{ (displayName || displayEmail) || '' }}
-      </div>
-
-    </div>
+      </span>
+    </button>
     }
   </div>
 
 
 
   <div class="navbar-center hidden lg:flex">
-    <a (click)="router.navigate(['/home'])" class="flex items-center gap-2 cursor-pointer">
+    <a routerLink="/home" class="flex items-center gap-2 cursor-pointer">
       <img src="assets/images/home_icon.png" alt="ChessColate" class="h-7 object-contain" />
       <span class="text-lg font-extrabold tracking-tight">ChessColate</span>
     </a>
@@ -61,11 +56,11 @@
 
   <div class="navbar-end flex items-center gap-2 max-lg:w-auto max-lg:flex-none">
     @if (isNativePlatform) {
-      <button class="btn btn-ghost btn-circle btn-sm" (click)="navigateToDonation()"
+      <button class="btn btn-ghost btn-circle size-11 lg:size-9" (click)="navigateToDonation()"
         [title]="'APP.components.donate' | transloco" [attr.aria-label]="'APP.components.donate' | transloco"
         type="button">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"
-          style="color: hsl(var(--er));">
+          style="color: var(--color-error);">
           <path
             d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
         </svg>
@@ -74,18 +69,20 @@
       <!-- Web escritorio: logos de las tiendas; abren la ficha o avisan «Próximamente» si aún no está publicada.
            En móvil no se muestran. El contenedor es el que se oculta: `.navbar button` fuerza display:flex. -->
       <div class="hidden items-center gap-2 lg:flex">
-        <button class="btn btn-ghost btn-circle btn-sm" (click)="openStore('playStore')" type="button"
+        <button class="btn btn-ghost btn-circle size-11 lg:size-9" (click)="openStore('playStore')" type="button"
           [title]="'DOWNLOAD.stores.googlePlay' | transloco" [attr.aria-label]="'DOWNLOAD.stores.googlePlay' | transloco">
           <ion-icon name="logo-google-playstore" class="text-xl" aria-hidden="true"></ion-icon>
         </button>
-        <button class="btn btn-ghost btn-circle btn-sm" (click)="openStore('appStore')" type="button"
+        <button class="btn btn-ghost btn-circle size-11 lg:size-9" (click)="openStore('appStore')" type="button"
           [title]="'DOWNLOAD.stores.appStore' | transloco" [attr.aria-label]="'DOWNLOAD.stores.appStore' | transloco">
           <ion-icon name="logo-apple" class="text-xl" aria-hidden="true"></ion-icon>
         </button>
       </div>
     }
 
-    <button class="btn btn-ghost btn-circle btn-sm" (click)="openNotificationsMenu()" type="button"
+    <!-- La campana abre el panel de avisos y Recordatorios: solo en la app (en web no hay notificaciones locales) -->
+    @if (isNativePlatform) {
+    <button class="btn btn-ghost btn-circle size-11 lg:size-9" (click)="openNotificationsMenu()" type="button"
       [attr.aria-label]="'APP.components.reminders' | transloco">
       <div class="indicator">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -95,6 +92,7 @@
         <!-- <span class="badge badge-xs badge-primary indicator-item"></span> -->
       </div>
     </button>
+    }
 
   </div>
 </div>

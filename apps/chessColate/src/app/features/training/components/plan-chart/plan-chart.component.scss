@@ -1,39 +1,28 @@
-canvas {
-  max-height: 50vh;
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  /* Permite que los clics pasen a través del canvas */
-}
-
+// El gráfico va debajo de los botones, en su propio espacio: antes subía con un margen negativo y los
+// botones «Mejores / Peores / Lista» quedaban montados encima del radar y de sus etiquetas.
 .div-chart-container {
   position: relative;
-  min-height: 400px;
-  margin-top: -5vh;
-  margin-bottom: -10vh;
-  /* Reduce el espacio superior e inferior */
+  height: 320px;
+
+  @media (min-width: 1024px) {
+    height: 380px;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
 }
 
-/* Cuando el contenedor está oculto, no debe ocupar espacio */
+/* Cuando el contenedor está oculto (vista «Lista»), no ocupa espacio */
 .div-chart-container.hide {
-  min-height: 0;
   height: 0;
-  margin-top: 0;
-  margin-bottom: 0;
-  padding: 0;
-}
-
-/* Asegurar que los botones estén por encima del canvas */
-.tabs,
-.flex.gap-2 {
-  position: relative;
-  z-index: 10;
-}
-
-.hide {
-  height: 0px;
-  width: 0px;
-  opacity: 0;
   overflow: hidden;
+}
+
+/* Solo se ve el radar elegido; los otros siguen montados para no rehacerlos al cambiar */
+canvas.hide {
+  visibility: hidden;
 }

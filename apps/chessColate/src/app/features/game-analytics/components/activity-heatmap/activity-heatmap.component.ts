@@ -30,6 +30,7 @@ import {
 import { enUS, es } from 'date-fns/locale';
 
 import { ActivityDay } from '@chesspark/game-reporter';
+import { themeColor } from '@core/app/theme-colors';
 
 /** Días que cubre el mapa, contados hacia atrás desde hoy. */
 const DAYS_SHOWN = 365;
@@ -132,6 +133,9 @@ export class ActivityHeatmapComponent
     }
 
     const locale = this.transloco.getActiveLang() === 'es' ? es : enUS;
+    // Rótulos y bordes con los colores del tema: fijos se perdían en los temas claros
+    const tickColor = themeColor('--color-base-content', 0.7);
+    const cellBorder = themeColor('--color-base-100', 0.6, 'rgba(0, 0, 0, 0.5)');
 
     this.chart = new Chart(element, {
       type: 'matrix',
@@ -150,7 +154,7 @@ export class ActivityHeatmapComponent
               const divisor = value > 0 ? 30 : 60;
               return `rgba(78, 115, 38, ${(10 + value) / divisor})`;
             },
-            borderColor: 'rgba(0, 0, 0, 0.5)',
+            borderColor: cellBorder,
             borderWidth: 1,
             width: ({ chart }) => {
               const area = chart.chartArea;
@@ -206,7 +210,7 @@ export class ActivityHeatmapComponent
               maxRotation: 0,
               autoSkip: true,
               padding: 1,
-              color: '#9ca3af',
+              color: tickColor,
               font: { size: 9 },
             },
             grid: { display: false, tickLength: 0 },
@@ -225,7 +229,7 @@ export class ActivityHeatmapComponent
             ticks: {
               maxRotation: 0,
               autoSkip: true,
-              color: '#9ca3af',
+              color: tickColor,
               font: { size: 9 },
             },
             grid: { display: false, tickLength: 0 },

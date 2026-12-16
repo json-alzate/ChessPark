@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
@@ -30,7 +30,7 @@ const MUSIC_SOURCE_NAMES = { ccmixter: 'ccMixter', commons: 'Wikimedia Commons' 
   templateUrl: './credits.page.html',
   styleUrls: ['./credits.page.scss'],
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, NavbarComponent],
+  imports: [RouterLink, IonContent, IonIcon, TranslocoPipe, NavbarComponent],
 })
 export class CreditsPage {
   private router = inject(Router);

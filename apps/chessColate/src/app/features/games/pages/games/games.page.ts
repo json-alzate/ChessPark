@@ -1,8 +1,8 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { IonContent, IonIcon, AlertController } from '@ionic/angular/standalone';
+import { Router, RouterLink } from '@angular/router';
+import { IonContent, IonIcon, AlertController, ToastController } from '@ionic/angular/standalone';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import {
@@ -49,6 +49,7 @@ interface CatalogRow {
   styleUrls: ['./games.page.scss'],
   standalone: true,
   imports: [
+    RouterLink,
     CommonModule,
     FormsModule,
     TranslocoPipe,
@@ -62,6 +63,7 @@ export class GamesPage implements OnInit {
   private gamesService = inject(GamesService);
   private analytics = inject(AnalyticsService);
   private alertController = inject(AlertController);
+  private toastController = inject(ToastController);
   private transloco = inject(TranslocoService);
 
   loading = true;
@@ -151,12 +153,29 @@ export class GamesPage implements OnInit {
         row.progress = fraction;
       });
       row.downloaded = true;
+      void this.announceDownloaded(row);
     } catch (error) {
       console.error('Error al descargar el paquete:', error);
       row.failed = true;
     } finally {
       row.progress = undefined;
     }
+  }
+
+  /** Al terminar la descarga la tarjeta cambia de sección: un aviso lo dice y deja abrirla al momento. */
+  private async announceDownloaded(row: CatalogRow): Promise<void> {
+    const toast = await this.toastController.create({
+      message: this.transloco.translate('GAMES.downloaded', { name: row.collection.name }),
+      duration: 4000,
+      position: 'bottom',
+      buttons: [
+        {
+          text: this.transloco.translate('GAMES.openPgn'),
+          handler: () => this.openCollection(row),
+        },
+      ],
+    });
+    await toast.present();
   }
 
   openCollection(row: CatalogRow): void {

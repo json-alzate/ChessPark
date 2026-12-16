@@ -40,7 +40,7 @@
         <div class="breadcrumbs text-sm mb-1">
           <ul>
             <li>
-              <a (click)="goToHome()" class="cursor-pointer gap-1">
+              <a routerLink="/home" class="cursor-pointer gap-1">
                 <ion-icon name="home-outline" class="h-4 w-4"></ion-icon>
                 <span>{{ 'MENU.navigation.home' | transloco }}</span>
               </a>
@@ -50,7 +50,7 @@
         <div class="flex items-center justify-between gap-3">
           <h2 class="text-2xl font-bold">{{ 'ANALYTICS.title' | transloco }}</h2>
           @if (hasAccounts) {
-            <button class="btn btn-ghost btn-sm btn-circle" (click)="sync()"
+            <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-9" (click)="sync()"
               [disabled]="syncing"
               [attr.aria-label]="'ANALYTICS.refresh' | transloco">
               <ion-icon name="refresh-outline" class="text-xl"></ion-icon>
@@ -106,7 +106,7 @@
                 </button>
               }
             </div>
-            <p class="text-xs opacity-50 mb-4">
+            <p class="text-xs text-base-content/60 mb-4">
               {{ 'ANALYTICS.connect.historyHint' | transloco }}
             </p>
 
@@ -118,7 +118,7 @@
               {{ 'ANALYTICS.connect.action' | transloco }}
             </button>
 
-            <p class="text-xs opacity-50 mt-4">
+            <p class="text-xs text-base-content/60 mt-4">
               {{ 'ANALYTICS.connect.privacy' | transloco }}
             </p>
           </section>
@@ -144,7 +144,7 @@
                     <div class="text-sm font-bold truncate">{{ account.username }}</div>
                     <div class="text-xs opacity-60">{{ platformLabel(account.platform) }}</div>
                   </div>
-                  <button class="btn btn-ghost btn-sm btn-circle text-error"
+                  <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-9 text-error"
                     (click)="disconnect(account.platform, account.username)"
                     [attr.aria-label]="'ANALYTICS.disconnect' | transloco">
                     <ion-icon name="trash-outline" class="text-lg"></ion-icon>
@@ -170,7 +170,7 @@
               }
             </div>
             @if (!allGamesEmpty) {
-              <p class="text-xs opacity-50 mt-2">
+              <p class="text-xs text-base-content/60 mt-2">
                 {{ 'ANALYTICS.range' | transloco: {
                      from: formatDate(downloadedFrom),
                      to: formatDate(downloadedTo)
@@ -190,7 +190,7 @@
               <progress class="progress progress-primary w-full mt-2 h-1.5"
                 [value]="progressPercent" max="100"></progress>
               @if (progressLabel) {
-                <p class="text-xs opacity-50 mt-1">{{ progressLabel }}</p>
+                <p class="text-xs text-base-content/60 mt-1">{{ progressLabel }}</p>
               }
             </div>
           }
@@ -218,14 +218,14 @@
 
               @if (availablePlatforms.length > 1) {
                 <div class="join w-full mb-2">
-                  <button class="btn btn-xs join-item flex-1"
-                    [class.btn-primary]="platformFilter === 'both'"
+                  <button type="button" class="btn btn-xs cc-tap join-item flex-1"
+                    [class.btn-primary]="platformFilter === 'both'" [attr.aria-pressed]="platformFilter === 'both'"
                     (click)="setPlatformFilter('both')">
                     {{ 'ANALYTICS.filters.allPlatforms' | transloco }}
                   </button>
                   @for (platform of availablePlatforms; track platform) {
-                    <button class="btn btn-xs join-item flex-1"
-                      [class.btn-primary]="platformFilter === platform"
+                    <button type="button" class="btn btn-xs cc-tap join-item flex-1"
+                      [class.btn-primary]="platformFilter === platform" [attr.aria-pressed]="platformFilter === platform"
                       (click)="setPlatformFilter(platform)">
                       {{ platformLabel(platform) }}
                     </button>
@@ -235,8 +235,8 @@
 
               <div class="flex flex-wrap gap-1.5">
                 @for (timeClass of availableTimeClasses; track timeClass) {
-                  <button class="btn btn-xs"
-                    [class.btn-primary]="isTimeClassActive(timeClass)"
+                  <button type="button" class="btn btn-xs cc-tap"
+                    [class.btn-primary]="isTimeClassActive(timeClass)" [attr.aria-pressed]="isTimeClassActive(timeClass)"
                     [class.btn-outline]="!isTimeClassActive(timeClass)"
                     (click)="toggleTimeClass(timeClass)">
                     {{ 'ANALYTICS.timeClasses.' + timeClass | transloco }}
@@ -326,14 +326,14 @@
                     <div class="bg-base-100 border border-base-content/10 rounded-box p-3">
                       <div class="text-xs opacity-60">{{ 'GAMES.filters.white' | transloco }}</div>
                       <div class="text-xl font-bold font-mono">{{ toPercent(stats.byColor.white.winRate) }}%</div>
-                      <div class="text-xs opacity-50">
+                      <div class="text-xs text-base-content/60">
                         {{ 'ANALYTICS.openings.gamesCount' | transloco: { count: stats.byColor.white.games } }}
                       </div>
                     </div>
                     <div class="bg-base-100 border border-base-content/10 rounded-box p-3">
                       <div class="text-xs opacity-60">{{ 'GAMES.filters.black' | transloco }}</div>
                       <div class="text-xl font-bold font-mono">{{ toPercent(stats.byColor.black.winRate) }}%</div>
-                      <div class="text-xs opacity-50">
+                      <div class="text-xs text-base-content/60">
                         {{ 'ANALYTICS.openings.gamesCount' | transloco: { count: stats.byColor.black.games } }}
                       </div>
                     </div>
@@ -361,7 +361,7 @@
                         </li>
                       }
                     </ul>
-                    <p class="text-xs opacity-50 mt-2">{{ 'ANALYTICS.practice.hint' | transloco }}</p>
+                    <p class="text-xs text-base-content/60 mt-2">{{ 'ANALYTICS.practice.hint' | transloco }}</p>
                   } @else {
                     <p class="text-sm opacity-60">{{ 'ANALYTICS.practice.empty' | transloco }}</p>
                   }

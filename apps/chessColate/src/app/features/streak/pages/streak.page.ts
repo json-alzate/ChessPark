@@ -13,11 +13,12 @@ import {
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import {
+  bulbOutline,
   closeOutline,
   flame,
   playForwardOutline,
+  ribbonOutline,
   trophy,
-  eye,
   refreshOutline,
   homeOutline,
 } from 'ionicons/icons';
@@ -31,7 +32,6 @@ import {
 } from '@chesspark/models';
 import { BoardPuzzleComponent, BoardPuzzleSolutionComponent } from '@chesspark/board';
 import {
-  ConfettiService,
   SoundsService,
   UidGeneratorService,
 } from '@chesspark/common-utils';
@@ -50,6 +50,12 @@ import {
 } from '@features/streak/utils/streak.util';
 import { KingImagePipe } from '@shared/pipes/king-image.pipe';
 import { BoardResizeHandleComponent } from '@shared/components/board-resize-handle/board-resize-handle.component';
+import { CelebrationBurstComponent } from '@shared/celebration/celebration-burst.component';
+import { CelebrationService } from '@shared/celebration/celebration.service';
+import { HowToPlayButtonComponent } from '@shared/components/how-to-play/how-to-play-button.component';
+import { HowToPlayComponent } from '@shared/components/how-to-play/how-to-play.component';
+import { BoardOptionsButtonComponent } from '@shared/components/board-options/board-options-button.component';
+import { HowToPlayService } from '@shared/components/how-to-play/how-to-play.service';
 
 /** En qué punto está la pantalla. */
 type StreakStatus = 'loading' | 'playing' | 'finished' | 'error';
@@ -66,6 +72,7 @@ type StreakStatus = 'loading' | 'playing' | 'finished' | 'error';
   selector: 'app-streak',
   standalone: true,
   imports: [
+    BoardOptionsButtonComponent,
     BoardResizeHandleComponent,
     KingImagePipe,
     CommonModule,
@@ -73,6 +80,9 @@ type StreakStatus = 'loading' | 'playing' | 'finished' | 'error';
     IonContent,
     IonIcon,
     BoardPuzzleComponent,
+    CelebrationBurstComponent,
+    HowToPlayButtonComponent,
+    HowToPlayComponent,
   ],
   templateUrl: './streak.page.html',
   styleUrls: ['./streak.page.scss'],
@@ -86,12 +96,17 @@ export class StreakPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
   private analyticsService = inject(AnalyticsService);
   private trainingReminderService = inject(TrainingReminderService);
   private soundsService = inject(SoundsService);
-  private confettiService = inject(ConfettiService);
+  private celebration = inject(CelebrationService);
   private uidGenerator = inject(UidGeneratorService);
   private translocoService = inject(TranslocoService);
   private alertController = inject(AlertController);
   private modalController = inject(ModalController);
   private appService = inject(AppService);
+  /** Para no repetir la línea de reglas mientras está abierta la tarjeta «Cómo se juega». */
+  readonly howToPlay = inject(HowToPlayService);
+
+  /** Pasos de «Cómo se juega» (sale la primera vez; luego, con el botón de la barra). */
+  readonly howToSteps = ['STREAK.howTo.s1', 'STREAK.howTo.s2', 'STREAK.howTo.s3'];
 
   readonly config: StreakConfig = { ...DEFAULT_STREAK_CONFIG };
 
@@ -107,6 +122,8 @@ export class StreakPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
   /** Resultado de la racha terminada, para la pantalla de fin. */
   finishedRun: StreakRun | null = null;
   achievedNewRecord = false;
+  /** La racha terminada iguala el récord que había (sin batirlo): se celebra en pequeño. */
+  tiedRecord = false;
 
   /** El puzzle que rompió la racha, para poder ver la solución al final. */
   private failedPuzzle: Puzzle | null = null;
@@ -150,11 +167,12 @@ export class StreakPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
 
   constructor() {
     addIcons({
+      bulbOutline,
       closeOutline,
       flame,
       playForwardOutline,
+      ribbonOutline,
       trophy,
-      eye,
       refreshOutline,
       homeOutline,
     });
@@ -189,6 +207,11 @@ export class StreakPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     return this.puzzleToPlay?.rating ?? this.targetElo;
   }
 
+  /** El final es un récord nuevo (una racha de cero nunca lo es). */
+  get isRecordResult(): boolean {
+    return this.achievedNewRecord && !!this.finishedRun && this.finishedRun.score > 0;
+  }
+
   /** Cuánto le falta para batir su récord (0 si ya lo superó o no tiene). */
   get toBeatRecord(): number {
     return Math.max(0, this.record.bestScore - this.score);
@@ -207,6 +230,7 @@ export class StreakPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     this.failedPuzzle = null;
     this.finishedRun = null;
     this.achievedNewRecord = false;
+    this.tiedRecord = false;
     this.puzzleToPlay = null;
     this.forceStopBoardTimer = false;
 
@@ -432,6 +456,7 @@ export class StreakPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     }
     this.finishedRun = run;
     this.achievedNewRecord = beatsRecord;
+    this.tiedRecord = !beatsRecord && run.score > 0 && run.score === previousBest;
 
     void this.analyticsService.logEvent('streak_ended', {
       score: run.score,
@@ -460,8 +485,11 @@ export class StreakPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
     }
 
     this.status = 'finished';
-    if (beatsRecord && run.score > 0) {
-      this.confettiService.launchTheme('gold');
+    // Celebración proporcional: récord con confeti y fanfarria; igualarlo, en pequeño; sin récord, nada.
+    if (this.isRecordResult) {
+      this.celebration.celebrate('record');
+    } else if (this.tiedRecord) {
+      this.celebration.celebrate('improve');
     }
   }
 
@@ -533,7 +561,7 @@ export class StreakPage implements ViewWillEnter, ViewWillLeave, OnDestroy {
         },
         {
           text: this.translocoService.translate('STREAK.exit.confirm'),
-          role: 'confirm',
+          role: 'destructive',
           handler: () => {
             this.finishRun('quit', { silent: true });
             this.goToHome();

@@ -14,6 +14,7 @@ Esta guía define los estándares de diseño y estructura para la aplicación Ch
 8. [Estados y Feedback](#estados-y-feedback)
 9. [Responsive Design](#responsive-design)
 10. [Navegación / Menú lateral](#navegación--menú-lateral)
+11. [Estilo con alma de juego](#-estilo-con-alma-de-juego)
 
 ---
 
@@ -36,7 +37,8 @@ lo dejaría sin cambiar de tema.
 ```
 
 **Regla importante:** usa siempre colores semánticos de DaisyUI (`bg-base-100`, `text-primary`,
-`border-base-content/10`…). Un color fijo (`bg-white`, `#bf811c`) se vería mal en el resto de temas.
+`border-base-content/10`…). Un color fijo (`bg-white`, `#bf811c`) se vería mal en el resto de temas. Compruébalo con el tema `light`
+(localStorage `chessColate_theme`).
 
 ---
 
@@ -149,24 +151,27 @@ cambian con el diseño; usa la estructura (`section.grid-cols-2 > div`) o el tex
 
 ### Color Principal: ELO Rating
 
-El color **#bf811c** (dorado/naranja) es el color oficial para representar valores de ELO en toda la aplicación.
+Toda cifra de ELO (texto, insignias y gráficas) va en **un solo token: `--cc-elo`** (`global.scss`). Es el dorado
+`#e8a857` en los temas oscuros y uno más oscuro (`#a0660f`) en los claros, para que se lea sobre blanco; el texto que
+va encima de un fondo de ELO usa `--cc-elo-content`. No uses `#bf811c`, `text-primary` ni `text-warning` para un ELO.
 
-#### Uso del Color ELO
-
-1. **En gráficos y visualizaciones**:
-```typescript
-color: '#bf811c'
-```
-
-2. **En texto de ELO** (si se requiere):
+1. **En texto**:
 ```html
-<span style="color: #bf811c;">1500</span>
+<span class="font-bold text-[var(--cc-elo)]">1500</span>
 ```
 
-3. **En badges o indicadores de ELO**:
+2. **En insignias**:
 ```html
-<div class="badge" style="background-color: #bf811c; color: white;">1500</div>
+<span class="badge border-0 bg-[var(--cc-elo)] font-bold text-[var(--cc-elo-content)]">1500</span>
 ```
+En una librería (`libs/*`), con estilo en línea: `style="background-color: var(--cc-elo); color: var(--cc-elo-content)"`.
+
+3. **En gráficas (Chart.js)**: un `<canvas>` no entiende clases. Los colores salen del tema activo con
+`themeColor('--cc-elo', alfa)` de `core/app/theme-colors.ts` (lo mismo para ejes y rejilla:
+`themeColor('--color-base-content', 0.7)`), nunca un hex fijo ni `white`.
+
+4. **ELO provisional** («1500?», sesión aún sin jugar): se enseña **una sola vez** (junto al título «Sesiones» del inicio),
+no repetido en cada tarjeta.
 
 ### Colores del Tema Halloween
 
@@ -305,7 +310,9 @@ en `btn-primary` con sombra y las demás en `btn-ghost`. Los botones llevan `btn
 ```
 
 No uses `join` para pestañas: es para grupos de opciones (plataforma, tamaño, color), donde no se cambia de vista.
-Las sub-pestañas con subrayado (filtros dentro de una pestaña) siguen siendo `border-b` + botón con borde inferior.
+Las sub-pestañas con subrayado (filtros dentro de una pestaña) siguen siendo `border-b` + botón con borde inferior, también
+con `role="tablist"`/`role="tab"`/`aria-selected` y 44 px de alto en móvil. `tabs-boxed` es de DaisyUI 4 y ya no existe: no lo uses.
+Los botones que filtran o activan algo sin cambiar de vista (Mejores/Peores, ritmos, «Automático») llevan `aria-pressed`.
 
 ### Loading/Skeleton
 
@@ -522,7 +529,7 @@ Para botones fijos en mobile:
         <div class="card bg-base-100 shadow-sm">
           <div class="card-body">
             <h6 class="text-sm text-base-content/70">Elo total:</h6>
-            <h1 class="text-4xl font-bold" style="color: #bf811c;">1500</h1>
+            <h1 class="text-4xl font-bold text-[var(--cc-elo)]">1500</h1>
           </div>
         </div>
       </div>
@@ -540,7 +547,7 @@ Para botones fijos en mobile:
     <div class="flex items-center justify-between">
       <div>
         <h6 class="text-sm text-base-content/70">Elo total:</h6>
-        <h1 class="text-4xl font-bold" style="color: #bf811c;">{{ eloTotal }}</h1>
+        <h1 class="text-4xl font-bold text-[var(--cc-elo)]">{{ eloTotal }}</h1>
       </div>
       <div class="avatar">
         <div class="w-16 rounded">
@@ -607,6 +614,31 @@ el asa va en un envoltorio `relative` que contiene solo el tablero, para que que
 Botones bajo un tablero (avanzar, retroceder, girar): **44 px** como mínimo en móvil (`size-11`), con
 iconos `text-2xl`; en escritorio pueden bajar a `lg:size-9`.
 
+**Opciones del tablero** (`<app-board-options-button>`, icono `options-outline`, «Opciones del tablero»): abre
+un modal con las piezas y el color del tablero (`app-appearance-picker`, con tablero de muestra) y el
+interruptor global **Sonido**. Hoja inferior en el móvil, diálogo centrado en escritorio; los cambios se ven
+al momento en el tablero de atrás. Regla de colocación:
+
+- **Va en la fila bajo el tablero, junto a girar**, con su mismo tamaño y forma (`square` si girar es
+  `btn-square`). Nunca en la barra superior.
+- Con `lib-board-puzzle` (sesión, Reto 333, Racha, Pájaro carpintero) se proyecta en su fila de controles:
+  `<app-board-options-button boardControls square />` dentro de `<lib-board-puzzle>`.
+- Sin botón de girar (inicio, Topo, Coordenadas, Recorrido del caballo): en esa misma zona bajo el tablero,
+  alineado a la derecha (en Coordenadas, a la derecha del reloj).
+- El engranaje de un modo (Coordenadas, Caballo, Topo) es solo para las reglas del modo; piezas, tablero y
+  sonido van siempre en este botón. El Chess Runner no lo lleva (tiene su pausa con volumen).
+
+### Tamaño táctil y accesibilidad
+
+- **44 px en móvil** para todo lo que se toca. Botón de solo icono: `btn btn-circle size-11 lg:size-9` (o `btn-square`),
+  con `aria-label` y el icono con `aria-hidden="true"`. Botón pequeño con texto (`btn-xs`/`btn-sm`: filtros, «Editar»,
+  «Sí/No»): añade `cc-tap` (`global.scss`), que le da 44 px de alto por debajo de 1024 px y lo deja como estaba con ratón.
+- **Texto**: nada por debajo de `text-xs` (12 px) ni de `text-base-content/60`. `text-[10px]`/`text-[11px]` y
+  `opacity-40`/`/50` en texto no se usan (`.cc-stat-label` ya es de 12 px).
+- **Navegar es un enlace**: migas y menú con `routerLink` (no `<a (click)>`). Lo que hace algo es un
+  `<button type="button">`; una tarjeta entera que se toca también (o `role="button"` + `tabindex="0"` + Enter/Espacio).
+- Una tarjeta que lleva una acción la hace al tocarla entera, no solo su botón pequeño (Partidas: toda la tarjeta descarga).
+
 Si la pantalla lleva **título encima del tablero** (Coordenadas, Recorrido del caballo, Chess960), el
 contenedor lleva `cc-board-page` y el bloque del título `cc-board-page-header`: en escritorio el contenedor
 mide lo que tablero + panel y el título queda alineado con el borde del tablero aunque se agrande con el asa.
@@ -642,6 +674,22 @@ derecha, el tiempo de cada jugada con su barra (`moveRows`/`figurineMove` en `ga
 El menú lateral izquierdo (`side-menu`) se define en
 `apps/chessColate/src/app/app.component.ts` mediante el array `menuOptions`.
 
+### Menú fijo en escritorio, contraíble y sin desplazarse
+
+- Por debajo de 1280 px el menú es un cajón tras la hamburguesa. **Desde 1280 px se queda fijo a la izquierda**
+  (`ion-split-pane`, `core/app/split-pane.util.ts`), salvo en las pantallas de juego a pantalla completa (sesión, Racha,
+  Topo, Pájaro carpintero, Chess Runner y reproductor de una partida), que no lo muestran: ahí manda el tablero y se sale
+  con la ✕ de la barra del juego. Con el menú fijo, la barra superior oculta la hamburguesa, «Iniciar sesión» y el avatar
+  (`cc-menu-toggle`, `cc-hide-with-pane`): ya están en el menú, cuya cabecera abre el perfil.
+- **Contraíble a solo iconos** (como la web de Gemini): el botón del pie lo deja en una franja de 68 px; el nombre de
+  cada opción queda para lectores de pantalla y sale como `title` al pasar el ratón. Se recuerda en el dispositivo
+  (`SideMenuService`, localStorage `chessColate_menu_collapsed`). En el móvil siempre sale expandido.
+- **Cabe entero sin desplazarse** en escritorio (1440×900, 1366×768 y 1280×720): ítems `.cc-menu-item` de 34 px (30 px en
+  ventanas de menos de 820 px de alto), rótulos de grupo `.cc-menu-section` en `text-xs` sin divisores y un pie de una línea.
+  Ningún nombre parte en dos líneas (`whitespace-nowrap`): si uno no cabe, se acorta el texto (p. ej. «Análisis de
+  partidas», clave `MENU.navigation.analytics`). En el móvil los ítems miden 36 px y, en pantallas muy bajas, el menú se
+  desplaza.
+
 ### Orden canónico de grupos
 
 Las opciones se organizan en **grupos lógicos**, separados visualmente con un
@@ -654,8 +702,9 @@ Cada grupo lleva una etiqueta pequeña (`section`, clave `MENU.sections.*`):
 2. **Entrenar** (núcleo de la app) — flujo descubrir → crear → revisar:
    Sesiones públicas · Mis sesiones · Historial.
 3. **Estudio** — Análisis de mis partidas · Partidas históricas.
-4. **Práctica** — Racha · Pájaro carpintero · Chess Runner · Coordenadas · Recorrido del caballo · Chess960.
-5. **App y cuenta** — Ajustes · Donar (solo nativo).
+4. **Retos** — Racha · Pájaro carpintero · Chess Runner · Reto 333 · Topo · Coordenadas · Recorrido del caballo · Chess960.
+   Son los mismos modos que la sección «Retos» del inicio: un modo nuevo va en los dos sitios.
+5. **App y cuenta** — Ajustes · Donar (solo nativo). Con sesión, debajo y separado, «Cerrar sesión» (neutro, con confirmación).
 
 Los nombres de las opciones siguen la [Guía de tono](GUIA_DE_TONO.md).
 
@@ -676,9 +725,52 @@ Los nombres de las opciones siguen la [Guía de tono](GUIA_DE_TONO.md).
 }
 ```
 
+- Las opciones con `route` se pintan como enlace (`routerLink`, la actual marcada con `menu-active`), así se llega con el
+  teclado. Los grupos se separan con su rótulo (`section`), sin línea divisoria. Una opción sin pantalla propia lleva `action` en vez de `route` (hoy solo el Reto 333) y se pinta como `<button>`.
 - `divider: true` se pone en la **primera** opción de cada grupo (no en todas).
 - Si la opción solo aplica a móvil/escritorio nativo, usa `hideOnWeb: true`.
 - Recuerda registrar el icono en `addIcons({ ... })` del constructor.
+
+---
+
+## 🎮 Estilo con alma de juego
+
+ChessColate se siente como un juego por su **estilo**, no por mascotas ni pasos extra: marcadores, sellos y
+celebraciones que vienen del Chess Runner y que usa toda la app. Quien nunca juegue al Runner ve una app más viva;
+nada le pide jugarlo. Las mascotas de la manada se quedan en el Runner, su banner del inicio y los créditos.
+
+### Piezas
+
+| Pieza | Dónde vive | Para qué |
+|---|---|---|
+| `.cc-stat` + `.cc-stat-label` + `.cc-stat-value` | `global.scss` | Ficha de marcador: rótulo pequeño en mayúsculas y número grande. Todo número que importe en un final o un resumen. El ELO va en `--cc-elo` |
+| `.cc-win-title` | `global.scss` | Sombra de píxel en el título, **solo** cuando se logra algo («¡Recorrido completado!», «¡Nuevo récord!») |
+| `.cc-seal` | `global.scss` | Insignia que cae con un rebote: «¡Nuevo récord!», «¡Mejoraste!», «64/64» |
+| `.cc-rise` | `global.scss` | Panel o tarjeta de resultado que sube al aparecer |
+| `.cc-pop` / `.cc-shake` | `global.scss` | El tablero o la pieza al acertar / al fallar (feedback breve, sin texto de castigo) |
+| `.cc-press` | `global.scss` | Botón de acción que se hunde un poco al pulsarlo |
+| `<app-celebration-burst icon tone>` | `shared/celebration` | El icono del logro con destellos que giran, como la bandera de «Nivel superado» |
+| `<app-how-to-play mode steps>` + `<app-how-to-play-button mode>` | `shared/components/how-to-play` | «Cómo se juega» de un modo: 2–4 pasos («Toca…») y «Entendido»; sale sola la primera vez y vuelve con el botón ? del título o de la barra. En móvil va fija abajo; en escritorio, en el panel. Nunca en el Chess Runner |
+| `CelebrationService` | `shared/celebration` | `celebrate('record' \| 'goal' \| 'improve', { sound })`: confeti dorado y un jingle corto sintetizado (con el Sonido global apagado, solo confeti) |
+
+### Cuánto se celebra
+
+| Resultado | Qué se ve y se oye |
+|---|---|
+| **Récord** | `celebrate('record')`: confeti dorado + fanfarria. Sello «¡Nuevo récord!» y título con `.cc-win-title` |
+| **Meta cumplida** (64/64, set terminado, reto superado, nivel) | `celebrate('goal')`: confeti dorado + arpegio. `app-celebration-burst` y título de logro |
+| **Mejora sin récord** (vuelta mejor que la anterior, igualar el récord, sesión casi perfecta) | `celebrate('improve')`: un golpe corto de confeti + dos notas. Sello pequeño |
+| **Fin normal o derrota** | Sin confeti y **sin rojo**: título neutro («Racha terminada», «Fin del reto»), las cifras y «Tu mejor marca» |
+| **Salir a propósito** | Nunca se muestra una pantalla de derrota |
+
+### Reglas
+
+1. **Lo de juego está en el estilo, no en el contenido.** Sesión, ejercicio y bloque siguen llamándose así; «nivel», «jefe» y «zona» son del Runner.
+2. **Más fuerte cuanto más cerca del logro.** Navegación y ajustes: sin animación. En el juego: feedback breve. En el final: sello, sonido y confeti según la tabla.
+3. **Nunca bloquea ni hace esperar.** Todo respeta `prefers-reduced-motion` (sin confeti ni rebotes) y el ajuste global **Sonido** (`SoundSettingsService`; un modo aún puede callar una celebración con `{ sound: false }`).
+4. **Todo sale de los colores del tema.** Nada de colores fijos: funciona en los 35 temas.
+5. **Un final de juego se ve sin desplazar**, en móvil y en escritorio, y el fondo de su modal no hace nada.
+6. **El rojo es para lo que cuesta**: confirmar una pérdida, «Me rindo», borrar. Perder una partida no es un error del usuario.
 
 ---
 
@@ -690,7 +782,8 @@ Al crear una nueva página, verifica:
 - [ ] Usa la estructura base con `ion-content` y `main-container`
 - [ ] Incluye el navbar si corresponde
 - [ ] Usa los tamaños de título correctos (`text-2xl` para título principal)
-- [ ] Aplica el color `#bf811c` para valores de ELO
+- [ ] Pinta los valores de ELO con `--cc-elo` (`text-[var(--cc-elo)]`)
+- [ ] Botones de 44 px en móvil (`size-11 lg:size-9` los de icono, `cc-tap` los pequeños con texto) y `aria-label` en los de solo icono
 - [ ] Usa componentes DaisyUI apropiados
 - [ ] Implementa estados de carga (skeleton o spinner)
 - [ ] Es responsive (oculta/muestra elementos según breakpoint)

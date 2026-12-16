@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { map, filter, pairwise, takeUntil, startWith, take } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -29,6 +29,7 @@ import { add, playOutline, createOutline, shuffle, trendingDown, infiniteOutline
   selector: 'app-custom-plans-list',
   standalone: true,
   imports: [
+    RouterLink,
     CommonModule,
     TranslocoPipe,
     IonContent,

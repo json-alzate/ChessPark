@@ -90,10 +90,10 @@
 
 @keyframes record-glow {
   from {
-    box-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+    box-shadow: 0 0 5px color-mix(in oklab, var(--color-warning) 50%, transparent);
   }
   to {
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+    box-shadow: 0 0 20px color-mix(in oklab, var(--color-warning) 80%, transparent);
   }
 }
 

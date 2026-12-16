@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { map, takeUntil, filter, take, switchMap, tap } from 'rxjs/operators';
 import { Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
@@ -40,6 +40,7 @@ import { heartOutline, heart, playOutline, bookmarkOutline, bookmark, homeOutlin
     selector: 'app-public-plans',
     standalone: true,
     imports: [
+        RouterLink,
         CommonModule,
         TranslocoPipe,
         IonContent,

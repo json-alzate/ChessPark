@@ -37,7 +37,7 @@
         <div>
           <img
             [src]="score.color | kingImage"
-            [alt]="score.color === 'w' ? 'Rey Blanco' : 'Rey Negro'"
+            [alt]="(score.color === 'w' ? 'COORDINATES.game.whites' : 'COORDINATES.game.blacks') | transloco"
             class="size-8 rounded-box drop-shadow-sm"
           />
         </div>

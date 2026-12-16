@@ -6,7 +6,7 @@
          escrito, para que no quede una flecha suelta. -->
     <header class="viewer-toolbar mx-auto w-full max-w-lg px-4 pt-2 lg:max-w-none lg:bg-base-100 lg:px-4 lg:py-2 lg:shadow-sm">
       <div class="viewer-header flex items-start gap-2 mb-3 lg:mb-0 lg:items-center lg:gap-4">
-        <button class="btn btn-ghost btn-sm btn-circle shrink-0 lg:w-auto lg:gap-1.5 lg:px-3" (click)="goBack()"
+        <button type="button" class="btn btn-ghost btn-circle size-11 shrink-0 lg:size-auto lg:h-9 lg:min-h-9 lg:w-auto lg:gap-1.5 lg:px-3" (click)="goBack()"
           [attr.aria-label]="'COMMON.actions.back' | transloco">
           <ion-icon name="arrow-back-outline" class="text-xl"></ion-icon>
           <span class="hidden lg:inline">{{ 'COMMON.actions.back' | transloco }}</span>
@@ -66,7 +66,7 @@
                 [fens]="game.fens"
                 [moveSquares]="game.moveSquares"
                 [msPerMove]="settings.msPerMove"
-                [soundEnabled]="settings.soundEnabled"
+                [soundEnabled]="soundSettings.enabled()"
                 [orientation]="orientation"
                 (indexChange)="onIndexChange($event)"
                 (playingChange)="onPlayingChange($event)"
@@ -111,8 +111,8 @@
           <div class="mt-3 lg:mt-0 lg:mb-3">
             <div class="join w-full mb-2">
               @for (option of colorOptions; track option.color) {
-                <button class="btn btn-xs join-item flex-1"
-                  [class.btn-primary]="heatmapColor === option.color"
+                <button type="button" class="btn btn-sm cc-tap join-item flex-1"
+                  [class.btn-primary]="heatmapColor === option.color" [attr.aria-pressed]="heatmapColor === option.color"
                   (click)="setHeatmapColor(option.color)">
                   {{ option.label | transloco }}
                 </button>
@@ -121,8 +121,8 @@
 
             <div class="flex flex-wrap gap-1">
               @for (piece of heatmapPieces; track piece.id) {
-                <button class="btn btn-xs font-mono gap-0.5"
-                  [class.btn-primary]="piece.id === selectedPieceId"
+                <button type="button" class="btn btn-sm cc-tap font-mono gap-0.5"
+                  [class.btn-primary]="piece.id === selectedPieceId" [attr.aria-pressed]="piece.id === selectedPieceId"
                   [class.opacity-50]="piece.capturedAtPly && piece.id !== selectedPieceId"
                   (click)="selectPiece(piece)">
                   <span class="text-base leading-none">{{ pieceSymbol(piece) }}</span>
@@ -172,7 +172,7 @@
             data-move-list [class.whitespace-nowrap]="!heatmapMode">
             @for (san of game.sanMoves; track $index) {
               @if ($index % 2 === 0) {
-                <span class="opacity-50 mr-1">{{ ($index / 2) + 1 }}.</span>
+                <span class="text-base-content/60 mr-1">{{ ($index / 2) + 1 }}.</span>
               }
               <button class="px-1 rounded" [attr.data-ply]="$index + 1"
                 [class.bg-primary]="!heatmapMode && currentMove === $index + 1"
@@ -183,7 +183,7 @@
                 [class.text-error]="(annotationOf($index + 1) === '?' || annotationOf($index + 1) === '??') && currentMove !== $index + 1"
                 (click)="goToMove($index + 1)">{{ san }}{{ annotationOf($index + 1) }}</button>
               @if (formatClock(game.clocks[$index]); as clock) {
-                <span class="text-[10px] opacity-40 mr-1">{{ clock }}</span>
+                <span class="text-xs text-base-content/60 mr-1">{{ clock }}</span>
               }
             }
           </div>
@@ -195,7 +195,7 @@
               @for (row of moveTable; track row.number) {
                 <div class="grid grid-cols-[2.25rem_1fr_1fr_5.5rem] items-center gap-1 px-2 py-0.5"
                   [class.bg-base-200/60]="row.number % 2 === 0">
-                  <span class="font-mono text-xs opacity-50">{{ row.number }}.</span>
+                  <span class="font-mono text-xs text-base-content/60">{{ row.number }}.</span>
                   @for (cell of [row.white, row.black]; track $index) {
                     @if (cell) {
                       <button type="button" class="justify-self-start rounded px-1.5 py-0.5 text-left font-semibold hover:bg-base-content/10"
@@ -221,7 +221,7 @@
                             [class.bg-base-content/60]="cell.ply % 2 === 1"
                             [class.bg-base-content/30]="cell.ply % 2 === 0"
                             [style.width.px]="2 + moveTimeBarHeights[cell.ply - 1] * 0.28"></span>
-                          <span class="w-11 whitespace-nowrap text-right font-mono text-[10px] opacity-60">{{ moveTimeSeconds[cell.ply - 1] | number: '1.1-1' }}s</span>
+                          <span class="w-11 whitespace-nowrap text-right font-mono text-xs opacity-60">{{ moveTimeSeconds[cell.ply - 1] | number: '1.1-1' }}s</span>
                         </div>
                       }
                     }
@@ -268,23 +268,23 @@
           <!-- Controles de la partida -->
           <!-- Repartidos a lo ancho: "ir al final" queda lejos de los pasos y no se toca por accidente -->
           <div class="flex items-center justify-between px-2 mt-3">
-            <button class="btn btn-ghost btn-circle" (click)="toStart()"
+            <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-10" (click)="toStart()"
               [attr.aria-label]="'GAMES.controls.start' | transloco">
               <ion-icon name="play-skip-back-outline" class="text-xl"></ion-icon>
             </button>
-            <button class="btn btn-ghost btn-circle" (click)="previousMove()"
+            <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-10" (click)="previousMove()"
               [attr.aria-label]="'GAMES.controls.previous' | transloco">
               <ion-icon name="chevron-back-outline" class="text-2xl"></ion-icon>
             </button>
-            <button class="btn btn-primary btn-circle btn-lg" (click)="togglePlay()"
+            <button type="button" class="btn btn-primary btn-circle btn-lg" (click)="togglePlay()"
               [attr.aria-label]="'GAMES.controls.play' | transloco">
               <ion-icon [name]="isPlaying ? 'pause-outline' : 'play-outline'" class="text-2xl"></ion-icon>
             </button>
-            <button class="btn btn-ghost btn-circle" (click)="nextMove()"
+            <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-10" (click)="nextMove()"
               [attr.aria-label]="'GAMES.controls.next' | transloco">
               <ion-icon name="chevron-forward-outline" class="text-2xl"></ion-icon>
             </button>
-            <button class="btn btn-ghost btn-circle" (click)="toEnd()"
+            <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-10" (click)="toEnd()"
               [attr.aria-label]="'GAMES.controls.end' | transloco">
               <ion-icon name="play-skip-forward-outline" class="text-xl"></ion-icon>
             </button>
@@ -295,7 +295,7 @@
             <div class="flex items-center gap-1">
               <ion-icon name="speedometer-outline" class="opacity-60"></ion-icon>
               @for (speed of speeds; track speed) {
-                <button class="btn btn-xs" [class.btn-primary]="settings.msPerMove === speed"
+                <button type="button" class="btn btn-sm cc-tap px-2.5" [class.btn-primary]="settings.msPerMove === speed" [attr.aria-pressed]="settings.msPerMove === speed"
                   (click)="setSpeed(speed)">
                   {{ 'GAMES.speedLabel' | transloco: { seconds: speed / 1000 } }}
                 </button>
@@ -303,15 +303,17 @@
             </div>
 
             <div class="flex items-center gap-1 shrink-0">
-              <button class="btn btn-ghost btn-sm btn-circle" (click)="flipBoard()"
+              <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-9" (click)="flipBoard()"
                 [attr.aria-label]="'GAMES.controls.flip' | transloco">
                 <ion-icon name="swap-vertical-outline" class="text-lg"></ion-icon>
               </button>
-              <button class="btn btn-ghost btn-sm btn-circle" (click)="toggleSound()"
-                [attr.aria-label]="'GAMES.controls.sound' | transloco">
-                <ion-icon [name]="settings.soundEnabled ? 'volume-high-outline' : 'volume-mute-outline'"
+              <!-- Atajo del Sonido global (el mismo de «Opciones del tablero») -->
+              <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-9" (click)="toggleSound()"
+                [attr.aria-label]="'GAMES.controls.sound' | transloco" [attr.aria-pressed]="soundSettings.enabled()">
+                <ion-icon [name]="soundSettings.enabled() ? 'volume-high-outline' : 'volume-mute-outline'"
                   class="text-lg"></ion-icon>
               </button>
+              <app-board-options-button />
             </div>
           </div>
         }
@@ -327,12 +329,12 @@
                 </div>
                 <progress class="progress progress-primary w-full mt-2 h-1.5"
                   [value]="reviewProgress" max="100"></progress>
-                <p class="text-xs opacity-50 mt-2">{{ 'GAMES.review.analyzingHint' | transloco }}</p>
+                <p class="text-xs text-base-content/60 mt-2">{{ 'GAMES.review.analyzingHint' | transloco }}</p>
               </div>
             } @else if (reviewFailed) {
               <div class="bg-error/10 border border-error/30 rounded-box p-4">
                 <p class="text-sm text-error">{{ 'GAMES.review.failed' | transloco }}</p>
-                <button class="btn btn-sm btn-outline mt-3" (click)="loadReview()">
+                <button type="button" class="btn btn-sm btn-outline mt-3" (click)="loadReview()">
                   {{ 'GAMES.review.retry' | transloco }}
                 </button>
               </div>
@@ -341,8 +343,8 @@
               <!-- De qué color -->
               <div class="join w-full mb-3">
                 @for (option of colorOptions; track option.color) {
-                  <button class="btn btn-xs join-item flex-1"
-                    [class.btn-primary]="reviewColor === option.color"
+                  <button type="button" class="btn btn-sm cc-tap join-item flex-1"
+                    [class.btn-primary]="reviewColor === option.color" [attr.aria-pressed]="reviewColor === option.color"
                     (click)="setReviewColor(option.color)">
                     {{ option.label | transloco }}
                   </button>
@@ -367,7 +369,7 @@
                       </span>
                     </div>
                   } @else {
-                    <div class="text-sm opacity-50 mt-1">—</div>
+                    <div class="text-sm text-base-content/60 mt-1">—</div>
                   }
                 </div>
 
@@ -387,7 +389,7 @@
                       </span>
                     </div>
                   } @else {
-                    <div class="text-sm opacity-50 mt-1">—</div>
+                    <div class="text-sm text-base-content/60 mt-1">—</div>
                   }
                 </div>
               </div>
@@ -400,7 +402,7 @@
                          bg-base-100 border border-base-content/10 rounded-box">
                 @for (piece of rankedPieces; track piece.id; let position = $index) {
                   <li class="flex items-center gap-3 px-3 py-2">
-                    <span class="text-xs font-mono opacity-50 w-4 text-right">{{ position + 1 }}</span>
+                    <span class="text-xs font-mono text-base-content/60 w-4 text-right">{{ position + 1 }}</span>
                     <span class="text-lg leading-none">{{ pieceSymbol(piece) }}</span>
                     <div class="min-w-0 flex-1">
                       <div class="text-sm font-medium truncate">
@@ -445,7 +447,7 @@
                 </p>
               }
 
-              <p class="text-xs opacity-50 mt-3">{{ 'GAMES.review.legend' | transloco }}</p>
+              <p class="text-xs text-base-content/60 mt-3">{{ 'GAMES.review.legend' | transloco }}</p>
             }
           </section>
         }
@@ -454,7 +456,7 @@
         @if (isTv) {
           <div class="border-t border-base-content/10 mt-4 pt-3">
             <div class="flex items-center justify-between gap-2">
-              <button class="btn btn-ghost btn-sm" (click)="goToPreviousGame()">
+              <button type="button" class="btn btn-ghost btn-sm cc-tap" (click)="goToPreviousGame()">
                 <ion-icon name="play-back-outline"></ion-icon>
                 {{ 'GAMES.previousGame' | transloco }}
               </button>
@@ -463,23 +465,23 @@
                 {{ tvPositionLabel.current }} / {{ tvPositionLabel.total }}
               </span>
 
-              <button class="btn btn-ghost btn-sm" (click)="goToNextGame()">
+              <button type="button" class="btn btn-ghost btn-sm cc-tap" (click)="goToNextGame()">
                 {{ 'GAMES.nextGame' | transloco }}
                 <ion-icon name="play-forward-outline"></ion-icon>
               </button>
             </div>
 
             <div class="flex items-center justify-center gap-1 mt-2">
-              <button class="btn btn-xs" [class.btn-primary]="settings.autoNextGame"
+              <button type="button" class="btn btn-sm cc-tap" [class.btn-primary]="settings.autoNextGame" [attr.aria-pressed]="settings.autoNextGame"
                 (click)="toggleAutoNext()">
                 {{ 'GAMES.autoplay' | transloco }}
               </button>
-              <button class="btn btn-xs" [class.btn-primary]="settings.shuffle"
+              <button type="button" class="btn btn-sm cc-tap" [class.btn-primary]="settings.shuffle" [attr.aria-pressed]="settings.shuffle"
                 (click)="toggleShuffle()">
                 <ion-icon name="shuffle-outline"></ion-icon>
                 {{ 'GAMES.shuffle' | transloco }}
               </button>
-              <button class="btn btn-xs" [class.btn-primary]="settings.loopCollection"
+              <button type="button" class="btn btn-sm cc-tap" [class.btn-primary]="settings.loopCollection" [attr.aria-pressed]="settings.loopCollection"
                 (click)="toggleLoop()">
                 <ion-icon name="repeat-outline"></ion-icon>
                 {{ 'GAMES.loop' | transloco }}

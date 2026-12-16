@@ -16,6 +16,7 @@ import { ChessPlatform, TimeClass } from '@chesspark/models';
 import { RatingDataPoint } from '@chesspark/game-reporter';
 
 import { thinSeries } from '@features/game-analytics/utils/game-analytics.util';
+import { themeColor } from '@core/app/theme-colors';
 
 /** Color de cada ritmo, igual para las dos plataformas: así se compara a simple vista. */
 const TIME_CLASS_COLORS: Record<TimeClass, string> = {
@@ -116,6 +117,9 @@ export class RatingChartComponent implements AfterViewInit, OnChanges, OnDestroy
     }
 
     const datasets = this.buildDatasets();
+    // Ejes con los colores del tema: un gris fijo se perdía en los temas claros
+    const tickColor = themeColor('--color-base-content', 0.7);
+    const gridColor = themeColor('--color-base-content', 0.08, 'rgba(255, 255, 255, 0.06)');
 
     this.chart = new Chart(element, {
       type: 'line',
@@ -139,15 +143,15 @@ export class RatingChartComponent implements AfterViewInit, OnChanges, OnDestroy
           x: {
             type: 'linear',
             ticks: {
-              color: '#9ca3af',
+              color: tickColor,
               maxTicksLimit: 5,
               callback: (value) => this.formatDate(Number(value)),
             },
             grid: { display: false },
           },
           y: {
-            ticks: { color: '#9ca3af', maxTicksLimit: 6 },
-            grid: { color: 'rgba(255, 255, 255, 0.06)' },
+            ticks: { color: tickColor, maxTicksLimit: 6 },
+            grid: { color: gridColor },
           },
         },
       },

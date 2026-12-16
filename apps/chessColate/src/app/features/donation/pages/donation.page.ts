@@ -10,7 +10,7 @@ import {
 } from '@ionic/angular/standalone';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { heartOutline, heart, arrowBackOutline, arrowForwardOutline, informationCircleOutline, trophyOutline, cafeOutline, starOutline, banOutline, trendingUpOutline, codeSlashOutline, logInOutline } from 'ionicons/icons';
+import { heartOutline, heart, arrowBackOutline, arrowForwardOutline, informationCircleOutline, trophyOutline, cafeOutline, starOutline, banOutline, trendingUpOutline, codeSlashOutline, logInOutline, chevronForwardOutline } from 'ionicons/icons';
 import { RevenueCatService } from '@chesspark/revenuecat';
 import { Package, PurchasesError, PURCHASES_ERROR_CODE } from '@chesspark/revenuecat';
 import { Capacitor } from '@capacitor/core';
@@ -20,7 +20,7 @@ import { AnalyticsService } from '@core/analytics/analytics.service';
 import { LoginComponent } from '@shared/components/login/login.component';
 import { Subscription } from 'rxjs';
 
-addIcons({ heartOutline, heart, arrowBackOutline, arrowForwardOutline, informationCircleOutline, trophyOutline, cafeOutline, starOutline, banOutline, trendingUpOutline, codeSlashOutline, logInOutline });
+addIcons({ heartOutline, heart, arrowBackOutline, arrowForwardOutline, informationCircleOutline, trophyOutline, cafeOutline, starOutline, banOutline, trendingUpOutline, codeSlashOutline, logInOutline, chevronForwardOutline });
 
 export interface DonationOption {
   id: string;

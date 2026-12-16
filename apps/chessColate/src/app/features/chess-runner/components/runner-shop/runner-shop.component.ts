@@ -75,7 +75,7 @@ import { RunnerLooks, RunnerShopLooksComponent } from '../runner-shop-looks/runn
       [disabled]="!waiting(m)" [attr.data-member]="m.id" [attr.data-state]="m.state" data-testid="shop-member" (click)="inspect(m.id)">
       <app-runner-leader [characterId]="m.id + '_monstruo'" [class.grayscale]="m.state === 'locked'"></app-runner-leader>
       <span class="text-sm font-extrabold">{{ m.name }}</span>
-      <span class="text-[11px] font-semibold leading-tight text-base-content/70">{{ 'CHESS_RUNNER.pack.who.' + m.id | transloco }}</span>
+      <span class="text-xs font-semibold leading-tight text-base-content/70">{{ 'CHESS_RUNNER.pack.who.' + m.id | transloco }}</span>
       <span class="mt-0.5 flex min-h-5 items-center gap-1 text-xs font-extrabold">
         @if (m.state === 'locked') {
         <ion-icon name="lock-closed" class="h-3.5 w-3.5" aria-hidden="true"></ion-icon>

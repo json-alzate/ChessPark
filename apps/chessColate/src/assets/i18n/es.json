@@ -6,8 +6,8 @@
       "close": "Cerrar",
       "add": "Añadir",
       "save": "Guardar",
-      "login": "Ingresar",
-      "register": "Registro",
+      "login": "Iniciar sesión",
+      "register": "Crear cuenta",
       "continue": "Continuar",
       "back": "Volver"
     },
@@ -23,7 +23,7 @@
       "blocks": "Bloques",
       "puzzles": "Ejercicios",
       "total": "Total",
-      "start": "Empezar",
+      "start": "Jugar",
       "score": "Puntaje",
       "theme": "Tema",
       "opening": "Apertura",
@@ -36,85 +36,89 @@
   },
   "AUTH": {
     "login": {
-      "menuBar": "Ingresar / Registrarse",
-      "withGoogle": "Ingresar con Google",
-      "emailPassword": "Email y contraseña",
+      "menuBar": "Iniciar sesión",
+      "withGoogle": "Iniciar sesión con Google",
+      "emailPassword": "Correo y contraseña",
       "emailPlaceholder": "Correo electrónico",
-      "emailInput": "Iniciar con email",
+      "emailInput": "Iniciar sesión con tu correo",
       "passwordPlaceholder": "Contraseña",
       "loginButton": "Iniciar sesión",
       "segments": {
-        "loginSegment": "Iniciar con email",
-        "registerSegment": "Registrarte con tu email"
+        "loginSegment": "Iniciar sesión",
+        "registerSegment": "Crear cuenta"
       },
       "resetPasswordButton": "Restablecer contraseña",
       "passwordResetTitle": "Restablecer contraseña",
-      "passwordResetEmailSent": "Se ha enviado un correo para restablecer la contraseña"
+      "passwordResetEmailSent": "Te enviamos un correo para restablecer la contraseña."
     },
     "register": {
       "emailPlaceholder": "Correo electrónico",
-      "registerInput": "Registrarte con tu email",
+      "registerInput": "Crear cuenta con tu correo",
       "createPasswordPlaceholder": "Crea una contraseña",
       "confirmPasswordPlaceholder": "Confirma la contraseña",
-      "registerButton": "Registrarse",
-      "passwordRequired": "La contraseña es requerida",
-      "confirmPasswordRequired": "La confirmación de contraseña es requerida",
+      "registerButton": "Crear cuenta",
+      "passwordRequired": "Escribe tu contraseña.",
+      "confirmPasswordRequired": "Repite la contraseña.",
       "passwordsDoNotMatch": "Las contraseñas no coinciden",
       "termsAndConditions": "Al registrarte, aceptas nuestras Condiciones de servicio y Política de privacidad."
     },
     "resetPassword": {
       "title": "Restablecer contraseña",
-      "message": "Correo enviado con instrucciones para restablecer la contraseña",
-      "instructions": "Enviaremos un correo electrónico con las instrucciones para recuperar tu contraseña.",
+      "message": "Te enviamos un correo con las instrucciones para restablecer la contraseña.",
+      "instructions": "Te enviaremos un correo con las instrucciones para recuperar tu contraseña.",
       "button": "Restablecer contraseña",
       "emailLabel": "Correo electrónico",
-      "emailSentMessage": "Se ha enviado un correo para restablecer la contraseña"
+      "emailSentMessage": "Te enviamos un correo para restablecer la contraseña."
     },
     "errors": {
-      "loginError": "Error de inicio de sesión",
-      "loginFailed": "Error al iniciar sesión. Verifica tus credenciales.",
-      "registerError": "Error de registro",
-      "registerFailed": "Error al registrarse. Intenta con otro email.",
+      "loginError": "No se pudo iniciar sesión",
+      "loginFailed": "No pudimos iniciar sesión. Revisa tu correo y tu contraseña.",
+      "registerError": "No se pudo crear la cuenta",
+      "registerFailed": "No se pudo crear la cuenta. Prueba con otro correo.",
       "passwordsNoMatch": "Las contraseñas no coinciden",
-      "emailInUse": "El correo ya está en uso",
-      "emailRequired": "El Email es requerido",
-      "emailInvalid": "El Email no es valido",
-      "passwordRequired": "La contraseña es requerida",
-      "passwordMinLength": "La contraseña debe tener al menos 8 caracteres",
-      "confirmPasswordRequired": "La confirmación de contraseña es requerida",
+      "emailInUse": "Ese correo ya tiene una cuenta.",
+      "emailRequired": "Escribe tu correo.",
+      "emailInvalid": "Ese correo no es válido.",
+      "passwordRequired": "Escribe tu contraseña.",
+      "passwordMinLength": "La contraseña necesita al menos 8 caracteres.",
+      "confirmPasswordRequired": "Repite la contraseña.",
       "confirmPasswordNotMatch": "Las contraseñas no coinciden"
     },
     "divider": "O"
   },
   "MENU": {
-    "sections": {"train": "Entrenar", "study": "Estudio", "practice": "Práctica", "account": "App y cuenta"},
+    "sections": {"train": "Entrenar", "study": "Estudio", "challenges": "Retos", "account": "App y cuenta"},
     "navigation": {
       "home": "Inicio",
-      "training": "Entrenamiento",
+      "training": "Sesiones",
       "coordinates": "Coordenadas",
+      "reto333": "Reto 333",
       "squares": "Casillas",
-      "privacy": "Privacidad"
-    }
+      "privacy": "Privacidad",
+      "analytics": "Análisis de partidas"
+    },
+    "collapse": "Contraer el menú",
+    "expand": "Expandir el menú"
   },
   "PUZZLES": {
     "menu": {
-      "title": "Entrenamiento",
+      "title": "Sesiones",
       "warmup": "Calentamiento",
-      "customTraining": "Sesión personalizada",
+      "customTraining": "Mis sesiones",
       "history": "Historial"
     },
     "general": {
       "puzzles": "Ejercicios",
       "total": "Total",
-      "start": "Empezar",
+      "start": "Jugar",
       "score": "Puntaje",
       "theme": "Tema",
       "opening": "Apertura",
       "panel": "Panel",
-      "continueTraining": "Continuar Entrenamiento",
+      "continueTraining": "Seguir jugando",
       "continuousTraining": "Entrenamiento continuo",
-      "resolveUnlimited": "Resuelve problemas ilimitados",
-      "trainNow": "Entrenar ahora"
+      "resolveUnlimited": "Ejercicios sin fin, uno tras otro",
+      "trainNow": "Jugar"
     },
     "loader": {
       "creatingRoutine": "Creando sesión…",
@@ -132,23 +136,23 @@
     },
     "with": " con ",
     "modes": {
-      "randomThemeWith": "Tema Random con ",
+      "randomThemeWith": "Tema al azar con ",
       "weaknessWith": "Debilidad con ",
       "sameOpeningAndTheme": "Misma apertura y mismo tema",
-      "sameThemeLessTime": "Mismo tema menos tiempo",
-      "sameOpeningRandomThemeBlind": "Mismo tema random a ciegas",
-      "sameRandomTheme": "Mismo tema random",
+      "sameThemeLessTime": "Mismo tema, menos tiempo",
+      "sameOpeningRandomThemeBlind": "Mismo tema al azar, a ciegas",
+      "sameRandomTheme": "Mismo tema al azar",
       "weaknessWithAnyColor": "Debilidades con cualquier color",
-      "randomThemeWithAnyColor": "Tema Random con cualquier color",
-      "randomOpening": "Apertura Random",
-      "randomTheme": "Tema Random"
+      "randomThemeWithAnyColor": "Tema al azar con cualquier color",
+      "randomOpening": "Apertura al azar",
+      "randomTheme": "Tema al azar"
     },
     "descriptions": {
       "randomDescription": "Un tema diferente cada vez que se juegue",
       "weaknessDescription": "El tema con el menor ELO disponible en la sesión"
     },
     "help": {
-      "gosh": "Este ejercicio es a la ciegas. Las piezas desaparecerán cuando el contador llegue a cero (en",
+      "gosh": "Este ejercicio es a ciegas. Las piezas desaparecerán cuando el contador llegue a cero (en",
       "gosh2": "). Deberás resolver el ejercicio sin ver las piezas.",
       "yourTurn": "Tu turno",
       "findBestMoveWhite": "Encuentra el mejor movimiento para las blancas.",
@@ -157,18 +161,27 @@
       "blackToMove": "Juegan negras."
     },
     "exitTraining": {
-      "title": "Salir del entrenamiento",
-      "message": "¿Estás seguro de que deseas salir del entrenamiento?",
-      "cancel": "Cancelar",
+      "title": "¿Salir de la sesión?",
+      "message": "¿Seguro que quieres salir de la sesión?",
+      "messagePlayed": "Ejercicios jugados: {{count}}. Si sales ahora, la sesión no se guarda en tu historial ni verás su resumen.",
+      "messageEmpty": "Si sales ahora, la sesión no se guarda en tu historial.",
+      "cancel": "Seguir",
       "confirm": "Salir"
     }
   },
   "TRAINING": {
     "noPuzzles": {"title": "No pudimos traer los ejercicios", "message": "Revisa tu conexión e inténtalo de nuevo."},
+    "feedback": {"good": "¡Bien!", "bad": "Ese no es el mejor movimiento", "timeOut": "Se acabó el tiempo"},
+    "blocks": {"chip": "Bloque {{current}}/{{total}}", "sessionTime": "Tiempo que queda del bloque"},
+    "continuousStats": {
+      "guestTitle": "Tus temas fuertes y débiles",
+      "guestMessage": "Inicia sesión y cada ejercicio sumará a tu ELO por tema. Así verás en qué temas vas mejor y cuáles conviene practicar.",
+      "empty": "Aún no hay ejercicios resueltos. Resuelve unos cuantos y aquí verás tus temas."
+    },
     "loadingPuzzles": "Cargando ejercicios…",
-    "starting": "Iniciando entrenamiento…",
+    "starting": "Preparando el entrenamiento continuo…",
     "menu": {
-      "customTrainingSlideTitle": "Tus creaciones",
+      "customTrainingSlideTitle": "Mis sesiones",
       "warmup": "Calentamiento",
       "backToCalm": "Vuelta a la calma"
     },
@@ -177,7 +190,7 @@
       "exercisesFree": "Ejercicios gratuitos",
       "loginToStart": "Inicia sesión para registrar tu progreso",
       "countPlansEnded": "sesiones terminadas en el último año",
-      "loadingPuzzles": "Cargando ejercicios del entrenamiento…"
+      "loadingPuzzles": "Cargando los ejercicios de la sesión…"
     },
     "elo": "ELO",
     "allBlocks": "Todos los bloques",
@@ -233,7 +246,7 @@
       },
       "plan30": {
         "title": "Clásica",
-        "lead": "Entrenamiento profundo",
+        "lead": "Sesión profunda",
         "summary": "de resistencia, cálculo a ciegas y finales.",
         "phases": {
           "p1": "Calentamiento",
@@ -250,7 +263,8 @@
     "skip": "Saltar",
     "back": "Atrás",
     "next": "Siguiente",
-    "start": "Empezar a entrenar",
+    "start": "Jugar",
+    "goToStep": "Ir al paso {{step}} de {{total}}",
     "slides": {
       "tactics": {
         "title": "La táctica es tu mayor palanca de mejora",
@@ -271,13 +285,13 @@
       },
       "habit": {
         "title": "Crea el hábito, disfruta el proceso",
-        "description": "Rachas, ELO y retos hacen que entrenar cada día se sienta natural. Tu ritual de ajedrez empieza aquí."
+        "description": "Tu ELO, los días seguidos y los retos hacen que entrenar se vuelva costumbre. Tu ritual de ajedrez empieza aquí."
       }
     }
   },
   "CUSTOM_TRAINING": {
     "form": {
-      "title": "Crea tu sesión de entrenamiento",
+      "title": "Crea tu sesión",
       "description1": "Una sesión se compone de hasta 5 bloques.",
       "description2": "Cada bloque puede contener una serie de ejercicios con los ajustes que definas."
     },
@@ -290,20 +304,20 @@
       "nameLabel": "Nombre de la sesión"
     },
     "errors": {
-      "nameRequired": "El nombre es requerido",
-      "nameMaxLength": "El nombre Es muy largo"
+      "nameRequired": "Ponle un nombre a la sesión.",
+      "nameMaxLength": "El nombre es demasiado largo."
     },
     "actions": {
       "addBlock": "Añadir bloque",
-      "removeBlock": "Quitar bloque",
-      "editAndPlay": "Editar y jugar",
-      "editOnly": "Solo editar",
+      "removeBlock": "Borrar bloque",
+      "editAndPlay": "Guardar y jugar",
+      "editOnly": "Guardar",
       "saveAndPlay": "Guardar y jugar",
       "cancel": "Cancelar",
       "login": "Iniciar sesión"
     },
     "authRequired": "Inicia sesión para crear una sesión personalizada.",
-    "blocksLockedReason": "No se pueden modificar los bloques porque esta sesión ya ha sido jugada."
+    "blocksLockedReason": "Esta sesión ya se jugó, así que sus bloques no se pueden cambiar."
   },
   "NEW_BLOCK": {
     "form": {
@@ -320,8 +334,8 @@
       "timeByPuzzle": "Tiempo por ejercicio"
     },
     "options": {
-      "showSolution": "Mostrar solución",
-      "stream": "Stream",
+      "showSolution": "Ver solución al fallar",
+      "stream": "Reproducir la solución en el tablero",
       "showElo": "Mostrar ELO del ejercicio",
       "blind": "A ciegas",
       "timeVisible": "Tiempo visible"
@@ -364,7 +378,7 @@
     }
   },
   "PLAN_PLAYED": {
-    "totalElo": "ELO Total",
+    "totalElo": "ELO total",
     "loginToSeeElo": "Inicia sesión para ver tu ELO",
     "record": "Récord",
     "puzzlesPlayed": "Ejercicios jugados",
@@ -374,10 +388,16 @@
     "like": "Me gusta",
     "unlike": "Quitar me gusta",
     "repeatPlan": "Repetir sesión",
-    "selectRoutine": "Seleccionar otra sesión",
+    "selectRoutine": "Elegir otra sesión",
+    "sessionDone": "Sesión terminada",
+    "newRecord": "¡Nuevo récord!",
+    "achievement": {"perfect": "¡Sesión perfecta!", "great": "¡Muy buena sesión!"},
+    "stats": {"solved": "Aciertos", "accuracy": "Acierto", "time": "Tiempo", "elo": "ELO"},
+    "blockScore": "{{solved}} de {{played}} resueltos",
+    "guestElo": "Inicia sesión para guardar tu ELO: cada sesión lo mueve y ves cuánto subiste.",
     "loginRequired": {
-      "title": "Inicia sesión para ver tus estadísticas",
-      "message": "Al iniciar sesión, podrás ver y registrar tu progreso en tiempo real. Tus estadísticas se guardarán automáticamente cada vez que completes una sesión.",
+      "title": "Tus temas fuertes y débiles",
+      "message": "Inicia sesión y cada sesión sumará a tu ELO por tema. Así verás en qué temas vas mejor y cuáles conviene practicar.",
       "loginButton": "Iniciar sesión"
     }
   },
@@ -389,50 +409,54 @@
     "list": "Lista"
   },
   "PLANS_HISTORY": {
-    "deleteConfirm": {"title": "Eliminar sesión", "message": "¿Seguro que quieres eliminar esta sesión del historial?"},
+    "deleteConfirm": {"title": "¿Borrar esta sesión?", "message": "Se borra del historial de este dispositivo y no se puede recuperar. No afecta a tu ELO."},
     "title": "Historial",
     "more": "Ver más",
-    "empty": "No hay sesiones guardadas",
-    "emptyDescription": "Las sesiones que completes se guardarán aquí automáticamente",
+    "empty": "Aún no has terminado ninguna sesión",
+    "emptyDescription": "Cuando termines una, aquí verás tus aciertos, tu tiempo y cómo se movió tu ELO.",
+    "emptyAction": "Elegir una sesión",
+    "daysInARow": "{{ count }} días seguidos",
+    "dayInARow": "{{ count }} día seguido",
+    "daysInARowHint": "Días seguidos con al menos una sesión",
     "viewDetails": "Ver detalles",
-    "delete": "Eliminar",
+    "delete": "Borrar",
     "puzzlesPlayed": "Ejercicios jugados",
     "elo": "ELO",
     "blocks": "Bloques",
     "successRate": "Tasa de aciertos",
-    "streak": "Racha",
+    "streak": "Días seguidos",
     "days": "días",
     "day": "día",
     "today": "Hoy",
     "yesterday": "Ayer",
     "planSaved": "{{ count }} sesión guardada",
     "plansSaved": "{{ count }} sesiones guardadas",
-    "correct": "{{ percent }}% correctos",
+    "correct": "{{ percent }} % de acierto",
     "types": {
       "warmup": "Calentamiento",
       "backToCalm": "Vuelta a la calma",
-      "custom": "Personalizado",
-      "infinity": "Infinito",
+      "custom": "Sesión personalizada",
+      "infinity": "Entrenamiento continuo",
       "reto333": "Reto 333"
     },
     "daysAgo": "Hace {{ days }} días"
   },
   "CUSTOM_PLANS": {
     "listTitle": "Mis sesiones",
-    "shortTitle": "Personalizado",
+    "shortTitle": "Mis sesiones",
     "cardSubtitle": "Crea tus propias sesiones",
-    "empty": "Aún no has creado ninguna sesión personalizada.",
+    "empty": "Aún no has creado ninguna sesión.",
     "createFirst": "Crear mi primera sesión",
     "untitled": "Sin título",
-    "public": "Público",
+    "public": "Pública",
     "edit": "Editar",
     "play": "Jugar",
     "create": "Crear sesión",
     "isPublic": "Sesión pública (visible para otros)",
-    "saveOnly": "Guardar y volver",
+    "saveOnly": "Guardar",
     "elo": "ELO",
-    "timesPlayed": "Veces jugado",
-    "authRequired": "Inicia sesión para crear y gestionar tus sesiones personalizadas"
+    "timesPlayed": "Veces jugada",
+    "authRequired": "Inicia sesión para crear y guardar tus sesiones."
   },
   "PUBLIC_PLANS": {
     "loadError": "No pudimos traer las sesiones públicas. Revisa tu conexión e inténtalo de nuevo.",
@@ -440,31 +464,31 @@
       "saveSession": "Guardar sesión",
       "unsaveSession": "Quitar de guardadas",
     "title": "Sesiones públicas",
-    "shortTitle": "Público",
+    "shortTitle": "Sesiones públicas",
     "cardSubtitle": "Sesiones listas para jugar",
     "tabs": {
-      "public": "Públicos",
+      "public": "Públicas",
       "myInteractions": "Mis interacciones"
     },
     "filters": {
       "recent": "Más recientes",
-      "mostPlayed": "Más jugados",
+      "mostPlayed": "Más jugadas",
       "mostLiked": "Más me gusta"
     },
     "interactions": {
       "liked": "Me gusta",
-      "played": "Jugados",
-      "saved": "Guardados",
-      "empty": "No tienes interacciones en esta categoría"
+      "played": "Jugadas",
+      "saved": "Guardadas",
+      "empty": "Aún no hay sesiones aquí."
     },
-    "empty": "No hay sesiones públicas disponibles",
+    "empty": "Aún no hay sesiones públicas.",
     "untitled": "Sin título",
     "viewBlocks": "Ver bloques",
     "block": "Bloque",
     "blockInfo": "Tema",
     "elo": "ELO",
     "stats": {
-      "timesPlayed": "Veces jugado",
+      "timesPlayed": "Veces jugada",
       "likes": "Me gusta"
     },
     "play": "Jugar",
@@ -472,10 +496,24 @@
     "cannotLikeOwn": "No puedes dar me gusta a tu propia sesión"
   },
   "COORDINATES": {
-    "title": "Coordenadas de Ajedrez",
+    "title": "Coordenadas",
+    "subtitle": "Encuentra casillas en el tablero lo más rápido que puedas.",
+    "howTo": {
+      "s1": "Toca «Jugar»: sobre el tablero aparece una casilla, como «e4».",
+      "s2": "Tócala en el tablero. Cada acierto suma un punto.",
+      "s3": "Tienes 60 segundos. Elige jugar con blancas, negras o al azar."
+    },
     "actions": {
       "play": "Jugar",
-      "stopGame": "Detener juego"
+      "playAgain": "Jugar otra vez",
+      "stopGame": "Terminar",
+      "stopGameHint": "Si terminas antes de tiempo, la ronda no se guarda."
+    },
+    "orientation": {
+      "group": "Color con el que juegas",
+      "white": "Jugar con blancas",
+      "random": "Color al azar",
+      "black": "Jugar con negras"
     },
     "game": {
       "playingWith": "Jugando con",
@@ -483,48 +521,53 @@
       "blacks": "Negras",
       "currentRecord": "Récord actual:",
       "points": "puntos",
-      "beatRecord": "¡Supera tu récord!",
+      "beatRecord": "Supera tu récord",
       "firstTime": "Primera vez",
-      "setRecord": "¡Establece tu récord!",
-      "infinite": "Modo Infinito"
+      "setRecord": "Marca tu primer récord",
+      "infinite": "Modo infinito"
     },
     "stats": {
       "correct": "Aciertos",
       "errors": "Errores",
       "accuracy": "Precisión",
-      "bestScores": "Mejores Puntajes",
+      "bestScores": "Mejores puntajes",
       "rounds": "Rondas",
       "noScores": "No hay puntajes aún.",
-      "playFirst": "¡Juega tu primera partida!"
+      "playFirst": "Juega una ronda y aquí verás tus puntajes."
     },
     "results": {
-      "title": "Resultado del Juego",
-      "newRecord": "¡NUEVO RÉCORD!",
-      "finalScore": "Puntaje Final",
-      "newRecordShort": "¡Nuevo RÉCORD con",
-      "congratulations": "¡Felicidades!",
-      "doubleRecord": "Has logrado un DOBLE RÉCORD jugando con",
-      "overallRecord": "¡Nuevo RÉCORD GENERAL jugando con",
-      "colorRecord": "¡Nuevo RÉCORD jugando con",
-      "goodGame": "Buen juego",
-      "recordTied": "¡Récord igualado!",
-      "tiedRecordWith": "Igualaste tu mejor puntaje con",
-      "bestScoreWith": "Tu mejor puntaje con",
-      "is": "es",
-      "continue": "Continuar"
+      "timeUp": "Se acabó el tiempo",
+      "finished": "Ronda terminada",
+      "playedWith": "Con {{color}}",
+      "colorNames": {
+        "white": "blancas",
+        "black": "negras"
+      },
+      "correct": "aciertos",
+      "record": "Récord",
+      "newRecord": "¡Nuevo récord!",
+      "recordTied": "Récord igualado",
+      "message": {
+        "firstRecord": "Tu primera marca con {{color}}. Ahora, a superarla.",
+        "overallRecord": "Es tu mejor puntaje de siempre.",
+        "colorRecord": "Es tu mejor puntaje con {{color}}.",
+        "tied": "Igualaste tu récord con {{color}}: {{score}}.",
+        "zero": "Toca la casilla que aparece sobre el tablero antes de que se acabe el tiempo.",
+        "belowRecord": "Te quedaste a {{diff}} de tu récord con {{color}} ({{best}}).",
+        "infinite": "En el modo infinito la ronda no cuenta para tus récords."
+      }
     },
     "settings": {
       "title": "Configuración",
-      "showCoordinates": "Mostrar Coordenadas",
+      "lockedWhilePlaying": "Durante la ronda estos ajustes quedan fijos. Piezas, tablero y sonido: en el botón bajo el tablero.",
+      "showCoordinates": "Mostrar coordenadas",
       "showCoordinatesDesc": "Muestra las letras y números del tablero",
-      "showPieces": "Mostrar Piezas",
+      "showPieces": "Mostrar piezas",
       "showPiecesDesc": "Muestra las piezas de ajedrez en el tablero",
-      "showRandomPieces": "Mostrar Piezas en Posiciones Aleatorias",
+      "showRandomPieces": "Piezas en posiciones al azar",
       "showRandomPiecesDesc": "Coloca las piezas en posiciones aleatorias del tablero",
-      "infiniteMode": "Modo Infinito",
-      "infiniteModeDesc": "Jugar sin límite de tiempo",
-      "playSound": "Reproducir Sonido",
-      "playSoundDesc": "Reproduce un sonido cuando se toca una casilla"
+      "infiniteMode": "Modo infinito",
+      "infiniteModeDesc": "Jugar sin límite de tiempo"
     }
   },
   "COORDINATES_PUZZLES": {
@@ -546,27 +589,27 @@
   "USER_PROFILE": {
     "section": "Perfil",
     "edit": "Editar",
-    "welcomeTitle": "¡Arma tu perfil!",
-    "welcomeDesc": "Elige cómo te verán en ChessColate: tu foto, tu nickname y tu país.",
+    "welcomeTitle": "Arma tu perfil",
+    "welcomeDesc": "Elige cómo te verán en ChessColate: tu foto, tu apodo y tu país.",
     "editTitle": "Tu perfil",
-    "editDesc": "Cambia tu foto, tu nickname o tu país cuando quieras.",
+    "editDesc": "Cambia tu foto, tu apodo o tu país cuando quieras.",
     "changePhoto": "Cambiar foto",
-    "nickname": "Nickname",
+    "nickname": "Apodo",
     "nicknamePlaceholder": "tu_nick",
     "nicknameHint": "De 3 a 20 letras, números o guion bajo.",
     "nicknameInvalid": "Solo letras sin tilde, números y guion bajo (3 a 20).",
     "nicknameChecking": "Revisando si está libre…",
     "nicknameAvailable": "¡Está libre!",
-    "nicknameTaken": "Ese nickname ya es de alguien más. Prueba con otro.",
+    "nicknameTaken": "Ese apodo ya es de alguien más. Prueba con otro.",
     "country": "País",
     "countryPlaceholder": "Elige tu país",
-    "noNickname": "Sin nickname todavía",
+    "noNickname": "Sin apodo todavía",
     "noCountry": "Sin país",
     "later": "Ahora no",
     "errors": {
       "photoUnreadable": "No pudimos abrir esa foto. Prueba con otra.",
       "saveFailed": "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.",
-      "nicknameCheckFailed": "No pudimos revisar el nickname. Revisa tu conexión."
+      "nicknameCheckFailed": "No pudimos revisar el apodo. Revisa tu conexión."
     }
   },
   "SETTINGS": {
@@ -577,6 +620,11 @@
     "storage": "Almacenamiento",
     "support": "Apoya la app",
     "about": "Acerca de"
+  },
+  "BOARD_OPTIONS": {
+    "title": "Opciones del tablero",
+    "sound": "Sonido",
+    "soundHint": "Jugadas, aciertos, fallos y celebraciones"
   },
   "APPEARANCE": {
     "themeTab": "Tema",
@@ -667,7 +715,7 @@
       "tagThemes": "opcional: temas separados por espacios, como fork o mateIn2. Los del catálogo salen con su nombre traducido.",
       "exampleTitle": "Ejemplo",
       "copy": "Copiar",
-      "copied": "¡Copiado!",
+      "copied": "Copiado",
       "download": "Descargar",
       "lichess": "¿Tu posición ya empieza con tu turno, como en un estudio de Lichess? Usa el FEN de una jugada antes y pon primero la última jugada del rival."
     }
@@ -677,7 +725,7 @@
     "subtitle": "Anota qué hiciste bien y qué quieres mejorar de esta partida. Más adelante podrás sacar estadísticas personales con tus anotaciones.",
     "best": "Lo mejor que hice",
     "improve": "A mejorar",
-    "searchPlaceholder": "Busca o crea un tag",
+    "searchPlaceholder": "Busca o crea una etiqueta",
     "create": "Crear «{{tag}}»",
     "removeTag": "Quitar {{tag}}",
     "login": "Iniciar sesión",
@@ -708,12 +756,14 @@
     "download": "Descargar",
     "downloading": "Descargando",
     "downloadFailed": "No se pudo descargar. Revisa tu conexión e inténtalo otra vez.",
+    "downloaded": "Las partidas de {{name}} ya están en tu dispositivo",
+    "retry": "Reintentar",
     "preparing": "Preparando las partidas…",
     "openFailed": "No se pudieron abrir las partidas.",
     "catalogUnavailable": "No se pudo cargar el catálogo. Conéctate para ver los campeones disponibles.",
     "refresh": "Actualizar catálogo",
     "championOf": "Campeón del mundo {{reign}}",
-    "watchTv": "Ver en modo TV",
+    "watchTv": "Reproducir todas",
     "searchOpponent": "Buscar rival…",
     "noGamesMatch": "Ninguna partida coincide con lo que buscas.",
     "showMore": "Ver más",
@@ -802,7 +852,7 @@
     "disconnect": "Desconectar",
     "disconnectTitle": "¿Desconectar esta cuenta?",
     "disconnectMessage": "Se borrarán las partidas de {{username}} en {{platform}} guardadas en este dispositivo. Puedes volver a conectarla cuando quieras.",
-    "ratingProgress": "Evolución del rating",
+    "ratingProgress": "Evolución del ELO",
     "byColor": "Con blancas y con negras",
     "statsTab": "Estadísticas",
     "accountsAndHistory": "Cuentas y descarga",
@@ -869,7 +919,7 @@
     "practice": {
       "title": "Para practicar",
       "record": "{{percent}}% de puntuación en {{games}} partidas",
-      "action": "Practicar",
+      "action": "Jugar",
       "hint": "Ejercicios de esas aperturas, a tu nivel. Se practican sin límite de tiempo por jugada.",
       "empty": "Cuando tengas al menos 3 partidas de una misma apertura que tenga ejercicios, aparecerá aquí.",
       "colorTitle": "¿Con qué color quieres practicar?",
@@ -883,15 +933,15 @@
     "intro": "ChessColate usa el trabajo de otras personas. Aquí están sus autores y las licencias bajo las que lo usamos.",
     "piecesTitle": "Piezas y tableros",
     "piecesIntro": "Los sets de piezas y los colores de tablero planos vienen del repositorio de Lichess.",
-    "puzzlesTitle": "Puzzles",
-    "puzzlesText": "Los puzzles vienen de la base de datos abierta de Lichess, publicada con licencia CC0.",
+    "puzzlesTitle": "Ejercicios",
+    "puzzlesText": "Los ejercicios vienen de la base de datos abierta de Lichess, publicada con licencia CC0.",
     "musicTitle": "Música del directo",
-    "musicIntro": "El canal de YouTube de ChessColate emite puzzles las 24 horas con esta música instrumental, con licencias Creative Commons.",
+    "musicIntro": "El canal de YouTube de ChessColate emite ejercicios las 24 horas con esta música instrumental, con licencias Creative Commons.",
     "musicSummary": "{{tracks}} pistas de {{authors}} autores",
     "musicShowAll": "Ver todas las pistas",
     "musicSource": "Ver en {{source}}",
     "settingsRowTitle": "Créditos y licencias",
-    "settingsRowDesc": "Autores de las piezas, los puzzles y la música"
+    "settingsRowDesc": "Autores de las piezas, los ejercicios y la música"
   },
   "STORAGE": {
     "pageTitle": "Ejercicios descargados",
@@ -949,9 +999,9 @@
       "daysHint": "Si no eliges ninguno, sonará todos los días.",
       "labelLabel": "Etiqueta (opcional)",
       "labelPlaceholder": "Ej. Táctica antes de dormir",
-      "deleteTitle": "Eliminar recordatorio",
-      "deleteMessage": "¿Seguro que quieres eliminar este recordatorio?",
-      "deleteConfirm": "Eliminar"
+      "deleteTitle": "¿Borrar este recordatorio?",
+      "deleteMessage": "Dejará de avisarte a esa hora. Puedes crearlo de nuevo cuando quieras.",
+      "deleteConfirm": "Borrar"
     },
     "test": {
       "button": "Probar ahora",
@@ -994,15 +1044,18 @@
       "goodDone": "¡Bien hecho!",
       "goodMove": "¡El mejor movimiento!",
       "continue": "Continúa…",
-      "wrongMove": "¡Ups!, ese no es el mejor movimiento",
+      "wrongMove": "Ese no es el mejor movimiento.",
       "tryAgain": "Prueba algo distinto…",
-      "wrong": "¡Incorrecto!",
-      "excellent": "¡Excelente!"
+      "wrong": "Ese no es el mejor movimiento.",
+      "excellent": "¡Excelente!",
+      "solutionShown": "Esta es la solución"
     },
     "actions": {
       "clue": "Pedir una pista",
-      "solution": "Ver la solución",
+      "solution": "Ver solución",
       "playAndClose": "Reproducir y cerrar",
+      "showMove": "Mostrar jugada",
+      "playSolution": "Reproducir solución",
       "playing": "Reproduciendo…",
       "closing": "Cerrando…",
       "close": "Cerrar"
@@ -1016,8 +1069,13 @@
       "signInMessage": "Inicia sesión para más opciones"
     },
     "menu": {
-      "logout": "Cerrar Sesión",
-      "installApp": "Instalar App"
+      "logout": "Cerrar sesión",
+      "installApp": "Instalar la app"
+    },
+    "logout": {
+      "title": "¿Cerrar sesión?",
+      "message": "Tu progreso queda guardado en tu cuenta. Vuelve a iniciar sesión cuando quieras.",
+      "confirm": "Cerrar sesión"
     },
     "components": {
       "markAsRead": "Marcar como leída",
@@ -1033,8 +1091,8 @@
       "donate": "Donar",
       "googleLogo": "Logo de Google",
       "chessColateLogo": "Logo de ChessColate",
-      "whiteKing": "Rey Blanco",
-      "blackKing": "Rey Negro",
+      "whiteKing": "Rey blanco",
+      "blackKing": "Rey negro",
       "timeout": "Tiempo agotado",
       "correct": "Correcto",
       "incorrect": "Incorrecto"
@@ -1043,24 +1101,60 @@
       "version": "Versión",
       "notifications": "Notificaciones",
       "noNotifications": "No tienes notificaciones",
-      "notifyWhenNew": "Te notificaremos cuando tengas nuevas actividades",
+      "notifyWhenNew": "Aquí verás los avisos de la app cuando los haya.",
       "markAllAsRead": "Marcar todas como leídas",
       "privacyPolicy": "Política de privacidad"
     }
   },
+  "HOW_TO_PLAY": {
+    "title": "Cómo se juega",
+    "gotIt": "Entendido"
+  },
   "CHESS960": {
     "title": "Chess960",
-    "description": "Una variante creada por Bobby Fischer donde las piezas de la primera fila se colocan casi al azar, dándole al juego nuevas dimensiones desde el primer movimiento.",
+    "description": "Genera una de las 960 posiciones iniciales de Fischer para estudiarla aquí o jugarla en otra app.",
+    "howTo": {
+      "s1": "Toca «Aleatorio» o escribe un número del 0 al 959 para ver una posición inicial.",
+      "s2": "Mueve las piezas para estudiarla: blancas y negras juegan por turnos.",
+      "s3": "Para enrocar, lleva el rey sobre su torre.",
+      "s4": "Copia el FEN o ábrela en Lichess para jugarla."
+    },
     "rules": {
-      "title": "Reglas Básicas",
-      "p1": "- Los reyes se colocan entre las dos torres.",
-      "p2": "- La disposición es simétrica para ambos colores.",
-      "p3": "- El enroque sigue las reglas de que el Rey y la Torre terminan en sus casillas de destino normales: g1/c1 y f1/d1."
+      "title": "Reglas básicas",
+      "p1": "Los peones van como siempre; las piezas de la primera fila cambian de sitio.",
+      "p2": "El rey queda entre las dos torres y los alfiles, en casillas de distinto color.",
+      "p3": "Negras es el espejo de blancas.",
+      "p4": "Al enrocar, el rey y la torre acaban donde en el ajedrez de siempre: g1 y f1, o c1 y d1."
     },
     "controls": {
-      "positionLabel": "Posición ID (0-959)",
+      "positionLabel": "Posición (0–959)",
       "randomButton": "Aleatorio",
-      "standardInfo": "La posición 518 es el ajedrez estándar."
+      "standardInfo": "La posición 518 es el ajedrez de siempre."
+    },
+    "board": {
+      "turnWhite": "Juegan blancas",
+      "turnBlack": "Juegan negras",
+      "check": "Jaque",
+      "checkmateWhite": "Jaque mate: ganan blancas",
+      "checkmateBlack": "Jaque mate: ganan negras",
+      "draw": "Tablas",
+      "flip": "Girar",
+      "flipLabel": "Girar el tablero",
+      "reset": "Reiniciar",
+      "resetLabel": "Volver a la posición inicial"
+    },
+    "export": {
+      "title": "Llévala a otra app",
+      "hint": "El FEN describe la posición del tablero: pégalo en cualquier app de ajedrez.",
+      "copyFen": "Copiar FEN",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar. Selecciona el FEN y cópialo a mano.",
+      "openLichess": "Abrir en Lichess"
+    },
+    "error": {
+      "title": "No se pudieron cargar las posiciones",
+      "message": "Revisa tu conexión y vuelve a intentarlo.",
+      "retry": "Reintentar"
     }
   },
   "DONATION": {
@@ -1068,8 +1162,9 @@
     "page": {
       "title": "Apoya a",
       "subtitle": "ChessColate es un proyecto independiente hecho con pasión. Tu apoyo nos permite mantenerlo <strong>sin anuncios</strong> y seguir desarrollando <strong>nuevas funciones</strong>.",
-      "mostPopular": "⭐ Más popular",
+      "mostPopular": "Más popular",
       "supportWith": "Apoyar con",
+      "monthly": "Es un aporte mensual: cancela cuando quieras.",
       "chooseAmount": "Elige el monto que prefieras. Cada aporte mantiene ChessColate vivo y mejorando.",
       "whatsIncluded": "Tu apoyo hace posible",
       "features": {
@@ -1087,24 +1182,24 @@
     "homeCard": {
       "title": "Apoya a ChessColate",
       "description": "ChessColate es un proyecto independiente. Con tu donación nos ayudas a mantenerlo <strong>sin anuncios</strong> y a seguir mejorándolo.",
-      "button": "Realizar una donación",
+      "button": "Donar",
       "woodpeckerTitle": "Nuevas funciones en camino",
       "comingSoon": "Próximamente…"
     },
     "messages": {
-      "loadFailed": "Error al cargar opciones de donación",
+      "loadFailed": "No se pudieron cargar las opciones de donación",
       "optionUnavailable": "Opción de donación no disponible",
       "thanks": "¡Gracias por tu donación!",
       "purchasesNotAllowed": "Las compras no están permitidas en este dispositivo",
-      "networkError": "Error de conexión. Verifica tu internet.",
+      "networkError": "No hay conexión. Revisa tu internet e inténtalo de nuevo.",
       "notAvailableNow": "Esta opción no está disponible en este momento",
       "errorWith": "Error: {{message}}",
       "unknownError": "Error desconocido",
-      "processFailed": "Error al procesar la donación",
-      "processing": "Procesando donación...",
-      "restoring": "Restaurando compras...",
-      "restored": "Compras restauradas exitosamente",
-      "restoreFailed": "Error al restaurar compras",
+      "processFailed": "No se pudo procesar la donación",
+      "processing": "Procesando la donación…",
+      "restoring": "Restaurando compras…",
+      "restored": "Compras restauradas",
+      "restoreFailed": "No se pudieron restaurar las compras",
       "mobileOnly": "Las donaciones solo están disponibles en dispositivos móviles"
     }
   },
@@ -1123,24 +1218,38 @@
     }
   },
   "RETO_333": {
-    "survival": "Survival",
+    "survival": "Supervivencia",
     "mateIn1": "Mate en 1",
-    "streak": "Racha",
+    "streak": "Seguidos",
     "record": "Récord",
     "time": "Tiempo",
-    "crowned": "¡Reto Coronado!",
-    "title": "El Desafío Definitivo",
-    "description": "Resuelve 333 problemas seguidos sin cometer un solo error.",
-    "tryAgain": "Intentar de Nuevo",
-    "acceptChallenge": "Aceptar Reto",
-    "loading": "Iniciando Reto 333…",
-    "completedTitle": "¡Reto Completado!",
-    "goodTry": "¡Buen Intento!",
+    "crowned": "Reto completado",
+    "title": "El reto definitivo",
+    "description": "Resuelve 333 ejercicios seguidos sin un solo error.",
+    "tryAgain": "Jugar otra vez",
+    "acceptChallenge": "Jugar",
+    "loading": "Preparando el Reto 333…",
+    "completedTitle": "¡Reto completado!",
+    "completedNote": "Resolviste los 333 mates en 1 seguidos.",
+    "endTitle": "Fin del reto",
+    "reachedExercise": "Llegaste al ejercicio {{n}}",
+    "newRecord": "¡Nuevo récord!",
+    "seeSolution": "Ver solución",
+    "presentation": {
+      "title": "Reto 333",
+      "description": "333 mates en 1. ¿Cuántos resuelves seguidos? Un fallo termina el reto."
+    },
     "puzzlesSolved": "Ejercicios logrados",
     "totalTime": "Tiempo total",
-    "eloReached": "ELO Alcanzado",
-    "backToHome": "Volver al Home",
-    "retry": "Volver a intentar"
+    "eloReached": "ELO alcanzado",
+    "backToHome": "Volver al inicio",
+    "retry": "Jugar otra vez",
+    "exit": {
+      "title": "¿Salir del reto?",
+      "message": "Llevas {{score}} de 333. Si sales, este intento no cuenta.",
+      "cancel": "Seguir jugando",
+      "confirm": "Salir"
+    }
   },
   "STREAK": {
     "title": "Racha",
@@ -1150,13 +1259,18 @@
     "toBeatRecord": "Para batir tu récord",
     "beatingRecord": "¡Estás batiendo tu récord!",
     "rules": "Sin reloj: piensa lo que necesites. Cada acierto sube un poco la dificultad y un solo error termina la racha.",
+    "howTo": {
+      "s1": "Resuelve ejercicios uno tras otro, sin reloj: piensa lo que necesites.",
+      "s2": "Cada acierto suma uno a tu racha y sube un poco la dificultad.",
+      "s3": "Un solo error termina la racha. Si uno se te atasca, tienes un salto."
+    },
     "homeCard": {
       "description": "Encadena ejercicios cada vez más difíciles. Un error y se acaba.",
       "lastRun": "la última"
     },
     "actions": {
-      "start": "Empezar racha",
-      "retry": "Otra racha",
+      "start": "Jugar",
+      "retry": "Jugar otra vez",
       "skip": "Saltar ejercicio",
       "backToHome": "Volver al inicio"
     },
@@ -1164,7 +1278,9 @@
       "title": "Racha terminada",
       "newRecord": "¡Nuevo récord!",
       "solvedInARow": "ejercicios seguidos",
-      "maxElo": "Dificultad máxima"
+      "maxElo": "Dificultad máxima",
+      "tiedRecord": "¡Igualaste tu récord!",
+      "seeSolution": "Ver solución"
     },
     "exit": {
       "title": "¿Salir de la racha?",
@@ -1275,8 +1391,8 @@
       "noClock": "Sin reloj",
       "played": "{{played}} de {{total}} ejercicios",
       "solvedCount": "Aciertos: {{count}}",
-      "start": "Empezar vuelta {{cycle}}",
-      "resume": "Continuar vuelta {{cycle}}",
+      "start": "Jugar la vuelta {{cycle}}",
+      "resume": "Seguir con la vuelta {{cycle}}",
       "completedTitle": "Set terminado",
       "completedMessage": "Completaste las {{cycles}} vueltas. Aquí abajo ves cuánto mejoraste.",
       "newSet": "Armar otro set",
@@ -1321,8 +1437,8 @@
         "resume": "Retomas por el ejercicio {{current}}.",
         "firstCycleHint": "Esta vuelta marca tu punto de partida: no corras y concéntrate en acertar.",
         "laterHint": "Mismos ejercicios, menos tiempo: ahora toca ir más rápido.",
-        "start": "Empezar",
-        "continue": "Continuar",
+        "start": "Jugar",
+        "continue": "Seguir",
         "back": "Volver al set"
       },
       "feedback": {
@@ -1333,10 +1449,11 @@
       },
       "done": {
         "title": "Vuelta {{cycle}} terminada",
-        "finalTitle": "Set terminado",
+        "finalTitle": "¡Set terminado!",
+        "improved": "¡Mejoraste!",
         "baseNote": "Esta es tu base: desde aquí se mide cuánto mejoras en cada vuelta.",
         "finalNote": "Completaste todas las vueltas. Mira tu evolución en el set.",
-        "nextCycle": "Empezar vuelta {{cycle}}",
+        "nextCycle": "Jugar la vuelta {{cycle}}",
         "backToSet": "Volver al set",
         "seeResults": "Ver resultados"
       }
@@ -1472,6 +1589,12 @@
     "openLab": "Laboratorio de la manada",
     "music": { "on": "Encender el sonido del juego", "off": "Apagar el sonido del juego" },
     "pause": { "button": "Pausar", "title": "Pausa", "resume": "Seguir", "volume": "Volumen", "quit": "Salir" },
+    "quit": {
+      "title": "¿Salir de la partida?",
+      "message": "Pierdes las {{count}} galletas en juego. Lo que ya está en tu bolsa no se toca.",
+      "stay": "Seguir jugando",
+      "confirm": "Salir"
+    },
     "volume": { "open": "Volumen", "title": "Volumen", "sound": "Sonido", "music": "Música", "sfx": "Efectos", "up": "Subir {{name}}", "down": "Bajar {{name}}", "done": "Listo" },
     "canvasLabel": "Carrera: salta las piezas del reto",
     "loading": "Preparando tu reto…",
@@ -1549,7 +1672,7 @@
       "body": "Retos de tu ELO actual, sin perder corazones y con menos galletas.",
       "theme": "Tema táctico",
       "point": "Nivel especial",
-      "accept": "¡A jugar!",
+      "accept": "Jugar",
       "cancel": "Cancelar"
     },
     "comics": {
@@ -1879,15 +2002,11 @@
     "heartsLabel": "{{count}} corazones",
     "cookiesHint": "Cada {{count}} galletas recuperas un corazón",
     "strikes": "Fallos: {{count}} de {{max}}",
-    "legend": {
-      "touch": "Toca para saltar.",
-      "keyboard": "Espacio o ↑ para saltar"
-    },
     "result": {
       "solved": "Esa era la jugada.",
       "chapterDone": "¡Tema táctico dominado!",
       "stars": "{{count}} de 3 estrellas",
-      "lastStrike": "Tres fallos: ¡fin de la partida!",
+      "lastStrike": "Tres fallos: fin de la partida.",
       "finish": "Ver resultado",
       "wrong": "Había una jugada mejor.",
       "timeout": "El reloj llegó a cero.",
@@ -1899,16 +2018,15 @@
       "next": "Siguiente carrera"
     },
     "gameOver": {
-      "toStart": "Volver al inicio",
+      "toMap": "Volver al mapa",
       "point": "Nivel",
-      "title": "¡Fin de la partida!",
+      "title": "Fin de la partida",
       "hits": "Te quedaste sin corazones.",
       "strikes": "Tres retos fallados.",
-      "quit": "Tu progreso está guardado.",
       "level": "Nivel",
       "solved": "Resueltos",
       "cookies": "Galletas",
-      "again": "¡Otra partida!"
+      "again": "Jugar otra vez"
     },
     "error": {
       "title": "No pudimos traer el reto",
@@ -1951,8 +2069,8 @@
         "idea": "Atacas una pieza valiosa; al apartarse, cae la que había detrás",
         "see": "El rey y la torre negros están en la misma fila.",
         "play": "La torre da jaque al rey.",
-        "play2": "El rey tiene que apartarse...",
-        "play3": "...y la torre captura la que había detrás.",
+        "play2": "El rey tiene que apartarse…",
+        "play3": "…y la torre captura la que había detrás.",
         "why": "¡Pincho! Primero se aparta la pieza más valiosa, después cae la otra.",
         "tip": "Es como una clavada al revés: la pieza valiosa va delante."
       },
@@ -1960,8 +2078,8 @@
         "idea": "Al mover una pieza destapas el ataque de otra que estaba detrás",
         "see": "El alfil tapa la columna de la torre. Al final de esa columna está la dama negra.",
         "play": "El alfil captura con jaque: el rey debe responder.",
-        "play2": "El rey negro se come el alfil...",
-        "play3": "...y la torre, ya sin estorbo, captura la dama.",
+        "play2": "El rey negro se come el alfil…",
+        "play3": "…y la torre, ya sin estorbo, captura la dama.",
         "why": "¡Ataque a la descubierta! Dos amenazas a la vez y solo se puede parar una.",
         "tip": "Busca piezas tuyas que tapen a tu torre, alfil o dama."
       },
@@ -1998,8 +2116,8 @@
         "idea": "Mate en dos: primero encierras al rey, luego das el mate",
         "see": "Dos torres contra el rey en la esquina.",
         "play": "Una torre corta la fila 7: el rey no puede bajar.",
-        "play2": "El rey solo puede ir a la casilla g8...",
-        "play3": "...y la otra torre da mate en la fila 8.",
+        "play2": "El rey solo puede ir a la casilla g8…",
+        "play3": "…y la otra torre da mate en la fila 8.",
         "why": "Una torre corta y la otra remata: ¡mate de escalera!",
         "tip": "Piensa dos jugadas: ¿qué jugada deja al rey sin casillas?"
       },
@@ -2008,14 +2126,14 @@
         "see": "El peón de e5 solo está protegido por el caballo de c6.",
         "play": "El alfil captura al caballo, que protegía el peón.",
         "why": "¡Sin su defensor, el peón de e5 queda colgado!",
-        "play2": "Las negras recapturan con el peón...",
-        "play3": "...y el caballo blanco se come el peón de e5, ya sin protección.",
+        "play2": "Las negras recapturan con el peón…",
+        "play3": "…y el caballo blanco se come el peón de e5, ya sin protección.",
         "tip": "Pregúntate: ¿quién defiende esa pieza? ¿Puedo quitar al defensor?"
       },
       "deflection": {
         "idea": "Obligas a una pieza a abandonar su puesto de defensa",
         "see": "El rey negro es el único que defiende la torre de g6.",
-        "play": "El peón corona con jaque. El rey tiene que capturar la dama...",
+        "play": "El peón corona con jaque. El rey tiene que capturar la dama…",
         "why": "¡Desviado! El rey se alejó y la torre quedó sin defensor.",
         "then": "El rey blanco se come la torre.",
         "tip": "Busca la pieza que sostiene a otra y fuérzala a moverse con un jaque o una captura."
@@ -2024,8 +2142,8 @@
         "idea": "Atraes una pieza (casi siempre el rey) a una casilla donde puedes castigarla",
         "see": "El peón de a7 está a un paso de coronar, pero la torre negra vigila la fila 8.",
         "play": "Sacrificas la torre en e8 con jaque.",
-        "play2": "El rey captura y queda en e8...",
-        "play3": "...y el peón corona dando jaque: ganas.",
+        "play2": "El rey captura y queda en e8…",
+        "play3": "…y el peón corona dando jaque: ganas.",
         "why": "El rey fue atraído a la casilla fatal.",
         "tip": "Un sacrificio puede ser un cebo: pregunta qué pasa si la pieza lo captura."
       },
@@ -2042,8 +2160,8 @@
         "idea": "Una jugada intermedia (casi siempre un jaque) antes de la captura esperada",
         "see": "Tu torre está atacada por el alfil, y el peón podría capturar la torre negra.",
         "play": "Antes de capturar, jaque con la torre: el rival no tiene tiempo de comérsela.",
-        "play2": "El rey se aparta...",
-        "play3": "...y ahora sí, el peón captura la torre.",
+        "play2": "El rey se aparta…",
+        "play3": "…y ahora sí, el peón captura la torre.",
         "why": "¡Jugada intermedia! Un jaque en medio salvó tu torre.",
         "tip": "Antes de recapturar, busca un jaque o una amenaza mayor."
       },
@@ -2241,7 +2359,7 @@
       "mastered": "no lo olvides",
       "streakMany": "{{count}} días seguidos",
       "goalDone": "Meta de hoy cumplida",
-      "goalKeep": "Resuelve 1 hoy y la racha sigue",
+      "goalKeep": "Resuelve 1 hoy y sumas otro día seguido",
       "goalStart": "Meta de hoy: resuelve 1 reto"
     },
     "missions": {
@@ -2295,10 +2413,30 @@
   },
   "KNIGHT_TOUR": {
     "title": "Recorrido del caballo",
-    "gameOver": "Game Over",
-    "noMoreMoves": "No hay más movimientos válidos disponibles.",
-    "close": "Cerrar",
-    "restart": "Reiniciar",
+    "subtitle": "Lleva el caballo por las 64 casillas sin pisar ninguna dos veces.",
+    "newTour": "Nuevo recorrido",
+    "startsFrom": "Sale de {{square}}",
+    "startsFromRandom": "Sale de una casilla al azar",
+    "confirmNewTour": {
+      "header": "¿Empezar un recorrido nuevo?",
+      "message": "Perderás las {{count}} casillas recorridas.",
+      "confirm": "Empezar de nuevo"
+    },
+    "result": {
+      "completedTitle": "¡Recorrido completado!",
+      "completedText": "Visitaste las 64 casillas sin repetir ninguna.",
+      "stuckTitle": "Sin movimientos posibles",
+      "stuckText": "El caballo no tiene casillas libres a su alcance.",
+      "newRecord": "¡Nuevo récord!",
+      "newBestVisited": "Tu mejor marca",
+      "firstTour": "Tu primer recorrido",
+      "yourTime": "Tu tiempo",
+      "bestTime": "Mejor tiempo",
+      "bestMark": "Mejor marca",
+      "visited": "casillas visitadas",
+      "playAgain": "Jugar otra vez",
+      "viewBoard": "Ver tablero"
+    },
     "visitedSquares": "Casillas visitadas",
     "time": "Tiempo",
     "settings": "Configuración",
@@ -2311,15 +2449,10 @@
     "a8": "a8 (esquina superior izquierda)",
     "h8": "h8 (esquina superior derecha)",
     "showVisitedSquares": "Mostrar casillas visitadas",
-    "readyToStart": "¡Listo para comenzar!",
-    "gameStartsWhenMove": "El juego comenzará cuando muevas el caballo por primera vez",
-    "congratulations": "¡Felicidades!",
-    "completedTour": "Has completado el recorrido del caballo",
-    "instructions": "Instrucciones",
-    "rule1": "Haz clic en una casilla para mover el caballo",
+    "gameStartsWhenMove": "El reloj empieza con tu primer salto.",
+    "rule1": "Toca una casilla para mover el caballo; tócalo a él para ver sus saltos",
     "rule2": "El caballo se mueve en forma de L",
-    "rule3": "No puedes repetir casillas",
-    "rule4": "Completa las 64 casillas para ganar"
+    "rule3": "No puedes repetir casillas"
   },
   "PACK_LAB": {
     "title": "Laboratorio de la manada",
@@ -2457,7 +2590,7 @@
     "paper": {
       "title": "Mapa de papel",
       "empty": "Aún no hay mapa de papel.",
-      "progress": "Progreso: {{n}} de {{total}} checkpoints",
+      "progress": "Progreso: {{n}} de {{total}} paradas",
       "openAll": "Abrir todas",
       "closeAll": "Cerrar todas",
       "stopHint": "Toca una parada para abrir o cerrar su zona.",
@@ -2485,6 +2618,12 @@
   "TOPO": {
     "title": "Topo",
     "subtitle": "Ajedrez a ciegas",
+    "howTo": {
+      "s1": "El tablero está vacío: te dicto la posición y tú la imaginas.",
+      "s2": "Pregunta lo que necesites: toca una casilla o di «¿dónde está el rey blanco?».",
+      "s3": "Cuando lo tengas, di o escribe tu jugada: «caballo f3».",
+      "s4": "Acertar sube tu ELO; rendirte puede bajarlo."
+    },
     "homeCard": "A ciegas: te dicto la posición",
     "loading": "Buscando un ejercicio de hasta {{pieces}} piezas…",
     "pieces": "{{count}} piezas",
@@ -2502,14 +2641,22 @@
     "quick": {
       "repeat": "Repite",
       "lastMove": "Última jugada",
-      "help": "Ayuda",
+      "help": "Qué preguntar",
       "giveUp": "Me rindo"
     },
     "result": {
       "solved": "¡Resuelto a ciegas!",
       "failed": "No era esa jugada",
       "gaveUp": "Te rendiste",
-      "questions": "{{count}} preguntas"
+      "questions": "{{count}} preguntas",
+      "questionsLabel": "Preguntas"
+    },
+    "giveUp": {
+      "title": "¿Te rindes?",
+      "message": "Pierdes {{elo}} de ELO y verás la solución.",
+      "messageNoLoss": "Verás la solución y el ejercicio contará como fallado.",
+      "cancel": "Seguir jugando",
+      "confirm": "Me rindo"
     },
     "error": {
       "title": "No hay ejercicio",

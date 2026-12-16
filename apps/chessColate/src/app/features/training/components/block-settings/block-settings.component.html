@@ -143,7 +143,7 @@
           </label>
 
           @for (group of puzzlesGroupsThemes; track group.groupName) {
-            <p class="text-xs font-bold uppercase tracking-wider text-base-content/40 px-3 pt-4 pb-1">{{ group.groupName }}</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-base-content/60 px-3 pt-4 pb-1">{{ group.groupName }}</p>
             @for (theme of group.themes; track theme.value) {
               <label class="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-base-100 rounded-lg">
                 <img [src]="'assets/images/puzzle-themes/' + theme.img" class="w-7 h-7 rounded-full object-contain shrink-0" alt="" />
@@ -183,7 +183,7 @@
                 <span class="text-sm text-base-content/60">{{ eloMinField?.value }}</span>
               </div>
               <input type="range" formControlName="eloMin" min="400" max="2800" step="100" class="range range-sm w-full" />
-              <div class="flex justify-between text-xs text-base-content/30 px-1 mt-1">
+              <div class="flex justify-between text-xs text-base-content/60 px-1 mt-1">
                 <span>400</span>
                 <span>1600</span>
                 <span>2800</span>
@@ -195,7 +195,7 @@
                 <span class="text-sm text-base-content/60">{{ eloMaxField?.value }}</span>
               </div>
               <input type="range" formControlName="eloMax" min="400" max="2800" step="100" class="range range-sm w-full" />
-              <div class="flex justify-between text-xs text-base-content/30 px-1 mt-1">
+              <div class="flex justify-between text-xs text-base-content/60 px-1 mt-1">
                 <span>400</span>
                 <span>1600</span>
                 <span>2800</span>

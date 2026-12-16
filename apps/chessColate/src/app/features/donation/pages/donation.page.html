@@ -29,7 +29,7 @@
           <ion-icon name="log-in-outline" class="text-5xl text-primary mb-4 mx-auto block"></ion-icon>
           <h3 class="text-lg font-bold mb-2">{{ 'DONATION.page.loginRequired' | transloco }}</h3>
           <p class="text-sm text-base-content/60 mb-5">{{ 'DONATION.page.loginRequiredDesc' | transloco }}</p>
-          <button class="btn btn-primary w-full" (click)="openLogin()">
+          <button type="button" class="btn btn-primary w-full" (click)="openLogin()">
             <ion-icon name="log-in-outline" class="mr-2"></ion-icon>
             {{ 'COMMON.actions.login' | transloco }}
           </button>
@@ -42,9 +42,14 @@
           <span class="loading loading-bars loading-lg text-primary"></span>
         </div>
       } @else if (isAuthenticated) {
-        <p class="text-center text-sm text-base-content/60 mb-4 max-w-sm mx-auto">
+        <!-- Es una suscripción: «mensual» se dice antes de elegir, no solo en la letra pequeña -->
+        <p class="text-center text-sm font-semibold text-base-content/70 mb-1 max-w-sm mx-auto" data-testid="donation-monthly">
+          {{ 'DONATION.page.monthly' | transloco }}
+        </p>
+        <p class="text-center text-sm text-base-content/70 mb-4 max-w-sm mx-auto">
           {{ 'DONATION.page.chooseAmount' | transloco }}
         </p>
+        <!-- Cada opción es un solo botón: toda la tarjeta -->
         <div class="space-y-3 mb-8">
           @for (option of donationOptions; track option.id; let i = $index) {
 
@@ -52,57 +57,49 @@
               <!-- Opción popular: destaque máximo -->
               <div class="relative">
                 <div class="absolute -inset-0.5 bg-gradient-to-r from-primary to-warning rounded-2xl blur opacity-40"></div>
-                <div
-                  class="relative card bg-base-100 border-2 border-primary shadow-xl cursor-pointer active:scale-[0.98] transition-all"
+                <button type="button"
+                  class="relative card w-full text-left bg-base-100 border-2 border-primary shadow-xl cursor-pointer active:scale-[0.98] transition-all"
                   (click)="processDonation(option)">
-                  <div class="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <span class="absolute -top-3 left-1/2 -translate-x-1/2">
                     <span class="badge badge-primary badge-sm font-bold px-3 shadow-lg">{{ 'DONATION.page.mostPopular' | transloco }}</span>
-                  </div>
-                  <div class="card-body p-5 pt-6">
-                    <div class="flex items-center gap-4">
-                      <div class="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
-                        <ion-icon name="trophy-outline" class="text-2xl text-primary"></ion-icon>
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <h2 class="text-2xl font-black text-primary">{{ option.label }}
-                          <span class="text-xs font-normal text-base-content/60 ml-1">{{ 'DONATION.perMonth' | transloco }}</span>
-                        </h2>
-                      </div>
-                    </div>
-                    <button class="btn btn-primary btn-sm w-full mt-3 font-bold">
+                  </span>
+                  <span class="card-body p-5 pt-6">
+                    <span class="flex items-center gap-4">
+                      <span class="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
+                        <ion-icon name="trophy-outline" class="text-2xl text-primary" aria-hidden="true"></ion-icon>
+                      </span>
+                      <span class="flex-1 min-w-0 text-2xl font-black text-primary">{{ option.label }}
+                        <span class="text-xs font-normal text-base-content/70 ml-1">{{ 'DONATION.perMonth' | transloco }}</span>
+                      </span>
+                    </span>
+                    <span class="mt-3 flex h-8 w-full items-center justify-center rounded-field bg-primary px-3 text-sm font-bold text-primary-content">
                       {{ 'DONATION.page.supportWith' | transloco }} {{ option.label }} {{ 'DONATION.perMonth' | transloco }}
-                    </button>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                </button>
               </div>
 
             } @else {
               <!-- Opciones secundarias -->
-              <div
-                class="card bg-base-100 border border-base-content/10 shadow-sm cursor-pointer hover:border-primary/30 active:scale-[0.98] transition-all"
+              <button type="button"
+                class="card w-full text-left bg-base-100 border border-base-content/10 shadow-sm cursor-pointer hover:border-primary/30 active:scale-[0.98] transition-all"
                 (click)="processDonation(option)">
-                <div class="card-body p-4">
-                  <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-xl bg-base-200 flex items-center justify-center shrink-0">
+                <span class="card-body p-4">
+                  <span class="flex items-center gap-4">
+                    <span class="w-10 h-10 rounded-xl bg-base-200 flex items-center justify-center shrink-0">
                       @if (i === 0) {
-                        <ion-icon name="cafe-outline" class="text-xl text-base-content/60"></ion-icon>
+                        <ion-icon name="cafe-outline" class="text-xl text-base-content/60" aria-hidden="true"></ion-icon>
                       } @else {
-                        <ion-icon name="star-outline" class="text-xl text-warning"></ion-icon>
+                        <ion-icon name="star-outline" class="text-xl text-warning" aria-hidden="true"></ion-icon>
                       }
-                    </div>
-                    <div class="flex-1 min-w-0">
-                      <h2 class="text-xl font-bold">{{ option.label }}
-                        <span class="text-xs font-normal text-base-content/60 ml-1">{{ 'DONATION.perMonth' | transloco }}</span>
-                      </h2>
-                    </div>
-                    <div class="shrink-0">
-                      <div class="btn btn-ghost btn-circle btn-sm">
-                        <ion-icon name="arrow-forward-outline" class="text-base"></ion-icon>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                    </span>
+                    <span class="flex-1 min-w-0 text-xl font-bold">{{ option.label }}
+                      <span class="text-xs font-normal text-base-content/70 ml-1">{{ 'DONATION.perMonth' | transloco }}</span>
+                    </span>
+                    <ion-icon name="chevron-forward-outline" class="shrink-0 text-lg text-base-content/60" aria-hidden="true"></ion-icon>
+                  </span>
+                </span>
+              </button>
             }
 
           }
@@ -112,7 +109,7 @@
       <!-- Qué financia tu apoyo -->
       <div class="card bg-base-100 border border-base-content/10 mb-6">
         <div class="card-body p-4">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/40 mb-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/60 mb-3">
             {{ 'DONATION.page.whatsIncluded' | transloco }}
           </h3>
           <div class="grid grid-cols-2 gap-y-3 gap-x-2">
@@ -137,14 +134,14 @@
       </div>
 
       <!-- Info seguridad (compacta) -->
-      <div class="text-xs text-base-content/40 text-center space-y-1 mb-6 px-2">
+      <div class="text-xs text-base-content/70 text-center space-y-1 mb-6 px-2">
         <p>{{ 'DONATION.page.security' | transloco }}</p>
         <p>{{ 'DONATION.page.cancel' | transloco }}</p>
       </div>
 
       <!-- Footer -->
       <div class="flex justify-center pt-4 border-t border-base-content/10">
-        <button class="btn btn-link btn-sm text-base-content/40 no-underline" (click)="restorePurchases()">
+        <button type="button" class="btn btn-link btn-sm text-base-content/70 no-underline" (click)="restorePurchases()">
           {{ 'DONATION.page.restorePurchases' | transloco }}
         </button>
       </div>

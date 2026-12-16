@@ -125,6 +125,7 @@ Nombres en `snake_case`. La **entrada a cada pantalla** la cubre automáticament
 | `knight_tour_started` | empieza el recorrido del caballo | `start_position` | `knight-tour.page.ts` |
 | `knight_tour_completed` | completa o se queda sin movimientos | `completed`, `time_seconds`, `visited_count`, `start_position` | `knight-tour.page.ts` |
 | `chess960_position_changed` | cambia/aleatoriza posición en el visor 960 | `position_id`, `source` (`manual`/`random`) | `chess960.page.ts` |
+| `chess960_position_exported` | copia el FEN o abre la posición en Lichess | `position_id`, `target` (`fen`/`lichess`) | `chess960.page.ts` |
 | `custom_plan_created` | crea una rutina personalizada | `plan_uid`, `is_public`, `blocks_count` | `custom-plans.service.ts` |
 | `custom_plan_updated` | edita una rutina personalizada | `plan_uid`, `is_public` | `custom-plans.service.ts` |
 | `public_plan_saved` | guarda/quita de guardados una rutina pública | `plan_uid`, `saved` | `public-plans.component.ts` |

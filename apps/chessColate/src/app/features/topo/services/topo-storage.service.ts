@@ -76,6 +76,16 @@ export class TopoStorageService {
     this.write();
   }
 
+  /**
+   * Cuánto ELO costaría fallar (o rendirse en) este ejercicio, para avisarlo antes. Es la cuenta del dispositivo:
+   * con sesión el perfil la hace con la misma fórmula y puede diferir en un punto por redondeo.
+   */
+  eloLossIfFailed(puzzle: Puzzle): number {
+    const eloBefore = this.elo;
+    const after = clampTopoElo(this.eloCalculator.calculateElo(eloBefore, puzzle.rating, 0).newElo);
+    return Math.max(0, Math.round(eloBefore - after));
+  }
+
   /** Registra el resultado de un ejercicio y mueve el ELO (una sola vez por ejercicio: lo controla quien llama). */
   recordResult(puzzle: Puzzle, solved: boolean): TopoResultInfo {
     const eloBefore = this.elo;

@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import {
   AlertController,
@@ -58,7 +58,7 @@ addIcons({
 @Component({
   selector: 'app-reminders',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe, IonContent, IonIcon, NavbarComponent],
+  imports: [RouterLink, CommonModule, TranslocoPipe, IonContent, IonIcon, NavbarComponent],
   templateUrl: './reminders.page.html',
   styleUrls: ['./reminders.page.scss'],
 })

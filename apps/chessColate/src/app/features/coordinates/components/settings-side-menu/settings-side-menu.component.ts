@@ -11,16 +11,15 @@ import {
 } from '@ionic/angular/standalone';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { closeOutline, stopOutline, settingsOutline } from 'ionicons/icons';
+import { closeOutline, stopOutline, settingsOutline, lockClosedOutline } from 'ionicons/icons';
 
-addIcons({ closeOutline, stopOutline, settingsOutline });
+addIcons({ closeOutline, stopOutline, settingsOutline, lockClosedOutline });
 
 export interface GameSettings {
   showCoordinates: boolean;
   showPieces: boolean;
   showRandomPieces: boolean;
   infiniteMode: boolean;
-  playSound: boolean;
 }
 
 @Component({
@@ -51,10 +50,11 @@ export class SettingsSideMenuComponent {
     showCoordinates: false,
     showPieces: false,
     showRandomPieces: false,
-    playSound: false,
     infiniteMode: false,
   };
   @Input() appVersion = 'v1.0.2';
+  /** Con una ronda en juego no se cambia nada: cambiaría las reglas a mitad de ronda (tablero y sonido van en «Opciones del tablero»). */
+  @Input() isPlaying = false;
 
   @Output() settingsChange = new EventEmitter<GameSettings>();
 

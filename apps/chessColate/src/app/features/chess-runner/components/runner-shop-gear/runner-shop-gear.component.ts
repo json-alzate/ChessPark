@@ -75,7 +75,7 @@ const ICONS: Readonly<Record<AccessorySlot, readonly string[]>> = {
           <rect [attr.x]="px.x" [attr.y]="px.y" width="1" height="1" [attr.fill]="px.color" />
           }
         </svg>
-        <span class="text-[11px] font-extrabold leading-tight">{{ 'CHESS_RUNNER.shop.gear.items.' + card.accessory.id | transloco }}</span>
+        <span class="text-xs font-extrabold leading-tight">{{ 'CHESS_RUNNER.shop.gear.items.' + card.accessory.id | transloco }}</span>
         @switch (card.state) {
         @case ('worn') {
         <button type="button" class="btn btn-xs btn-soft btn-primary w-full gap-1" data-testid="gear-toggle" (click)="toggle.emit({ id: card.accessory.id, wearer })">

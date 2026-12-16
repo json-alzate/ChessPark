@@ -85,7 +85,7 @@ export interface RunnerStartReview extends StartReview {
     <app-runner-leader [characterId]="id + '_monstruo'" [fallback]="leaderFallback"></app-runner-leader>
     }
     <div class="min-w-0 flex-1">
-      <p class="truncate text-[11px] font-bold uppercase tracking-wide text-base-content/70" data-testid="start-next-label">
+      <p class="truncate text-xs font-bold uppercase tracking-wide text-base-content/70" data-testid="start-next-label">
         @if (step.kind === 'review') {
         {{ 'CHESS_RUNNER.start.nextReview' | transloco }}
         } @else {
@@ -115,7 +115,7 @@ export interface RunnerStartReview extends StartReview {
       <span class="flex items-center gap-1">
         <!-- El cómic de la manada; el puntito sale cuando hay una página nueva por leer (de momento, apagado: vive en el laboratorio) -->
         @if (comicEnabled) {
-        <button type="button" class="btn btn-square btn-ghost btn-xs relative" (click)="comic.emit()"
+        <button type="button" class="btn btn-square btn-ghost size-11 lg:size-9 relative" (click)="comic.emit()"
           [attr.aria-label]="(comicNew ? 'CHESS_RUNNER.comics.openNew' : 'CHESS_RUNNER.comics.open') | transloco" data-testid="comic-button">
           <ion-icon name="book-outline" class="h-4 w-4"></ion-icon>
           @if (comicNew) {
@@ -124,12 +124,12 @@ export interface RunnerStartReview extends StartReview {
         </button>
         }
         <!-- El volumen de la música y de los efectos (se recuerda): abre el panel de volumen -->
-        <button type="button" class="btn btn-square btn-ghost btn-xs" (click)="volume.emit()"
+        <button type="button" class="btn btn-square btn-ghost size-11 lg:size-9" (click)="volume.emit()"
           [attr.aria-label]="'CHESS_RUNNER.volume.open' | transloco" data-testid="volume-button">
           <ion-icon [name]="music ? 'volume-high-outline' : 'volume-mute-outline'" class="h-4 w-4"></ion-icon>
         </button>
         <span class="badge badge-ghost gap-1 font-bold tabular-nums" data-testid="rating">
-          {{ 'CHESS_RUNNER.rating' | transloco }}<span class="text-primary" data-testid="rating-value">{{ rating }}</span>
+          {{ 'CHESS_RUNNER.rating' | transloco }}<span class="text-[var(--cc-elo)]" data-testid="rating-value">{{ rating }}</span>
         </span>
       </span>
       @if (devTools) {

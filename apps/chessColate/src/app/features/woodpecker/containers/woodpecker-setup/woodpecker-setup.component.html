@@ -121,7 +121,7 @@
 
       @if (themeMode === 'pick') {
       @for (group of groups; track group.name) {
-      <p class="px-3 pb-1 pt-4 text-xs font-bold uppercase tracking-wider text-base-content/40">{{ group.name }}</p>
+      <p class="px-3 pb-1 pt-4 text-xs font-bold uppercase tracking-wider text-base-content/60">{{ group.name }}</p>
       @for (theme of group.themes; track theme.value) {
       <label class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 hover:bg-base-200/50">
         <img [src]="'assets/images/puzzle-themes/' + theme.img" class="h-7 w-7 shrink-0 rounded-full object-contain"
@@ -149,12 +149,12 @@
         <p class="text-xs text-base-content/60">{{ 'WOODPECKER.setup.cycles.hint' | transloco }}</p>
       </div>
       <div class="flex shrink-0 items-center gap-3">
-        <button type="button" class="btn btn-circle btn-sm btn-soft" [disabled]="cycles <= cyclesLimits.min"
+        <button type="button" class="btn btn-circle size-11 lg:size-9 btn-soft" [disabled]="cycles <= cyclesLimits.min"
           [attr.aria-label]="'WOODPECKER.setup.cycles.less' | transloco" (click)="changeCycles(-1)">
           <ion-icon name="remove-outline"></ion-icon>
         </button>
         <span class="w-6 text-center text-xl font-extrabold tabular-nums" data-testid="cycles-value">{{ cycles }}</span>
-        <button type="button" class="btn btn-circle btn-sm btn-soft" [disabled]="cycles >= cyclesLimits.max"
+        <button type="button" class="btn btn-circle size-11 lg:size-9 btn-soft" [disabled]="cycles >= cyclesLimits.max"
           [attr.aria-label]="'WOODPECKER.setup.cycles.more' | transloco" (click)="changeCycles(1)">
           <ion-icon name="add-outline"></ion-icon>
         </button>

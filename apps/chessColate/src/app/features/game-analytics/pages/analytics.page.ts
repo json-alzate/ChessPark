@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AlertController, IonContent, IonIcon } from '@ionic/angular/standalone';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
@@ -102,6 +102,7 @@ type PracticeColor = 'white' | 'black' | 'random';
   styleUrls: ['./analytics.page.scss'],
   standalone: true,
   imports: [
+    RouterLink,
     KingImagePipe,
     CommonModule,
     FormsModule,

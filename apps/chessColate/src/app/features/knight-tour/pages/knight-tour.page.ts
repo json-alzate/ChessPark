@@ -1,7 +1,7 @@
 import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { interval, Subject, takeUntil } from 'rxjs';
 
 import {
@@ -17,17 +17,34 @@ import {
   AlertController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { homeOutline, refreshOutline, playOutline, settingsOutline, closeOutline, trophy } from 'ionicons/icons';
+import { homeOutline, refreshOutline, playOutline, settingsOutline, closeOutline, trophy, gridOutline, timerOutline, flagOutline } from 'ionicons/icons';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { BoardComponent } from '@chesspark/board';
 import { BoardResizeHandleComponent } from '@shared/components/board-resize-handle/board-resize-handle.component';
 import { NavbarComponent } from '@shared/components/navbar/navbar.component';
+import { HowToPlayButtonComponent } from '@shared/components/how-to-play/how-to-play-button.component';
+import { HowToPlayComponent } from '@shared/components/how-to-play/how-to-play.component';
+import { BoardOptionsButtonComponent } from '@shared/components/board-options/board-options-button.component';
 import { AnalyticsService } from '@core/analytics/analytics.service';
+import { CelebrationService } from '@shared/celebration/celebration.service';
+import { CelebrationBurstComponent } from '@shared/celebration/celebration-burst.component';
+import { KnightTourRecord, KnightTourStorageService } from '@features/knight-tour/services/knight-tour-storage.service';
 
-addIcons({ homeOutline, refreshOutline, playOutline, settingsOutline, closeOutline, trophy });
+addIcons({ homeOutline, refreshOutline, playOutline, settingsOutline, closeOutline, trophy, gridOutline, timerOutline, flagOutline });
 
 type StartPosition = 'random' | 'a1' | 'h1' | 'a8' | 'h8';
+
+/** Cómo terminó el último recorrido, para la pantalla final. */
+interface KnightTourResult {
+  kind: 'completed' | 'stuck';
+  time: number;
+  visited: number;
+  isNewBestTime: boolean;
+  isNewBestVisited: boolean;
+  /** Mejor tiempo antes de este recorrido (para enseñar cuánto se bajó). */
+  previousBestTime: number | null;
+}
 
 @Component({
   selector: 'app-knight-tour',
@@ -35,6 +52,8 @@ type StartPosition = 'random' | 'a1' | 'h1' | 'a8' | 'h8';
   styleUrls: ['knight-tour.page.scss'],
   standalone: true,
   imports: [
+    BoardOptionsButtonComponent,
+    RouterLink,
     BoardResizeHandleComponent,
     CommonModule,
     FormsModule,
@@ -50,10 +69,19 @@ type StartPosition = 'random' | 'a1' | 'h1' | 'a8' | 'h8';
     IonTitle,
     IonButton,
     TranslocoPipe,
+    CelebrationBurstComponent,
+    HowToPlayButtonComponent,
+    HowToPlayComponent,
   ],
 })
 export class KnightTourPage implements OnInit, OnDestroy {
   @ViewChild(BoardComponent) boardComponent!: BoardComponent;
+
+  /**
+   * Pasos de «Cómo se juega». La tarjeta sale antes del primer salto (hasta tocar «Entendido») y se esconde
+   * mientras se juega; el botón del título la vuelve a abrir.
+   */
+  readonly howToSteps = ['KNIGHT_TOUR.rule1', 'KNIGHT_TOUR.rule2', 'KNIGHT_TOUR.rule3'];
 
   get isDesktop(): boolean {
     return window.innerWidth >= 1024;
@@ -67,6 +95,11 @@ export class KnightTourPage implements OnInit, OnDestroy {
   currentPosition: string = '';
   startPosition: StartPosition = 'random';
   showVisited: boolean = true;
+
+  // Final del recorrido y mejores marcas del dispositivo
+  result: KnightTourResult | null = null;
+  showResult = false;
+  record: KnightTourRecord;
 
   // Contador de tiempo
   elapsedTime = 0;
@@ -89,8 +122,12 @@ export class KnightTourPage implements OnInit, OnDestroy {
     private router: Router,
     private alertController: AlertController,
     private analyticsService: AnalyticsService,
-    private transloco: TranslocoService
-  ) {}
+    private transloco: TranslocoService,
+    private storage: KnightTourStorageService,
+    private celebration: CelebrationService
+  ) {
+    this.record = this.storage.get();
+  }
 
   ngOnInit() {
     this.initializeBoard();
@@ -185,6 +222,8 @@ export class KnightTourPage implements OnInit, OnDestroy {
     this.isPlaying = false;
     this.isCompleted = false;
     this.isGameOver = false;
+    this.result = null;
+    this.showResult = false;
     this.visitedSquares = [];
     this.currentPosition = '';
     this.elapsedTime = 0;
@@ -286,6 +325,7 @@ export class KnightTourPage implements OnInit, OnDestroy {
     
     // Si no hay movimientos válidos disponibles, es game over
     if (validMoves.length === 0) {
+      this.elapsedTime = Math.floor((Date.now() - this.startTime) / 1000);
       this.isGameOver = true;
       this.isPlaying = false;
       this.stopTimer();
@@ -295,33 +335,74 @@ export class KnightTourPage implements OnInit, OnDestroy {
         visited_count: this.visitedSquares.length,
         start_position: this.startPosition,
       });
-      this.showGameOverAlert();
+      this.finishTour('stuck');
     }
   }
 
   /**
-   * Muestra un alert con la información del game over
+   * «Nuevo recorrido» a mitad de partida: si ya hay saltos hechos, pide confirmación diciendo lo que se pierde.
+   * Con la partida terminada (o sin empezar) empieza directamente.
    */
-  async showGameOverAlert() {
-    const t = (key: string) => this.transloco.translate(`KNIGHT_TOUR.${key}`);
+  async newTour() {
+    const moves = this.visitedSquares.length;
+    if (!this.isPlaying || moves <= 1) {
+      this.resetGame();
+      return;
+    }
+    const t = (key: string, params?: Record<string, unknown>) => this.transloco.translate(`KNIGHT_TOUR.confirmNewTour.${key}`, params);
     const alert = await this.alertController.create({
-      header: t('gameOver'),
-      message: `${t('noMoreMoves')}\n\n${t('time')}: ${this.formatTime(this.elapsedTime)}\n${t('visitedSquares')}: ${this.visitedSquares.length} / 64`,
+      header: t('header'),
+      message: t('message', { count: moves }),
       buttons: [
-        {
-          text: t('restart'),
-          handler: () => {
-            this.resetGame();
-          }
-        },
-        {
-          text: t('close'),
-          role: 'cancel'
-        }
-      ]
+        { text: this.transloco.translate('COMMON.actions.cancel'), role: 'cancel' },
+        { text: t('confirm'), role: 'destructive', handler: () => this.resetGame() },
+      ],
     });
-
     await alert.present();
+  }
+
+  /** «Jugar otra vez» desde la pantalla final. */
+  playAgain() {
+    this.resetGame();
+  }
+
+  /** Cierra la pantalla final para ver cómo quedó el tablero. */
+  closeResult() {
+    this.showResult = false;
+  }
+
+  /** Lo que dice el botón de empezar sobre la casilla de salida. */
+  get startHint(): string {
+    return this.startPosition === 'random'
+      ? this.transloco.translate('KNIGHT_TOUR.startsFromRandom')
+      : this.transloco.translate('KNIGHT_TOUR.startsFrom', { square: this.startPosition });
+  }
+
+  /**
+   * Guarda la marca, prepara la pantalla final y celebra lo que toque: el recorrido completo con confeti
+   * dorado (fanfarria si bajó su mejor tiempo); quedarse sin movimientos, sin confeti, y solo un «¡bien!»
+   * corto si visitó más casillas que nunca.
+   */
+  private finishTour(kind: 'completed' | 'stuck') {
+    const previousBestTime = this.record.bestTime;
+    const visited = this.visitedSquares.length;
+    const outcome = this.storage.saveResult(visited, this.elapsedTime, kind === 'completed');
+    this.record = outcome.record;
+    this.result = {
+      kind,
+      time: this.elapsedTime,
+      visited,
+      isNewBestTime: outcome.isNewBestTime,
+      isNewBestVisited: outcome.isNewBestVisited,
+      previousBestTime,
+    };
+    this.showResult = true;
+
+    if (kind === 'completed') {
+      this.celebration.celebrate(outcome.isNewBestTime ? 'record' : 'goal');
+    } else if (outcome.isNewBestVisited) {
+      this.celebration.play('improve');
+    }
   }
 
   /**
@@ -684,6 +765,7 @@ export class KnightTourPage implements OnInit, OnDestroy {
    * Completa el juego
    */
   completeGame() {
+    this.elapsedTime = Math.floor((Date.now() - this.startTime) / 1000);
     this.isCompleted = true;
     this.isPlaying = false;
     this.isGameOver = false;
@@ -695,6 +777,7 @@ export class KnightTourPage implements OnInit, OnDestroy {
       visited_count: this.visitedSquares.length,
       start_position: this.startPosition,
     });
+    this.finishTour('completed');
   }
 
   /**
@@ -707,34 +790,16 @@ export class KnightTourPage implements OnInit, OnDestroy {
   }
 
   /**
-   * Maneja el cambio de posición inicial
+   * Maneja el cambio de posición inicial. Fuera de partida deja el tablero listo para empezar desde la
+   * nueva salida, aunque el recorrido anterior ya hubiera terminado (antes se quedaba congelado).
+   * Durante la partida el selector está desactivado.
    */
   onStartPositionChange(event: any) {
-    if (!this.isPlaying) {
-      // Si no está jugando, actualizar la configuración y mover el caballo visualmente
-      this.startPosition = event.detail.value;
-      
-      // Limpiar selección
-      this.clearValidMoveMarkers();
-      this.selectedSquare = null;
-      
-      // Obtener la nueva posición inicial
-      const newPosition = this.getStartPosition();
-      this.currentPosition = newPosition;
-      
-      // Limpiar marcadores y casillas visitadas si había alguno
-      this.clearAllMarkers();
-      this.visitedSquares = [];
-      
-      // Actualizar posición del caballo en el tablero
-      this.updateKnightPosition(newPosition);
-      
-      // Marcar la nueva casilla inicial
-      setTimeout(() => {
-        this.markInitialSquare(newPosition);
-      }, 100);
+    if (this.isPlaying) {
+      return;
     }
-    // Si está jugando, no permitir cambios (el select está deshabilitado)
+    this.startPosition = event.detail.value;
+    this.resetGame();
   }
 
   /**

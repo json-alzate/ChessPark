@@ -75,7 +75,7 @@ export interface RunnerWardrobeItem {
           }
         </span>
         <span class="text-xs font-bold leading-tight">{{ 'CHESS_RUNNER.wardrobe.skins.' + item.id | transloco }}</span>
-        <span class="flex min-h-4 items-center gap-1 text-[11px] font-extrabold" data-testid="skin-price">
+        <span class="flex min-h-4 items-center gap-1 text-xs font-extrabold" data-testid="skin-price">
           @if (item.state === 'worn') {
           <ion-icon name="checkmark-circle" class="text-primary"></ion-icon>
           } @else if (item.state === 'owned') {

@@ -3,8 +3,8 @@
   <div class="main-container">
 
     <ion-fab horizontal="start" slot="fixed" style="top: calc(env(safe-area-inset-top, 0px) + 10px); left: 10px;">
-      <ion-fab-button (click)="close()" size="small" color="light">
-        <ion-icon name="close-outline"></ion-icon>
+      <ion-fab-button (click)="close()" size="small" color="light" [attr.aria-label]="'COMMON.actions.close' | transloco">
+        <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
       </ion-fab-button>
     </ion-fab>
 
@@ -19,7 +19,7 @@
 
 
       <ion-col size="12" class="ion-text-center ion-margin-top">
-        <button class="btn btn-lg bg-white text-black border-[#e5e5e5]" (click)="loginGoogle()">
+        <button type="button" class="btn btn-lg bg-white text-black border-[#e5e5e5]" (click)="loginGoogle()">
           <svg [attr.aria-label]="'APP.components.googleLogo' | transloco" width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
             <g>
               <path d="m0 0H512V512H0" fill="#fff"></path>
@@ -63,7 +63,7 @@
 
         <ion-row>
           <ion-col size="6" class="ion-padding-horizontal">
-            <button class="btn btn-error w-full" (click)="showResetPassword = false">{{ 'COMMON.actions.cancel' |
+            <button type="button" class="btn btn-ghost w-full" (click)="showResetPassword = false">{{ 'COMMON.actions.cancel' |
               transloco }}</button>
           </ion-col>
           <ion-col size="6" class="ion-padding-horizontal">
@@ -75,12 +75,14 @@
 
       } @else {
 
-      <div class="tabs tabs-boxed justify-center mb-4">
-        <button type="button" class="tab normal-case" [class.tab-active]="segmentEmailPassword === 'login'"
+      <div class="cc-tabs mb-4" role="tablist">
+        <button type="button" role="tab" class="btn btn-sm" [class.btn-primary]="segmentEmailPassword === 'login'"
+          [class.btn-ghost]="segmentEmailPassword !== 'login'" [attr.aria-selected]="segmentEmailPassword === 'login'"
           (click)="setSegmentTab('login')">
           {{ 'AUTH.login.segments.loginSegment' | transloco }}
         </button>
-        <button type="button" class="tab normal-case" [class.tab-active]="segmentEmailPassword === 'singUp'"
+        <button type="button" role="tab" class="btn btn-sm" [class.btn-primary]="segmentEmailPassword === 'singUp'"
+          [class.btn-ghost]="segmentEmailPassword !== 'singUp'" [attr.aria-selected]="segmentEmailPassword === 'singUp'"
           (click)="setSegmentTab('singUp')">
           {{ 'AUTH.login.segments.registerSegment' | transloco }}
         </button>
@@ -123,7 +125,7 @@
             </span>
           </ion-col>
           <ion-col size="12" class="ion-text-end ion-padding-horizontal pb-4">
-            <button class="btn btn-link btn-sm btn-info" (click)="showResetPassword = true">{{
+            <button type="button" class="btn btn-link btn-sm btn-info" (click)="showResetPassword = true">{{
               'AUTH.login.resetPasswordButton' |
               transloco }}</button>
           </ion-col>

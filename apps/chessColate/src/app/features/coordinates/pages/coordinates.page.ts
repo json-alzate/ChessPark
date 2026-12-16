@@ -1,13 +1,13 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, ViewChild } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import {
   IonContent,
   IonIcon,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { settingsOutline, homeOutline } from 'ionicons/icons';
+import { settingsOutline, homeOutline, play as playIcon, stopOutline } from 'ionicons/icons';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { BoardComponent } from '@chesspark/board';
@@ -19,11 +19,15 @@ import {
 import { AnalyticsService } from '@core/analytics/analytics.service';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { ConfettiService, RandomFENService, SoundsService } from '@chesspark/common-utils';
+import { RandomFENService, SoundsService } from '@chesspark/common-utils';
+import { CelebrationService } from '@shared/celebration/celebration.service';
 
 // Navbar
 import { BoardResizeHandleComponent } from '@shared/components/board-resize-handle/board-resize-handle.component';
 import { NavbarComponent } from '@shared/components/navbar/navbar.component';
+import { HowToPlayButtonComponent } from '@shared/components/how-to-play/how-to-play-button.component';
+import { BoardOptionsButtonComponent } from '@shared/components/board-options/board-options-button.component';
+import { HowToPlayComponent } from '@shared/components/how-to-play/how-to-play.component';
 
 // Importar componentes auxiliares
 import {
@@ -37,7 +41,7 @@ import {
   GameSettings,
 } from '../components/index';
 
-addIcons({ settingsOutline, homeOutline });
+addIcons({ settingsOutline, homeOutline, play: playIcon, stopOutline });
 
 @Component({
   selector: 'app-coordinates',
@@ -45,6 +49,8 @@ addIcons({ settingsOutline, homeOutline });
   styleUrls: ['coordinates.page.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
+    BoardOptionsButtonComponent,
+    RouterLink,
     BoardResizeHandleComponent,
     CommonModule,
     IonContent,
@@ -52,6 +58,8 @@ addIcons({ settingsOutline, homeOutline });
     IonIcon,
     // Navbar
     NavbarComponent,
+    HowToPlayButtonComponent,
+    HowToPlayComponent,
     // Transloco
     TranslocoPipe,
     // Componentes auxiliares
@@ -65,11 +73,14 @@ addIcons({ settingsOutline, homeOutline });
   ],
   standalone: true,
 })
-export class CoordinatesPage {
+export class CoordinatesPage implements OnDestroy {
   @ViewChild(BoardComponent) boardComponent!: BoardComponent;
   @ViewChild(GameResultsModalComponent) resultsModal!: GameResultsModalComponent;
 
-  letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  /** Pasos de la tarjeta «Cómo se juega» (sale la primera vez; luego, con el botón del título). */
+  readonly howToSteps = ['COORDINATES.howTo.s1', 'COORDINATES.howTo.s2', 'COORDINATES.howTo.s3'];
+
+  letters =['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
   numbers = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
   subsSeconds: Observable<number> | undefined;
@@ -98,7 +109,6 @@ export class CoordinatesPage {
     showCoordinates: false,
     showPieces: false,
     infiniteMode: false,
-    playSound: false,
     showRandomPieces: false,
   };
 
@@ -122,6 +132,13 @@ export class CoordinatesPage {
   isNewRecord = false;
   isTiedRecord = false;
   recordType: 'color' | 'overall' | 'both' | null = null;
+  /** Mejor puntaje con el color de la ronda antes de jugarla (para el mensaje del final). */
+  previousBestByColor = 0;
+  /** Si la ronda que acaba de terminar era del modo infinito (no cuenta para récords). */
+  lastRoundInfinite = false;
+
+  /** Mejor puntaje con cada color, entre todas las partidas guardadas. */
+  private bestByColor: Record<'w' | 'b', number> = { w: 0, b: 0 };
 
   // Mejores puntajes
   bestScores: Array<{
@@ -135,7 +152,7 @@ export class CoordinatesPage {
 
   constructor(
     private storageService: StorageService,
-    private confettiService: ConfettiService,
+    private celebration: CelebrationService,
     private randomFENService: RandomFENService,
     private soundsService: SoundsService,
     private router: Router,
@@ -171,6 +188,10 @@ export class CoordinatesPage {
       }));
 
     this.bestScores = topScores;
+    this.bestByColor = {
+      w: this.storageService.getBestScoreByColor('w'),
+      b: this.storageService.getBestScoreByColor('b'),
+    };
   }
 
   /**
@@ -257,10 +278,12 @@ export class CoordinatesPage {
    * @returns Mejor puntaje para ese color
    */
   getBestScoreByColor(color: 'w' | 'b'): number {
-    const colorGames = this.bestScores.filter((game) => game.color === color);
-    return colorGames.length > 0
-      ? Math.max(...colorGames.map((g) => g.score))
-      : 0;
+    return this.bestByColor[color];
+  }
+
+  /** Mejor puntaje con blancas y con negras, para el marcador. */
+  get bestScoresByColor(): Record<'w' | 'b', number> {
+    return this.bestByColor;
   }
 
   /**
@@ -290,18 +313,15 @@ export class CoordinatesPage {
         this.currentGameStats.correctAnswers++;
         this.updateGameStats();
         this.nextPuzzle();
-        if(this.gameSettings.playSound) {
-          this.soundsService.playGood();
-        }
+        // Suena si el ajuste global «Sonido» está encendido (SoundsService lo decide)
+        this.soundsService.playGood();
       } else {
         // Coordenada incorrecta
         this.squaresBad.push(this.currentPuzzle);
         this.currentGameStats.incorrectAnswers++;
         this.updateGameStats();
         this.timeColor = 'danger';
-        if(this.gameSettings.playSound) {
-          this.soundsService.playError();
-        }
+        this.soundsService.playError();
         // Cambiar el color de vuelta después de un tiempo
         setTimeout(() => {
           this.timeColor = this.time > 15 ? 'success' : 'warning';
@@ -331,6 +351,10 @@ export class CoordinatesPage {
   }
 
   play() {
+    this.unsubscribeIntervalSeconds$.next();
+    this.isNewRecord = false;
+    this.isTiedRecord = false;
+    this.recordType = null;
     this.puzzles = this.generatePuzzles(200);
     this.currentPuzzle = this.puzzles[0];
     
@@ -431,6 +455,10 @@ export class CoordinatesPage {
   stopGame() {
     this.unsubscribeIntervalSeconds$.next();
     this.isPlaying = false;
+    this.lastRoundInfinite = this.gameSettings.infiniteMode;
+    this.isNewRecord = false;
+    this.isTiedRecord = false;
+    this.recordType = null;
 
     // Guardar el resultado del juego si no es modo infinito
     if (!this.gameSettings.infiniteMode) {
@@ -487,6 +515,7 @@ export class CoordinatesPage {
   private checkAndCelebrateNewRecord(newScore: number, color: 'w' | 'b') {
     const currentBestScoreByColor = this.getBestScoreByColor(color);
     const currentBestScoreOverall = this.userStats.bestScore;
+    this.previousBestByColor = currentBestScoreByColor;
 
     this.isNewRecord = false;
     this.isTiedRecord = false;
@@ -513,41 +542,12 @@ export class CoordinatesPage {
       this.isTiedRecord = true;
     }
 
-    if (this.isNewRecord && this.recordType) {
-      // ¡Nuevo récord! Lanzar confetti
-      this.launchConfetti(color, this.recordType);
+    // Récord: confeti dorado y fanfarria. Igualarlo: un golpe corto y dos notas. El sonido sigue el ajuste global.
+    if (this.isNewRecord) {
+      this.celebration.celebrate('record');
+    } else if (this.isTiedRecord) {
+      this.celebration.celebrate('improve');
     }
-  }
-
-  /**
-   * Lanza confetti para celebrar el nuevo récord
-   * @param color Color del tablero (para personalizar el confetti)
-   * @param recordType Tipo de récord logrado
-   */
-  private launchConfetti(
-    color: 'w' | 'b',
-    recordType: 'color' | 'overall' | 'both'
-  ) {
-    // Configuración del confetti según el color
-    let confettiColors: string[];
-
-    if (recordType === 'overall' || recordType === 'both') {
-      // Para récords generales, usar colores dorados
-      confettiColors = ['#FFD700', '#FFA500', '#FF8C00', '#FF6347'];
-    } else {
-      // Para récords por color, usar tonos del color correspondiente
-      confettiColors =
-        color === 'w'
-          ? ['#ffffff', '#f0f0f0', '#e0e0e0', '#d0d0d0'] // Tonos blancos
-          : ['#000000', '#1a1a1a', '#333333', '#4d4d4d']; // Tonos negros
-    }
-
-    // Lanzar confetti desde múltiples posiciones
-    const duration = recordType === 'both' ? 5000 : 3000; // Más tiempo para récords dobles
-    const intensity = recordType === 'both' ? 'high' : 'medium';
-
-    // Usar el servicio de confetti
-    this.confettiService.launch(confettiColors, duration, intensity);
   }
 
   /**
@@ -555,6 +555,48 @@ export class CoordinatesPage {
    */
   closeResultsModal() {
     this.resultsModal.dismiss();
+  }
+
+  /** «Jugar otra vez» desde el final: otra ronda con los mismos ajustes. */
+  playAgain() {
+    this.resultsModal.dismiss();
+    this.play();
+  }
+
+  /**
+   * «Terminar» a mitad de ronda. En el modo infinito es la forma de acabar: enseña el resultado.
+   * En la ronda de 60 s es abandonar: no se guarda ni se enseña el final.
+   */
+  endRound() {
+    if (this.gameSettings.infiniteMode) {
+      this.stopGame();
+    } else {
+      this.abandonRound();
+    }
+  }
+
+  /** Corta la ronda sin guardarla ni enseñar el final (también al salir de la pantalla). */
+  private abandonRound() {
+    this.unsubscribeIntervalSeconds$.next();
+    if (!this.isPlaying) return;
+    this.isPlaying = false;
+    this.currentPuzzle = '';
+    this.time = 60;
+    this.progressValue = 1;
+    this.timeColor = 'success';
+    this.currentGameStats = { correctAnswers: 0, incorrectAnswers: 0, accuracy: 0 };
+  }
+
+  /** Al salir de la pantalla, el reloj no sigue corriendo. */
+  ionViewWillLeave() {
+    this.abandonRound();
+    // El final de la ronda no se queda abierto esperando a que se vuelva
+    this.resultsModal?.dismiss();
+  }
+
+  ngOnDestroy() {
+    this.abandonRound();
+    this.unsubscribeIntervalSeconds$.complete();
   }
 
   /**

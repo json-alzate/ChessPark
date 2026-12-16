@@ -47,11 +47,15 @@ import {
   chevronDownOutline,
   checkmarkCircleOutline,
   removeCircleOutline,
+  playCircleOutline,
   timeOutline,
   closeOutline,
   trophy,
   closeCircle,
-  ellipseOutline
+  ellipseOutline,
+  bulbOutline,
+  homeOutline,
+  refreshOutline,
 } from 'ionicons/icons';
 
 // models
@@ -63,8 +67,12 @@ import {
 } from '@chesspark/board';
 import { BoardResizeHandleComponent } from '@shared/components/board-resize-handle/board-resize-handle.component';
 import { NavbarComponent } from '@shared/components/navbar/navbar.component';
+import { CelebrationBurstComponent } from '@shared/celebration/celebration-burst.component';
+import { CelebrationService } from '@shared/celebration/celebration.service';
 
 import { BlockPresentationComponent } from '../../components/block-presentation/block-presentation.component';
+import { MoveFeedbackComponent } from '@shared/components/move-feedback/move-feedback.component';
+import { BoardOptionsButtonComponent } from '@shared/components/board-options/board-options-button.component';
 import {
   BlockPresentationSources,
   buildBlockPresentation,
@@ -86,6 +94,7 @@ import {
 } from '@features/training/utils/plan-initial-elo.util';
 import {
   RETO333_ELO_STEP,
+  RETO333_IMAGE,
   RETO333_START_ELO,
   summarizeReto333,
 } from '@features/training/utils/reto333.util';
@@ -132,6 +141,7 @@ import { KingImagePipe } from '@shared/pipes/king-image.pipe';
 @Component({
   selector: 'app-training',
   imports: [
+    BoardOptionsButtonComponent,
     BoardResizeHandleComponent,
     KingImagePipe,
     CommonModule,
@@ -139,6 +149,8 @@ import { KingImagePipe } from '@shared/pipes/king-image.pipe';
     SecondsToMinutesSecondsPipe,
     TranslocoPipe,
     IonIcon,
+    CelebrationBurstComponent,
+    MoveFeedbackComponent,
   ],
   // La sesión y el cronómetro se proveen aquí y no en root: cada pantalla
   // arranca con una sesión limpia y un reloj propio que mueren con ella, y dos
@@ -170,6 +182,7 @@ export class TrainingPage implements OnInit, OnDestroy {
   private trainingReminderService = inject(TrainingReminderService);
   private reto333Storage = inject(Reto333StorageService);
   private userRecordsService = inject(UserRecordsService);
+  private celebration = inject(CelebrationService);
   /** Flujo de la sesión: plan, bloque actual, contadores y decisión tras cada ejercicio. */
   private session = inject(TrainingSessionService);
   /** Cuenta atrás del bloque: segundos restantes y aviso de vencimiento. */
@@ -201,6 +214,12 @@ export class TrainingPage implements OnInit, OnDestroy {
   reto333EloLocal = RETO333_START_ELO;
   showReto333DaisyModal = false;
   reto333AlertData: any = null;
+  /** Mejor marca del 333 tras guardar el intento (se muestra en el resultado). */
+  reto333BestScore = 0;
+  /** El intento que acaba de terminar es un récord nuevo. */
+  reto333NewRecord = false;
+  /** El reto terminó por un fallo: el resultado ofrece ver la solución de ese ejercicio. */
+  reto333EndedByFail = false;
 
   showBlockTimer = false;
 
@@ -291,6 +310,43 @@ export class TrainingPage implements OnInit, OnDestroy {
   isDropdownOpen = false;
   private closeDropdownTimeout: ReturnType<typeof setTimeout> | null = null;
 
+  /**
+   * Aviso visual del último resultado (acierto, fallo o sin tiempo) sobre el tablero. Dura menos de un
+   * segundo y no retrasa nada: el ejercicio siguiente entra a la vez. El `id` cambia en cada resultado
+   * para que el aviso se vuelva a crear (y a animar) aunque se repita el mismo.
+   */
+  feedback: { id: number; result: PuzzleResult } | null = null;
+  private feedbackTimeout: ReturnType<typeof setTimeout> | null = null;
+  private readonly FEEDBACK_MS = 1100;
+
+  /** Bloques de la sesión, para el chip «Bloque 2/4» y la barra de progreso. */
+  get blocksCount(): number {
+    return this.plan?.blocks?.length ?? 0;
+  }
+
+  /** La barra de bloques y el chip solo tienen sentido en las sesiones por bloques (no en continuo ni en el 333). */
+  get showBlocksProgress(): boolean {
+    return !!this.plan && this.plan.planType !== 'infinity' && this.plan.planType !== 'reto333' && this.blocksCount > 0;
+  }
+
+  /**
+   * Cuánto lleva el bloque `index` (0 a 1): los anteriores están llenos, los siguientes vacíos y el actual
+   * avanza con su reloj o, si no tiene tiempo, con los ejercicios jugados.
+   */
+  blockProgress(index: number): number {
+    if (index < this.currentIndexBlock) return 1;
+    if (index > this.currentIndexBlock) return 0;
+    const block = this.plan?.blocks?.[index];
+    if (!block) return 0;
+    if (block.time > 0 && this.showBlockTimer) {
+      return Math.min(1, Math.max(0, 1 - this.timeLeftBlock / block.time));
+    }
+    if (this.totalPuzzlesInBlock > 0) {
+      return Math.min(1, this.countPuzzlesPlayedBlock / this.totalPuzzlesInBlock);
+    }
+    return 0;
+  }
+
   /** Color con el que juega el usuario en el puzzle actual (blancas o negras) */
   get playerColor(): 'white' | 'black' {
     return resolvePlayerColor(
@@ -329,11 +385,15 @@ export class TrainingPage implements OnInit, OnDestroy {
       chevronDownOutline,
       checkmarkCircleOutline,
       removeCircleOutline,
+      playCircleOutline,
       ellipseOutline,
       timeOutline,
       closeOutline,
       trophy,
-      closeCircle
+      closeCircle,
+      bulbOutline,
+      homeOutline,
+      refreshOutline,
     });
 
     // El reloj solo avisa; qué hacer al vencer (esperar a que se cierre una
@@ -493,10 +553,19 @@ export class TrainingPage implements OnInit, OnDestroy {
 
     const modal = await this.modalController.create({
       component: BlockPresentationComponent,
-      componentProps: buildBlockPresentation(
-        currentBlock,
-        this.presentationSources
-      ),
+      // En escritorio, un diálogo centrado que tapa la sesión (no una hoja montada a medias sobre el tablero)
+      cssClass: 'block-presentation-modal',
+      componentProps: {
+        ...buildBlockPresentation(currentBlock, this.presentationSources),
+        // El 333 se presenta con su propio título e imagen (la del inicio), no con la del tema «Mate en 1»
+        ...(this.plan.planType === 'reto333'
+          ? {
+              title: this.translocoService.translate('RETO_333.presentation.title'),
+              description: this.translocoService.translate('RETO_333.presentation.description'),
+              image: RETO333_IMAGE,
+            }
+          : {}),
+      },
     });
 
     await modal.present();
@@ -770,28 +839,39 @@ export class TrainingPage implements OnInit, OnDestroy {
         this.soundsService.playLowTime();
         break;
     }
+    this.flashFeedback(puzzleStatus);
 
     if (puzzleStatus === 'good') {
       this.continueAfterPuzzle();
       return;
     }
 
+    // Un fallo termina el 333 en un solo paso: el resultado ya lleva «Ver solución».
+    // Antes salía primero el modal de solución, que parecía pedir otra jugada.
+    if (this.plan.planType === 'reto333') {
+      this.reto333EndedByFail = true;
+      this.showReto333Alert();
+      return;
+    }
+
     const block = this.plan.blocks[this.currentIndexBlock];
     if (block.showPuzzleSolution) {
-      if (this.plan.planType === 'reto333') {
-        this.showSolutionAndAlertReto333();
-      } else {
-        this.showSolution();
-      }
+      this.showSolution();
     } else if (block.streamSolution) {
       this.activateStreamSolution();
     } else {
-      if (this.plan.planType === 'reto333') {
-        this.showReto333Alert();
-      } else {
-        this.continueAfterPuzzle();
-      }
+      this.continueAfterPuzzle();
     }
+  }
+
+  /** Enseña el aviso del resultado sobre el tablero y lo quita solo; no espera a nada. */
+  private flashFeedback(result: PuzzleResult) {
+    if (this.feedbackTimeout) clearTimeout(this.feedbackTimeout);
+    this.feedback = { id: (this.feedback?.id ?? 0) + 1, result };
+    this.feedbackTimeout = setTimeout(() => {
+      this.feedbackTimeout = null;
+      this.feedback = null;
+    }, this.FEEDBACK_MS);
   }
 
   /**
@@ -842,23 +922,19 @@ export class TrainingPage implements OnInit, OnDestroy {
     return modal;
   }
 
-  async showSolutionAndAlertReto333() {
-    this.isSolutionOpen = true;
-    this.forceStopTimerInPuzzleBoard = true;
-    if (this.plan.blocks[this.currentIndexBlock].time !== -1) {
-      this.pauseBlockTimer();
+  /** «Ver solución» desde el resultado del 333: el ejercicio que terminó el reto sigue en el tablero. */
+  async showReto333Solution() {
+    if (!this.reto333EndedByFail || !this.puzzleToPlay) {
+      return;
     }
-
-    const modal = await this.openSolutionModal();
-
-    modal.onDidDismiss().then(() => {
-      this.isSolutionOpen = false;
-      this.forceStopTimerInPuzzleBoard = false;
-      this.showReto333Alert();
-    });
+    await this.openSolutionModal();
   }
 
   async showReto333Alert() {
+    // Un solo final por intento (completar los 333 puede llegar por más de un camino)
+    if (this.showReto333DaisyModal) {
+      return;
+    }
     this.plan = { ...this.plan, isFinished: true };
     this.stopBlockTimer();
     this.forceStopTimerInPuzzleBoard = true;
@@ -881,6 +957,8 @@ export class TrainingPage implements OnInit, OnDestroy {
       Date.now()
     );
 
+    const previousBest = this.reto333Storage.getRecord()?.bestScore ?? 0;
+
     // La marca queda en el dispositivo (lectura inmediata) y, si hay sesión,
     // sube al perfil para que se vea también desde otro dispositivo
     const record = this.reto333Storage.saveAttempt(
@@ -895,7 +973,16 @@ export class TrainingPage implements OnInit, OnDestroy {
       elo: this.reto333EloLocal,
       completed: summary.completed,
     };
+    this.reto333BestScore = record.bestScore;
+    this.reto333NewRecord = summary.score > 0 && summary.score > previousBest;
     this.showReto333DaisyModal = true;
+
+    // Completar los 333 es la meta; batir la marca, un récord. Un fin normal no se celebra.
+    if (summary.completed) {
+      this.celebration.celebrate('goal');
+    } else if (this.reto333NewRecord) {
+      this.celebration.celebrate('record');
+    }
 
     void this.analyticsService.logEvent(
       'reto333_finished',
@@ -995,6 +1082,12 @@ export class TrainingPage implements OnInit, OnDestroy {
   }
 
   endPlan() {
+    // El 333 tiene su propio final: completar los 333 guarda el intento y lo celebra ahí,
+    // en vez de caer en el resumen genérico de la sesión.
+    if (this.plan.planType === 'reto333') {
+      this.showReto333Alert();
+      return;
+    }
     this.plan = { ...this.plan, isFinished: true };
     this.stopBlockTimer();
     this.forceStopTimerInPuzzleBoard = true;
@@ -1075,6 +1168,11 @@ export class TrainingPage implements OnInit, OnDestroy {
       clearTimeout(this.closeDropdownTimeout);
       this.closeDropdownTimeout = null;
     }
+    if (this.feedbackTimeout) {
+      clearTimeout(this.feedbackTimeout);
+      this.feedbackTimeout = null;
+    }
+    this.feedback = null;
 
     // Limpiar flags
     this.forceStopTimerInPuzzleBoard = true;
@@ -1095,6 +1193,9 @@ export class TrainingPage implements OnInit, OnDestroy {
     this.reto333EloLocal = RETO333_START_ELO;
     this.showReto333DaisyModal = false;
     this.reto333AlertData = null;
+    this.reto333BestScore = 0;
+    this.reto333NewRecord = false;
+    this.reto333EndedByFail = false;
 
     // Resetear flag de inicialización para permitir reinicialización
     this.isInitialized = false;
@@ -1115,36 +1216,79 @@ export class TrainingPage implements OnInit, OnDestroy {
     await alert.present();
   }
 
-  async onExitTraining() {
+  /** Salir del 333 a medias: el intento no se guarda, y la confirmación lo dice. */
+  private async confirmExitReto333() {
+    const solved = (this.plan.blocks?.[0]?.puzzlesPlayed ?? []).filter((p) => p.resolved).length;
     const alert = await this.alertController.create({
-      header:
-        this.translocoService.translate('PUZZLES.exitTraining.title') ||
-        'Salir del entrenamiento',
-      message:
-        this.translocoService.translate('PUZZLES.exitTraining.message') ||
-        '¿Estás seguro de que deseas salir del entrenamiento?',
+      header: this.translocoService.translate('RETO_333.exit.title'),
+      message: this.translocoService.translate('RETO_333.exit.message', { score: solved }),
       buttons: [
+        { text: this.translocoService.translate('RETO_333.exit.cancel'), role: 'cancel' },
         {
-          text:
-            this.translocoService.translate('PUZZLES.exitTraining.cancel') ||
-            'Cancelar',
-          role: 'cancel',
-        },
-        {
-          text:
-            this.translocoService.translate('PUZZLES.exitTraining.confirm') ||
-            'Salir',
-          role: 'confirm',
+          text: this.translocoService.translate('RETO_333.exit.confirm'),
+          role: 'destructive',
           handler: () => {
-            // Cuando se cancela, sí se debe limpiar el plan
             this.cleanupResources();
             void this.router.navigateByUrl(this.returnUrl);
           },
         },
       ],
     });
+    await alert.present();
+  }
+
+  /**
+   * Salir de la sesión. En el entrenamiento continuo no se pierde nada (cada ejercicio ya movió el ELO)
+   * y se sale directo. En una sesión por bloques se confirma diciendo qué se pierde, y mientras el
+   * diálogo está abierto el reloj del bloque se para: pensarlo no debe costar tiempo.
+   */
+  async onExitTraining() {
+    if (this.plan?.planType === 'reto333' && !this.plan.isFinished) {
+      await this.confirmExitReto333();
+      return;
+    }
+    if (this.plan?.planType === 'infinity') {
+      this.exitTraining();
+      return;
+    }
+
+    const timerWasRunning = this.blockTimer.isRunning;
+    if (timerWasRunning) {
+      this.pauseBlockTimer();
+    }
+
+    const played = (this.plan?.blocks ?? []).reduce((sum, block) => sum + (block.puzzlesPlayed?.length ?? 0), 0);
+    const alert = await this.alertController.create({
+      header: this.translocoService.translate('PUZZLES.exitTraining.title'),
+      message:
+        played > 0
+          ? this.translocoService.translate('PUZZLES.exitTraining.messagePlayed', { count: played })
+          : this.translocoService.translate('PUZZLES.exitTraining.messageEmpty'),
+      buttons: [
+        {
+          text: this.translocoService.translate('PUZZLES.exitTraining.cancel'),
+          role: 'cancel',
+        },
+        {
+          text: this.translocoService.translate('PUZZLES.exitTraining.confirm'),
+          role: 'destructive',
+          handler: () => this.exitTraining(),
+        },
+      ],
+    });
 
     await alert.present();
+    const { role } = await alert.onDidDismiss();
+    // Se queda en la sesión: el reloj sigue desde donde se paró
+    if (role !== 'destructive' && timerWasRunning && !this.blockTimeExpired) {
+      this.resumeBlockTimer();
+    }
+  }
+
+  /** Cierra la sesión sin guardarla y vuelve a la pantalla de la que se vino. */
+  private exitTraining() {
+    this.cleanupResources();
+    void this.router.navigateByUrl(this.returnUrl);
   }
 
   /**

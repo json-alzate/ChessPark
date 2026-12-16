@@ -16,7 +16,7 @@ el rey blanco?») y, cuando dices tu jugada, contesta con la del rival. Entrena 
 | **Sesión** | **Sin fin**: un ejercicio tras otro, como el entrenamiento continuo, hasta que el usuario sale. Sin reloj. |
 | **Preguntar** | **No penaliza.** Se cuentan las preguntas y se muestran en el resultado. |
 | **Jugada aceptada** | La de la solución **o cualquier jaque mate**. Una jugada legal distinta termina el ejercicio y revela la solución. |
-| **Rendirse** | «Me rindo» (botón o frase): cuenta como fallo y revela la solución. Solo lo decide el usuario (el modelo no puede). |
+| **Rendirse** | «Me rindo» (botón o frase): cuenta como fallo y revela la solución. Solo lo decide el usuario (el modelo no puede). El botón va aparte de los atajos y pide confirmación diciendo cuánto ELO se pierde (`TopoStorageService.eloLossIfFailed`); la frase escrita o dicha no se confirma. |
 | **ELO** | Propio, empieza en **800** (`TOPO_INITIAL_ELO`). Misma fórmula que una rutina predefinida. |
 | **Piezas** | **El ELO manda sobre el número de piezas** que hay que retener (ver abajo). |
 | **Idiomas** | Español e inglés (el de la app). Entiende las dos lenguas siempre. |
@@ -83,7 +83,7 @@ flowchart TD
 | Frases | `utils/blind-phrases.util.ts` | Plantillas es/en, con versión para la voz («ce cinco»/«see five»). |
 | Verificador | `utils/blind-verifier.util.ts` | Mismas casillas, ninguna pieza o color de más, misma negación y jaque/mate que la plantilla. |
 | Texto de la IA | `components/topo-message-text.component.ts` + `utils/topo-message-pieces.util.ts` | En los mensajes de la IA, el nombre de la pieza («rey», «dama blanca», «black knight») se **dibuja como la figura del set de piezas del usuario** (mismo sprite que el tablero), con el nombre como etiqueta accesible. El color sale del adjetivo, del encabezado «Blancas:/Negras:» o del último color del mensaje; si no hay ninguno se deja la palabra. Solo cambia lo que se ve: la voz y el verificador usan el texto original. |
-| Pantalla | `pages/topo/topo.page.html` | Montada **como Entrenamiento y Racha**: el tablero va en `cc-board-column` (ancho completo en móvil; en escritorio, tamaño y **asa de redimensionar** compartidos con el resto de la app), y a su lado (o debajo, en móvil) la columna con los datos del ejercicio, los atajos, la entrada y el resultado. El **chat** está **oculto por defecto** tras un botón de la barra superior (💬): es solo una ayuda de desarrollo y el producto final no lleva chat (se recuerda en `chatVisible`). Con el chat oculto, lo que pide respuesta —elegir entre jugadas, «¿sí o no?»— se enseña en una tarjeta aparte para poder jugar sin verlo. |
+| Pantalla | `pages/topo/topo.page.html` | Montada **como Entrenamiento y Racha**: el tablero va en `cc-board-column` (ancho completo en móvil; en escritorio, tamaño y **asa de redimensionar** compartidos con el resto de la app), y a su lado (o debajo, en móvil) la columna con los datos del ejercicio, los atajos, la entrada y el resultado. El **chat** está **oculto por defecto** tras un botón de la barra superior (💬) que **solo existe en modo desarrollo** (`isDevMode()`): el producto final no lleva chat (se recuerda en `chatVisible`). Con el chat oculto, lo que pide respuesta —elegir entre jugadas, «¿sí o no?»— se enseña en una tarjeta aparte para poder jugar sin verlo. |
 | Tablero | `lib-fen-board` (`libs/board`) | **El mismo tablero que usa toda la app**, con el color y el set de piezas que eligió el usuario (Ajustes → Apariencia). Vacío mientras se juega (`8/8/8/8/8/8/8/8`), de cara al lado del jugador (`orientation`); tocar una casilla emite `squareSelect` = «¿qué hay en…?». Al terminar se pinta la posición real con sus piezas. Se añadieron al componente los inputs `orientation` y `squareSelectable` y el output `squareSelect` (retrocompatibles). |
 | Dificultad | `utils/topo-difficulty.util.ts` | `TOPO_INITIAL_ELO`, topes de piezas, temas por límite, piezas tras la 1.ª jugada. |
 
@@ -96,7 +96,9 @@ flowchart TD
 4. `parseIntent` → consulta. Si las reglas no la entienden y la IA local está lista, `TopoLlmService.toQuery` lo intenta.
 5. `BlindRound.answer` → hechos → `phraseFor` → mensajes. Jugada correcta: «Responden las negras: …. Te toca.»
 6. Al resolver, fallar o rendirse: se revela el tablero (desde el lado del jugador), se mueve el ELO una sola vez y aparece
-   «Siguiente».
+   «Siguiente» con fichas de ELO, racha y preguntas. Resolver lleva el sello «¡Resuelto a ciegas!» y un jingle corto
+   (`CelebrationService.play('improve')`, solo con la voz encendida y nunca mientras escucha el micrófono). Fallar o rendirse
+   enseña la solución en el panel (`BlindRound.remainingSolution`) y marca su primera jugada en el tablero.
 
 ## Voz (tocar para hablar)
 

@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { IonContent, IonIcon, ModalController } from '@ionic/angular/standalone';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -19,11 +19,12 @@ import {
   informationCircleOutline,
   personCircleOutline,
   createOutline,
+  logOutOutline,
 } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
 import { NavbarComponent } from '@shared/components/navbar/navbar.component';
-import { AppearancePickerComponent } from '@shared/components/appearance-picker/appearance-picker.component';
+import { BoardOptionsPanelComponent } from '@shared/components/board-options/board-options-panel.component';
 import { ProfileService } from '@core/account/profile.service';
 import { LanguageService, SupportedLang } from '@core/app/language.service';
 import { AnalyticsService } from '@core/analytics/analytics.service';
@@ -32,6 +33,7 @@ import { AppReviewService } from '@features/app-review/services/app-review.servi
 import { GamesService } from '@features/games/services/games.service';
 import { ProfileModalComponent } from '@shared/components/profile-modal/profile-modal.component';
 import { countryFlag, countryName } from '@core/account/countries.util';
+import { LogoutConfirmService } from '@core/account/logout-confirm.service';
 import { Profile } from '@chesspark/models';
 
 addIcons({
@@ -48,6 +50,7 @@ addIcons({
   informationCircleOutline,
   personCircleOutline,
   createOutline,
+  logOutOutline,
 });
 
 interface LanguageOption {
@@ -61,12 +64,13 @@ interface LanguageOption {
   styleUrls: ['./settings.page.scss'],
   standalone: true,
   imports: [
+    RouterLink,
     CommonModule,
     TranslocoPipe,
     IonContent,
     IonIcon,
     NavbarComponent,
-    AppearancePickerComponent,
+    BoardOptionsPanelComponent,
   ],
 })
 export class SettingsPage implements OnInit, OnDestroy {
@@ -78,8 +82,11 @@ export class SettingsPage implements OnInit, OnDestroy {
   private appReviewService = inject(AppReviewService);
   private gamesService = inject(GamesService);
   private modalController = inject(ModalController);
+  private logoutConfirm = inject(LogoutConfirmService);
 
   readonly isNativePlatform = Capacitor.isNativePlatform();
+  /** «Califícanos» solo con la app instalada (en web no hay ficha de tienda que abrir). */
+  readonly canRateApp = this.appReviewService.canRateApp;
 
   currentLang: SupportedLang = this.languageService.getCurrentLang();
   isAuthenticated = false;
@@ -187,6 +194,11 @@ export class SettingsPage implements OnInit, OnDestroy {
    */
   rateApp(): void {
     this.appReviewService.openStoreListing();
+  }
+
+  /** «Cerrar sesión», con la misma confirmación que el menú lateral. */
+  logout(): void {
+    void this.logoutConfirm.confirmAndLogout();
   }
 
   /**

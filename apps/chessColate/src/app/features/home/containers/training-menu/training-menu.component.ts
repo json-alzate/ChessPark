@@ -115,6 +115,15 @@ export class TrainingMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     return !this.hasRegisteredEloForPlan(planNumber);
   }
 
+  /**
+   * El ELO de partida («1500?») de las sesiones que aún no se juegan. Se enseña una sola vez, junto al
+   * título del inicio, en vez de repetirlo en cada tarjeta; `null` si todas tienen ELO propio.
+   */
+  get provisionalElo(): string | null {
+    const pending = this.presets.find((preset) => this.isEloProvisional(preset.plan));
+    return pending ? this.getEloDisplayForPlan(pending.plan) : null;
+  }
+
   getEloDisplayForPlan(planNumber: number): string {
     const elo = this.getEloForPlan(planNumber);
     const isProvisional = !this.hasRegisteredEloForPlan(planNumber);

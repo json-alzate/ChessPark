@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 
 import {
@@ -33,7 +33,14 @@ import { LoginComponent } from '@shared/components/login/login.component';
 import { NavbarComponent } from '@shared/components/navbar/navbar.component';
 import { ReminderPermissionModalComponent } from '@features/reminders/containers/reminder-permission-modal/reminder-permission-modal.component';
 import { planImage } from '@features/training/config/training-plans.config';
-import { ConfettiService } from '@chesspark/common-utils';
+import { SecondsToMinutesSecondsPipe } from '@chesspark/common-utils';
+import { CelebrationService } from '@shared/celebration/celebration.service';
+import {
+  PlanAchievement,
+  PlanSummary,
+  planAchievement,
+  summarizePlan,
+} from '@features/training/utils/plan-summary.util';
 
 import { addIcons } from 'ionicons';
 import {
@@ -43,6 +50,11 @@ import {
   timeOutline,
   trophyOutline,
   lockClosed,
+  lockClosedOutline,
+  refresh,
+  checkmarkCircleOutline,
+  ribbonOutline,
+  trendingUp,
 } from 'ionicons/icons';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -53,6 +65,7 @@ import { EloDeltaComponent } from '@shared/components/elo-delta/elo-delta.compon
   selector: 'app-plan-played',
   standalone: true,
   imports: [
+    RouterLink,
     CommonModule,
     TranslocoPipe,
     FenBoardComponent,
@@ -62,6 +75,7 @@ import { EloDeltaComponent } from '@shared/components/elo-delta/elo-delta.compon
     NavbarComponent,
     CountUpComponent,
     EloDeltaComponent,
+    SecondsToMinutesSecondsPipe,
   ],
   templateUrl: './plan-played.page.html',
   styleUrl: './plan-played.page.scss',
@@ -79,7 +93,7 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
   private planService = inject(PlanService);
   private planStorageService = inject(PlanStorageService);
   private loadingController = inject(LoadingController);
-  private confettiService = inject(ConfettiService);
+  private celebration = inject(CelebrationService);
   private translocoService = inject(TranslocoService);
   private analyticsService = inject(AnalyticsService);
   private trainingReminderService = inject(TrainingReminderService);
@@ -110,7 +124,12 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
   isLoadingLike: boolean = false;
   isLoadingToPlay: boolean = false;
   isNewRecord: boolean = false;
-  isConfettiLaunching: boolean = false;
+  /** Aciertos, acierto y tiempo de la sesión: salen del plan guardado, así que el invitado también los ve. */
+  summary: PlanSummary | null = null;
+  /** Título de logro si la sesión salió muy bien (todo o casi todo resuelto). */
+  achievement: PlanAchievement | null = null;
+  /** La celebración sale una sola vez por sesión terminada (no al volver a abrirla desde el historial). */
+  private celebratedPlanUid: string | null = null;
 
   isAuthenticated: boolean = false;
   isLoadingPlan: boolean = false;
@@ -132,6 +151,11 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
       timeOutline,
       trophyOutline,
       lockClosed,
+      lockClosedOutline,
+      refresh,
+      checkmarkCircleOutline,
+      ribbonOutline,
+      trendingUp,
     });
   }
 
@@ -161,9 +185,8 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
     this.route.queryParams
       .pipe(takeUntil(this.destroy$))
       .subscribe((params) => {
-        if (params['uid']) {
-          this.isFromHistory = true;
-        }
+        // Ionic reutiliza la página al volver a esta ruta: se recalcula siempre
+        this.isFromHistory = !!params['uid'];
         if (params['uid'] && !this.plan) {
           // Intentar cargar el plan desde el historial
           const planFromHistory = this.planStorageService.getPlanById(
@@ -187,9 +210,11 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
           if (plan.isFinished === true) {
             this.hasHadPlan = true;
             this.plan = plan;
+            this.setSummary(plan);
             // Se guarda la promesa (sin await, para no retrasar los tableros):
             // los avisos posteriores necesitan el récord y el ELO ya calculados.
             this.eloReady = this.getTotalElo();
+            void this.celebrateResult(plan.uid);
 
             this.plan.blocks.forEach((block, blockIndex) => {
               // Inicialmente carga 4 tableros por bloque
@@ -217,6 +242,7 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
             if (planFromHistory) {
               this.plan = planFromHistory;
               this.hasHadPlan = true;
+              this.setSummary(planFromHistory);
               this.getTotalElo();
               this.plan.blocks.forEach((block, blockIndex) => {
                 this.userPuzzlesToShowInBoards[blockIndex] =
@@ -332,6 +358,16 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
     return this.plan ? planImage(this.plan.planType) : planImage('custom');
   }
 
+  /** Nombre de la sesión: el título si lo tiene, o el del tipo (el mismo que en el inicio y el historial). */
+  get planName(): string {
+    if (!this.plan) return '';
+    if (this.plan.title) return this.plan.title;
+    const key = /^plan\d+$/.test(this.plan.planType)
+      ? `TRAINING.plans.${this.plan.planType}.title`
+      : `PLANS_HISTORY.types.${this.plan.planType}`;
+    return this.translocoService.translate(key);
+  }
+
   get isPublicPlan(): boolean {
     return this.plan?.isPublic === true;
   }
@@ -402,9 +438,6 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
       const initialMax = this.plan.initialMaxElo ?? planElos?.maxTotal ?? 1500;
       if (this.eloTotal > initialMax) {
         this.isNewRecord = true;
-        if (!this.isFromHistory) {
-          this.launchConfetti();
-        }
       }
     } else {
       this.eloTotal = this.profileService.getEloTotalByPlanType(
@@ -416,9 +449,6 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
       const initialMax = this.plan.initialMaxElo;
       if (initialMax !== undefined && this.eloTotal > initialMax) {
         this.isNewRecord = true;
-        if (!this.isFromHistory) {
-          this.launchConfetti();
-        }
       }
     }
 
@@ -429,23 +459,28 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
         : null;
   }
 
+  /** Marcador de la sesión y su posible logro, calculados en el dispositivo. */
+  private setSummary(plan: Plan) {
+    this.summary = summarizePlan(plan);
+    this.achievement = planAchievement(this.summary);
+  }
+
   /**
-   * Lanza confetti para celebrar un nuevo récord de ELO total
+   * Celebra la sesión recién terminada, una sola vez y según lo logrado: un récord de ELO se celebra
+   * como récord (sello, confeti dorado y fanfarria) y una sesión muy buena, como mejora. Una sesión
+   * normal no se celebra. Abierta desde el historial no se celebra de nuevo.
    */
-  launchConfetti() {
-    if (this.isConfettiLaunching) return;
-    this.isConfettiLaunching = true;
-
-    // Usar colores dorados para récord de ELO total
-    const confettiColors = ['#FFD700', '#FFA500', '#FF8C00', '#FF6347'];
-    const duration = 5000;
-    const intensity: 'high' = 'high';
-
-    this.confettiService.launch(confettiColors, duration, intensity);
-
-    setTimeout(() => {
-      this.isConfettiLaunching = false;
-    }, duration + 500);
+  private async celebrateResult(planUid: string) {
+    if (this.isFromHistory || this.celebratedPlanUid === planUid) return;
+    this.celebratedPlanUid = planUid;
+    // El récord depende del ELO, que se calcula aparte
+    await this.eloReady;
+    if (this.plan?.uid !== planUid) return;
+    if (this.isNewRecord) {
+      this.celebration.celebrate('record');
+    } else if (this.achievement) {
+      this.celebration.celebrate('improve');
+    }
   }
 
   loadMorePuzzles(blockIndex: number) {

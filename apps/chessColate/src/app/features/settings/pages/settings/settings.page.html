@@ -9,7 +9,7 @@
         <div class="breadcrumbs text-sm mb-1">
           <ul>
             <li>
-              <a (click)="goToHome()" class="cursor-pointer gap-1">
+              <a routerLink="/home" class="cursor-pointer gap-1">
                 <ion-icon name="home-outline" class="h-4 w-4"></ion-icon>
                 <span>{{ 'MENU.navigation.home' | transloco }}</span>
               </a>
@@ -58,6 +58,16 @@
               {{ 'USER_PROFILE.edit' | transloco }}
             </span>
           </button>
+
+          <!-- Cerrar sesión: también está en el menú lateral; pide confirmación en los dos -->
+          <ul class="menu bg-base-100 border border-base-content/10 w-full rounded-box gap-1 p-2 mt-3">
+            <li>
+              <button type="button" (click)="logout()" class="flex items-center gap-3 py-3" data-testid="settings-logout">
+                <ion-icon name="log-out-outline" class="text-xl opacity-70" aria-hidden="true"></ion-icon>
+                <span class="text-base">{{ 'APP.menu.logout' | transloco }}</span>
+              </button>
+            </li>
+          </ul>
         </section>
       }
 
@@ -71,7 +81,7 @@
 
           <ul class="menu bg-base-100 border border-base-content/10 w-full rounded-box gap-1 p-2">
             <li>
-              <a (click)="goToReminders()" class="flex items-center justify-between py-3">
+              <a routerLink="/reminders" class="flex items-center justify-between py-3">
                 <div>
                   <div class="text-base">{{ 'TRAINING_REMINDER.pageTitle' | transloco }}</div>
                   <div class="text-xs opacity-60">{{ 'TRAINING_REMINDER.settingsRowDesc' | transloco }}</div>
@@ -91,7 +101,8 @@
         </div>
 
         <div class="bg-base-100 border border-base-content/10 w-full rounded-box p-4">
-          <app-appearance-picker [tabbed]="true"></app-appearance-picker>
+          <!-- Tema, piezas y tablero, y el Sonido de toda la app (el mismo panel que «Opciones del tablero») -->
+          <app-board-options-panel [showTheme]="true" />
         </div>
       </section>
 
@@ -108,20 +119,21 @@
         <ul class="menu bg-base-100 border border-base-content/10 w-full rounded-box gap-1 p-2">
           @for (language of languages; track language.code) {
             <li>
-              <a (click)="changeLanguage(language.code)"
+              <button type="button" (click)="changeLanguage(language.code)"
                 class="flex items-center justify-between py-3"
-                [class.active]="currentLang === language.code">
+                [class.active]="currentLang === language.code" [attr.aria-pressed]="currentLang === language.code">
                 <span class="text-base">{{ language.labelKey | transloco }}</span>
                 @if (currentLang === language.code) {
-                  <ion-icon name="checkmark-outline" color="primary" class="text-xl"></ion-icon>
+                  <ion-icon name="checkmark-outline" color="primary" class="text-xl" aria-hidden="true"></ion-icon>
                 }
-              </a>
+              </button>
             </li>
           }
         </ul>
       </section>
 
-      <!-- Apoya la app: calificar en la tienda (siempre disponible, sin cuota) -->
+      <!-- Apoya la app: calificar en la tienda de la plataforma (sin cuota). En web no hay ficha que abrir -->
+      @if (canRateApp) {
       <section class="mb-8">
         <div class="flex items-center gap-2 mb-3 opacity-80">
           <ion-icon name="star-outline" class="text-xl"></ion-icon>
@@ -130,16 +142,17 @@
 
         <ul class="menu bg-base-100 border border-base-content/10 w-full rounded-box gap-1 p-2">
           <li>
-            <a (click)="rateApp()" class="flex items-center justify-between py-3">
+            <button type="button" (click)="rateApp()" class="flex items-center justify-between py-3 text-left">
               <div>
-                <div class="text-base">{{ 'APP_REVIEW.rateRowTitle' | transloco }} ⭐</div>
+                <div class="text-base">{{ 'APP_REVIEW.rateRowTitle' | transloco }}</div>
                 <div class="text-xs opacity-60">{{ 'APP_REVIEW.rateRowDesc' | transloco }}</div>
               </div>
-              <ion-icon name="chevron-forward-outline" class="text-xl opacity-60"></ion-icon>
-            </a>
+              <ion-icon name="chevron-forward-outline" class="text-xl opacity-60" aria-hidden="true"></ion-icon>
+            </button>
           </li>
         </ul>
       </section>
+      }
 
       <!-- Almacenamiento (también en web: el caché de puzzles vive en IndexedDB) -->
       <section class="mb-8">
@@ -150,7 +163,7 @@
 
         <ul class="menu bg-base-100 border border-base-content/10 w-full rounded-box gap-1 p-2">
           <li>
-            <a (click)="goToStorage()" class="flex items-center justify-between py-3">
+            <a routerLink="/settings/storage" class="flex items-center justify-between py-3">
               <div>
                 <div class="text-base">{{ 'STORAGE.settingsRowTitle' | transloco }}</div>
                 <div class="text-xs opacity-60">
@@ -176,7 +189,7 @@
 
         <ul class="menu bg-base-100 border border-base-content/10 w-full rounded-box gap-1 p-2">
           <li>
-            <a (click)="goToCredits()" class="flex items-center justify-between py-3">
+            <a routerLink="/settings/credits" class="flex items-center justify-between py-3">
               <div>
                 <div class="text-base">{{ 'CREDITS.settingsRowTitle' | transloco }}</div>
                 <div class="text-xs opacity-60">{{ 'CREDITS.settingsRowDesc' | transloco }}</div>

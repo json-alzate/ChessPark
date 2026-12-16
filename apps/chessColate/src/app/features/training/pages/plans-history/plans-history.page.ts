@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -33,6 +33,7 @@ import {
   infiniteOutline,
   flame,
   flameOutline,
+  arrowForward,
 } from 'ionicons/icons';
 import { CountUpComponent } from '@shared/components/count-up/count-up.component';
 import { EloDeltaComponent } from '@shared/components/elo-delta/elo-delta.component';
@@ -41,6 +42,7 @@ import { EloDeltaComponent } from '@shared/components/elo-delta/elo-delta.compon
   selector: 'app-plans-history',
   standalone: true,
   imports: [
+    RouterLink,
     CommonModule,
     TranslocoPipe,
     IonContent,
@@ -82,6 +84,7 @@ export class PlansHistoryPage implements OnInit, OnDestroy {
       infiniteOutline,
       flame,
       flameOutline,
+      arrowForward,
     });
   }
 

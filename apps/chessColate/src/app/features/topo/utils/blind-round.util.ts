@@ -189,8 +189,11 @@ export class BlindRound {
     return this.play(this.pending);
   }
 
-  /** Lo que quedaba de la solución desde la posición actual (jugadas del usuario y respuestas). */
-  private remainingSolution(): BlindMoveInfo[] {
+  /**
+   * Lo que quedaba de la solución desde la posición actual (jugadas del usuario y respuestas). Tras fallar o
+   * rendirse la posición no cambia, así que es la solución que se revela.
+   */
+  remainingSolution(): BlindMoveInfo[] {
     const copy = new BlindPosition(this.position.fen);
     const out: BlindMoveInfo[] = [];
     for (const uci of this.solution.slice(this.index)) {

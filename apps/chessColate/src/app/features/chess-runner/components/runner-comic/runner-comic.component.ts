@@ -155,7 +155,7 @@ function sayPlace(x: number): SayPlace {
       <ion-icon name="arrow-back-outline" class="h-5 w-5"></ion-icon>
     </button>
     <h2 class="min-w-0 flex-1 truncate text-lg font-extrabold leading-tight" data-testid="comic-title">{{ 'CHESS_RUNNER.comics.title' | transloco }}</h2>
-    <span class="text-sm font-bold text-base-content/50" data-testid="comic-page">{{ index + 1 }}/{{ comic.pages.length }}</span>
+    <span class="text-sm font-bold text-base-content/60" data-testid="comic-page">{{ index + 1 }}/{{ comic.pages.length }}</span>
   </header>
   }
 

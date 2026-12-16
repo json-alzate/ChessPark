@@ -246,8 +246,12 @@ quieta) y coinciden con él al llegar.
 
   Debajo del pliegue, los poderes y el armario, cada uno con su título. El ELO va discreto en la barra, que en esta pantalla no repite la racha ni
   «Resueltos: 0».
-- **La equis**: a mitad de partida lleva a la pantalla de fin (la campaña ya está guardada); desde la pantalla inicial, la de fin o
-  el error, al inicio de la app. Volver a entrar lleva a la pantalla inicial, nunca a la partida que se dejó.
+- **La equis** (y «Salir» de la pausa): a mitad de partida vuelve al mapa (la pantalla inicial), **sin la pantalla de derrota**: salir
+  no es perder. Si hay galletas en juego, antes pregunta («¿Salir de la partida? Pierdes las N galletas en juego», `ion-alert` con
+  «Seguir jugando» y «Salir» en rojo; la carrera queda en pausa mientras se decide) y al salir se pierden (`ChessRunnerPage.exit` →
+  `confirmQuit` → `quitToMap`). Desde la pantalla inicial, la de fin o el error, al inicio de la app. Volver a entrar lleva a la
+  pantalla inicial, nunca a la partida que se dejó. La pantalla de fin (`runner-game-over`) es solo para perder (sin corazones o con
+  tres fallos) y su salida dice «Volver al mapa».
 - **La carga nunca deja la pantalla vacía**: mientras llega el ejercicio se ve un spinner («Buscando un ejercicio…»); la espera
   tiene un **tiempo máximo de 20 s** (la precarga y el reintento cuentan dentro) y, pasado, sale el error con «Reintentar». Un
   ejercicio que llegue tarde se ignora. El set de piezas espera 8 s como mucho (luego se sigue sin él) y los dibujos de la carrera

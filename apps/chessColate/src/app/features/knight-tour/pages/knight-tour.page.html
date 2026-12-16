@@ -10,7 +10,7 @@
           <div class="breadcrumbs">
             <ul>
               <li>
-                <a (click)="goToHome()" class="cursor-pointer text-sm">
+                <a routerLink="/home" class="cursor-pointer text-sm">
                   <ion-icon name="home-outline" class="h-4 w-4"></ion-icon>
                   <span>{{ 'MENU.navigation.home' | transloco }}</span>
                 </a>
@@ -20,10 +20,14 @@
         </div>
         <div class="flex items-center justify-between">
           <h2 class="text-2xl font-bold">{{ 'KNIGHT_TOUR.title' | transloco }}</h2>
-          <button class="btn btn-circle btn-ghost btn-sm" id="kt-settings-trigger" [attr.aria-label]="'APP.components.settings' | transloco">
-            <ion-icon name="settings-outline" class="text-xl"></ion-icon>
-          </button>
+          <div class="flex items-center gap-1">
+            <app-how-to-play-button mode="knight-tour" />
+            <button class="btn btn-circle btn-ghost btn-sm" id="kt-settings-trigger" [attr.aria-label]="'APP.components.settings' | transloco">
+              <ion-icon name="settings-outline" class="text-xl"></ion-icon>
+            </button>
+          </div>
         </div>
+        <p class="text-sm text-base-content/70 mt-1">{{ 'KNIGHT_TOUR.subtitle' | transloco }}</p>
       </div>
 
       <!-- Body: 1 columna en mobile, 2 columnas en desktop -->
@@ -38,6 +42,11 @@
             <app-board-resize-handle [reserve]="240"></app-board-resize-handle>
           </div>
 
+          <!-- Fila bajo el tablero (sin botón de girar): opciones del tablero a la derecha -->
+          <div class="-mt-3 mb-2 flex justify-end">
+            <app-board-options-button />
+          </div>
+
           <!-- Información del juego (solo mobile) -->
           <div class="card bg-base-100 shadow-sm mb-4 lg:hidden">
             <div class="card-body p-3">
@@ -45,7 +54,7 @@
                 <div>
                   <p class="text-xs text-base-content/60 uppercase tracking-wider font-semibold">{{ 'KNIGHT_TOUR.visitedSquares' | transloco }}</p>
                   <h3 class="text-2xl font-bold">
-                    {{ visitedSquares.length }}<span class="text-base text-base-content/40 font-normal"> / 64</span>
+                    {{ visitedSquares.length }}<span class="text-base text-base-content/60 font-normal"> / 64</span>
                   </h3>
                 </div>
                 <div class="text-right">
@@ -64,13 +73,21 @@
             </div>
           </div>
 
-          <!-- Botones de acción -->
+          <!-- Nuevo recorrido / jugar otra vez: dice desde dónde sale el caballo -->
           @if (isPlaying || isCompleted || isGameOver) {
-          <div class="flex gap-2 mb-4">
-            <button class="btn btn-error btn-sm flex-1" (click)="resetGame()">
+          <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+            @if (isPlaying) {
+            <button class="btn btn-outline h-11 lg:btn-sm" (click)="newTour()">
               <ion-icon name="refresh-outline"></ion-icon>
-              {{ 'KNIGHT_TOUR.restart' | transloco }}
+              {{ 'KNIGHT_TOUR.newTour' | transloco }}
             </button>
+            } @else {
+            <button class="btn btn-primary cc-press h-11 font-bold lg:btn-sm" (click)="playAgain()">
+              <ion-icon name="refresh-outline"></ion-icon>
+              {{ 'KNIGHT_TOUR.result.playAgain' | transloco }}
+            </button>
+            }
+            <span class="text-xs text-base-content/60">{{ startHint }}</span>
           </div>
           }
         </div>
@@ -85,7 +102,7 @@
                 <div>
                   <p class="text-xs text-base-content/60 uppercase tracking-wider font-semibold">{{ 'KNIGHT_TOUR.visitedSquares' | transloco }}</p>
                   <h3 class="text-2xl font-bold">
-                    {{ visitedSquares.length }}<span class="text-base text-base-content/40 font-normal"> / 64</span>
+                    {{ visitedSquares.length }}<span class="text-base text-base-content/60 font-normal"> / 64</span>
                   </h3>
                 </div>
                 <div class="text-right">
@@ -104,56 +121,92 @@
             </div>
           </div>
 
-          <!-- Mensaje informativo antes de iniciar -->
-          @if (!isPlaying && !isCompleted && !isGameOver) {
-          <div class="card bg-base-100 shadow-sm mb-4 border-l-4 border-warning">
-            <div class="card-body p-4 text-center">
-              <h3 class="text-base font-bold">{{ 'KNIGHT_TOUR.readyToStart' | transloco }}</h3>
-              <p class="text-xs text-base-content/60 mt-1">{{ 'KNIGHT_TOUR.gameStartsWhenMove' | transloco }}</p>
-            </div>
-          </div>
-          }
-
-          <!-- Estado completado -->
-          @if (isCompleted) {
-          <div class="card bg-base-100 shadow-sm mb-4 border-l-4 border-success">
-            <div class="card-body p-4 text-center">
-              <ion-icon name="trophy" class="text-3xl text-success mb-1"></ion-icon>
-              <h3 class="text-base font-bold text-success">{{ 'KNIGHT_TOUR.congratulations' | transloco }}</h3>
-              <p class="text-xs text-base-content/60 mt-1">{{ 'KNIGHT_TOUR.completedTour' | transloco }}</p>
-              <div class="flex justify-center gap-4 mt-3">
-                <div class="text-center">
-                  <p class="text-xs text-base-content/60 uppercase tracking-wider">{{ 'KNIGHT_TOUR.time' | transloco }}</p>
-                  <p class="font-bold font-mono">{{ formatTime(elapsedTime) }}</p>
-                </div>
-                <div class="text-center">
-                  <p class="text-xs text-base-content/60 uppercase tracking-wider">{{ 'KNIGHT_TOUR.visitedSquares' | transloco }}</p>
-                  <p class="font-bold">{{ visitedSquares.length }} / 64</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          }
-
-          <!-- Instrucciones (solo antes de iniciar) -->
-          @if (!isPlaying) {
-          <div class="card bg-base-100 shadow-sm">
-            <div class="card-body p-4">
-              <h3 class="text-sm font-semibold text-base-content/70 uppercase tracking-wider mb-2">{{ 'KNIGHT_TOUR.instructions' | transloco }}</h3>
-              <ul class="text-sm text-base-content/60 space-y-2">
-                <li class="flex items-start gap-2"><span class="text-warning mt-0.5">•</span>{{ 'KNIGHT_TOUR.rule1' | transloco }}</li>
-                <li class="flex items-start gap-2"><span class="text-warning mt-0.5">•</span>{{ 'KNIGHT_TOUR.rule2' | transloco }}</li>
-                <li class="flex items-start gap-2"><span class="text-warning mt-0.5">•</span>{{ 'KNIGHT_TOUR.rule3' | transloco }}</li>
-                <li class="flex items-start gap-2"><span class="text-warning mt-0.5">•</span>{{ 'KNIGHT_TOUR.rule4' | transloco }}</li>
-              </ul>
-            </div>
-          </div>
-          }
+          <!-- Cómo se juega: sale antes del primer salto hasta tocar «Entendido» y se esconde mientras se juega;
+               el botón del título la vuelve a abrir -->
+          <app-how-to-play mode="knight-tour" [steps]="howToSteps" [hideAuto]="isPlaying || !!result"
+            noteKey="KNIGHT_TOUR.gameStartsWhenMove" noteIcon="timer-outline" />
         </div>
 
       </div>
     </div>
   </div>
+
+  <!-- Final del recorrido: completo o sin movimientos. El fondo no hace nada. -->
+  @if (result && showResult) {
+  <div class="modal modal-open modal-bottom sm:modal-middle" role="dialog" aria-modal="true" aria-labelledby="kt-result-title">
+    <div class="modal-box cc-rise text-center">
+      @if (result.kind === 'completed') {
+      <div class="-mt-3 flex justify-center">
+        <app-celebration-burst icon="trophy" [tone]="result.isNewBestTime ? 'warning' : 'success'" />
+      </div>
+      @if (result.isNewBestTime) {
+      <div class="cc-seal badge badge-warning badge-lg mb-2 gap-1 font-black">
+        <ion-icon name="trophy"></ion-icon>
+        {{ 'KNIGHT_TOUR.result.newRecord' | transloco }}
+      </div>
+      }
+      <h3 id="kt-result-title" class="cc-win-title text-2xl font-black">{{ 'KNIGHT_TOUR.result.completedTitle' | transloco }}</h3>
+      <p class="mt-1 text-sm text-base-content/70">{{ 'KNIGHT_TOUR.result.completedText' | transloco }}</p>
+
+      <div class="mt-4 flex gap-2">
+        <div class="cc-stat">
+          <span class="cc-stat-label"><ion-icon name="timer-outline"></ion-icon>{{ 'KNIGHT_TOUR.result.yourTime' | transloco }}</span>
+          <span class="cc-stat-value font-mono">{{ formatTime(result.time) }}</span>
+        </div>
+        <div class="cc-stat">
+          <span class="cc-stat-label"><ion-icon name="trophy"></ion-icon>{{ 'KNIGHT_TOUR.result.bestTime' | transloco }}</span>
+          <span class="cc-stat-value font-mono" [class.text-warning]="result.isNewBestTime">{{ formatTime(record.bestTime ?? result.time) }}</span>
+          @if (result.isNewBestTime && result.previousBestTime !== null) {
+          <span class="text-xs font-bold text-success">−{{ formatTime(result.previousBestTime - result.time) }}</span>
+          } @else if (result.previousBestTime === null) {
+          <span class="text-xs text-base-content/60">{{ 'KNIGHT_TOUR.result.firstTour' | transloco }}</span>
+          }
+        </div>
+      </div>
+      } @else {
+      @if (result.isNewBestVisited) {
+      <div class="cc-seal badge badge-info mb-2 gap-1 font-bold">
+        <ion-icon name="flag-outline"></ion-icon>
+        {{ 'KNIGHT_TOUR.result.newBestVisited' | transloco }}
+      </div>
+      }
+      <h3 id="kt-result-title" class="text-2xl font-bold">{{ 'KNIGHT_TOUR.result.stuckTitle' | transloco }}</h3>
+      <p class="mt-1 text-sm text-base-content/70">{{ 'KNIGHT_TOUR.result.stuckText' | transloco }}</p>
+
+      <div class="flex flex-col items-center gap-1 py-3">
+        <span class="text-6xl font-black leading-none tabular-nums text-primary">{{ result.visited }}<span class="text-2xl font-bold text-base-content/60"> / 64</span></span>
+        <span class="text-sm text-base-content/60">{{ 'KNIGHT_TOUR.result.visited' | transloco }}</span>
+      </div>
+
+      <div class="flex gap-2">
+        <div class="cc-stat">
+          <span class="cc-stat-label"><ion-icon name="timer-outline"></ion-icon>{{ 'KNIGHT_TOUR.time' | transloco }}</span>
+          <span class="cc-stat-value font-mono">{{ formatTime(result.time) }}</span>
+        </div>
+        <div class="cc-stat">
+          <span class="cc-stat-label"><ion-icon name="flag-outline"></ion-icon>{{ 'KNIGHT_TOUR.result.bestMark' | transloco }}</span>
+          <span class="cc-stat-value">{{ record.bestVisited }}<span class="text-base font-bold text-base-content/60"> / 64</span></span>
+          @if (record.bestTime !== null) {
+          <span class="text-xs text-base-content/60">{{ 'KNIGHT_TOUR.result.bestTime' | transloco }}: {{ formatTime(record.bestTime) }}</span>
+          }
+        </div>
+      </div>
+      }
+
+      <div class="modal-action mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+        <button class="btn btn-ghost" (click)="closeResult()">
+          <ion-icon name="grid-outline"></ion-icon>
+          {{ 'KNIGHT_TOUR.result.viewBoard' | transloco }}
+        </button>
+        <button class="btn btn-primary cc-press font-bold" (click)="playAgain()">
+          <ion-icon name="refresh-outline"></ion-icon>
+          {{ 'KNIGHT_TOUR.result.playAgain' | transloco }}
+        </button>
+      </div>
+    </div>
+    <div class="modal-backdrop bg-base-300/85"></div>
+  </div>
+  }
 
   <!-- Modal de configuración -->
   <ion-modal

@@ -25,29 +25,29 @@ ion-modal {
 
 ion-header {
   ion-toolbar {
-    --background: hsl(var(--b1));
-    --color: hsl(var(--bc));
+    --background: var(--color-base-100);
+    --color: var(--color-base-content);
     
     ion-title {
       font-weight: 600;
     }
     
     ion-button {
-      --color: hsl(var(--bc));
+      --color: var(--color-base-content);
       --background: transparent;
       
       &:hover {
-        --background: hsl(var(--b3));
+        --background: var(--color-base-300);
       }
     }
   }
 }
 
 ion-content {
-  --background: hsl(var(--b2));
+  --background: var(--color-base-200);
   
   h3 {
-    color: hsl(var(--bc));
+    color: var(--color-base-content);
     margin-bottom: 0.5rem;
   }
 }
@@ -55,24 +55,24 @@ ion-content {
 ion-list {
   ion-item {
     --background: transparent;
-    --border-color: hsl(var(--b3));
-    --color: hsl(var(--bc));
+    --border-color: var(--color-base-300);
+    --color: var(--color-base-content);
     --padding-start: 1rem;
     --padding-end: 1rem;
     --min-height: 4rem;
     
     &:hover {
-      --background: hsl(var(--b3));
+      --background: var(--color-base-300);
     }
     
     ion-label {
       span:first-child {
-        color: hsl(var(--bc));
+        color: var(--color-base-content);
         font-weight: 500;
       }
       
       span:last-child {
-        color: hsl(var(--bc) / 0.7);
+        color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
         margin-top: 0.25rem;
       }
     }
@@ -81,23 +81,23 @@ ion-list {
 
 ion-footer {
   ion-toolbar {
-    --background: hsl(var(--b1));
-    --color: hsl(var(--bc));
-    border-top: 1px solid hsl(var(--b3));
+    --background: var(--color-base-100);
+    --color: var(--color-base-content);
+    border-top: 1px solid var(--color-base-300);
   }
 }
 
 // Estilos para el modo infinito
 .bg-warning\/20 {
-  background-color: hsl(var(--wa) / 0.2);
+  background-color: color-mix(in oklab, var(--color-warning) 20%, transparent);
 }
 
 .border-warning\/30 {
-  border-color: hsl(var(--wa) / 0.3);
+  border-color: color-mix(in oklab, var(--color-warning) 30%, transparent);
 }
 
 .text-warning {
-  color: hsl(var(--wa));
+  color: var(--color-warning);
 }
 
 // Responsive

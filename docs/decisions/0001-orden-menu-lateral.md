@@ -75,3 +75,20 @@ etiquetas y renombra.
 **Pájaro carpintero** se añade al grupo **Práctica**, justo después de Racha: son los dos
 modos de ejercicios con marca propia y comparten tarjeta en el inicio. **Chess Runner** va a continuación:
 también es un modo de ejercicios suelto, con su propio contador de sesión.
+
+## Revisión 2026-12-15
+
+El orden de los grupos no cambia (Inicio · Entrenar · Estudio · Retos · App y cuenta). Cambia el nombre de un grupo y lo que
+contiene, para que **el menú y el inicio usen los mismos grupos** (auditoría UX de diciembre, `docs/AUDITORIA_UX_2026-12.md` §7, Fase 2):
+
+- **«Práctica» pasa a «Retos»** (`MENU.sections.challenges`), el mismo nombre que la sección del inicio. Antes el inicio decía
+  «Retos» y el menú «Práctica», con contenidos distintos.
+- **Retos** lleva todos los modos sueltos, en este orden: Racha · Pájaro carpintero · Chess Runner · **Reto 333** · **Topo** ·
+  Coordenadas · Recorrido del caballo · Chess960. Topo y el Reto 333 no estaban en el menú; Coordenadas, Caballo y Chess960
+  no estaban en el inicio (ahora sí, como filas de «Retos»).
+- Estudio se queda antes que Retos: así «Análisis de mis partidas» conserva el peso que le dio la revisión de octubre, y
+  Retos, que es el grupo más largo, queda abajo, junto a lo administrativo.
+- **Las opciones son enlaces de verdad** (`routerLink`, con `routerLinkActive` marcando la pantalla actual): antes eran
+  `<a (click)>` sin `href` y no se llegaba a ellas con el teclado. El Reto 333 no tiene pantalla propia: su opción lleva
+  `action: 'reto333'` en vez de `route` y se pinta como botón (arranca el reto, como la fila del inicio).
+- **«Cerrar sesión»** deja de ir en rojo y pide confirmación; también está en Ajustes (`LogoutConfirmService`).

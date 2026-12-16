@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
 import { IonIcon } from '@ionic/angular/standalone';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { checkmarkCircle, flag, refreshOutline, trendingUp } from 'ionicons/icons';
+import { checkmarkCircle, flag, mapOutline, refreshOutline, trendingUp } from 'ionicons/icons';
 
 import { RunnerWardrobeItem } from '../runner-locker/runner-locker.component';
 import { RunnerLeaderComponent } from '../runner-leader/runner-leader.component';
@@ -10,8 +10,8 @@ import { RunnerQuoteComponent } from '../runner-quote/runner-quote.component';
 
 /** Por qué se acabó la partida y cómo quedó. */
 export interface RunnerGameOver {
-  /** Cómo se llegó aquí: perdiendo (`hits`, `strikes`) o saliendo a mitad (`quit`). Al entrar se ve la pantalla inicial. */
-  reason: 'hits' | 'strikes' | 'quit';
+  /** Cómo se perdió: sin corazones (`hits`) o con tres fallos (`strikes`). Salir a propósito no pasa por aquí: vuelve al mapa. */
+  reason: 'hits' | 'strikes';
   /** Capítulo (1 a 20) y ronda (1…) en que se quedó. */
   chapter: number;
   round: number;
@@ -25,8 +25,9 @@ export interface RunnerGameOver {
 export type { RunnerWardrobeItem };
 
 /**
- * El final de una partida, como una pantalla de fin de juego: el monstruo que corría (con su «KO» si perdió), por qué acabó, cómo quedó
- * en fichas (nivel del mapa, ELO, retos resueltos y galletas), una frase de ajedrez que rota, «Jugar otra vez» y volver al inicio del Chess Runner (el mapa ya está allí). Sin poderes ni armario.
+ * El final de una partida perdida, como una pantalla de fin de juego: el monstruo que corría (gris y con su «KO»), por qué acabó, cómo quedó
+ * en fichas (nivel del mapa, ELO, retos resueltos y galletas), una frase de ajedrez que rota, «Jugar otra vez» y «Volver al mapa» (la
+ * pantalla inicial del Chess Runner). Sin poderes ni armario.
  */
 @Component({
   selector: 'app-runner-game-over',
@@ -77,23 +78,20 @@ export type { RunnerWardrobeItem };
   `,
   template: `
 <div class="game-over-screen mx-auto flex w-full max-w-md flex-col items-center justify-center gap-5 px-4 py-6 text-center" data-testid="game-over">
-  <!-- El monstruo que corría: si perdió, gris y con su «KO»; si salió, tal cual -->
-  <div class="go-hero relative flex h-28 w-28 items-center justify-center rounded-3xl ring-2"
-    [class.bg-error/15]="lost" [class.ring-error/40]="lost" [class.bg-primary/15]="!lost" [class.ring-primary/40]="!lost">
-    <app-runner-leader [characterId]="character + '_monstruo'" [zoom]="2" [class.grayscale]="lost"></app-runner-leader>
-    @if (lost) {
+  <!-- El monstruo que corría, gris y con su «KO» -->
+  <div class="go-hero relative flex h-28 w-28 items-center justify-center rounded-3xl bg-error/15 ring-2 ring-error/40">
+    <app-runner-leader class="grayscale" [characterId]="character + '_monstruo'" [zoom]="2"></app-runner-leader>
     <span class="go-ko absolute -right-3 -top-3 rotate-12 rounded-lg bg-error px-2 py-0.5 text-sm font-black tracking-wider text-error-content shadow-lg" aria-hidden="true">KO</span>
-    }
   </div>
   <div class="flex flex-col gap-1">
-    <h2 class="text-3xl font-extrabold leading-tight" [class.text-error]="lost" data-testid="game-over-title">{{ 'CHESS_RUNNER.gameOver.title' | transloco }}</h2>
+    <h2 class="text-3xl font-extrabold leading-tight text-error" data-testid="game-over-title">{{ 'CHESS_RUNNER.gameOver.title' | transloco }}</h2>
     <p class="text-sm font-semibold text-base-content/70" data-testid="game-over-reason">{{ 'CHESS_RUNNER.gameOver.' + over.reason | transloco }}</p>
   </div>
 
   <!-- Cómo quedó, en fichas grandes -->
   <dl class="grid w-full grid-cols-2 gap-2 text-center">
     <div class="go-tile flex flex-col items-center gap-0.5 rounded-2xl border border-base-content/10 bg-base-100 px-2 py-3" style="animation-delay: 150ms">
-      <dt class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-base-content/60">
+      <dt class="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-base-content/60">
         <ion-icon name="flag" class="h-3.5 w-3.5 text-primary" aria-hidden="true"></ion-icon>{{ 'CHESS_RUNNER.gameOver.point' | transloco }}
       </dt>
       <dd class="flex items-baseline gap-1 text-2xl font-black tabular-nums leading-tight">
@@ -104,24 +102,24 @@ export type { RunnerWardrobeItem };
       </dd>
     </div>
     <div class="go-tile flex flex-col items-center gap-0.5 rounded-2xl border border-base-content/10 bg-base-100 px-2 py-3" style="animation-delay: 250ms">
-      <dt class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-base-content/60">
-        <ion-icon name="trending-up" class="h-3.5 w-3.5" style="color: #bf811c" aria-hidden="true"></ion-icon>{{ 'CHESS_RUNNER.rating' | transloco }}
+      <dt class="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-base-content/60">
+        <ion-icon name="trending-up" class="h-3.5 w-3.5" style="color: var(--cc-elo)" aria-hidden="true"></ion-icon>{{ 'CHESS_RUNNER.rating' | transloco }}
       </dt>
       <dd class="flex items-baseline gap-1 text-2xl font-black tabular-nums leading-tight">
-        <span style="color: #bf811c" data-testid="game-over-rating">{{ over.rating }}</span>
+        <span style="color: var(--cc-elo)" data-testid="game-over-rating">{{ over.rating }}</span>
         @if (over.ratingGain !== 0) {
         <span class="text-sm font-bold" [class.text-success]="over.ratingGain > 0" [class.text-error]="over.ratingGain < 0" data-testid="game-over-rating-gain">{{ over.ratingGain > 0 ? '+' : '' }}{{ over.ratingGain }}</span>
         }
       </dd>
     </div>
     <div class="go-tile flex flex-col items-center gap-0.5 rounded-2xl border border-base-content/10 bg-base-100 px-2 py-3" style="animation-delay: 350ms">
-      <dt class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-base-content/60">
+      <dt class="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-base-content/60">
         <ion-icon name="checkmark-circle" class="h-3.5 w-3.5 text-success" aria-hidden="true"></ion-icon>{{ 'CHESS_RUNNER.gameOver.solved' | transloco }}
       </dt>
       <dd class="text-2xl font-black tabular-nums leading-tight" data-testid="game-over-solved">{{ over.solved }}</dd>
     </div>
     <div class="go-tile flex flex-col items-center gap-0.5 rounded-2xl border border-base-content/10 bg-base-100 px-2 py-3" style="animation-delay: 450ms">
-      <dt class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-base-content/60">
+      <dt class="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-base-content/60">
         <img src="assets/images/cookie-logo.png" alt="" width="16" height="12" class="[image-rendering:pixelated]" />{{ 'CHESS_RUNNER.gameOver.cookies' | transloco }}
       </dt>
       <dd class="text-2xl font-black tabular-nums leading-tight text-warning" data-testid="game-over-cookies">{{ over.cookies }}</dd>
@@ -132,18 +130,21 @@ export type { RunnerWardrobeItem };
   <app-runner-quote></app-runner-quote>
 
   <div class="flex w-full flex-col gap-2">
-    <button class="btn btn-primary btn-lg w-full font-extrabold" (click)="again.emit()" data-testid="play-again">
+    <button type="button" class="btn btn-primary btn-lg w-full font-extrabold" (click)="again.emit()" data-testid="play-again">
       <ion-icon name="refresh-outline" class="h-6 w-6"></ion-icon>
       <span>{{ 'CHESS_RUNNER.gameOver.again' | transloco }}</span>
     </button>
-    <button class="btn btn-ghost font-bold" (click)="exit.emit()" data-testid="game-over-exit">{{ 'CHESS_RUNNER.gameOver.toStart' | transloco }}</button>
+    <button type="button" class="btn btn-ghost font-bold" (click)="exit.emit()" data-testid="game-over-exit">
+      <ion-icon name="map-outline" class="h-5 w-5" aria-hidden="true"></ion-icon>
+      <span>{{ 'CHESS_RUNNER.gameOver.toMap' | transloco }}</span>
+    </button>
   </div>
 </div>
   `,
 })
 export class RunnerGameOverComponent {
   constructor() {
-    addIcons({ checkmarkCircle, flag, refreshOutline, trendingUp });
+    addIcons({ checkmarkCircle, flag, mapOutline, refreshOutline, trendingUp });
   }
 
   @Input({ required: true }) over!: RunnerGameOver;
@@ -154,10 +155,6 @@ export class RunnerGameOverComponent {
 
   @Output() again = new EventEmitter<void>();
 
-  /** Perdió (sin corazones o con tres fallos): el monstruo sale gris y con su «KO»; si salió, no. */
-  get lost(): boolean {
-    return this.over.reason !== 'quit';
-  }
-  /** Volver a la pantalla inicial del Chess Runner. */
+  /** «Volver al mapa»: la pantalla inicial del Chess Runner. */
   @Output() exit = new EventEmitter<void>();
 }

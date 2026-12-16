@@ -50,6 +50,8 @@ import {
 import { AnalyticsService } from '@core/analytics/analytics.service';
 import { GameReflectionComponent } from '@features/game-reflection/containers/game-reflection/game-reflection.component';
 import { BoardResizeHandleComponent } from '@shared/components/board-resize-handle/board-resize-handle.component';
+import { BoardOptionsButtonComponent } from '@shared/components/board-options/board-options-button.component';
+import { SoundSettingsService } from '@core/app/sound-settings.service';
 import { GamesService } from '@features/games/services/games.service';
 import { GameReviewService } from '@features/games/services/game-review.service';
 import {
@@ -113,6 +115,7 @@ const VIEWER_TABS: { mode: ViewerMode; labelKey: string }[] = [
   styleUrls: ['./viewer.page.scss'],
   standalone: true,
   imports: [
+    BoardOptionsButtonComponent,
     CommonModule,
     TranslocoPipe,
     IonContent,
@@ -131,6 +134,7 @@ export class GamesViewerPage implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private gamesService = inject(GamesService);
+  readonly soundSettings = inject(SoundSettingsService);
   private analytics = inject(AnalyticsService);
   private gameReview = inject(GameReviewService);
 
@@ -695,10 +699,9 @@ export class GamesViewerPage implements OnInit, OnDestroy {
     });
   }
 
+  /** El sonido del reproductor es el ajuste global «Sonido» de la app. */
   toggleSound(): void {
-    this.settings = this.gamesService.saveSettings({
-      soundEnabled: !this.settings.soundEnabled,
-    });
+    this.soundSettings.toggle();
   }
 
   toggleShuffle(): void {

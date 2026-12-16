@@ -1,3 +1,8 @@
 .navbar {
   padding-top: env(safe-area-inset-top, 0px);
 }
+
+// Tramo del bloque en juego en la barra de progreso: brilla un poco para que se vea dónde vas
+.cc-block-current {
+  box-shadow: 0 0 6px color-mix(in oklab, var(--color-primary) 70%, transparent);
+}

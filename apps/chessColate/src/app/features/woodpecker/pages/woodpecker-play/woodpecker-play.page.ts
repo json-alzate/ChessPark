@@ -12,18 +12,20 @@ import {
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import {
+  arrowBackOutline,
   closeOutline,
   eye,
-  homeOutline,
   playForwardOutline,
   playOutline,
   repeatOutline,
+  statsChartOutline,
+  trendingUpOutline,
   trophy,
 } from 'ionicons/icons';
 
 import { Puzzle } from '@chesspark/models';
 import { BoardPuzzleComponent, BoardPuzzleSolutionComponent } from '@chesspark/board';
-import { ConfettiService, SoundsService } from '@chesspark/common-utils';
+import { SoundsService } from '@chesspark/common-utils';
 
 import { AppService } from '@core/app/app.service';
 import { AnalyticsService } from '@core/analytics/analytics.service';
@@ -32,6 +34,9 @@ import { themeLabel } from '@features/custom-puzzles/utils/pgn-puzzles.util';
 import { TrainingReminderService } from '@features/reminders/services/training-reminder.service';
 import { KingImagePipe } from '@shared/pipes/king-image.pipe';
 import { BoardResizeHandleComponent } from '@shared/components/board-resize-handle/board-resize-handle.component';
+import { CelebrationBurstComponent } from '@shared/celebration/celebration-burst.component';
+import { CelebrationService } from '@shared/celebration/celebration.service';
+import { BoardOptionsButtonComponent } from '@shared/components/board-options/board-options-button.component';
 
 import { WoodpeckerCycleResultComponent } from '../../components/woodpecker-cycle-result/woodpecker-cycle-result.component';
 import {
@@ -40,6 +45,7 @@ import {
 } from '../../models/woodpecker.model';
 import { WoodpeckerService } from '../../services/woodpecker.service';
 import { clampRecordedTime } from '../../utils/woodpecker-stats.util';
+import { cycleImproved } from '../../utils/woodpecker-format.util';
 
 /**
  * En qué punto está la pantalla:
@@ -68,6 +74,7 @@ interface Feedback {
   selector: 'app-woodpecker-play',
   standalone: true,
   imports: [
+    BoardOptionsButtonComponent,
     BoardResizeHandleComponent,
     CommonModule,
     TranslocoPipe,
@@ -76,6 +83,7 @@ interface Feedback {
     BoardPuzzleComponent,
     KingImagePipe,
     WoodpeckerCycleResultComponent,
+    CelebrationBurstComponent,
   ],
   templateUrl: './woodpecker-play.page.html',
   styleUrl: './woodpecker-play.page.scss',
@@ -87,7 +95,7 @@ export class WoodpeckerPlayPage implements ViewWillEnter, ViewWillLeave, OnDestr
   private profileService = inject(ProfileService);
   private reminders = inject(TrainingReminderService);
   private sounds = inject(SoundsService);
-  private confetti = inject(ConfettiService);
+  private celebration = inject(CelebrationService);
   private appService = inject(AppService);
   private modalController = inject(ModalController);
   private translocoService = inject(TranslocoService);
@@ -106,6 +114,8 @@ export class WoodpeckerPlayPage implements ViewWillEnter, ViewWillLeave, OnDestr
     current: WoodpeckerCycleSummary;
     comparison: WoodpeckerCycleComparison | null;
     finishedSet: boolean;
+    /** Mejoró a la vuelta anterior (más acierto, o más rápida sin acertar menos). */
+    improved: boolean;
   } | null = null;
 
   /** Datos de la vuelta para el aviso y el marcador. */
@@ -137,12 +147,14 @@ export class WoodpeckerPlayPage implements ViewWillEnter, ViewWillLeave, OnDestr
 
   constructor() {
     addIcons({
+      arrowBackOutline,
       closeOutline,
       eye,
-      homeOutline,
       playForwardOutline,
       playOutline,
       repeatOutline,
+      statsChartOutline,
+      trendingUpOutline,
       trophy,
     });
   }
@@ -345,13 +357,17 @@ export class WoodpeckerPlayPage implements ViewWillEnter, ViewWillLeave, OnDestr
       current: report.current,
       comparison: report.comparison,
       finishedSet: report.finishedSet,
+      improved: cycleImproved(report.comparison),
     };
     // Una vuelta es una sesión de entrenamiento: cuenta para la hora habitual
     this.reminders.onSessionCompleted({ createdAt: this.cycleStartedAt });
 
     this.status = 'cycleDone';
+    // Terminar el set es la meta; mejorar la vuelta anterior, un logro pequeño. Una vuelta peor no se celebra.
     if (report.finishedSet) {
-      this.confetti.launchTheme('gold');
+      this.celebration.celebrate('goal');
+    } else if (this.cycleResult.improved) {
+      this.celebration.celebrate('improve');
     }
   }
 

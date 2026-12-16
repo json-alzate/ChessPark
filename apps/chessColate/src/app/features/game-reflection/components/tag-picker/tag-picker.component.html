@@ -32,14 +32,14 @@
     <ul class="flex flex-wrap gap-1.5">
       @for (option of visibleOptions; track option.id) {
         <li>
-          <button type="button" class="btn btn-xs btn-soft" [disabled]="disabled" (click)="picked.emit(option)">
+          <button type="button" class="btn btn-xs cc-tap btn-soft" [disabled]="disabled" (click)="picked.emit(option)">
             {{ option.label }}
           </button>
         </li>
       }
       @if (canCreate) {
         <li>
-          <button type="button" class="btn btn-xs btn-primary" [disabled]="disabled" (click)="created.emit()">
+          <button type="button" class="btn btn-xs cc-tap btn-primary" [disabled]="disabled" (click)="created.emit()">
             <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
             {{ 'GAME_REFLECTION.create' | transloco: { tag: query.trim() } }}
           </button>

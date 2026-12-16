@@ -43,6 +43,7 @@ import { LanguageService } from './app/core/app/language.service';
 import { AppService } from './app/core/app/app.service';
 import { AppearanceService } from './app/core/app/appearance.service';
 import { BoardSizeService } from './app/core/app/board-size.service';
+import { SoundSettingsService } from './app/core/app/sound-settings.service';
 import { CrashlyticsErrorHandler } from './app/core/analytics/crashlytics-error-handler';
 import { PuzzlesProvider } from '@chesspark/puzzles-provider';
 
@@ -63,6 +64,8 @@ async function initializeApp(): Promise<void> {
   inject(AppearanceService).init();
   // Tamaño del tablero que el usuario fijó en escritorio
   inject(BoardSizeService).init();
+  // Ajuste global «Sonido» (jugadas, acierto, error y celebraciones)
+  inject(SoundSettingsService).init();
 
   // Inicializar el idioma primero (esto cargará y esperará las traducciones)
   await languageService.initializeLanguage();

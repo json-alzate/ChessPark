@@ -1,109 +1,77 @@
-<ion-modal #resultsModal class="results-modal">
-    <ng-template>
+@if (isOpen) {
+<div class="results-modal modal modal-open modal-bottom sm:modal-middle" role="dialog" aria-modal="true" aria-labelledby="coords-result-title">
+  <div class="modal-box cc-rise text-center">
+    @if (isNewRecord) {
+    <div class="-mt-3 flex justify-center">
+      <app-celebration-burst icon="trophy" tone="warning" />
+    </div>
+    }
 
-        <ion-content class="bg-base-200">
-            <div class="min-h-full flex flex-col justify-center px-4 py-8 space-y-6">
-                
-                <!-- Main Header Card / Score -->
-                <div class="card bg-base-100 shadow-xl border border-base-content/5 overflow-hidden">
-                    <div class="card-body p-6 items-center text-center relative">
-                        <!-- BG Glow -->
-                        <div class="absolute -top-10 -right-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl"></div>
-                        <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-secondary/10 rounded-full blur-3xl"></div>
-                        
-                        <h6 class="text-xs uppercase font-black tracking-widest text-base-content/40 mb-2">
-                             {{ 'COORDINATES.results.finalScore' | transloco }}
-                        </h6>
-                        
-                        <div class="flex items-center gap-4 py-2">
-                            <span class="text-6xl font-black text-primary drop-shadow-sm">{{ score }}</span>
-                            @if (isNewRecord) {
-                                <div class="badge badge-warning p-3 h-auto font-black shadow-lg animate-bounce gap-1">
-                                    <ion-icon name="trophy"></ion-icon>
-                                    NEW
-                                </div>
-                            } @else if (isTiedRecord) {
-                                <div class="badge badge-info p-3 h-auto font-black shadow-lg animate-bounce gap-1">
-                                    <ion-icon name="medal"></ion-icon>
-                                    =
-                                </div>
-                            }
-                        </div>
+    <h3 id="coords-result-title" class="text-2xl font-bold">
+      {{ (infiniteMode ? 'COORDINATES.results.finished' : 'COORDINATES.results.timeUp') | transloco }}
+    </h3>
+    <p class="mt-1 flex items-center justify-center gap-1.5 text-sm text-base-content/70">
+      <img [src]="currentColorInBoard | kingImage" alt="" class="size-5" />
+      {{ 'COORDINATES.results.playedWith' | transloco: { color: (colorNameKey | transloco) } }}
+    </p>
 
-                        <div class="divider my-1 opacity-10"></div>
+    <div class="flex flex-col items-center gap-1 py-3">
+      <span class="result-score text-6xl font-black leading-none tabular-nums text-primary">{{ score }}</span>
+      <span class="text-sm text-base-content/60">{{ 'COORDINATES.results.correct' | transloco }}</span>
+      @if (isNewRecord) {
+      <span class="cc-seal badge badge-warning badge-lg mt-1 gap-1 font-black">
+        <ion-icon name="trophy"></ion-icon>
+        {{ 'COORDINATES.results.newRecord' | transloco }}
+      </span>
+      } @else if (isTiedRecord) {
+      <span class="cc-seal badge badge-info mt-1 gap-1 font-bold">
+        <ion-icon name="medal"></ion-icon>
+        {{ 'COORDINATES.results.recordTied' | transloco }}
+      </span>
+      }
+    </div>
 
-                        <div class="flex items-center gap-3 mt-2">
-                            <div class="avatar">
-                                <div class="w-14 rounded-full ring ring-primary ring-offset-base-100 ring-offset-4 shadow-lg">
-                                    <img [src]="currentColorInBoard | kingImage" />
-                                </div>
-                            </div>
-                            <div class="text-left">
-                                <p class="text-[10px] uppercase font-bold opacity-40 leading-none mb-1">{{ 'COORDINATES.game.playingWith' | transloco }}</p>
-                                <p class="text-sm font-black uppercase tracking-tight">
-                                    {{ currentColorInBoard === 'white' ? ('COORDINATES.game.whites' | transloco) : ('COORDINATES.game.blacks' | transloco) }}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <div class="flex gap-2">
+      <div class="cc-stat">
+        <span class="cc-stat-label"><ion-icon name="close-circle-outline"></ion-icon>{{ 'COORDINATES.stats.errors' | transloco }}</span>
+        <span class="cc-stat-value">{{ squaresBad.length }}</span>
+      </div>
+      <div class="cc-stat">
+        <span class="cc-stat-label"><ion-icon name="analytics-outline"></ion-icon>{{ 'COORDINATES.stats.accuracy' | transloco }}</span>
+        <span class="cc-stat-value">{{ currentGameStats.accuracy | number: '1.0-0' }}%</span>
+      </div>
+      @if (!infiniteMode) {
+      <div class="cc-stat">
+        <span class="cc-stat-label"><ion-icon name="trophy"></ion-icon>{{ 'COORDINATES.results.record' | transloco }}</span>
+        <span class="cc-stat-value" [class.text-warning]="isNewRecord">{{ bestScoreByColor }}</span>
+      </div>
+      }
+    </div>
 
-                <!-- Stats Grid -->
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="p-4 rounded-3xl bg-success/10 shadow-sm border border-success/20 flex flex-col items-center justify-center text-center">
-                        <span class="text-xl font-black text-success">{{ squaresGood.length }}</span>
-                        <span class="text-[9px] uppercase font-bold text-base-content/40 mt-1">{{ 'COORDINATES.stats.correct' | transloco }}</span>
-                    </div>
-                    <div class="p-4 rounded-3xl bg-error/10 shadow-sm border border-error/20 flex flex-col items-center justify-center text-center">
-                        <span class="text-xl font-black text-error">{{ squaresBad.length }}</span>
-                        <span class="text-[9px] uppercase font-bold text-base-content/40 mt-1">{{ 'COORDINATES.stats.errors' | transloco }}</span>
-                    </div>
-                    <div class="p-4 rounded-3xl bg-primary/10 shadow-sm border border-primary/20 flex flex-col items-center justify-center text-center">
-                        <span class="text-xl font-black text-primary">{{ currentGameStats.accuracy | number:'1.0-0' }}%</span>
-                        <span class="text-[9px] uppercase font-bold text-base-content/40 mt-1">{{ 'COORDINATES.stats.accuracy' | transloco }}</span>
-                    </div>
-                </div>
+    <p class="mt-4 text-sm text-base-content/80">
+      {{
+        messageKey
+          | transloco
+            : {
+                color: (colorNameKey | transloco),
+                score: score,
+                best: previousBestByColor,
+                diff: previousBestByColor - score
+              }
+      }}
+    </p>
 
-                <!-- Feedback Message -->
-                <div class="card bg-base-300 shadow-inner border border-base-content/5">
-                    <div class="card-body p-5">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center text-primary text-2xl">
-                                <ion-icon [name]="isNewRecord ? 'trophy' : (isTiedRecord ? 'medal' : 'medal')"></ion-icon>
-                            </div>
-                            <div class="flex-1">
-                                <h3 class="font-bold text-sm">
-                                    @if (isNewRecord) {
-                                        {{ 'COORDINATES.results.congratulations' | transloco }}
-                                    } @else if (isTiedRecord) {
-                                        {{ 'COORDINATES.results.recordTied' | transloco }}
-                                    } @else {
-                                        {{ 'COORDINATES.results.goodGame' | transloco }}
-                                    }
-                                </h3>
-                                <p class="text-xs opacity-70">
-                                    @if (isNewRecord) {
-                                        {{ 'COORDINATES.results.newRecordShort' | transloco }} {{ currentColorInBoard === 'white' ? ('COORDINATES.game.whites' | transloco) : ('COORDINATES.game.blacks' | transloco) }}: {{ score }}!
-                                    } @else if (isTiedRecord) {
-                                        {{ 'COORDINATES.results.tiedRecordWith' | transloco }} {{ currentColorInBoard === 'white' ? ('COORDINATES.game.whites' | transloco) : ('COORDINATES.game.blacks' | transloco) }}: <span class="font-black text-primary">{{ score }}</span>!
-                                    } @else {
-                                        {{ 'COORDINATES.results.bestScoreWith' | transloco }} {{ currentColorInBoard === 'white' ? ('COORDINATES.game.whites' | transloco) : ('COORDINATES.game.blacks' | transloco) }} {{ 'COORDINATES.results.is' | transloco }} <span class="font-black text-primary">{{ bestScoreByColor }}</span>.
-                                    }
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </ion-content>
-
-        <ion-footer class="ion-no-border">
-            <ion-toolbar class="ion-padding-horizontal">
-                <button class="btn btn-lg btn-primary w-full" (click)="onCloseModal()">
-                    {{ 'COORDINATES.results.continue' | transloco }}
-                </button>
-            </ion-toolbar>
-        </ion-footer>
-    </ng-template>
-</ion-modal>
+    <div class="modal-action mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+      <button class="btn btn-ghost" (click)="onCloseModal()">
+        <ion-icon name="close-outline"></ion-icon>
+        {{ 'COMMON.actions.close' | transloco }}
+      </button>
+      <button class="btn btn-primary cc-press font-bold" (click)="onPlayAgain()">
+        <ion-icon name="refresh-outline"></ion-icon>
+        {{ 'COORDINATES.actions.playAgain' | transloco }}
+      </button>
+    </div>
+  </div>
+  <div class="modal-backdrop bg-base-300/85"></div>
+</div>
+}

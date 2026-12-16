@@ -1,39 +1,42 @@
 @if (!isPlaying) {
 <div class="flex justify-between items-center">
-  <div class="join join-horizontal">
+  <div class="join join-horizontal" role="group" [attr.aria-label]="'COORDINATES.orientation.group' | transloco">
     <button
+      type="button"
       class="join-item btn btn-sm"
       [class.btn-neutral]="boardOrientation === 'white'"
       [class.btn-ghost]="boardOrientation !== 'white'"
+      [attr.aria-pressed]="boardOrientation === 'white'"
+      [attr.aria-label]="'COORDINATES.orientation.white' | transloco"
+      [attr.title]="'COORDINATES.orientation.white' | transloco"
       (click)="onOrientationChange('white')"
     >
-      <img
-        [src]="'white' | kingImage"
-        [alt]="'APP.components.whiteKing' | transloco"
-        class="size-6"
-      />
+      <img [src]="'white' | kingImage" alt="" class="size-6" />
     </button>
     <button
+      type="button"
       class="join-item btn btn-sm"
       [class.btn-neutral]="boardOrientation === 'random'"
       [class.btn-ghost]="boardOrientation !== 'random'"
+      [attr.aria-pressed]="boardOrientation === 'random'"
+      [attr.aria-label]="'COORDINATES.orientation.random' | transloco"
+      [attr.title]="'COORDINATES.orientation.random' | transloco"
       (click)="onOrientationChange('random')"
-      [attr.aria-label]="'APP.components.randomColor' | transloco"
     >
-      <ion-icon name="shuffle-outline" class="size-6"></ion-icon>
+      <ion-icon name="shuffle-outline" class="size-6" aria-hidden="true"></ion-icon>
     </button>
 
     <button
+      type="button"
       class="join-item btn btn-sm"
       [class.btn-neutral]="boardOrientation === 'black'"
       [class.btn-ghost]="boardOrientation !== 'black'"
+      [attr.aria-pressed]="boardOrientation === 'black'"
+      [attr.aria-label]="'COORDINATES.orientation.black' | transloco"
+      [attr.title]="'COORDINATES.orientation.black' | transloco"
       (click)="onOrientationChange('black')"
     >
-      <img
-        [src]="'black' | kingImage"
-        [alt]="'APP.components.blackKing' | transloco"
-        class="size-6"
-      />
+      <img [src]="'black' | kingImage" alt="" class="size-6" />
     </button>
   </div>
 </div>

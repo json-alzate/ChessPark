@@ -19,6 +19,7 @@ import {
   arrowBack,
   trendingUpOutline,
   flameOutline,
+  play,
 } from 'ionicons/icons';
 import { BoardPuzzleComponent } from '@chesspark/board';
 import { Puzzle } from '@chesspark/models';
@@ -27,6 +28,9 @@ import { AppearancePickerComponent } from '../appearance-picker/appearance-picke
 
 /** Clave de localStorage que marca el onboarding como visto (solo invitados/local). */
 export const ONBOARDING_SEEN_KEY = 'chessColate_onboarding_seen';
+
+/** Rol con el que se cierra el onboarding desde «Jugar» del último paso: quien lo abrió arranca un ejercicio. */
+export const ONBOARDING_PLAY_ROLE = 'play';
 
 /**
  * Mate en 2 real (Lichess vía CDN de la app, temas `mateIn2`/`sacrifice`),
@@ -140,6 +144,7 @@ export class OnboardingModalComponent {
       arrowBack,
       trendingUpOutline,
       flameOutline,
+      play,
     });
   }
 
@@ -160,7 +165,7 @@ export class OnboardingModalComponent {
 
   next(): void {
     if (this.isLastSlide) {
-      this.complete();
+      this.complete(ONBOARDING_PLAY_ROLE);
       return;
     }
     this.swiper?.slideNext();
@@ -196,13 +201,13 @@ export class OnboardingModalComponent {
     }
   }
 
-  /** Marca el onboarding como visto y cierra. */
-  complete(): void {
+  /** Marca el onboarding como visto y cierra; con `role` «play», el inicio arranca el entrenamiento. */
+  complete(role?: string): void {
     try {
       localStorage.setItem(ONBOARDING_SEEN_KEY, 'true');
     } catch {
       // localStorage no disponible: se ignora
     }
-    this.modalController.dismiss();
+    this.modalController.dismiss(undefined, role);
   }
 }

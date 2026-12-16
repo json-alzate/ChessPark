@@ -74,7 +74,7 @@ interface LookCard {
           <img [src]="sample(card.id, 'wn')" alt="" class="h-9 w-9" />
           <img [src]="sample(card.id, 'bk')" alt="" class="-ml-2 h-9 w-9" />
         </div>
-        <span class="text-[11px] font-extrabold leading-tight">{{ 'APPEARANCE.piecesNames.' + card.id | transloco }}</span>
+        <span class="text-xs font-extrabold leading-tight">{{ 'APPEARANCE.piecesNames.' + card.id | transloco }}</span>
         <ng-container *ngTemplateOutlet="action; context: { $implicit: card, kind: 'pieces' }"></ng-container>
       </div>
       }
@@ -91,7 +91,7 @@ interface LookCard {
           <div class="floor h-6 w-full" [style]="floorStyle(card.id, 12)"></div>
           <div class="wood h-1.5 w-full"></div>
         </div>
-        <span class="text-[11px] font-extrabold leading-tight">{{ floorName(card.id) | transloco }}</span>
+        <span class="text-xs font-extrabold leading-tight">{{ floorName(card.id) | transloco }}</span>
         <ng-container *ngTemplateOutlet="action; context: { $implicit: card, kind: 'floor' }"></ng-container>
       </div>
       }

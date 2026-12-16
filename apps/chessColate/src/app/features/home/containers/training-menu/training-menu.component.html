@@ -42,9 +42,10 @@
                     <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
                     {{ preset.minutes }}
                 </span>
-                <span class="text-[var(--cc-elo)]" [class.opacity-60]="isEloProvisional(preset.plan)">
-                    {{ getEloDisplayForPlan(preset.plan) }}
-                </span>
+                <!-- Solo el ELO propio de la sesión; el de partida («1500?») va una vez junto al título -->
+                @if (!isEloProvisional(preset.plan)) {
+                <span class="text-[var(--cc-elo)]">{{ getEloDisplayForPlan(preset.plan) }}</span>
+                }
             </div>
 
             <!-- Animal -->

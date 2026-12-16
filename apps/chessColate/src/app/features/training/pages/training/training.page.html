@@ -1,117 +1,94 @@
 <ion-content [fullscreen]="true">
   <div class="main-container">
     <div class="navbar bg-base-100 shadow-sm">
-      <div class="flex-1">
-        <div class="flex items-center gap-2">
-          @if (plan?.planType !== 'infinity') {
-          <div
-            class="dropdown dropdown-bottom"
-            [class.dropdown-open]="isDropdownOpen"
-          >
-            <div
-              tabindex="0"
-              role="button"
-              class="btn btn-ghost btn-sm"
-              (click)="isDropdownOpen = !isDropdownOpen"
-              (blur)="closeDropdown()"
-            >
-              <ion-icon name="chevron-down-outline" class="h-4 w-4"></ion-icon>
+      <div class="flex-1 min-w-0">
+        <div class="flex min-w-0 flex-col px-2">
+          <!-- Entrenamiento continuo: sin bloques que nombrar, la barra dice qué es -->
+          @if ($any(plan)?.planType === 'infinity') {
+          <span class="font-semibold text-lg">{{ 'PUZZLES.general.continuousTraining' | transloco }}</span>
+          }
+          <div class="flex min-w-0 items-center gap-2">
+            @if (($any(plan)?.blocks?.[currentIndexBlock])) { @if
+            (plan.blocks[currentIndexBlock].title) {
+            <span class="truncate font-semibold text-lg">{{
+              plan.blocks[currentIndexBlock].title
+            }}</span>
+            } @if (showBlockTimer) {
+            <div class="flex shrink-0 items-center gap-1" [attr.aria-label]="'TRAINING.blocks.sessionTime' | transloco">
+              <ion-icon name="time-outline" class="h-4 w-4"></ion-icon>
+              <span class="font-mono text-sm">{{
+                timeLeftBlock | secondsToMinutesSeconds
+              }}</span>
             </div>
-            <ul
-              tabindex="0"
-              class="dropdown-content menu bg-base-100 rounded-box z-[1] w-64 p-2 shadow-lg max-h-96 overflow-y-auto"
-            >
-              @for (block of ($any(plan)?.blocks ?? []); track $index; let i =
-              $index) {
-              <li>
-                <a
-                  class="flex items-center justify-between"
-                  [class.active]="i === currentIndexBlock"
-                  [class.disabled]="i > currentIndexBlock"
-                >
-                  <div class="flex flex-col">
-                    @if (block.title) {
-                    <span class="font-semibold">{{ block.title }}</span>
-                    } @if (block.theme) {
-                    <span class="text-sm text-base-content/70">{{
-                      appService.getNameThemePuzzleByValue(block.theme)
-                    }}</span>
-                    } @if (block.openingFamily) {
-                    <span class="text-sm text-base-content/70">{{
-                      appService.getNameOpeningByValue(
-                        block.openingFamily ?? ''
-                      )
-                    }}</span>
-                    }
-                  </div>
-                  <div class="flex items-center gap-2">
+            } @if (totalPuzzlesInBlock > 0 && !showBlockTimer) {
+            <div class="flex shrink-0 items-center gap-1">
+              <span class="font-semibold text-sm"
+                >{{ countPuzzlesPlayedBlock }} /
+                {{ totalPuzzlesInBlock }}</span
+              >
+            </div>
+            } }
+          </div>
+          @if (($any(plan)?.blocks?.[currentIndexBlock]) && plan.planType !== 'infinity') {
+          <div class="flex min-w-0 items-center gap-2">
+            <!-- En qué bloque vas: un chip que despliega la lista (solo si hay más de uno) -->
+            @if (showBlocksProgress && blocksCount > 1) {
+            <div class="dropdown dropdown-bottom shrink-0" [class.dropdown-open]="isDropdownOpen">
+              <button
+                type="button"
+                class="btn btn-xs h-7 rounded-full border-0 bg-base-200 px-2.5 font-semibold"
+                [attr.aria-expanded]="isDropdownOpen"
+                (click)="isDropdownOpen = !isDropdownOpen"
+                (blur)="closeDropdown()"
+              >
+                {{ 'TRAINING.blocks.chip' | transloco: { current: currentIndexBlock + 1, total: blocksCount } }}
+                <ion-icon name="chevron-down-outline" class="h-3.5 w-3.5"></ion-icon>
+              </button>
+              <ul
+                tabindex="-1"
+                class="dropdown-content menu bg-base-100 rounded-box z-[1] mt-1 w-64 p-2 shadow-lg max-h-96 overflow-y-auto"
+              >
+                @for (block of ($any(plan)?.blocks ?? []); track $index; let i = $index) {
+                <li [class.menu-disabled]="i > currentIndexBlock">
+                  <div class="flex items-center justify-between gap-2 cursor-default" [class.menu-active]="i === currentIndexBlock">
+                    <div class="flex min-w-0 flex-col">
+                      <span class="text-xs font-bold uppercase tracking-wide text-base-content/60">{{ 'TRAINING.blocks.chip' | transloco: { current: i + 1, total: blocksCount } }}</span>
+                      @if (block.title) {
+                      <span class="font-semibold">{{ block.title }}</span>
+                      } @if (block.theme) {
+                      <span class="text-sm">{{ appService.getNameThemePuzzleByValue(block.theme) }}</span>
+                      } @if (block.openingFamily) {
+                      <span class="text-sm">{{ appService.getNameOpeningByValue(block.openingFamily ?? '') }}</span>
+                      }
+                    </div>
                     @if (i < currentIndexBlock) {
-                    <ion-icon
-                      name="checkmark-circle-outline"
-                      color="success"
-                      class="h-5 w-5"
-                    ></ion-icon>
+                    <ion-icon name="checkmark-circle-outline" class="h-5 w-5 shrink-0 text-success"></ion-icon>
                     } @else if (i === currentIndexBlock) {
-                    <ion-icon
-                      name="remove-circle-outline"
-                      color="primary"
-                      class="h-5 w-5"
-                    ></ion-icon>
+                    <ion-icon name="play-circle-outline" class="h-5 w-5 shrink-0 text-primary"></ion-icon>
                     } @else {
-                    <ion-icon name="ellipse-outline" class="h-5 w-5"></ion-icon>
+                    <ion-icon name="ellipse-outline" class="h-5 w-5 shrink-0 text-base-content/40"></ion-icon>
                     }
                   </div>
-                </a>
-              </li>
-              }
-            </ul>
+                </li>
+                }
+              </ul>
+            </div>
+            }
+            @if (plan.blocks[currentIndexBlock].theme) {
+            <span class="truncate text-sm text-base-content/70">{{
+              appService.getNameThemePuzzleByValue(
+                plan.blocks[currentIndexBlock].theme
+              )
+            }}</span>
+            } @if (plan.blocks[currentIndexBlock].openingFamily) {
+            <span class="truncate text-sm text-base-content/70">{{
+              appService.getNameOpeningByValue(
+                plan.blocks[currentIndexBlock].openingFamily ?? ''
+              )
+            }}</span>
+            }
           </div>
           }
-          <div class="flex flex-col">
-            <!-- Entrenamiento continuo: sin bloques que nombrar, la barra dice qué es -->
-            @if ($any(plan)?.planType === 'infinity') {
-            <span class="px-2 font-semibold text-lg">{{ 'PUZZLES.general.continuousTraining' | transloco }}</span>
-            }
-            <div class="flex items-center gap-2">
-              @if (($any(plan)?.blocks?.[currentIndexBlock])) { @if
-              (plan.blocks[currentIndexBlock].title) {
-              <span class="font-semibold text-lg">{{
-                plan.blocks[currentIndexBlock].title
-              }}</span>
-              } @if (showBlockTimer) {
-              <div class="flex items-center gap-1">
-                <ion-icon name="time-outline" class="h-4 w-4"></ion-icon>
-                <span class="font-mono text-sm">{{
-                  timeLeftBlock | secondsToMinutesSeconds
-                }}</span>
-              </div>
-              } @if (totalPuzzlesInBlock > 0 && !showBlockTimer) {
-              <div class="flex items-center gap-1">
-                <span class="font-semibold text-sm"
-                  >{{ countPuzzlesPlayedBlock }} /
-                  {{ totalPuzzlesInBlock }}</span
-                >
-              </div>
-              } }
-            </div>
-            @if (($any(plan)?.blocks?.[currentIndexBlock])) {
-              @if (plan.planType !== 'infinity') {
-                @if (plan.blocks[currentIndexBlock].theme) {
-                <span class="text-sm text-base-content/70">{{
-                  appService.getNameThemePuzzleByValue(
-                    plan.blocks[currentIndexBlock].theme
-                  )
-                }}</span>
-                } @if (plan.blocks[currentIndexBlock].openingFamily) {
-                <span class="text-sm text-base-content/70">{{
-                  appService.getNameOpeningByValue(
-                    plan.blocks[currentIndexBlock].openingFamily ?? ''
-                  )
-                }}</span>
-                }
-              }
-            }
-          </div>
         </div>
       </div>
       <div class="flex-none gap-2 flex items-center">
@@ -128,7 +105,7 @@
         </div>
         }
         <button
-          class="cc-exit-btn btn btn-square btn-ghost btn-error"
+          class="cc-exit-btn btn btn-square btn-ghost"
           (click)="onExitTraining()"
           [attr.aria-label]="'APP.components.exit' | transloco"
         >
@@ -138,11 +115,37 @@
       </div>
     </div>
 
+    <!-- Progreso de la sesión por bloques: los terminados llenos, el actual avanza con su reloj -->
+    @if (showBlocksProgress) {
+    <div
+      class="flex gap-1 px-3 pt-1.5 pb-1 lg:px-6"
+      role="progressbar"
+      [attr.aria-label]="'TRAINING.blocks.chip' | transloco: { current: currentIndexBlock + 1, total: blocksCount }"
+      [attr.aria-valuenow]="currentIndexBlock + 1"
+      aria-valuemin="1"
+      [attr.aria-valuemax]="blocksCount"
+    >
+      @for (block of plan.blocks; track $index; let i = $index) {
+      <span class="relative h-1.5 flex-1 overflow-hidden rounded-full bg-base-content/15">
+        <span
+          class="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-1000 ease-linear"
+          [class.cc-block-current]="i === currentIndexBlock"
+          [style.width.%]="blockProgress(i) * 100"
+        ></span>
+      </span>
+      }
+    </div>
+    }
+
     <!-- Body: 1 columna mobile, 2 columnas desktop -->
     <div class="lg:flex lg:justify-center lg:gap-8 lg:items-start lg:px-6 lg:pt-4">
 
       <!-- COLUMNA IZQUIERDA: Tablero -->
-      <div class="cc-board-column relative lg:flex-shrink-0">
+      <div
+        class="cc-board-column relative lg:flex-shrink-0"
+        [class.cc-pop]="feedback?.result === 'good'"
+        [class.cc-shake]="feedback && feedback.result !== 'good'"
+      >
         <lib-board-puzzle
           [setPuzzle]="puzzleToPlay"
           [setForceStopTimer]="forceStopTimerInPuzzleBoard"
@@ -151,7 +154,11 @@
           (puzzleFailed)="onPuzzleCompleted($any($event), 'bad')"
           (puzzleEndByTime)="onPuzzleCompleted($any($event), 'timeOut')"
           (streamSolutionFinished)="onStreamSolutionFinished()"
-        ></lib-board-puzzle>
+        ><app-board-options-button boardControls square /></lib-board-puzzle>
+        <!-- Acierto o fallo: borde y píldora sobre el tablero, menos de un segundo y sin frenar nada -->
+        @for (f of (feedback ? [feedback] : []); track f.id) {
+        <app-move-feedback [result]="f.result" />
+        }
         @if (isLoadingPuzzles) {
         <!-- Sin ejercicio que jugar todavía: se tapa el tablero y el reloj del bloque espera -->
         <div class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-base-300/90" data-testid="loading-puzzles">
@@ -192,7 +199,7 @@
             <span class="text-sm text-base-content/60">{{
               'PUZZLES.elo.yours' | transloco
             }}</span>
-            <span class="font-mono font-semibold text-xl">{{ userElo }}</span>
+            <span class="font-mono font-semibold text-xl text-[var(--cc-elo)]">{{ userElo }}</span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             @for (change of eloChanges; track $index) {
@@ -234,41 +241,70 @@
 
     </div>
 
-    <!-- Modal Reto 333 -->
+    <!-- Fin del Reto 333: un solo paso. Si terminó por un fallo, la solución va aquí como botón (no en un modal previo).
+         El fondo no cierra ni navega. -->
     @if (showReto333DaisyModal) {
-    <div class="modal modal-open modal-bottom sm:modal-middle">
-      <div class="modal-box text-center">
-        <h3 class="font-bold text-2xl mb-4">
-          @if (reto333AlertData?.completed) {
-            <span class="text-success flex items-center justify-center gap-2">
-              <ion-icon name="trophy"></ion-icon> {{ 'RETO_333.completedTitle' | transloco }}
-            </span>
-          } @else {
-            <span class="text-error flex items-center justify-center gap-2">
-              <ion-icon name="close-circle"></ion-icon> {{ 'RETO_333.goodTry' | transloco }}
-            </span>
-          }
-        </h3>
-        <div class="py-4 space-y-3">
-          <div class="stat bg-base-200 rounded-box shadow-sm px-4 py-2">
-            <div class="stat-title">{{ 'RETO_333.puzzlesSolved' | transloco }}</div>
-            <div class="stat-value text-primary">{{ reto333AlertData?.solvedCount }} <span class="text-lg text-base-content/60">/ 333</span></div>
+    <div class="modal modal-open modal-bottom sm:modal-middle" data-testid="reto333-result">
+      <div class="modal-box cc-rise text-center">
+        @if (reto333AlertData?.completed) {
+        <div class="-mt-2 flex justify-center">
+          <app-celebration-burst icon="trophy" tone="success"></app-celebration-burst>
+        </div>
+        <h3 class="cc-win-title text-2xl font-black">{{ 'RETO_333.completedTitle' | transloco }}</h3>
+        <p class="mt-1 text-sm text-base-content/60">{{ 'RETO_333.completedNote' | transloco }}</p>
+        } @else {
+        @if (reto333NewRecord) {
+        <span class="cc-seal badge badge-warning badge-lg mb-2 font-bold" data-testid="reto333-record-seal">
+          <ion-icon name="trophy"></ion-icon>{{ 'RETO_333.newRecord' | transloco }}
+        </span>
+        }
+        <h3 class="text-2xl font-bold" [class.cc-win-title]="reto333NewRecord">{{ 'RETO_333.endTitle' | transloco }}</h3>
+        <p class="mt-1 text-sm text-base-content/60">
+          {{ 'RETO_333.reachedExercise' | transloco: { n: (reto333AlertData?.solvedCount ?? 0) + 1 } }}
+        </p>
+        }
+
+        <div class="flex flex-col items-center gap-1 py-3">
+          <span class="text-6xl font-black leading-none text-primary tabular-nums">
+            {{ reto333AlertData?.solvedCount }}<span class="text-2xl font-bold text-base-content/60"> / 333</span>
+          </span>
+          <span class="text-sm text-base-content/60">{{ 'RETO_333.puzzlesSolved' | transloco }}</span>
+        </div>
+
+        <div class="mt-1 flex gap-2">
+          <div class="cc-stat" data-testid="reto333-best">
+            <span class="cc-stat-label"><ion-icon name="trophy"></ion-icon>{{ 'RETO_333.record' | transloco }}</span>
+            <span class="cc-stat-value">{{ reto333BestScore }}</span>
           </div>
-          <div class="stat bg-base-200 rounded-box shadow-sm px-4 py-2">
-            <div class="stat-title">{{ 'RETO_333.totalTime' | transloco }}</div>
-            <div class="stat-value">{{ reto333AlertData?.timeString }}</div>
+          <div class="cc-stat">
+            <span class="cc-stat-label"><ion-icon name="time-outline"></ion-icon>{{ 'RETO_333.time' | transloco }}</span>
+            <span class="cc-stat-value text-xl">{{ reto333AlertData?.timeString }}</span>
           </div>
-          <div class="stat bg-base-200 rounded-box shadow-sm px-4 py-2">
-            <div class="stat-title">{{ 'RETO_333.eloReached' | transloco }}</div>
-            <div class="stat-value text-warning" style="color: #bf811c;">{{ reto333AlertData?.elo }}</div>
+          <div class="cc-stat">
+            <span class="cc-stat-label">ELO</span>
+            <span class="cc-stat-value text-[var(--cc-elo)]">{{ reto333AlertData?.elo }}</span>
           </div>
         </div>
-        <div class="modal-action flex flex-col sm:flex-row justify-center gap-2 mt-4">
-          <button class="btn btn-outline" (click)="closeReto333Modal()">{{ 'RETO_333.backToHome' | transloco }}</button>
-          <button class="btn btn-primary shadow-md" (click)="restartReto333()">{{ 'RETO_333.retry' | transloco }}</button>
+
+        @if (reto333EndedByFail) {
+        <button class="btn btn-outline btn-sm mt-4 w-full font-bold" (click)="showReto333Solution()" data-testid="reto333-solution">
+          <ion-icon name="bulb-outline"></ion-icon>
+          <span>{{ 'RETO_333.seeSolution' | transloco }}</span>
+        </button>
+        }
+
+        <div class="modal-action mt-4 flex flex-col justify-center gap-2 sm:flex-row">
+          <button class="btn btn-outline" (click)="closeReto333Modal()">
+            <ion-icon name="home-outline"></ion-icon>
+            <span>{{ 'RETO_333.backToHome' | transloco }}</span>
+          </button>
+          <button class="cc-press btn btn-primary font-bold" (click)="restartReto333()">
+            <ion-icon name="refresh-outline"></ion-icon>
+            <span>{{ 'RETO_333.retry' | transloco }}</span>
+          </button>
         </div>
       </div>
-      <div class="modal-backdrop bg-base-300/85" (click)="closeReto333Modal()"></div>
+      <div class="modal-backdrop bg-base-300/85"></div>
     </div>
     }
 

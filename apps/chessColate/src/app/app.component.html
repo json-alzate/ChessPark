@@ -1,113 +1,131 @@
-<!-- Menú lateral izquierdo (navegación principal) -->
+<!-- Menú lateral izquierdo (navegación principal). Desde 1280 px se queda fijo a la izquierda, salvo en las
+     pantallas de juego a pantalla completa (core/app/split-pane.util.ts); por debajo es el cajón de siempre. -->
+<ion-split-pane contentId="main-content" [when]="splitPaneWhen" class="cc-split-pane"
+  [class.cc-menu-collapsed]="sideMenu.collapsed()">
 <ion-menu [swipeGesture]="false" side="start" menuId="side-menu" contentId="main-content">
-  <div class="h-full flex flex-col bg-base-100 text-base-content">
+  <!-- Compacto a propósito: en escritorio todo cabe en la ventana sin desplazar (1280×720 incluido).
+       Con el menú fijo se puede contraer a una franja de iconos (cc-menu-collapsed, en global.scss). -->
+  <div class="cc-side-menu h-full flex flex-col bg-base-100 text-base-content">
 
     <!-- Safe area spacer iOS -->
-    <div style="height: env(safe-area-inset-top, 0px); background: hsl(var(--b1)); flex-shrink: 0;"></div>
+    <div style="height: env(safe-area-inset-top, 0px); background: var(--color-base-100); flex-shrink: 0;"></div>
 
-    <!-- User Profile / Header -->
-    <div class="px-4 py-3 border-b border-base-200">
+    <!-- Cabecera: la foto y el nombre abren el perfil; sin sesión, «Iniciar sesión» -->
+    <div class="cc-menu-header shrink-0 border-b border-base-content/10 px-2 py-2">
       @if (isAuthenticated) {
-      <div class="flex items-center gap-3">
-        <div class="avatar">
-          @if (photoURL) {
-          <div class="w-12 rounded-full">
-            <img [alt]="displayName || displayEmail" [src]="photoURL" referrerpolicy="no-referrer" (error)="onPhotoError()" />
-          </div>
-          } @else {
-          <div class="w-12 h-12 rounded-full bg-primary text-primary-content flex items-center justify-center">
-            <span class="text-xl font-bold">{{ getInitials() }}</span>
-          </div>
-          }
-        </div>
-        <div class="overflow-hidden">
-          <h3 class="font-bold truncate" [title]="displayName || ('APP.user.user' | transloco)">
+      <button type="button" class="flex w-full min-w-0 items-center gap-3 rounded-box p-1.5 text-left transition-colors hover:bg-base-200"
+        (click)="openProfile()" [attr.aria-label]="'USER_PROFILE.editTitle' | transloco"
+        [attr.title]="displayName || displayEmail" data-testid="menu-profile">
+        @if (photoURL) {
+        <img class="size-9 shrink-0 rounded-full object-cover" [alt]="displayName || displayEmail" [src]="photoURL"
+          referrerpolicy="no-referrer" (error)="onPhotoError()" />
+        } @else {
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content" aria-hidden="true">
+          <span class="text-lg font-bold">{{ getInitials() }}</span>
+        </span>
+        }
+        <span class="cc-menu-label min-w-0">
+          <span class="block truncate text-sm font-bold">
             @if (countryFlag) {<span class="mr-1">{{ countryFlag }}</span>}{{ displayName || ('APP.user.user' | transloco) }}
-          </h3>
-          <p class="text-sm opacity-70 truncate" [title]="displayEmail">
-            {{ displayEmail }}
-          </p>
-        </div>
-      </div>
+          </span>
+          <span class="block truncate text-xs text-base-content/60">{{ displayEmail }}</span>
+        </span>
+      </button>
       } @else {
-      <div class="flex justify-center w-full py-2">
-        <ion-menu-toggle>
-          <button class="btn btn-wide btn-primary" type="button" (click)="openLoginModal()">
-            {{ 'AUTH.login.menuBar' | transloco }}
-          </button>
-        </ion-menu-toggle>
-      </div>
+      <!-- autoHide=false: con el menú fijo (escritorio) el botón se seguiría ocultando -->
+      <ion-menu-toggle [autoHide]="false" class="block">
+        <button class="cc-menu-login btn btn-primary btn-block" type="button" (click)="openLoginModal()"
+          [attr.title]="'AUTH.login.menuBar' | transloco">
+          <ion-icon name="log-in-outline" class="cc-menu-collapsed-only text-xl" aria-hidden="true"></ion-icon>
+          <span class="cc-menu-label">{{ 'AUTH.login.menuBar' | transloco }}</span>
+        </button>
+      </ion-menu-toggle>
       }
     </div>
 
-    <!-- Menu Content -->
-    <div class="menu-scroll flex-1 overflow-y-auto p-2">
-      <ul class="menu w-full rounded-box gap-0.5">
+    <!-- Opciones -->
+    <nav class="menu-scroll min-h-0 flex-1 overflow-y-auto px-2 py-1.5" [attr.aria-label]="'APP.components.openMenu' | transloco">
+      <ul class="cc-menu-list flex flex-col gap-px">
         @for (option of menuOptions; track option.title) {
           @if (!option.hideOnWeb || isNativePlatform) {
-            @if (option.divider) {
-              <div class="divider my-0 h-2"></div>
-            }
             @if (option.section) {
-              <li class="menu-title text-[10px] uppercase tracking-wide opacity-50 pb-0">
-                {{ option.section | transloco }}
+              <li class="cc-menu-section" role="presentation">
+                <span class="cc-menu-label">{{ option.section | transloco }}</span>
               </li>
             }
-            <li [class.disabled]="!option.enabled">
-              <a (click)="option.enabled ? navigateTo(option.route) : null" class="flex gap-4 py-2.5">
-                <ion-icon [name]="option.icon" class="text-xl"></ion-icon>
-                <span class="text-base">{{ option.title | transloco }}</span>
+            <li>
+              @if (option.route && option.enabled) {
+              <a [routerLink]="option.route" routerLinkActive="menu-active" (click)="closeSideMenu()" class="cc-menu-item"
+                [attr.title]="sideMenu.collapsed() ? (option.title | transloco) : null">
+                <ion-icon [name]="option.icon" aria-hidden="true"></ion-icon>
+                <span class="cc-menu-label">{{ option.title | transloco }}</span>
               </a>
+              } @else {
+              <button type="button" class="cc-menu-item" [disabled]="!option.enabled" (click)="runMenuAction(option.action)"
+                [attr.title]="sideMenu.collapsed() ? (option.title | transloco) : null">
+                <ion-icon [name]="option.icon" aria-hidden="true"></ion-icon>
+                <span class="cc-menu-label">{{ option.title | transloco }}</span>
+              </button>
+              }
             </li>
           }
         }
 
         @if (isAuthenticated) {
-        <div class="divider my-0 h-2"></div>
+        <li class="cc-menu-section" role="presentation"></li>
         <li>
-          <a (click)="logout()" class="text-error hover:bg-error/20 hover:text-error flex gap-4 py-2.5">
-            <ion-icon name="log-out-outline" class="text-xl"></ion-icon>
-            <span class="text-base">{{ 'APP.menu.logout' | transloco }}</span>
-          </a>
+          <button type="button" (click)="logout()" class="cc-menu-item" data-testid="menu-logout"
+            [attr.title]="sideMenu.collapsed() ? ('APP.menu.logout' | transloco) : null">
+            <ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>
+            <span class="cc-menu-label">{{ 'APP.menu.logout' | transloco }}</span>
+          </button>
         </li>
         }
 
         @if (pwaService.isMobileBrowser && pwaService.canInstall()) {
-        <div class="divider my-0 h-2"></div>
         <li>
-          <a (click)="installPwa()" class="text-primary hover:bg-primary/20 hover:text-primary flex gap-4 py-2.5">
-            <ion-icon name="download-outline" class="text-xl"></ion-icon>
-            <span class="text-base">{{ 'APP.menu.installApp' | transloco }}</span>
-          </a>
+          <button type="button" (click)="installPwa()" class="cc-menu-item text-primary">
+            <ion-icon name="download-outline" aria-hidden="true"></ion-icon>
+            <span class="cc-menu-label">{{ 'APP.menu.installApp' | transloco }}</span>
+          </button>
         </li>
         }
       </ul>
-    </div>
+    </nav>
 
-    <!-- Version Info -->
-    <div class="px-4 py-2 mt-auto flex items-center justify-between border-t border-base-200">
-      <p class="text-xs opacity-50">{{ 'APP.navigation.version' | transloco }} {{ version }}</p>
-      <ion-menu-toggle>
-        <a (click)="navigateTo('/privacy')" class="text-xs opacity-40 hover:opacity-70 cursor-pointer transition-opacity">
-          {{ 'APP.navigation.privacyPolicy' | transloco }}
-        </a>
-      </ion-menu-toggle>
+    <!-- Pie: versión y privacidad; con el menú fijo, el botón para contraerlo a solo iconos -->
+    <div class="cc-menu-footer shrink-0 flex items-center gap-2 border-t border-base-content/10 px-3 py-1">
+      <p class="cc-menu-label text-xs text-base-content/60 whitespace-nowrap">{{ 'APP.navigation.version' | transloco }} {{ version }}</p>
+      <a routerLink="/privacy" (click)="closeSideMenu()"
+        class="cc-menu-label ml-auto text-xs text-base-content/60 whitespace-nowrap hover:text-base-content transition-colors">
+        {{ 'APP.navigation.privacyPolicy' | transloco }}
+      </a>
+      <button type="button" class="cc-pane-only cc-menu-collapse btn btn-ghost btn-circle btn-sm shrink-0"
+        (click)="sideMenu.toggle()" [attr.aria-pressed]="sideMenu.collapsed()"
+        [attr.aria-label]="(sideMenu.collapsed() ? 'MENU.expand' : 'MENU.collapse') | transloco"
+        [attr.title]="(sideMenu.collapsed() ? 'MENU.expand' : 'MENU.collapse') | transloco" data-testid="menu-collapse">
+        <ion-icon name="chevron-back-outline" class="text-lg transition-transform" [class.rotate-180]="sideMenu.collapsed()" aria-hidden="true"></ion-icon>
+      </button>
     </div>
 
   </div>
 </ion-menu>
 
-<!-- Menú lateral derecho (notificaciones) -->
+<!-- Contenido principal -->
+<ion-router-outlet id="main-content"></ion-router-outlet>
+</ion-split-pane>
+
+<!-- Menú lateral derecho (notificaciones). Fuera del ion-split-pane: dentro se quedaría fijo también -->
 <ion-menu [swipeGesture]="false" side="end" menuId="notifications-menu" contentId="main-content">
   <div class="h-full flex flex-col bg-base-100 text-base-content">
 
     <!-- Safe area spacer iOS -->
-    <div style="height: env(safe-area-inset-top, 0px); background: hsl(var(--b1)); flex-shrink: 0;"></div>
+    <div style="height: env(safe-area-inset-top, 0px); background: var(--color-base-100); flex-shrink: 0;"></div>
 
     <!-- Header -->
     <div class="p-4 border-b border-base-200 flex justify-between items-center bg-base-200/50">
       <h2 class="text-xl font-bold">{{ 'APP.navigation.notifications' | transloco }}</h2>
-      <button class="btn btn-sm btn-ghost btn-circle" (click)="closeNotificationsMenu()" [attr.aria-label]="'COMMON.actions.close' | transloco">
+      <button type="button" class="btn btn-ghost btn-circle size-11" (click)="closeNotificationsMenu()" [attr.aria-label]="'COMMON.actions.close' | transloco">
         <ion-icon name="close-outline" class="text-xl"></ion-icon>
       </button>
     </div>
@@ -142,14 +160,14 @@
             <div class="flex-1">
               <h3 class="font-bold text-sm mb-1 pr-6">{{ notification.title }}</h3>
               <p class="text-xs opacity-80 mb-2 leading-relaxed">{{ notification.message }}</p>
-              <p class="text-[10px] opacity-60 font-medium">{{ notification.time }}</p>
+              <p class="text-xs opacity-60 font-medium">{{ notification.time }}</p>
             </div>
 
+            <!-- Sin leer: el botón de marcarla se ve siempre (en táctil no hay hover) -->
             @if (!notification.read) {
-            <button class="btn btn-xs btn-ghost btn-circle absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity" (click)="markAsRead(notification.id)" [attr.aria-label]="'APP.components.markAsRead' | transloco">
-              <ion-icon name="checkmark-outline" class="text-base"></ion-icon>
+            <button type="button" class="btn btn-ghost btn-circle size-11 absolute top-0 right-0 text-primary" (click)="markAsRead(notification.id)" [attr.aria-label]="'APP.components.markAsRead' | transloco" [title]="'APP.components.markAsRead' | transloco">
+              <ion-icon name="checkmark-outline" class="text-lg" aria-hidden="true"></ion-icon>
             </button>
-            <div class="w-2.5 h-2.5 rounded-full bg-primary absolute top-4 right-4 group-hover:hidden"></div>
             }
           </div>
           }
@@ -177,6 +195,3 @@
 
   </div>
 </ion-menu>
-
-<!-- Contenido principal -->
-<ion-router-outlet id="main-content"></ion-router-outlet>

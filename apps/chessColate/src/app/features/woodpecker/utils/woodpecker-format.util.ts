@@ -34,3 +34,21 @@ export function trend(delta: number, lowerIsBetter = false): 'better' | 'worse' 
   const improved = lowerIsBetter ? delta < 0 : delta > 0;
   return improved ? 'better' : 'worse';
 }
+
+/**
+ * Si una vuelta mejoró a la anterior, para celebrarlo: acertó más, o fue más rápida sin acertar menos
+ * (ir más rápido fallando más no es mejorar en este método). `null` (primera vuelta) nunca mejora.
+ */
+export function cycleImproved(
+  comparison: { accuracyDelta: number; timeDeltaPercent: number | null } | null
+): boolean {
+  if (!comparison) {
+    return false;
+  }
+  const accuracy = trend(comparison.accuracyDelta);
+  if (accuracy === 'better') {
+    return true;
+  }
+  const time = comparison.timeDeltaPercent != null ? trend(comparison.timeDeltaPercent, true) : 'same';
+  return time === 'better' && accuracy === 'same';
+}

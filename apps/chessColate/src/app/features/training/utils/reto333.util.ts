@@ -9,6 +9,9 @@ export const RETO333_START_ELO = 400;
 /** Puntos de elo que sube la rampa por cada puzzle resuelto. */
 export const RETO333_ELO_STEP = 10;
 
+/** Icono del reto (el águila de la tarjeta del inicio): se usa también al presentarlo. */
+export const RETO333_IMAGE = 'assets/images/plan-icons/reto333.png';
+
 /** Resumen de un intento de Reto 333, sin el elo que alcanzó (lo lleva la pantalla). */
 export interface Reto333Summary {
   /** Puzzles resueltos en el intento. */

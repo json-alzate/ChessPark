@@ -67,6 +67,15 @@ export class StorageService {
   }
 
   /**
+   * Mejor puntaje con un color, entre todas las partidas guardadas (0 si no hay ninguna).
+   */
+  getBestScoreByColor(color: 'w' | 'b'): number {
+    return this.getAllGames()
+      .filter((game) => game.color === color)
+      .reduce((best, game) => Math.max(best, game.score), 0);
+  }
+
+  /**
    * Obtiene estadísticas del usuario
    */
   getUserStats(): {

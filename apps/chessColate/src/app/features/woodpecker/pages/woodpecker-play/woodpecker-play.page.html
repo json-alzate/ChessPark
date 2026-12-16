@@ -12,7 +12,7 @@
             <span class="text-lg font-extrabold" data-testid="cycle-label">
               {{ 'WOODPECKER.play.cycle' | transloco: { cycle: cycleNumber, cycles: totalCycles } }}
             </span>
-            <span class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-base-content/60" data-testid="counter">
+            <span class="mt-0.5 text-xs font-bold uppercase tracking-wide text-base-content/60" data-testid="counter">
               {{ 'WOODPECKER.play.counter' | transloco: { current: answered, total: setSize } }}
             </span>
           </div>
@@ -22,7 +22,7 @@
       <div class="flex flex-none items-center gap-2">
         <div class="flex flex-col items-end leading-none">
           <span class="text-sm font-bold text-success" data-testid="solved">{{ solved }}</span>
-          <span class="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-base-content/60">
+          <span class="mt-0.5 text-xs font-bold uppercase tracking-wide text-base-content/60">
             {{ 'WOODPECKER.play.solved' | transloco }}
           </span>
         </div>
@@ -43,7 +43,7 @@
         @if (puzzleToPlay) {
         <lib-board-puzzle [setPuzzle]="$any(puzzleToPlay)" [setForceStopTimer]="forceStopBoardTimer"
           (puzzleCompleted)="onPuzzleSolved($any($event))" (puzzleFailed)="onPuzzleFailed($any($event))"
-          (puzzleEndByTime)="onPuzzleEndByTime($any($event))"></lib-board-puzzle>
+          (puzzleEndByTime)="onPuzzleEndByTime($any($event))"><app-board-options-button boardControls square /></lib-board-puzzle>
         } @else {
         <div class="skeleton mx-auto aspect-square w-full rounded-none"></div>
         }
@@ -123,10 +123,10 @@
 
         <div class="modal-action mt-4 flex flex-col justify-center gap-2 sm:flex-row">
           <button class="btn btn-outline" (click)="exit()">
-            <ion-icon name="home-outline"></ion-icon>
+            <ion-icon name="arrow-back-outline"></ion-icon>
             <span>{{ 'WOODPECKER.play.ready.back' | transloco }}</span>
           </button>
-          <button class="btn btn-primary font-bold shadow-md" (click)="startPlaying()" data-testid="start">
+          <button class="cc-press btn btn-primary font-bold" (click)="startPlaying()" data-testid="start">
             <ion-icon name="play-outline"></ion-icon>
             <span>{{ (isResuming ? 'WOODPECKER.play.ready.continue' : 'WOODPECKER.play.ready.start') | transloco }}</span>
           </button>
@@ -139,13 +139,20 @@
     <!-- Vuelta terminada -->
     @if (status === 'cycleDone' && cycleResult) {
     <div class="modal modal-open modal-bottom sm:modal-middle" data-testid="cycle-done">
-      <div class="modal-box text-center">
+      <div class="modal-box cc-rise text-center">
         @if (cycleResult.finishedSet) {
-        <h3 class="mb-3 flex items-center justify-center gap-2 text-2xl font-bold text-success">
-          <ion-icon name="trophy"></ion-icon> {{ 'WOODPECKER.play.done.finalTitle' | transloco }}
-        </h3>
+        <!-- Set terminado: la meta del método, con el icono que entra con destellos -->
+        <div class="-mt-2 flex justify-center">
+          <app-celebration-burst icon="trophy" tone="success"></app-celebration-burst>
+        </div>
+        <h3 class="cc-win-title mb-3 text-2xl font-black">{{ 'WOODPECKER.play.done.finalTitle' | transloco }}</h3>
         } @else {
-        <h3 class="mb-3 text-2xl font-bold">
+        @if (cycleResult.improved) {
+        <span class="cc-seal badge badge-success badge-lg mb-2 font-bold" data-testid="improved-seal">
+          <ion-icon name="trending-up-outline"></ion-icon>{{ 'WOODPECKER.play.done.improved' | transloco }}
+        </span>
+        }
+        <h3 class="mb-3 text-2xl font-bold" [class.cc-win-title]="cycleResult.improved">
           {{ 'WOODPECKER.play.done.title' | transloco: { cycle: cycleResult.current.cycle } }}
         </h3>
         }
@@ -161,12 +168,14 @@
         </p>
 
         <div class="modal-action mt-4 flex flex-col justify-center gap-2 sm:flex-row">
-          <button class="btn btn-outline" (click)="exit()" data-testid="back-to-set">
-            <ion-icon name="home-outline"></ion-icon>
+          <!-- Con el set terminado es la única acción: va en primario y lleva a ver la evolución -->
+          <button class="btn" [class.btn-outline]="hasNextCycle" [class.cc-press]="!hasNextCycle" [class.btn-primary]="!hasNextCycle"
+            [class.font-bold]="!hasNextCycle" (click)="exit()" data-testid="back-to-set">
+            <ion-icon [name]="hasNextCycle ? 'arrow-back-outline' : 'stats-chart-outline'"></ion-icon>
             <span>{{ (hasNextCycle ? 'WOODPECKER.play.done.backToSet' : 'WOODPECKER.play.done.seeResults') | transloco }}</span>
           </button>
           @if (hasNextCycle) {
-          <button class="btn btn-primary font-bold shadow-md" (click)="nextCycle()" data-testid="next-cycle">
+          <button class="cc-press btn btn-primary font-bold" (click)="nextCycle()" data-testid="next-cycle">
             <ion-icon name="play-outline"></ion-icon>
             <span>{{ 'WOODPECKER.play.done.nextCycle' | transloco: { cycle: cycleResult.current.cycle + 1 } }}</span>
           </button>

@@ -14,7 +14,7 @@
     </div>
     @if (accuracyTrend(row); as accuracy) {
     @if (accuracy !== 'same') {
-    <div class="mt-1 text-right text-[11px] font-semibold"
+    <div class="mt-1 text-right text-xs font-semibold"
       [class.text-success]="accuracy === 'better'" [class.text-error]="accuracy === 'worse'" data-testid="accuracy-delta">
       @if (accuracy === 'better') {
       {{ 'WOODPECKER.progress.moreAccurate' | transloco: { points: roundedPercent(row.comparison!.accuracyDelta) } }}
@@ -33,7 +33,7 @@
     </div>
     @if (timeTrend(row); as time) {
     @if (time !== 'same') {
-    <div class="mt-1 text-right text-[11px] font-semibold"
+    <div class="mt-1 text-right text-xs font-semibold"
       [class.text-success]="time === 'better'" [class.text-error]="time === 'worse'" data-testid="time-delta">
       @if (time === 'better') {
       {{ 'WOODPECKER.progress.faster' | transloco: { percent: roundedPercent(row.comparison!.timeDeltaPercent!) } }}

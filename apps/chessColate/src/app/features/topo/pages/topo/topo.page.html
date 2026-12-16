@@ -8,26 +8,29 @@
           <img src="assets/images/plan-icons/topo.png" alt="" class="h-10 w-10 rounded-xl bg-base-200 object-contain p-0.5" />
           <div class="flex flex-col leading-none">
             <span class="text-lg font-extrabold">{{ 'TOPO.title' | transloco }}</span>
-            <span class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-base-content/60">{{ 'TOPO.subtitle' | transloco }}</span>
+            <span class="mt-0.5 text-xs font-bold uppercase tracking-wide text-base-content/60">{{ 'TOPO.subtitle' | transloco }}</span>
           </div>
         </div>
       </div>
       <div class="flex flex-none items-center gap-1">
         <div class="mr-1 flex flex-col items-end leading-none">
           <span class="text-base font-bold text-[var(--cc-elo)]" data-testid="topo-elo">{{ elo }}</span>
-          <span class="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-base-content/60">ELO</span>
+          <span class="mt-0.5 text-xs font-bold uppercase tracking-wide text-base-content/60">ELO</span>
         </div>
-        <!-- Chat: ayuda de desarrollo para ver la conversación; el producto final no lleva chat -->
+        <!-- Chat: ayuda de desarrollo para ver la conversación; en producción no se ofrece -->
+        @if (devMode) {
         <button class="btn btn-square btn-sm" [class.btn-ghost]="!showChat" [class.btn-primary]="showChat" (click)="toggleChat()"
           [attr.aria-pressed]="showChat" [attr.aria-label]="(showChat ? 'TOPO.chat.hide' : 'TOPO.chat.show') | transloco"
           [title]="(showChat ? 'TOPO.chat.hide' : 'TOPO.chat.show') | transloco" data-testid="topo-chat-toggle">
           <ion-icon name="chatbubbles-outline" class="h-5 w-5"></ion-icon>
         </button>
+        }
+        <app-how-to-play-button mode="topo" />
         <button class="btn btn-square btn-ghost btn-sm" (click)="showSettings = true" [attr.aria-expanded]="showSettings"
           [attr.aria-label]="'TOPO.settings.title' | transloco" data-testid="topo-settings-open">
           <ion-icon name="settings-outline" class="h-5 w-5"></ion-icon>
         </button>
-        <button class="cc-exit-btn btn btn-square btn-ghost btn-error btn-sm" (click)="onExit()" [attr.aria-label]="'APP.components.exit' | transloco">
+        <button class="cc-exit-btn btn btn-square btn-ghost btn-sm" (click)="onExit()" [attr.aria-label]="'APP.components.exit' | transloco">
           <ion-icon name="close-outline" class="h-5 w-5"></ion-icon>
           <span class="hidden lg:inline">{{ 'APP.components.exit' | transloco }}</span>
         </button>
@@ -56,22 +59,34 @@
       <!-- COLUMNA IZQUIERDA: el tablero de la app (mismo tamaño y asa de tamaño que en las demás pantallas, con el
            color y las piezas del usuario). Vacío mientras se juega; tocar una casilla pregunta qué hay; se revela al terminar. -->
       <div class="cc-board-column relative lg:flex-shrink-0" [attr.aria-label]="'TOPO.boardLabel' | transloco" data-testid="topo-board">
-        <lib-fen-board [fen]="boardFen" [orientation]="playerColor" [squareSelectable]="status === 'playing'"
-          [highlightSquares]="highlightedSquares" (squareSelect)="tapSquare($event)"></lib-fen-board>
-        <app-board-resize-handle></app-board-resize-handle>
+        <!-- El asa va en un envoltorio con solo el tablero, para que quede en su esquina -->
+        <div class="relative">
+          <lib-fen-board [fen]="boardFen" [orientation]="playerColor" [squareSelectable]="status === 'playing'"
+            [highlightSquares]="highlightedSquares" (squareSelect)="tapSquare($event)"></lib-fen-board>
+          <app-board-resize-handle></app-board-resize-handle>
+        </div>
+        <!-- Fila bajo el tablero (sin botón de girar): opciones del tablero a la derecha -->
+        <div class="flex justify-end px-2 lg:px-0">
+          <app-board-options-button />
+        </div>
       </div>
 
       <!-- COLUMNA DERECHA: datos, (chat), resultado o entrada -->
       <div class="flex flex-col gap-3 p-4 lg:w-[360px] lg:flex-shrink-0 lg:p-0 lg:pt-2">
 
+        <!-- Cómo se juega: la primera vez sale sola; luego, con el botón de la barra -->
+        <app-how-to-play mode="topo" [steps]="howToSteps" />
+
         <!-- Datos del ejercicio -->
-        <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <span class="badge badge-sm badge-neutral" data-testid="topo-pieces">{{ 'TOPO.pieces' | transloco: { count: round?.pieceCount } }}</span>
-          <span class="badge badge-sm" [class.badge-ghost]="playerColor === 'w'" [class.badge-neutral]="playerColor === 'b'">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="cc-chip" data-testid="topo-pieces">{{ 'TOPO.pieces' | transloco: { count: round?.pieceCount } }}</span>
+          <span class="cc-chip">
+            <!-- Un punto del color con el que juega: se lee de un vistazo -->
+            <span class="h-2.5 w-2.5 rounded-full ring-1 ring-base-content/40" [class.bg-white]="playerColor === 'w'" [class.bg-black]="playerColor === 'b'" aria-hidden="true"></span>
             {{ (playerColor === 'w' ? 'TOPO.youPlayWhite' : 'TOPO.youPlayBlack') | transloco }}
           </span>
           @if (puzzle) {
-          <span class="badge badge-sm badge-outline">{{ 'TOPO.exerciseElo' | transloco: { elo: puzzle.rating } }}</span>
+          <span class="cc-chip">{{ 'TOPO.exerciseElo' | transloco: { elo: puzzle.rating } }}</span>
           }
         </div>
 
@@ -109,31 +124,54 @@
         }
 
         @if (status === 'finished' && round) {
-        <!-- Resultado y siguiente (sin fin: uno tras otro) -->
-        <div class="rounded-2xl border border-base-300 bg-base-100 p-3" data-testid="topo-result">
+        <!-- Resultado y siguiente (sin fin: uno tras otro). Resolver lleva sello; fallar o rendirse, la solución -->
+        <div class="cc-rise rounded-2xl border border-base-300 bg-base-100 p-3" data-testid="topo-result">
           <div class="flex items-center gap-3">
-            @if (round.state === 'solved') {
-            <ion-icon name="checkmark-circle" class="shrink-0 text-3xl text-success" aria-hidden="true"></ion-icon>
-            } @else {
-            <ion-icon name="close-circle" class="shrink-0 text-3xl text-error" aria-hidden="true"></ion-icon>
-            }
             <div class="min-w-0 flex-1">
+              @if (round.state === 'solved') {
+              <span class="cc-seal badge badge-success badge-lg gap-1 font-bold" data-testid="topo-solved-seal">
+                <ion-icon name="eye-off-outline" aria-hidden="true"></ion-icon>{{ 'TOPO.result.solved' | transloco }}
+              </span>
+              } @else {
               <div class="font-bold leading-tight">
-                {{ (round.state === 'solved' ? 'TOPO.result.solved' : round.state === 'gaveUp' ? 'TOPO.result.gaveUp' : 'TOPO.result.failed') | transloco }}
-              </div>
-              @if (result) {
-              <div class="text-xs text-base-content/60">
-                ELO <span class="font-bold text-[var(--cc-elo)]">{{ result.eloAfter | number: '1.0-0' }}</span>
-                ({{ result.change >= 0 ? '+' : '' }}{{ result.change | number: '1.0-0' }})
-                · {{ 'TOPO.result.questions' | transloco: { count: round.questions } }}
+                {{ (round.state === 'gaveUp' ? 'TOPO.result.gaveUp' : 'TOPO.result.failed') | transloco }}
               </div>
               }
             </div>
-            <button class="btn btn-primary font-bold" (click)="loadNext()" data-testid="topo-next">
+            <button class="cc-press btn btn-primary shrink-0 font-bold" (click)="loadNext()" data-testid="topo-next">
               {{ 'TOPO.next' | transloco }}
               <ion-icon name="arrow-forward-outline"></ion-icon>
             </button>
           </div>
+
+          @if (solutionText) {
+          <p class="mt-2 flex gap-2 text-sm leading-snug" data-testid="topo-solution">
+            <ion-icon name="bulb-outline" class="mt-0.5 shrink-0 text-base text-base-content/60" aria-hidden="true"></ion-icon>
+            <span><app-topo-message-text [text]="solutionText"></app-topo-message-text></span>
+          </p>
+          }
+
+          @if (result) {
+          <div class="mt-3 flex gap-2">
+            <div class="cc-stat py-1.5">
+              <span class="cc-stat-label">ELO</span>
+              <span class="cc-stat-value text-lg text-[var(--cc-elo)]">
+                {{ result.eloAfter | number: '1.0-0' }}
+                <span class="text-xs font-bold" [class.text-success]="result.change >= 0" [class.text-base-content/60]="result.change < 0">
+                  {{ result.change >= 0 ? '+' : '' }}{{ result.change | number: '1.0-0' }}
+                </span>
+              </span>
+            </div>
+            <div class="cc-stat py-1.5">
+              <span class="cc-stat-label">{{ 'TOPO.stats.streak' | transloco }}</span>
+              <span class="cc-stat-value text-lg">{{ stats.currentStreak }}</span>
+            </div>
+            <div class="cc-stat py-1.5">
+              <span class="cc-stat-label">{{ 'TOPO.result.questionsLabel' | transloco }}</span>
+              <span class="cc-stat-value text-lg">{{ round.questions }}</span>
+            </div>
+          </div>
+          }
         </div>
         } @else {
         <!-- Entrada: atajos, y la barra de control (altavoz · micrófono · escribir). Con micrófono, el campo de texto se abre con
@@ -144,10 +182,7 @@
               <ion-icon name="time-outline"></ion-icon>{{ 'TOPO.quick.lastMove' | transloco }}
             </button>
             <button class="btn btn-sm btn-soft" (click)="quick('help')" data-testid="topo-quick-help">
-              <ion-icon name="help-circle-outline"></ion-icon>{{ 'TOPO.quick.help' | transloco }}
-            </button>
-            <button class="btn btn-sm btn-soft btn-error" (click)="quick('giveUp')" data-testid="topo-quick-giveup">
-              <ion-icon name="flag-outline"></ion-icon>{{ 'TOPO.quick.giveUp' | transloco }}
+              <ion-icon name="chatbubble-ellipses-outline"></ion-icon>{{ 'TOPO.quick.help' | transloco }}
             </button>
           </div>
 
@@ -207,6 +242,13 @@
             </button>
           </form>
           }
+
+          <!-- Rendirse cuesta ELO: va aparte de los atajos, abajo, y pide confirmación -->
+          <div class="flex justify-center border-t border-base-content/10 pt-2">
+            <button type="button" class="btn btn-ghost btn-sm text-error" (click)="confirmGiveUp()" data-testid="topo-quick-giveup">
+              <ion-icon name="flag-outline"></ion-icon>{{ 'TOPO.quick.giveUp' | transloco }}
+            </button>
+          </div>
         </div>
         }
       </div>
@@ -218,19 +260,19 @@
   <ng-template #bubble let-m>
     @if (m.from === 'ai') {<app-topo-message-text [text]="m.text"></app-topo-message-text>} @else {{{ m.text }}}
     @if (m.llm) {
-    <span class="ml-1 align-middle text-[10px] font-bold uppercase tracking-wide text-base-content/60" [title]="'TOPO.llm.title' | transloco">· IA</span>
+    <span class="ml-1 align-middle text-xs font-bold uppercase tracking-wide text-base-content/60" [title]="'TOPO.llm.title' | transloco">· IA</span>
     }
     @if (m.options?.length) {
     <div class="mt-2 flex flex-wrap gap-1.5">
       @for (opt of m.options; track opt.uci) {
-      <button class="btn btn-xs btn-soft btn-primary" (click)="choose(opt)">{{ opt.san }}</button>
+      <button type="button" class="btn btn-xs cc-tap btn-soft btn-primary" (click)="choose(opt)">{{ opt.san }}</button>
       }
     </div>
     }
     @if (m.confirm) {
     <div class="mt-2 flex gap-1.5">
-      <button class="btn btn-xs btn-primary" (click)="confirm(true)">{{ 'TOPO.yes' | transloco }}</button>
-      <button class="btn btn-xs btn-ghost" (click)="confirm(false)">{{ 'TOPO.no' | transloco }}</button>
+      <button type="button" class="btn btn-xs cc-tap btn-primary" (click)="confirm(true)">{{ 'TOPO.yes' | transloco }}</button>
+      <button type="button" class="btn btn-xs cc-tap btn-ghost" (click)="confirm(false)">{{ 'TOPO.no' | transloco }}</button>
     </div>
     }
   </ng-template>
@@ -335,7 +377,7 @@
                 @case ('ready') {
                 <div class="mt-1 flex items-center gap-2 text-xs">
                   <span class="text-success">{{ 'TOPO.llm.ready' | transloco }}</span>
-                  <button class="btn btn-xs btn-ghost text-error" (click)="removeLlm()">{{ 'TOPO.llm.remove' | transloco }}</button>
+                  <button type="button" class="btn btn-xs cc-tap btn-ghost text-error" (click)="removeLlm()">{{ 'TOPO.llm.remove' | transloco }}</button>
                 </div>
                 }
                 @case ('error') {

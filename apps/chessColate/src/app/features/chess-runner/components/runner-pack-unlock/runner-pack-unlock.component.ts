@@ -33,7 +33,7 @@ import { RunnerLeaderComponent } from '../runner-leader/runner-leader.component'
       role="dialog" aria-modal="true" [attr.aria-label]="member.name" data-testid="pack-unlock" [attr.data-member]="member.id" [attr.data-state]="member.state"
       (click)="$event.stopPropagation()">
       <div class="flex w-full justify-end">
-        <button type="button" class="btn btn-ghost btn-sm btn-circle" (click)="close.emit()" [attr.aria-label]="'CHESS_RUNNER.pack.unlockClose' | transloco" data-testid="pack-unlock-close">
+        <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-9" (click)="close.emit()" [attr.aria-label]="'CHESS_RUNNER.pack.unlockClose' | transloco" data-testid="pack-unlock-close">
           <ion-icon name="close-outline" class="h-5 w-5"></ion-icon>
         </button>
       </div>

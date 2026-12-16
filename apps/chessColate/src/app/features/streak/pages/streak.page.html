@@ -10,7 +10,7 @@
           </div>
           <div class="flex flex-col leading-none">
             <span class="text-2xl font-extrabold">{{ score }}</span>
-            <span class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-base-content/60">
+            <span class="mt-0.5 text-xs font-bold uppercase tracking-wide text-base-content/60">
               {{ 'STREAK.title' | transloco }}
             </span>
           </div>
@@ -21,12 +21,13 @@
         @if (record.bestScore > 0) {
         <div class="flex flex-col items-end leading-none">
           <span class="text-sm font-bold text-[var(--cc-elo)]">{{ record.bestScore }}</span>
-          <span class="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-base-content/60">
+          <span class="mt-0.5 text-xs font-bold uppercase tracking-wide text-base-content/60">
             {{ 'STREAK.record' | transloco }}
           </span>
         </div>
         }
-        <button class="cc-exit-btn btn btn-square btn-ghost btn-error" (click)="onExit()" [attr.aria-label]="'APP.components.exit' | transloco">
+        <app-how-to-play-button mode="streak" />
+        <button class="cc-exit-btn btn btn-square btn-ghost" (click)="onExit()" [attr.aria-label]="'APP.components.exit' | transloco">
           <ion-icon name="close-outline" class="h-5 w-5"></ion-icon>
           <span class="hidden lg:inline">{{ 'APP.components.exit' | transloco }}</span>
         </button>
@@ -67,7 +68,7 @@
           [setForceStopTimer]="forceStopBoardTimer"
           (puzzleCompleted)="onPuzzleSolved($any($event))"
           (puzzleFailed)="onPuzzleFailed($any($event))"
-        ></lib-board-puzzle>
+        ><app-board-options-button boardControls square /></lib-board-puzzle>
         } @else {
         <div class="skeleton mx-auto aspect-square w-full rounded-none"></div>
         }
@@ -85,6 +86,9 @@
 
       <!-- COLUMNA DERECHA: estado de la racha -->
       <div class="flex flex-col gap-3 p-4 lg:w-[360px] lg:flex-shrink-0 lg:p-0 lg:pt-2">
+
+        <!-- Cómo se juega: la primera vez sale sola; luego, con el botón de la barra -->
+        <app-how-to-play mode="streak" [steps]="howToSteps" />
 
         <!-- Turno -->
         @if (puzzleToPlay) {
@@ -128,7 +132,7 @@
         } @else if (record.bestScore > 0) {
         <div class="flex items-center justify-center gap-1.5 rounded-xl border border-success/20 bg-success/10 px-3 py-2 text-success">
           <ion-icon name="trophy" class="text-sm"></ion-icon>
-          <span class="text-[11px] font-bold uppercase tracking-widest">{{ 'STREAK.beatingRecord' | transloco }}</span>
+          <span class="text-xs font-bold uppercase tracking-widest">{{ 'STREAK.beatingRecord' | transloco }}</span>
         </div>
         }
 
@@ -146,10 +150,12 @@
         }
 
         <!-- Reglas del modo, siempre a la vista: el salto y la muerte súbita no
-             deben ser una sorpresa -->
+             deben ser una sorpresa (salvo con «Cómo se juega» abierta, que ya lo cuenta) -->
+        @if (!howToPlay.isVisible('streak')) {
         <p class="text-center text-xs leading-snug text-base-content/60">
           {{ 'STREAK.rules' | transloco }}
         </p>
+        }
       </div>
 
     </div>
@@ -158,40 +164,43 @@
     <!-- Resultado de la racha -->
     @if (status === 'finished') {
     <div class="modal modal-open modal-bottom sm:modal-middle">
-      <div class="modal-box text-center">
+      <div class="modal-box cc-rise text-center" data-testid="streak-result">
 
-        @if (achievedNewRecord && finishedRun && finishedRun.score > 0) {
-        <h3 class="mb-4 flex items-center justify-center gap-2 text-2xl font-bold text-success">
-          <ion-icon name="trophy"></ion-icon> {{ 'STREAK.result.newRecord' | transloco }}
-        </h3>
+        @if (isRecordResult) {
+        <!-- Récord: el icono entra con destellos, como «Nivel superado» del Chess Runner -->
+        <div class="-mt-2 flex justify-center">
+          <app-celebration-burst icon="trophy" tone="warning"></app-celebration-burst>
+        </div>
+        <h3 class="cc-win-title mb-3 text-2xl font-black">{{ 'STREAK.result.newRecord' | transloco }}</h3>
         } @else {
-        <h3 class="mb-4 text-2xl font-bold">{{ 'STREAK.result.title' | transloco }}</h3>
+        @if (tiedRecord) {
+        <span class="cc-seal badge badge-primary badge-lg mb-2 font-bold" data-testid="streak-tied-seal">
+          <ion-icon name="ribbon-outline"></ion-icon>{{ 'STREAK.result.tiedRecord' | transloco }}
+        </span>
+        }
+        <h3 class="mb-3 text-2xl font-bold">{{ 'STREAK.result.title' | transloco }}</h3>
         }
 
-        <div class="flex flex-col items-center gap-1 py-2">
-          <span class="text-6xl font-extrabold leading-none text-primary">{{ finishedRun?.score }}</span>
+        <div class="flex flex-col items-center gap-1 py-1">
+          <span class="text-6xl font-black leading-none text-primary tabular-nums">{{ finishedRun?.score }}</span>
           <span class="text-sm text-base-content/60">{{ 'STREAK.result.solvedInARow' | transloco }}</span>
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-2">
-          <div class="rounded-box bg-base-200 px-3 py-2">
-            <div class="text-[11px] font-bold uppercase tracking-wide text-base-content/60">
-              {{ 'STREAK.record' | transloco }}
-            </div>
-            <div class="text-xl font-bold">{{ record.bestScore }}</div>
+        <div class="mt-4 flex gap-2">
+          <div class="cc-stat">
+            <span class="cc-stat-label"><ion-icon name="trophy"></ion-icon>{{ 'STREAK.record' | transloco }}</span>
+            <span class="cc-stat-value">{{ record.bestScore }}</span>
           </div>
-          <div class="rounded-box bg-base-200 px-3 py-2">
-            <div class="text-[11px] font-bold uppercase tracking-wide text-base-content/60">
-              {{ 'STREAK.result.maxElo' | transloco }}
-            </div>
-            <div class="text-xl font-bold" style="color: #bf811c">{{ finishedRun?.maxEloReached }}</div>
+          <div class="cc-stat">
+            <span class="cc-stat-label"><ion-icon name="flame"></ion-icon>{{ 'STREAK.result.maxElo' | transloco }}</span>
+            <span class="cc-stat-value text-[var(--cc-elo)]">{{ finishedRun?.maxEloReached }}</span>
           </div>
         </div>
 
         @if (finishedRun?.endedBy === 'fail') {
-        <button class="btn btn-outline btn-error btn-sm mt-4 w-full font-bold" (click)="showFailedSolution()">
-          <span>{{ 'PUZZLE_SOLUTION.actions.solution' | transloco }}</span>
-          <ion-icon name="eye"></ion-icon>
+        <button class="btn btn-outline btn-sm mt-4 w-full font-bold" (click)="showFailedSolution()" data-testid="streak-solution">
+          <ion-icon name="bulb-outline"></ion-icon>
+          <span>{{ 'STREAK.result.seeSolution' | transloco }}</span>
         </button>
         }
 
@@ -200,7 +209,7 @@
             <ion-icon name="home-outline"></ion-icon>
             <span>{{ 'STREAK.actions.backToHome' | transloco }}</span>
           </button>
-          <button class="btn btn-primary shadow-md font-bold" (click)="retry()">
+          <button class="cc-press btn btn-primary font-bold" (click)="retry()">
             <ion-icon name="refresh-outline"></ion-icon>
             <span>{{ 'STREAK.actions.retry' | transloco }}</span>
           </button>

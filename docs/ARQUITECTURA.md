@@ -51,9 +51,9 @@ para entender o cambiar algo (rutinas, recordatorios, partidas…) todo está en
 src/app/
   app.component.ts / app.routes.ts   Arranque y rutas (cada ruta carga su página bajo demanda)
   core/        Lo que usa toda la app                       (@core/*)
-    account/     sesión (AuthService), perfil (ProfileService + ProfileRepository), foto (AvatarRepository, Storage) y países
+    account/     sesión (AuthService; «Cerrar sesión» con confirmación en LogoutConfirmService, lo usan el menú y Ajustes), perfil (ProfileService + ProfileRepository), foto (AvatarRepository, Storage) y países
     analytics/   AnalyticsService, eventos y manejador de errores de Crashlytics
-    app/         ajustes de la app: idioma, apariencia, tamaño del tablero, PWA, AppService
+    app/         ajustes de la app: idioma, apariencia, sonido (SoundSettingsService), tamaño del tablero, PWA, AppService; menú lateral fijo en escritorio (split-pane.util: en qué pantallas; SideMenuService: contraído a iconos) y colores del tema para Chart.js (theme-colors)
     firestore/   conexión única a Firestore y serialización
     guards/      auth.guard
   features/    Una carpeta por funcionalidad                (@features/*)
@@ -72,7 +72,10 @@ src/app/
     app-review/    pedir la calificación de la app
     home/ settings/ donation/ privacy/ coordinates/ knight-tour/ chess960/
   shared/      Lo que usan varias funcionalidades            (@shared/*)
-    components/  navbar, login, onboarding, donación, selector de apariencia, asa para redimensionar el tablero, count-up…
+    components/  navbar, login, onboarding, donación, selector de apariencia, opciones del tablero (board-options: botón + modal
+                 con piezas, tablero y Sonido), asa para redimensionar el tablero, count-up,
+                 «Cómo se juega» de cada modo (how-to-play: tarjeta, botón y HowToPlayService)…
+    celebration/ celebrar un logro en cualquier modo: CelebrationService (confeti dorado + jingle sintetizado) y el icono con destellos (STYLE_GUIDE, «Estilo con alma de juego»)
     pipes/ utils/
 ```
 
@@ -140,6 +143,7 @@ utils/*.util.ts                      Funciones PURAS: calculan, no inyectan nada
   usan varias sin ser de ninguna va a `shared/` (p. ej. `shared/utils/date.util.ts`).
   Dependencias que hay hoy (sacadas de los imports):
   `training` → `records`, `reminders`, `app-review` · `home` → `training`, `records`, `woodpecker`, `chess-runner` (el banner lee el set de piezas del Runner) ·
+  el menú lateral (`AppComponent`) → `home` (`Reto333LauncherService`: el Reto 333 no tiene pantalla propia y arranca igual desde el inicio y desde el menú) ·
   `streak` → `records`, `reminders` · `woodpecker` → `streak` (la lista de temas que no son tácticos), `reminders`, `custom-puzzles` ·
   `chess-runner` → `streak` (ídem), `reminders` · `topo` → ninguna (solo `core/account` y `libs/`) ·
   `game-analytics` → `games`, `training` · `games` → `game-reflection` ·
@@ -221,7 +225,7 @@ ruta está en `features/<funcionalidad>/pages/`.
 
 | Ruta | Funcionalidad | Servicios principales |
 |---|---|---|
-| `home` | `home` (menú de rutinas en `containers/training-menu`; banner del Chess Runner en `components/chess-runner-banner`: toda la manada, en fila y repartida a lo ancho (achicada si no cabe), corre sobre el suelo de tablero del juego —con el piso de la tienda, `RunnerRecordService.shopFloor()`— por las zonas saltando piezas (las mueve el componente cuadro a cuadro, en pausa mientras no se ve) del set elegido en la tienda del Runner —`RunnerRecordService.shopPieces()`— o, si nunca compró uno, del de Ajustes; enlaza a `/chess-runner`) | `BlockService`, `PlanService`, `InfinityPuzzlePoolService`, `StreakStorageService`, `Reto333StorageService`, `RunnerRecordService`, `RunnerPiecesService` |
+| `home` | `home` (menú de rutinas en `containers/training-menu`; banner del Chess Runner en `components/chess-runner-banner`: toda la manada, en fila y repartida a lo ancho (achicada si no cabe), corre sobre el suelo de tablero del juego —con el piso de la tienda, `RunnerRecordService.shopFloor()`— por las zonas saltando piezas (las mueve el componente cuadro a cuadro, en pausa mientras no se ve) del set elegido en la tienda del Runner —`RunnerRecordService.shopPieces()`— o, si nunca compró uno, del de Ajustes; enlaza a `/chess-runner`; «Retos»: los mismos modos que el grupo «Retos» del menú lateral; el Reto 333 arranca con `services/reto333-launcher.service`; la primera vez abre el onboarding y su «Jugar» final arranca el entrenamiento continuo) | `BlockService`, `PlanService`, `InfinityPuzzlePoolService`, `StreakStorageService`, `Reto333StorageService`, `RunnerRecordService`, `RunnerPiecesService` |
 | `puzzles/training` | `training` · **Entrenamiento (rutina)** | ver flujo 5.1 |
 | `puzzles/plan-played` | `training` · Resumen de la rutina | `PlanFacadeService`, `PlanStorageService` |
 | `puzzles/plans-history` | `training` · Historial | `PlanStorageService` |
@@ -236,7 +240,7 @@ ruta está en `features/<funcionalidad>/pages/`.
 | `topo` | `topo` · Ajedrez a ciegas (página en `pages/topo/`) | `TopoPuzzleService`, `TopoStorageService`, `TopoSpeechService`, `TopoLlmService` |
 | `chess-runner` | `chess-runner` · Carrera previa al ejercicio y el ejercicio | `RunnerPuzzleService`, `RunnerSpritesService`, `RunnerPiecesService`, `RunnerRecordService`, `TrainingReminderService` |
 | `chess-runner/laboratorio` | `chess-runner` · Laboratorio de la manada: pantalla de prueba de los sprites de la manada y del mapa (solo se llega por el **matraz de la barra del Chess Runner, que existe únicamente en desarrollo** —`isDevMode()`—; en la versión publicada no hay enlace) | `PackAssetsService` |
-| `coordinates`, `knight-tour`, `chess960` | una funcionalidad cada una · Minijuegos | Servicios propios / `libs/board` |
+| `coordinates`, `knight-tour`, `chess960` | una funcionalidad cada una · Minijuegos (los finales de Coordenadas y del Caballo celebran con `shared/celebration`) | `StorageService` de Coordenadas, `KnightTourStorageService`, `CelebrationService` / `libs/board` |
 | `settings`, `settings/storage`, `settings/credits` | `settings` · Ajustes, descargas y créditos (la de créditos es pública y solo lee `config/credits.config.ts` y el `music-credits.config.ts` generado) | `AppService`, `AppearanceService`, `LanguageService`, caché de `puzzles-provider` |
 | `donation`, `privacy` | `donation`, `privacy` | `RevenueCatService` (donación) |
 
@@ -285,15 +289,25 @@ El más largo y el que más cuesta seguir. En orden:
      `custom` → `PlansElosService.calculatePlanElos` (Firestore, por plan);
      `reto333` → elo local que sube por paso;
      resto → `ProfileService.calculateEloPuzzlePlan` (perfil);
-   - suena el efecto, y según el bloque: muestra solución, la reproduce o sigue.
+   - suena el efecto y se ve el aviso del resultado sobre el tablero (`flashFeedback` →
+     `app-move-feedback`, el mismo que usa el entrenamiento continuo del inicio: borde y píldora
+     durante ~1 s, sin frenar el ejercicio siguiente); según el bloque: muestra solución, la reproduce o sigue.
+     En el `reto333` un fallo termina el reto en un solo paso: `showReto333Alert()` guarda el intento
+     (`Reto333StorageService.saveAttempt`) y abre el resultado, que lleva «Ver solución» como botón.
 7. `session.nextStepAfterPuzzle()` decide: otro ejercicio / siguiente bloque /
    fin del plan. La pantalla ejecuta esa decisión (`follow(step)`).
 
 **Terminar** (`endPlan()`)
-8. Marca el plan como terminado, lo actualiza en el store, lo guarda en el
+8. El `reto333` no llega al resumen genérico: completar los 333 va a `showReto333Alert()` (guarda el intento,
+   «¡Reto completado!» y celebración). Para el resto de planes, marca el plan como terminado, lo actualiza en el store, lo guarda en el
    dispositivo (`PlanStorageService`), llama a
    `TrainingReminderService.onSessionCompleted()` (reprograma el recordatorio),
    suma "veces jugado" si es custom, limpia recursos y navega a `plan-played`.
+   El resumen calcula su marcador (aciertos, % y tiempo jugando) con `summarizePlan` (`utils/plan-summary.util.ts`)
+   a partir del plan guardado, así que el invitado también lo ve; solo el ELO y las estadísticas por tema piden cuenta.
+
+**Salir a medias** (`onExitTraining()`): en continuo se sale directo; en una sesión por bloques se confirma
+diciendo que no se guarda, y el reloj del bloque queda en pausa mientras el diálogo está abierto.
 
 ```
 Home ─► BlockService.generateBlocksForPlan ─► PlanService.newPlan ─► [store: plan]
@@ -568,7 +582,7 @@ La tercera pestaña, **Estilo** (`components/runner-shop-looks`), vende con gall
 `RunnerPiecesService.choose` al entrar y al comprar o cambiar; de ahí lo leen la carrera, las escenas y las lecciones (`load()` sin argumento da
 el set elegido) y `rendering/runner-floor.ts` (`withFloor`) repinta las casillas de la tira `scene-floor` con los colores del piso. El **tablero del reto** (`lib-board-puzzle`) toma la apariencia global de `@chesspark/board`: la página la cambia con `setChessboardAppearance` al piso y las piezas del Runner (`boardStyleOf`: el piso de siempre se ve como `chessboard-js`) y, al salir (`ionViewWillLeave`/`ngOnDestroy`), la devuelve a la de Ajustes (`AppearanceService`), sin tocar lo guardado del usuario. El rey de «Tu turno» también usa el set del Runner (`kingImage`).
 
-**El final de una partida** (`components/runner-game-over`, estado `gameover`, con la barra de la app): el monstruo que corría, por qué acabó, punto, ELO, resueltos y galletas, «Jugar otra vez» y «Volver al inicio» (la pantalla inicial del Chess Runner); sin mapa, poderes ni armario.
+**El final de una partida** (`components/runner-game-over`, estado `gameover`, con la barra de la app): solo al perder (sin corazones o con tres fallos). El monstruo que corría, por qué acabó, punto, ELO, resueltos y galletas, «Jugar otra vez» y «Volver al mapa» (la pantalla inicial del Chess Runner); sin mapa, poderes ni armario. **Salir a propósito** (la ✕ o «Salir» de la pausa) no pasa por aquí: vuelve al mapa (`quitToMap` → `backToMap`) y, si hay galletas en juego, antes lo confirma con un `ion-alert` que dice cuántas se pierden (`confirmQuit`).
 
 **El mapa** (`components/runner-world-map`, lo usa la pantalla inicial con `compact`): en la versión `compact`, **un solo mapa continuo**
 (`map-world.png`, 220×3156, de `tools/stream-assets/map_world.py`: las siete zonas de abajo —el Bosque— a arriba —la Guarida— con una
@@ -666,6 +680,11 @@ una facade). Las pantallas leen el store; los guards (`custom-plans.guard` y
 | Reflexión de cada partida (tags de lo mejor y a mejorar) y tags propios | Firestore (`Users/{uid}/gameReflections`, `…/gameTags`) | `GameReflectionService` → `GameReflectionRepository` |
 | Ajustes de análisis | `localStorage` | `GameAnalyticsService` |
 | Tamaño del tablero en escritorio | `localStorage` (`chessColate_board_size`) + variable CSS `--cc-board-size` | `BoardSizeService` |
+| **Sonido de la app encendido o apagado** (jugadas, acierto, error, poco tiempo y el jingle de las celebraciones; no la voz de Topo ni la música/efectos del Chess Runner) | **`localStorage`** (`chessColate_sound`: `'off'` si se apagó; por defecto suena), solo local | `SoundSettingsService` (`core/app`) → `SoundsService.setEnabled` y `CelebrationService` |
+| Menú lateral de escritorio contraído a solo iconos | `localStorage` (`chessColate_menu_collapsed`: `'true'` si se contrajo), solo local | `SideMenuService` |
+| **Mejor tiempo y mejor marca del Recorrido del caballo** (mejor tiempo de un recorrido completo, más casillas visitadas, recorridos completos) | **`localStorage`** (`chessColate_knight_tour_record`), solo local | `KnightTourStorageService` |
+| Partidas y ajustes de Coordenadas (récord por color sale de las partidas) | `localStorage` (`chessColate_coordinates_games`, `chessColate_coordinates_gameSettings`), solo local | `StorageService` de `features/coordinates` |
+| «Cómo se juega» ya leído en cada modo (Coordenadas, Topo, Caballo, Chess960, Racha) | `localStorage` (`chessColate_howto_<modo>`: `coordinates`, `topo`, `knight-tour`, `chess960`, `streak`), solo local | `HowToPlayService` (`shared/components/how-to-play`) |
 
 ### Cosas que no son obvias leyendo el código
 

@@ -40,6 +40,7 @@ export type AnalyticsEventName =
   | 'knight_tour_started'
   | 'knight_tour_completed'
   | 'chess960_position_changed'
+  | 'chess960_position_exported'
   | 'custom_plan_created'
   | 'custom_plan_updated'
   | 'public_plan_saved'

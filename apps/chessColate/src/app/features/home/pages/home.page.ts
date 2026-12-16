@@ -29,6 +29,7 @@ import { StreakStorageService } from '@features/records/services/streak-storage.
 import { WoodpeckerStorageService } from '@features/woodpecker/services/woodpecker-storage.service';
 import { homeSummary, WoodpeckerHomeSummary } from '@features/woodpecker/utils/woodpecker-home.util';
 import { Reto333StorageService } from '@features/records/services/reto333-storage.service';
+import { Reto333LauncherService } from '../services/reto333-launcher.service';
 
 import { ProfileService } from '@core/account/profile.service';
 
@@ -38,16 +39,24 @@ import { AppService } from '@core/app/app.service';
 import { NavbarComponent } from '@shared/components/navbar/navbar.component';
 import { TrainingMenuComponent } from '../containers/training-menu/training-menu.component';
 import { ChessRunnerBannerComponent } from '../components/chess-runner-banner/chess-runner-banner.component';
-import { OnboardingModalComponent, ONBOARDING_SEEN_KEY } from '@shared/components/onboarding-modal/onboarding-modal.component';
+import { OnboardingModalComponent, ONBOARDING_PLAY_ROLE, ONBOARDING_SEEN_KEY } from '@shared/components/onboarding-modal/onboarding-modal.component';
 import { BoardPuzzleComponent, BoardPuzzleSolutionComponent } from '@chesspark/board';
 import { PlanChartComponent } from '../../training/components/plan-chart/plan-chart.component';
+import { MoveFeedbackComponent } from '@shared/components/move-feedback/move-feedback.component';
+import { LoginComponent } from '@shared/components/login/login.component';
+import { lockClosedOutline, bulbOutline, play } from 'ionicons/icons';
 import { Capacitor } from '@capacitor/core';
 import { KingImagePipe } from '@shared/pipes/king-image.pipe';
+import { BoardOptionsButtonComponent } from '@shared/components/board-options/board-options-button.component';
+
+// Iconos del feedback del entrenamiento continuo («Ver la solución») y del modal de estadísticas del invitado
+addIcons({ lockClosedOutline, bulbOutline, play });
 
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [
+    BoardOptionsButtonComponent,
     KingImagePipe,
     IonContent,
     IonModal,
@@ -60,6 +69,7 @@ import { KingImagePipe } from '@shared/pipes/king-image.pipe';
     ChessRunnerBannerComponent,
     BoardPuzzleComponent,
     PlanChartComponent,
+    MoveFeedbackComponent,
   ],
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
@@ -84,6 +94,22 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
   isStatsModalOpen = false;
   infinityPlanProps = { planType: 'infinity' as PlanTypes } as Plan;
 
+  /** Con cuenta hay ELO por tema que dibujar; el invitado ve en el modal qué gana al iniciar sesión. */
+  get hasAccount(): boolean {
+    return !!this.profileService.getProfile?.uid;
+  }
+
+  /** «Iniciar sesión» desde el modal de estadísticas: lo cierra y abre el login. */
+  async openLoginFromStats() {
+    this.isStatsModalOpen = false;
+    const modal = await this.modalController.create({
+      component: LoginComponent,
+      cssClass: 'login-modal',
+      componentProps: { segmentEmailPassword: 'login' },
+    });
+    await modal.present();
+  }
+
   get infinityElo(): number | string {
     const profile = this.profileService.getProfile;
     // We cast to any to avoid strict type error since 'infinityTotal' might not be explicitly typed yet
@@ -107,6 +133,7 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
   private streakStorage = inject(StreakStorageService);
   private woodpeckerStorage = inject(WoodpeckerStorageService);
   private reto333Storage = inject(Reto333StorageService);
+  private reto333Launcher = inject(Reto333LauncherService);
 
   isInitialized = false;
   private initSubscription?: Subscription;
@@ -157,6 +184,11 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
       component: OnboardingModalComponent,
     });
     await modal.present();
+    // «Jugar» del último paso: un ejercicio a su nivel ya, sin elegir nada (el entrenamiento continuo)
+    const { role } = await modal.onDidDismiss();
+    if (role === ONBOARDING_PLAY_ROLE) {
+      await this.startInfinityPlan();
+    }
   }
 
   /** Marca del Reto 333, para la tarjeta de acceso. */
@@ -311,28 +343,8 @@ export class HomePage implements OnInit, ViewWillEnter, ViewWillLeave {
     this.router.navigate(['/woodpecker']);
   }
 
-  async startReto333Plan() {
-    const loader = await this.loadingController.create({
-      message: this.translocoService.translate('RETO_333.loading'),
-    });
-    await loader.present();
-
-    try {
-      const blocks: Block[] = await this.blockService.generateBlocksForPlan(
-        'reto333'
-      );
-
-      // Cargar puzzles iniciales
-      const puzzles = await this.blockService.getPuzzlesForBlock(blocks[0]);
-      blocks[0].puzzles = puzzles;
-
-      await this.planService.newPlan(blocks, 'reto333');
-
-      await loader.dismiss();
-      this.router.navigate(['/puzzles/training']);
-    } catch (error) {
-      await loader.dismiss();
-      console.error('Error al iniciar el reto 333:', error);
-    }
+  /** La fila «333»: arranca el reto (lo mismo que su opción del menú lateral). */
+  startReto333Plan(): Promise<void> {
+    return this.reto333Launcher.start();
   }
 }

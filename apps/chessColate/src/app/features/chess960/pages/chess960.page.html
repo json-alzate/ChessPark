@@ -18,7 +18,10 @@
             </ul>
           </div>
         </div>
-        <h2 class="text-2xl font-bold">{{ 'CHESS960.title' | transloco }}</h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold">{{ 'CHESS960.title' | transloco }}</h2>
+          <app-how-to-play-button mode="chess960" />
+        </div>
         <p class="text-sm text-base-content/70 mt-1">
           {{ 'CHESS960.description' | transloco }}
         </p>
@@ -27,14 +30,28 @@
       <!-- Body: 1 columna en mobile, 2 columnas en desktop -->
       <div class="lg:flex lg:justify-center lg:gap-8 lg:items-start">
 
-        <!-- COLUMNA IZQUIERDA: Tablero + controles -->
+        <!-- COLUMNA IZQUIERDA: Tablero + turno, reiniciar y girar -->
         <div class="cc-board-column cc-board-column--compact lg:flex-shrink-0">
 
+          @if (loadError) {
+          <!-- No llegaron las posiciones (sin conexión y sin caché) -->
+          <div class="card bg-base-100 shadow-sm mb-4" data-testid="chess960-error">
+            <div class="card-body items-center gap-3 py-12 text-center">
+              <h3 class="text-lg font-bold">{{ 'CHESS960.error.title' | transloco }}</h3>
+              <p class="text-sm text-base-content/70">{{ 'CHESS960.error.message' | transloco }}</p>
+              <button class="btn btn-primary font-bold" (click)="loadPositions()" data-testid="chess960-retry">
+                <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+                {{ 'CHESS960.error.retry' | transloco }}
+              </button>
+            </div>
+          </div>
+          } @else {
           <!-- Tablero -->
-          <div class="relative mb-4">
+          <div class="relative mb-2">
             @if (!isLoading) {
             <lib-chess960-board
               [boardConfig]="{ position: currentFen }"
+              (positionChange)="onPositionChange($event)"
             ></lib-chess960-board>
             <app-board-resize-handle [reserve]="240"></app-board-resize-handle>
             } @else {
@@ -44,13 +61,42 @@
             }
           </div>
 
+          @if (!isLoading) {
+          <div class="mb-4 flex items-center gap-2">
+            <p class="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold" aria-live="polite" data-testid="chess960-status">
+              <span class="size-3 shrink-0 rounded-full ring-1 ring-base-content/30"
+                [class.bg-white]="state.turn === 'w'" [class.bg-black]="state.turn === 'b'" aria-hidden="true"></span>
+              <span class="truncate">{{ statusKey | transloco }}</span>
+              @if (state.inCheck && !state.isCheckmate) {
+              <span class="badge badge-warning badge-sm font-bold">{{ 'CHESS960.board.check' | transloco }}</span>
+              }
+            </p>
+            <button class="btn btn-ghost h-11 gap-1 px-3 lg:h-9 lg:min-h-9" (click)="resetPosition()" [disabled]="state.plies === 0"
+              [attr.aria-label]="'CHESS960.board.resetLabel' | transloco" [title]="'CHESS960.board.resetLabel' | transloco"
+              data-testid="chess960-reset">
+              <ion-icon name="refresh-outline" class="text-xl" aria-hidden="true"></ion-icon>
+              <span class="hidden text-sm sm:inline">{{ 'CHESS960.board.reset' | transloco }}</span>
+            </button>
+            <button class="btn btn-ghost h-11 gap-1 px-3 lg:h-9 lg:min-h-9" (click)="flipBoard()"
+              [attr.aria-label]="'CHESS960.board.flipLabel' | transloco" [title]="'CHESS960.board.flipLabel' | transloco"
+              data-testid="chess960-flip">
+              <ion-icon name="swap-vertical-outline" class="text-xl" aria-hidden="true"></ion-icon>
+              <span class="hidden text-sm sm:inline">{{ 'CHESS960.board.flip' | transloco }}</span>
+            </button>
+            <app-board-options-button square />
+          </div>
+          }
+          }
+
         </div>
 
-        <!-- COLUMNA DERECHA: Controles + Instrucciones -->
-        <div class="lg:w-[360px] lg:flex-shrink-0">
+        <!-- COLUMNA DERECHA: cómo se juega, posición, llevarla a otra app y reglas -->
+        <div class="flex flex-col gap-4 lg:w-[360px] lg:flex-shrink-0">
 
-          <!-- Controles -->
-          <div class="card bg-base-100 shadow-sm mb-4">
+          <app-how-to-play mode="chess960" [steps]="howToSteps" />
+
+          <!-- Elegir la posición -->
+          <div class="card bg-base-100 shadow-sm">
             <div class="card-body">
               <div class="flex items-end gap-4">
                 <div class="form-control flex-1">
@@ -60,15 +106,17 @@
                   <input
                     id="chess960-position"
                     type="number"
+                    inputmode="numeric"
                     [(ngModel)]="currentPositionId"
                     (ngModelChange)="onIdChange()"
+                    [disabled]="loadError"
                     min="0"
                     max="959"
                     class="input input-bordered w-full"
                   />
                 </div>
-                <button class="btn btn-primary" (click)="randomizePosition()">
-                  <ion-icon name="shuffle-outline"></ion-icon>
+                <button class="btn btn-primary cc-press font-bold" (click)="randomizePosition()" [disabled]="loadError || isLoading">
+                  <ion-icon name="shuffle-outline" aria-hidden="true"></ion-icon>
                   {{ 'CHESS960.controls.randomButton' | transloco }}
                 </button>
               </div>
@@ -78,16 +126,44 @@
             </div>
           </div>
 
-          <!-- Instrucciones -->
+          @if (!loadError && !isLoading) {
+          <!-- Llevarla a otra app: FEN y Lichess -->
+          <div class="card bg-base-100 shadow-sm" data-testid="chess960-export">
+            <div class="card-body gap-3">
+              <h3 class="text-lg font-semibold">{{ 'CHESS960.export.title' | transloco }}</h3>
+              <code class="block select-all break-all rounded-lg bg-base-200 px-3 py-2 font-mono text-xs leading-relaxed"
+                data-testid="chess960-fen">{{ state.fen }}</code>
+              <div class="flex flex-wrap gap-2">
+                <button class="btn btn-outline btn-sm h-11 flex-1 lg:h-9" (click)="copyFen()" data-testid="chess960-copy-fen">
+                  <ion-icon [name]="copyStatus === 'copied' ? 'checkmark-outline' : 'copy-outline'" aria-hidden="true"></ion-icon>
+                  <span aria-live="polite">{{ (copyStatus === 'copied' ? 'CHESS960.export.copied' : 'CHESS960.export.copyFen') | transloco }}</span>
+                </button>
+                <a class="btn btn-outline btn-sm h-11 flex-1 lg:h-9" [href]="lichessUrl" target="_blank" rel="noopener noreferrer"
+                  (click)="onOpenLichess()" data-testid="chess960-lichess">
+                  <ion-icon name="open-outline" aria-hidden="true"></ion-icon>
+                  {{ 'CHESS960.export.openLichess' | transloco }}
+                </a>
+              </div>
+              @if (copyStatus === 'failed') {
+              <p class="text-xs text-error" role="alert">{{ 'CHESS960.export.copyFailed' | transloco }}</p>
+              } @else {
+              <p class="text-xs text-base-content/60">{{ 'CHESS960.export.hint' | transloco }}</p>
+              }
+            </div>
+          </div>
+          }
+
+          <!-- Reglas -->
           <div class="card bg-base-100 shadow-sm">
             <div class="card-body">
               <h3 class="text-lg font-semibold mb-2">
                 {{ 'CHESS960.rules.title' | transloco }}
               </h3>
-              <ul class="text-sm text-base-content/70 space-y-2">
+              <ul class="list-disc space-y-1.5 pl-5 text-sm text-base-content/70">
                 <li>{{ 'CHESS960.rules.p1' | transloco }}</li>
                 <li>{{ 'CHESS960.rules.p2' | transloco }}</li>
                 <li>{{ 'CHESS960.rules.p3' | transloco }}</li>
+                <li>{{ 'CHESS960.rules.p4' | transloco }}</li>
               </ul>
             </div>
           </div>

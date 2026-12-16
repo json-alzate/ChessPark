@@ -19,9 +19,13 @@ todas las condiciones, unos 800 ms después de ver el resultado aparece la
 tarjeta del sistema con las estrellas y el campo de comentario. Si no se
 cumplen, no pasa absolutamente nada.
 
-En **Ajustes** hay una sección nueva, *Apoya la app*, con una fila
-**"Califícanos ⭐"** que abre la ficha de la Play Store. Esta vía no tiene cuota
-ni espera: está siempre disponible.
+En **Ajustes** hay una sección, *Apoya la app*, con una fila **«Califícanos»**
+que abre la tienda de cada plataforma (`AppReviewService.openStoreListing`):
+la ficha de la Play Store en Android y, en iOS, la del App Store para escribir
+la reseña (`STORE_LINKS.appStore` + `?action=write-review`; mientras la app no
+esté publicada allí, la tarjeta nativa del sistema). En web la sección no se
+muestra (`canRateApp`): no hay ficha propia que abrir. En Android esta vía no
+tiene cuota ni espera.
 
 ## Cuándo se pide
 
@@ -147,7 +151,7 @@ Por eso a Google solo se le pide `requestReview()`; el "cuándo" es todo nuestro
 | **Puntos de disparo** | Solo el fin de rutina | Es donde ya se detecta el récord de ELO y donde vive el otro aviso, así que la exclusión mutua es trivial. Añadir Racha o Coordenadas multiplicaría los sitios a probar por poco a cambio. |
 | **Toggle para apagarlo** | No | El flujo es silencioso y de baja frecuencia por diseño; ofrecer un interruptor invita a buscarlo. |
 | **Reto 333** | Fuera | Termina en su propio modal y navega a home: no pasa por la pantalla de resultados. |
-| **Web/PWA** | Solo se cuentan las rutinas | El plugin no hace nada en web y llamarlo gastaría la espera de 90 días para nada. La fila de Ajustes sí funciona: abre la ficha web. |
+| **Web/PWA** | Solo se cuentan las rutinas | El plugin no hace nada en web y llamarlo gastaría la espera de 90 días para nada. La fila de Ajustes tampoco sale en web. |
 
 ## Bordes conocidos
 
@@ -158,7 +162,8 @@ Por eso a Google solo se le pide `requestReview()`; el "cuándo" es todo nuestro
   decidir no mostrarla. No hay forma de saberlo ni de forzarlo.
 - **iOS queda pendiente**: el plugin lo soporta (`SKStoreReviewController`) y la
   lógica es la misma, pero no se ha validado en dispositivo ni se ha revisado el
-  copy de la tienda. La fila de Ajustes apunta hoy a la Play Store.
+  copy de la tienda. La fila de Ajustes abre el App Store cuando `STORE_LINKS.appStore`
+  tenga la URL de la ficha; hasta entonces pide la tarjeta nativa (con su cuota).
 - **Si se borran los datos de la app** se pierden los contadores y el usuario
   vuelve a empezar el gate desde cero. Aceptable: no hay nada que valga la pena
   sincronizar a Firestore por esto.

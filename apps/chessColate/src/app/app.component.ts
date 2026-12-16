@@ -1,6 +1,8 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, inject } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, RouterLink, RouterLinkActive } from '@angular/router';
 import { isSwipeBackAllowed } from '@core/app/swipe-back.util';
+import { splitPaneWhen } from '@core/app/split-pane.util';
+import { SideMenuService } from '@core/app/side-menu.service';
 import { initializeApp } from 'firebase/app';
 import { Subscription } from 'rxjs';
 import { FirebaseCrashlytics } from '@capacitor-firebase/crashlytics';
@@ -30,11 +32,16 @@ import {
   libraryOutline,
   settingsOutline,
   statsChartOutline,
+  flashOutline,
+  eyeOffOutline,
+  chevronBackOutline,
+  logInOutline,
 } from 'ionicons/icons';
 import {
   IonMenu,
   IonIcon,
   IonRouterOutlet,
+  IonSplitPane,
   IonMenuToggle,
   ModalController,
   MenuController,
@@ -67,11 +74,16 @@ import { environment } from '@environments/environment';
 import { LoginComponent } from '@shared/components/login/login.component';
 import { ProfileModalComponent } from '@shared/components/profile-modal/profile-modal.component';
 import { countryFlag } from '@core/account/countries.util';
+import { LogoutConfirmService } from '@core/account/logout-confirm.service';
+import { Reto333LauncherService } from '@features/home/services/reto333-launcher.service';
 
 interface MenuOption {
   title: string;
   icon: string;
-  route: string;
+  /** Pantalla a la que lleva (enlace real, se llega con el teclado). */
+  route?: string;
+  /** Lo que hace si no tiene pantalla propia (el Reto 333 arranca directamente). */
+  action?: 'reto333';
   enabled: boolean;
   hideOnWeb?: boolean;
   /** Renderiza un separador visual encima de esta opción (inicio de grupo) */
@@ -100,7 +112,10 @@ type SessionUser = Parameters<ProfileService['checkProfile']>[0];
     IonMenu,
     IonIcon,
     IonRouterOutlet,
+    IonSplitPane,
     IonMenuToggle,
+    RouterLink,
+    RouterLinkActive,
     TranslocoPipe,
   ],
   templateUrl: './app.component.html',
@@ -110,6 +125,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   title = 'chess-colate';
 
   readonly isNativePlatform = Capacitor.isNativePlatform();
+
+  /**
+   * Cuándo el menú lateral se queda fijo a la izquierda (escritorio, ≥1280 px). `false` en las pantallas de
+   * juego a pantalla completa (ver `core/app/split-pane.util.ts`).
+   */
+  splitPaneWhen: string | false = false;
+
+  /** Menú fijo de escritorio contraído a solo iconos (se recuerda en el dispositivo). */
+  readonly sideMenu = inject(SideMenuService);
 
   /** Salida de rutas principal: se le apaga el gesto de volver en las pantallas con tablero. */
   @ViewChild(IonRouterOutlet) private routerOutlet?: IonRouterOutlet;
@@ -125,6 +149,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   userRecordsService = inject(UserRecordsService);
   modalController = inject(ModalController);
   menuController = inject(MenuController);
+  private logoutConfirm = inject(LogoutConfirmService);
+  private reto333Launcher = inject(Reto333LauncherService);
   // Datos del usuario
   profile: Profile | null = null;
   isAuthenticated = false;
@@ -138,11 +164,13 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private profilePromptShown = false;
 
   // Opciones del menú
-  // Organizadas por grupos lógicos (separados por `divider`):
+  // Organizadas por grupos lógicos (separados por `divider`), los mismos que el inicio
+  // (ver docs/decisions/0001-orden-menu-lateral.md):
   //  1. Inicio
-  //  2. Planes de puzzles (núcleo de la app): descubrir → crear → revisar
-  //  3. Ejercicios de entrenamiento
-  //  4. App y cuenta
+  //  2. Entrenar (núcleo de la app): descubrir → crear → revisar
+  //  3. Estudio
+  //  4. Retos: todos los modos de juego sueltos
+  //  5. App y cuenta
   menuOptions: MenuOption[] = [
     // --- Inicio ---
     {
@@ -152,7 +180,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       enabled: true,
     },
 
-    // --- Planes de puzzles ---
+    // --- Entrenar ---
     {
       title: 'PUBLIC_PLANS.title',
       icon: 'globe-outline',
@@ -176,7 +204,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // --- Estudio ---
     {
-      title: 'ANALYTICS.title',
+      title: 'MENU.navigation.analytics',
       icon: 'stats-chart-outline',
       route: '/analytics',
       enabled: true,
@@ -190,14 +218,14 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       enabled: true,
     },
 
-    // --- Ejercicios de entrenamiento ---
+    // --- Retos ---
     {
       title: 'STREAK.title',
       icon: 'flame-outline',
       route: '/streak',
       enabled: true,
       divider: true,
-      section: 'MENU.sections.practice',
+      section: 'MENU.sections.challenges',
     },
     {
       title: 'WOODPECKER.title',
@@ -209,6 +237,18 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       title: 'CHESS_RUNNER.title',
       icon: 'footsteps-outline',
       route: '/chess-runner',
+      enabled: true,
+    },
+    {
+      title: 'MENU.navigation.reto333',
+      icon: 'flash-outline',
+      action: 'reto333',
+      enabled: true,
+    },
+    {
+      title: 'TOPO.title',
+      icon: 'eye-off-outline',
+      route: '/topo',
       enabled: true,
     },
     {
@@ -290,6 +330,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       'download-outline': downloadOutline,
       'settings-outline': settingsOutline,
       'stats-chart-outline': statsChartOutline,
+      'flash-outline': flashOutline,
+      'eye-off-outline': eyeOffOutline,
+      'chevron-back-outline': chevronBackOutline,
+      'log-in-outline': logInOutline,
     });
     this.initApp();
   }
@@ -307,6 +351,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.splitPaneWhen = splitPaneWhen(this.router.url);
+
     // Screen tracking: registrar cada cambio de ruta como screen_view.
     // GA4 no capta la navegación SPA dentro de una sola Activity/ViewController.
     this.routerSubscription = this.router.events
@@ -314,6 +360,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe((e) => {
         this.analyticsService.logScreenView(screenNameFromUrl(e.urlAfterRedirects));
         this.updateSwipeBack(e.urlAfterRedirects);
+        this.splitPaneWhen = splitPaneWhen(e.urlAfterRedirects);
       });
 
     // Suscribirse al perfil del usuario
@@ -621,6 +668,16 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     await modal.present();
   }
 
+  /** La cabecera del menú (foto y nombre) abre el perfil, como la de la barra (que se oculta con el menú fijo). */
+  async openProfile(): Promise<void> {
+    await this.menuController.close('side-menu');
+    const modal = await this.modalController.create({
+      component: ProfileModalComponent,
+      cssClass: 'profile-modal',
+    });
+    await modal.present();
+  }
+
   /** La foto del perfil no cargó (p. ej. la de Google caducó): se muestran las iniciales. */
   onPhotoError(): void {
     this.photoURL = '';
@@ -638,25 +695,23 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       .then((modal) => modal.present());
   }
 
-  /**
-   * Navega a una ruta específica y cierra el menú lateral
-   */
-  navigateTo(route: string) {
-    this.router.navigate([route]).then(() => {
-      this.menuController.close('side-menu');
-    });
+  /** Tras tocar una opción con enlace: el enlace navega y el menú se cierra. */
+  closeSideMenu() {
+    void this.menuController.close('side-menu');
   }
 
-  /**
-   * Cierra la sesión del usuario y cierra el menú lateral
-   */
-  logout() {
-    this.authService.logout().subscribe(() => {
-      console.log('Sesión cerrada');
-      this.router.navigate(['/home']).then(() => {
-        this.menuController.close('side-menu');
-      });
-    });
+  /** Una opción sin pantalla propia: cierra el menú y hace lo suyo. */
+  async runMenuAction(action: MenuOption['action']) {
+    await this.menuController.close('side-menu');
+    if (action === 'reto333') {
+      await this.reto333Launcher.start();
+    }
+  }
+
+  /** «Cerrar sesión»: pide confirmación (la misma que en Ajustes) y cierra el menú. */
+  async logout() {
+    await this.menuController.close('side-menu');
+    await this.logoutConfirm.confirmAndLogout();
   }
 
   /**

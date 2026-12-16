@@ -99,9 +99,10 @@
         [class.w-6]="$index === currentSlide"
         [class.bg-primary]="$index === currentSlide"
         [class.w-2]="$index !== currentSlide"
-        [class.bg-base-300]="$index !== currentSlide"
+        [class.bg-base-content/30]="$index !== currentSlide"
         (click)="goTo($index)"
-        [attr.aria-label]="'slide ' + ($index + 1)"></button>
+        [attr.aria-current]="$index === currentSlide ? 'step' : null"
+        [attr.aria-label]="'ONBOARDING.goToStep' | transloco: { step: $index + 1, total: slides.length }"></button>
       }
     </div>
 
@@ -114,10 +115,13 @@
       </button>
       }
       <div class="flex-1"></div>
-      <button type="button" class="btn btn-primary font-bold shadow-sm" (click)="next()">
+      <button type="button" class="btn btn-primary font-bold shadow-sm cc-press" (click)="next()" data-testid="onboarding-next">
+        @if (isLastSlide) {
+        <ion-icon name="play" class="text-base" aria-hidden="true"></ion-icon>
+        }
         {{ (isLastSlide ? 'ONBOARDING.start' : 'ONBOARDING.next') | transloco }}
         @if (!isLastSlide) {
-        <ion-icon name="arrow-forward" class="text-base"></ion-icon>
+        <ion-icon name="arrow-forward" class="text-base" aria-hidden="true"></ion-icon>
         }
       </button>
     </div>

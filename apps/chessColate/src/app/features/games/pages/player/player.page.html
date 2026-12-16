@@ -9,13 +9,13 @@
         <div class="breadcrumbs text-sm mb-1">
           <ul>
             <li>
-              <a (click)="goToHome()" class="cursor-pointer gap-1">
+              <a routerLink="/home" class="cursor-pointer gap-1">
                 <ion-icon name="home-outline" class="h-4 w-4"></ion-icon>
                 <span>{{ 'MENU.navigation.home' | transloco }}</span>
               </a>
             </li>
             <li>
-              <a (click)="goToCatalog()" class="cursor-pointer gap-1">
+              <a routerLink="/games" class="cursor-pointer gap-1">
                 <ion-icon name="library-outline" class="h-4 w-4"></ion-icon>
                 <span>{{ 'GAMES.title' | transloco }}</span>
               </a>
@@ -39,9 +39,9 @@
           </div>
 
           @if (!isUserPgn && !loading) {
-            <button class="btn btn-ghost btn-sm btn-circle shrink-0" (click)="confirmDelete()"
+            <button type="button" class="btn btn-ghost btn-circle size-11 lg:size-9 shrink-0" (click)="confirmDelete()"
               [attr.aria-label]="'GAMES.delete' | transloco">
-              <ion-icon name="trash-outline" class="text-xl opacity-60"></ion-icon>
+              <ion-icon name="trash-outline" class="text-xl opacity-60" aria-hidden="true"></ion-icon>
             </button>
           }
         </div>
@@ -63,8 +63,12 @@
           }
         </div>
       } @else if (error) {
-        <div class="bg-base-100 border border-base-content/10 rounded-box p-6 text-center">
+        <div class="bg-base-100 border border-base-content/10 rounded-box p-6 text-center" role="alert">
           <p class="text-sm opacity-70">{{ 'GAMES.openFailed' | transloco }}</p>
+          <button type="button" class="btn btn-primary btn-sm mt-4" (click)="retry()" data-testid="collection-retry">
+            <ion-icon name="refresh-outline" class="text-lg" aria-hidden="true"></ion-icon>
+            {{ 'GAMES.retry' | transloco }}
+          </button>
         </div>
       } @else {
 
@@ -72,39 +76,40 @@
         <div class="lg:flex lg:items-center lg:gap-3 lg:mb-4">
 
         <!-- Modo TV: el corazón de la pantalla -->
-        <button class="btn btn-primary btn-block mb-4 lg:w-auto lg:mb-0 lg:px-6" (click)="startTv()"
+        <button type="button" class="btn btn-primary btn-block mb-4 lg:w-auto lg:mb-0 lg:px-6" (click)="startTv()"
           [disabled]="visibleGames.length === 0">
           <ion-icon name="play-outline" class="text-xl"></ion-icon>
           {{ 'GAMES.watchTv' | transloco }}
         </button>
 
         <!-- Búsqueda por rival -->
-        <label class="input input-bordered input-sm flex items-center gap-2 mb-3 lg:mb-0 lg:flex-1">
-          <ion-icon name="search-outline" class="opacity-60"></ion-icon>
+        <label class="input input-bordered h-11 lg:input-sm flex items-center gap-2 mb-3 lg:mb-0 lg:flex-1">
+          <ion-icon name="search-outline" class="opacity-60" aria-hidden="true"></ion-icon>
           <input type="text" class="grow" [(ngModel)]="filters.opponent"
+            [attr.aria-label]="'GAMES.searchOpponent' | transloco"
             (ngModelChange)="applyFilters()"
             [placeholder]="'GAMES.searchOpponent' | transloco" />
         </label>
 
         <!-- Filtros -->
         <div class="flex flex-wrap gap-1.5 mb-4 lg:mb-0">
-          <button class="btn btn-xs" [class.btn-primary]="filters.result === 'all' && filters.color === 'all'"
+          <button type="button" class="btn btn-sm cc-tap" [class.btn-primary]="filters.result === 'all' && filters.color === 'all'" [attr.aria-pressed]="filters.result === 'all' && filters.color === 'all'"
             (click)="setResultFilter('all'); setColorFilter('all')">
             {{ 'GAMES.filters.all' | transloco }}
           </button>
-          <button class="btn btn-xs" [class.btn-primary]="filters.result === 'won'"
+          <button type="button" class="btn btn-sm cc-tap" [class.btn-primary]="filters.result === 'won'" [attr.aria-pressed]="filters.result === 'won'"
             (click)="setResultFilter('won')">
             {{ 'GAMES.filters.won' | transloco }}
           </button>
-          <button class="btn btn-xs" [class.btn-primary]="filters.result === 'drawn'"
+          <button type="button" class="btn btn-sm cc-tap" [class.btn-primary]="filters.result === 'drawn'" [attr.aria-pressed]="filters.result === 'drawn'"
             (click)="setResultFilter('drawn')">
             {{ 'GAMES.filters.drawn' | transloco }}
           </button>
-          <button class="btn btn-xs" [class.btn-primary]="filters.color === 'white'"
+          <button type="button" class="btn btn-sm cc-tap" [class.btn-primary]="filters.color === 'white'" [attr.aria-pressed]="filters.color === 'white'"
             (click)="setColorFilter('white')">
             {{ 'GAMES.filters.white' | transloco }}
           </button>
-          <button class="btn btn-xs" [class.btn-primary]="filters.color === 'black'"
+          <button type="button" class="btn btn-sm cc-tap" [class.btn-primary]="filters.color === 'black'" [attr.aria-pressed]="filters.color === 'black'"
             (click)="setColorFilter('black')">
             {{ 'GAMES.filters.black' | transloco }}
           </button>
@@ -120,7 +125,7 @@
           <ul class="flex flex-col divide-y divide-base-content/10 lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0">
             @for (game of pagedGames; track game.index) {
               <li>
-                <button class="w-full text-left py-3 px-1 lg:px-4 lg:bg-base-100 lg:border lg:border-base-content/10 lg:rounded-box" (click)="openGame(game)">
+                <button type="button" class="w-full text-left py-3 px-1 lg:px-4 lg:bg-base-100 lg:border lg:border-base-content/10 lg:rounded-box" (click)="openGame(game)">
                   <div class="flex items-baseline justify-between gap-3">
                     <span class="text-sm font-medium truncate">
                       {{ game.white }} – {{ game.black }}
@@ -138,7 +143,7 @@
           </ul>
 
           @if (hasMore) {
-            <button class="btn btn-ghost btn-sm btn-block mt-3" (click)="showMore()">
+            <button type="button" class="btn btn-ghost btn-block mt-3" (click)="showMore()">
               {{ 'GAMES.showMore' | transloco }}
             </button>
           }

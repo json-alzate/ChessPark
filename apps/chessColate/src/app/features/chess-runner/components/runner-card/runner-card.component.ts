@@ -257,11 +257,11 @@ const ARMOR_PIECES = 4;
   <dl class="-mt-1 flex w-full max-w-xs gap-2" data-testid="fell-breakdown"
     [attr.aria-label]="'CHESS_RUNNER.fell.breakdown' | transloco: { lost: card.lost ?? 0, cost: card.cost }">
     <div class="flex-1 rounded-xl bg-base-100 px-2 py-2 ring-1 ring-base-content/10" [class.opacity-50]="!(card.lost ?? 0)">
-      <dt class="text-[10px] font-bold uppercase tracking-wide text-base-content/60">{{ 'CHESS_RUNNER.fell.stakeLabel' | transloco }}</dt>
+      <dt class="text-xs font-bold uppercase tracking-wide text-base-content/60">{{ 'CHESS_RUNNER.fell.stakeLabel' | transloco }}</dt>
       <dd class="text-lg font-extrabold tabular-nums text-error">−{{ card.lost ?? 0 | cookies }}</dd>
     </div>
     <div class="flex-1 rounded-xl bg-base-100 px-2 py-2 ring-1 ring-base-content/10" [class.opacity-50]="!card.cost">
-      <dt class="text-[10px] font-bold uppercase tracking-wide text-base-content/60">{{ 'CHESS_RUNNER.fell.purseLabel' | transloco }}</dt>
+      <dt class="text-xs font-bold uppercase tracking-wide text-base-content/60">{{ 'CHESS_RUNNER.fell.purseLabel' | transloco }}</dt>
       <dd class="text-lg font-extrabold tabular-nums text-error">−{{ card.cost | cookies }}</dd>
     </div>
   </dl>

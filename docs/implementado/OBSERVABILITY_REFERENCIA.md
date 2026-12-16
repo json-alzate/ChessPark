@@ -81,6 +81,7 @@ legible). El resto son **acciones semánticas**. Nombres y params en `snake_case
 | `knight_tour_started` | empieza knight tour | `start_position` | `knight-tour.page.ts` |
 | `knight_tour_completed` | completa o game over | `completed`, `time_seconds`, `visited_count`, `start_position` | `knight-tour.page.ts` |
 | `chess960_position_changed` | cambia/aleatoriza posición | `position_id`, `source` (`manual`/`random`) | `chess960.page.ts` |
+| `chess960_position_exported` | copia el FEN o abre en Lichess | `position_id`, `target` (`fen`/`lichess`) | `chess960.page.ts` |
 | `custom_plan_created` | crea rutina personalizada | `plan_uid`, `is_public`, `blocks_count` | `custom-plans.service.ts` |
 | `custom_plan_updated` | edita rutina personalizada | `plan_uid`, `is_public` | `custom-plans.service.ts` |
 | `public_plan_saved` | guarda/quita una pública | `plan_uid`, `saved` | `public-plans.component.ts` |

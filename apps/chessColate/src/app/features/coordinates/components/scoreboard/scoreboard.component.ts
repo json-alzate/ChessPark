@@ -23,6 +23,9 @@ export class ScoreboardComponent {
     color: 'w' | 'b';
   }> = [];
 
+  /** Mejor puntaje con cada color entre todas las partidas (la lista de arriba solo trae las 5 mejores). */
+  @Input() bestByColor: Record<'w' | 'b', number> | null = null;
+
   @Input() userStats = {
     totalGames: 0,
     bestScore: 0,
@@ -38,6 +41,7 @@ export class ScoreboardComponent {
    * @returns Mejor puntaje para ese color
    */
   getBestScoreByColor(color: 'w' | 'b'): number {
+    if (this.bestByColor) return this.bestByColor[color];
     const colorGames = this.bestScores.filter((game) => game.color === color);
     return colorGames.length > 0
       ? Math.max(...colorGames.map((g) => g.score))

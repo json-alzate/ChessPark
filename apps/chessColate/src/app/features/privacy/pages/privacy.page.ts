@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -14,7 +14,7 @@ addIcons({ homeOutline });
   templateUrl: './privacy.page.html',
   styleUrls: ['./privacy.page.scss'],
   standalone: true,
-  imports: [IonContent, IonIcon, NavbarComponent],
+  imports: [RouterLink, IonContent, IonIcon, NavbarComponent],
 })
 export class PrivacyPage {
   constructor(private router: Router) {}

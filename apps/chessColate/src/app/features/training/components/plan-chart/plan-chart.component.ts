@@ -9,6 +9,7 @@ import { Profile, Plan, PlanElos } from '@chesspark/models';
 import { AppService } from '@core/app/app.service';
 import { ProfileService } from '@core/account/profile.service';
 import { PlansElosService } from '@features/training/services/plans-elos.service';
+import { themeColor } from '@core/app/theme-colors';
 
 @Component({
   selector: 'app-plan-chart',
@@ -44,29 +45,42 @@ export class PlanChartComponent implements OnInit, AfterViewInit {
   segment: 'themesUp' | 'themesDown' | 'themesItems' | 'openingsUp' | 'openingsDown' | 'openingsItems' = 'themesUp';
   isLoading = true;
 
-  options = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        display: false,
-      }
-    },
-    scales: {
-      r: {
-        angleLines: {
-          color: '#bf811c',
-        },
-        ticks: {
-          color: 'white',
-          backdropColor: 'transparent',
-          callback: function (value: any) {
-            return value.toString();
+  /** Opciones de las gráficas con los colores del tema activo (los fijos se perdían en los temas claros). */
+  options = this.buildOptions();
+
+  private buildOptions() {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: 8 },
+      plugins: {
+        legend: {
+          display: false,
+        }
+      },
+      scales: {
+        r: {
+          angleLines: {
+            color: themeColor('--cc-elo', 0.6, 'rgba(232, 168, 87, 0.6)'),
+          },
+          grid: {
+            color: themeColor('--color-base-content', 0.12, 'rgba(255, 255, 255, 0.12)'),
+          },
+          pointLabels: {
+            color: themeColor('--color-base-content', 0.8, '#d1d5db'),
+            font: { size: 12 },
+          },
+          ticks: {
+            color: themeColor('--color-base-content', 0.7, '#9ca3af'),
+            backdropColor: 'transparent',
+            callback: function (value: any) {
+              return value.toString();
+            }
           }
         }
       }
-    }
-  };
+    };
+  }
 
   constructor() {
     Chart.register(...registerables);
@@ -124,6 +138,7 @@ export class PlanChartComponent implements OnInit, AfterViewInit {
 
     // Construir todos los gráficos después de un pequeño delay para asegurar que los canvas estén renderizados
     setTimeout(() => {
+      this.options = this.buildOptions();
       this.buildThemesUpChart();
       this.buildThemesDownChart();
       this.buildOpeningsUpChart();
@@ -143,10 +158,10 @@ export class PlanChartComponent implements OnInit, AfterViewInit {
         labels: this.themesLabels.slice(0, 7),
         datasets: [
           {
-            label: 'Elo',
+            label: 'ELO',
             data: this.themesElos.slice(0, 7),
-            backgroundColor: 'rgba(47, 223, 117, 0.2)',
-            borderColor: 'rgba(41, 196, 103, 0.2)',
+            backgroundColor: themeColor('--color-success', 0.2, 'rgba(47, 223, 117, 0.2)'),
+            borderColor: themeColor('--color-success', 0.7, 'rgba(41, 196, 103, 0.7)'),
             borderWidth: 1,
           }
         ]
@@ -166,10 +181,10 @@ export class PlanChartComponent implements OnInit, AfterViewInit {
         labels: this.themesLabels.slice(-7),
         datasets: [
           {
-            label: 'Elo',
+            label: 'ELO',
             data: this.themesElos.slice(-7),
-            backgroundColor: 'rgba(255, 73, 97, 0.2)',
-            borderColor: 'rgba(224, 64, 85, 0.2)',
+            backgroundColor: themeColor('--color-error', 0.2, 'rgba(255, 73, 97, 0.2)'),
+            borderColor: themeColor('--color-error', 0.7, 'rgba(224, 64, 85, 0.7)'),
             borderWidth: 1,
           }
         ]
@@ -189,10 +204,10 @@ export class PlanChartComponent implements OnInit, AfterViewInit {
         labels: this.openingsLabels.slice(0, 7),
         datasets: [
           {
-            label: 'Elo',
+            label: 'ELO',
             data: this.openingsElos.slice(0, 7),
-            backgroundColor: 'rgba(47, 223, 117, 0.2)',
-            borderColor: 'rgba(41, 196, 103, 0.2)',
+            backgroundColor: themeColor('--color-success', 0.2, 'rgba(47, 223, 117, 0.2)'),
+            borderColor: themeColor('--color-success', 0.7, 'rgba(41, 196, 103, 0.7)'),
             borderWidth: 1,
           }
         ]
@@ -212,16 +227,21 @@ export class PlanChartComponent implements OnInit, AfterViewInit {
         labels: this.openingsLabels.slice(-7),
         datasets: [
           {
-            label: 'Elo',
+            label: 'ELO',
             data: this.openingsElos.slice(-7),
-            backgroundColor: 'rgba(255, 73, 97, 0.2)',
-            borderColor: 'rgba(224, 64, 85, 0.2)',
+            backgroundColor: themeColor('--color-error', 0.2, 'rgba(255, 73, 97, 0.2)'),
+            borderColor: themeColor('--color-error', 0.7, 'rgba(224, 64, 85, 0.7)'),
             borderWidth: 1,
           }
         ]
       },
       options: this.options
     });
+  }
+
+  /** La pestaña «Temas» está activa (con cualquiera de sus tres vistas). */
+  get isThemes(): boolean {
+    return this.segment.startsWith('themes');
   }
 
   setSegment(segment: typeof this.segment) {
