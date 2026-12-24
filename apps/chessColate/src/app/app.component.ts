@@ -53,11 +53,12 @@ import { TranslocoPipe } from '@jsverse/transloco';
 // Services
 import { AuthService } from '@core/account/auth.service';
 import { ProfileService } from '@core/account/profile.service';
+import { LanguageService } from '@core/app/language.service';
 import { UserRecordsService } from '@features/records/services/user-records.service';
 import { FirestoreConnection } from '@core/firestore/firestore-connection.service';
 import { PwaService } from '@core/app/pwa.service';
 import { AnalyticsService } from '@core/analytics/analytics.service';
-import { screenNameFromUrl } from '@core/analytics/analytics-events.util';
+import { eloBucket, screenNameFromUrl } from '@core/analytics/analytics-events.util';
 import { TrainingReminderService } from '@features/reminders/services/training-reminder.service';
 import { RevenueCatService, LogLevel } from '@chesspark/revenuecat';
 import { Capacitor } from '@capacitor/core';
@@ -141,6 +142,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   router = inject(Router);
   authService = inject(AuthService);
   profileService = inject(ProfileService);
+  private languageService = inject(LanguageService);
   firestoreConnection = inject(FirestoreConnection);
   pwaService = inject(PwaService);
   revenueCat = inject(RevenueCatService);
@@ -368,6 +370,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       (profile) => {
         this.profile = profile;
         this.isAuthenticated = !!profile;
+        // Segmentación de la analítica: con o sin sesión y tramo de elo (solo se envían si cambian)
+        void this.analyticsService.setUserProperty('signed_in', profile ? 'yes' : 'no');
+        void this.analyticsService.setUserProperty('elo_bucket', eloBucket(profile?.elo));
 
         if (profile) {
           this.displayName = profile.name || '';
@@ -414,6 +419,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     // Observabilidad: habilitar Analytics/Crashlytics tras inicializar Firebase.
     // Analytics web necesita el firebase app ya inicializado.
     await this.analyticsService.setEnabled(environment.analyticsEnabled);
+    // El idioma se fija antes que Firebase (main.ts): en web hay que reenviarlo ahora
+    void this.analyticsService.setUserProperty('app_lang', this.languageService.getCurrentLang());
     if (Capacitor.isNativePlatform()) {
       try {
         await FirebaseCrashlytics.setEnabled({ enabled: environment.crashlyticsEnabled });

@@ -46,7 +46,11 @@ export type AnalyticsEventName =
   | 'public_plan_saved'
   | 'language_changed'
   | 'profile_updated'
+  | 'donation_viewed'
+  | 'donation_started'
   | 'donation_completed'
+  | 'login'
+  | 'sign_up'
   | 'training_reminder_prompt_shown'
   | 'training_reminder_enabled'
   | 'training_reminder_disabled'
@@ -78,6 +82,15 @@ export type AnalyticsEventName =
   | 'game_analytics_synced'
   | 'game_analytics_disconnected'
   | 'game_analytics_filtered';
+
+/**
+ * User properties (GA4) para segmentar los informes. Hay que registrarlas
+ * también como dimensiones personalizadas en la consola de GA4.
+ * - `signed_in`: 'yes' | 'no'
+ * - `app_lang`: idioma activo de la app
+ * - `elo_bucket`: tramo del elo del perfil (ver `eloBucket`); vacío sin sesión
+ */
+export type UserPropertyName = 'signed_in' | 'app_lang' | 'elo_bucket';
 
 /** Valores primitivos admitidos por GA4 como parámetros de evento. */
 export type AnalyticsParams = Record<string, string | number | boolean>;
@@ -148,13 +161,21 @@ export class AnalyticsService {
     }
   }
 
-  /** Define una user property para segmentación. */
-  async setUserProperty(key: string, value: string | null): Promise<void> {
+  /** Último valor enviado por cada user property: no se reenvía si no cambió. */
+  private readonly userProperties = new Map<UserPropertyName, string | null>();
+
+  /** Define una user property para segmentación (solo la manda si cambió). */
+  async setUserProperty(key: UserPropertyName, value: string | null): Promise<void> {
     if (!environment.analyticsEnabled) {
+      return;
+    }
+    if (this.userProperties.has(key) && this.userProperties.get(key) === value) {
       return;
     }
     try {
       await FirebaseAnalytics.setUserProperty({ key, value });
+      // Solo se recuerda si se envió: en web falla hasta que Firebase está inicializado
+      this.userProperties.set(key, value);
     } catch (error) {
       console.warn(`[Analytics] setUserProperty(${key}) falló:`, error);
     }

@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
+import { AnalyticsService } from '@core/analytics/analytics.service';
+
 export type SupportedLang = 'en' | 'es';
 
 /** Clave usada para persistir el idioma en localStorage (usuarios invitados) */
@@ -13,10 +15,15 @@ const LANG_STORAGE_KEY = 'chessColate_lang';
 export class LanguageService {
 
   private translocoService = inject(TranslocoService);
+  private analyticsService = inject(AnalyticsService);
 
   constructor() {
-    // El idioma del documento sigue al de la app: los lectores de pantalla lo usan para elegir la voz
-    this.translocoService.langChanges$.subscribe((lang) => document.documentElement.setAttribute('lang', lang));
+    this.translocoService.langChanges$.subscribe((lang) => {
+      // El idioma del documento sigue al de la app: los lectores de pantalla lo usan para elegir la voz
+      document.documentElement.setAttribute('lang', lang);
+      // Segmentación de la analítica por idioma
+      void this.analyticsService.setUserProperty('app_lang', lang);
+    });
   }
 
   /**

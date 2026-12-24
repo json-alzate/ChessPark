@@ -18,6 +18,7 @@ import {
   sendPasswordResetEmail as firebaseSendPasswordResetEmail,
   createUserWithEmailAndPassword as firebaseCreateUserWithEmailAndPassword,
   signInWithCredential,
+  getAdditionalUserInfo,
   initializeAuth,
   indexedDBLocalPersistence
 } from 'firebase/auth';
@@ -25,6 +26,8 @@ import { getApp } from 'firebase/app';
 
 // rxjs
 import { from, Subject } from 'rxjs';
+
+import { AnalyticsService } from '@core/analytics/analytics.service';
 
 // State management
 import { 
@@ -42,6 +45,7 @@ export class AuthService implements IAuthService {
 
   private auth!: Auth;
   private translocoService = inject(TranslocoService);
+  private analyticsService = inject(AnalyticsService);
 
   constructor(
     private platform: Platform,
@@ -89,6 +93,9 @@ export class AuthService implements IAuthService {
     } else {
       userCredential = await this.loginWithGoogleWeb();
     }
+    if (userCredential) {
+      this.logAuthEvent(userCredential, 'google');
+    }
     return userCredential;
   }
 
@@ -113,7 +120,10 @@ export class AuthService implements IAuthService {
    */
   async createUserWithEmailAndPassword(email: string, password: string) {
     const auth = this.setAuth();
-    return firebaseCreateUserWithEmailAndPassword(auth, email, password).catch((error: any) => {
+    return firebaseCreateUserWithEmailAndPassword(auth, email, password).then((credential) => {
+      this.logAuthEvent(credential, 'password');
+      return credential;
+    }).catch((error: any) => {
       let message = this.translocoService.translate('AUTH.errors.registerError');
       if (error.code === 'auth/email-already-in-use') {
         message = this.translocoService.translate('AUTH.errors.emailInUse');
@@ -132,7 +142,9 @@ export class AuthService implements IAuthService {
    */
   async signInWithEmailAndPassword(email: string, password: string) {
     const auth = this.setAuth();
-    return signInWithEmailAndPassword(auth, email, password);
+    const credential = await signInWithEmailAndPassword(auth, email, password);
+    this.logAuthEvent(credential, 'password');
+    return credential;
   }
 
   /**
@@ -153,6 +165,15 @@ export class AuthService implements IAuthService {
    */
   logout() {
     return from(this.auth.signOut());
+  }
+
+  /**
+   * Analítica de acceso: `sign_up` si la cuenta es nueva, `login` si ya existía
+   * (nombres reservados de GA4, con `method`).
+   */
+  private logAuthEvent(credential: UserCredential, method: 'google' | 'password'): void {
+    const isNewUser = getAdditionalUserInfo(credential)?.isNewUser ?? false;
+    void this.analyticsService.logEvent(isNewUser ? 'sign_up' : 'login', { method });
   }
 
   /**

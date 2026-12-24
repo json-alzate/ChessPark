@@ -103,6 +103,14 @@ export class DonationPage implements OnInit, OnDestroy {
     this.profileSub?.unsubscribe();
   }
 
+  /** Embudo de donación: cada vez que se entra a la página (Ionic la reutiliza, por eso no en ngOnInit). */
+  ionViewDidEnter() {
+    void this.analyticsService.logEvent('donation_viewed', {
+      platform: this.isNativePlatform ? 'native' : 'web',
+      signed_in: this.isAuthenticated,
+    });
+  }
+
   async openLogin() {
     const modal = await this.modalController.create({
       component: LoginComponent,
@@ -167,6 +175,12 @@ export class DonationPage implements OnInit, OnDestroy {
       this.showToast(this.t('optionUnavailable'), 'danger');
       return;
     }
+
+    void this.analyticsService.logEvent('donation_started', {
+      value: option.amount,
+      currency: packageToPurchase.product?.currencyCode ?? '',
+      item_id: packageToPurchase.identifier,
+    });
 
     const loading = await this.loadingController.create({
       message: this.t('processing'),

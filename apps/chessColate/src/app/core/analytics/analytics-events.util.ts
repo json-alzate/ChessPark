@@ -112,3 +112,16 @@ export function screenNameFromUrl(url: string): string {
   if (path === '' || path === '/') return 'Inicio';
   return path;
 }
+
+/**
+ * Tramo de elo para la user property `elo_bucket`. Tramos anchos a propósito:
+ * GA4 segmenta mejor con pocos valores y el tramo no cambia en cada ejercicio.
+ */
+export function eloBucket(elo: number | null | undefined): string | null {
+  if (!elo || elo <= 0) return null;
+  if (elo < 800) return 'lt800';
+  if (elo < 1200) return '800-1199';
+  if (elo < 1600) return '1200-1599';
+  if (elo < 2000) return '1600-1999';
+  return '2000plus';
+}
