@@ -72,8 +72,13 @@ y el versionado sigue [SemVer](https://semver.org/lang/es/) para `versionName`.
   se queda para que veas la solución o el patrón).
 - **Reproductor de partidas en escritorio:** las flechas del teclado recorren la partida y Inicio y Fin saltan a
   los extremos.
+- **Analítica para medir quién vuelve y qué usa** (ver [PLAN_MEDICION.md](./PLAN_MEDICION.md)): eventos `login` y
+  `sign_up` (con `method`), embudo de donación (`donation_viewed` → `donation_started` → `donation_completed`) y
+  *user properties* `signed_in`, `app_lang` y `elo_bucket` para segmentar los informes.
 
 ### Corregido
+- **Chips sin aire:** desde el menú lateral fijo, las insignias, botones y campos de DaisyUI perdían el relleno y el
+  borde (el `--border` del `ion-split-pane` pisaba el del tema). Vuelven a tener su aire en toda la app.
 - **Descargas de ejercicios sin jsDelivr:** el reintento de una descarga que falla por red, tiempo o error del
   servidor va a un espejo (`raw.githubusercontent.com`) con el mismo archivo; con jsDelivr caído o colgado los
   ejercicios cargan igual (un 404 no consulta el espejo).

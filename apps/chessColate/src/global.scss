@@ -403,7 +403,15 @@ body.cc-board-resizing {
   --side-width: 260px;
   --side-min-width: 260px;
   --side-max-width: 260px;
-  --border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  /* Ionic define `--border` en el split-pane como borde completo («1px solid …») y toda la app lo hereda;
+     DaisyUI usa esa misma variable como grosor (`1px`) para calcular rellenos y bordes de insignias,
+     botones y campos. Si llega el borde completo esas cuentas no valen y los chips se quedan sin aire.
+     Se devuelve el valor del tema y la línea del menú se pinta aparte, abajo. */
+  --border: inherit;
+
+  > ion-menu.split-pane-side.menu-pane-visible {
+    border-inline-end: var(--border) solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  }
 }
 
 .cc-split-pane.split-pane-visible {
@@ -796,15 +804,6 @@ ion-modal.board-options-modal .board-options-sheet {
 
 .cc-stat-value {
   @apply text-2xl leading-tight font-black tabular-nums;
-}
-
-/* Las insignias pequeñas de DaisyUI quedan con el texto pegado al borde: un poco más de aire en toda la app */
-.badge-sm {
-  padding-inline: 0.625rem;
-}
-
-.badge-xs {
-  padding-inline: 0.4375rem;
 }
 
 /* Chip de dato (piezas, color, ELO del ejercicio): una cápsula con aire, no una insignia apretada */
