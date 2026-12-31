@@ -171,7 +171,7 @@
   },
   "TRAINING": {
     "noPuzzles": {"title": "We couldn't load the exercises", "message": "Check your connection and try again."},
-    "feedback": {"good": "Nice!", "bad": "That's not the best move", "timeOut": "Time's up"},
+    "failed": {"retry": "Retry", "solution": "See solution", "next": "Next"}, "feedback": {"good": "Nice!", "bad": "That's not the best move", "timeOut": "Time's up"},
     "blocks": {"chip": "Block {{current}}/{{total}}", "sessionTime": "Time left in the block"},
     "continuousStats": {
       "guestTitle": "Your strong and weak themes",
@@ -382,6 +382,7 @@
     "loginToSeeElo": "Log in to see your ELO",
     "record": "Record",
     "puzzlesPlayed": "Exercises played",
+    "puzzlesPlayedHint": "Open each block to see its boards and tap one to review the solution.",
     "statistics": "Statistics of the session",
     "playPlan": "Go to home",
     "loadMore": "Load more",
@@ -392,7 +393,7 @@
     "sessionDone": "Session finished",
     "newRecord": "New record!",
     "achievement": {"perfect": "Perfect session!", "great": "Great session!"},
-    "stats": {"solved": "Solved", "accuracy": "Accuracy", "time": "Time", "elo": "ELO"},
+    "stats": {"solved": "Solved", "accuracy": "Accuracy", "elo": "ELO"},
     "blockScore": "{{solved}} of {{played}} solved",
     "guestElo": "Log in to keep your ELO: every session moves it and you see how much you gained.",
     "loginRequired": {
@@ -1037,6 +1038,7 @@
     "controls": {"flip": "Flip the board", "start": "Go to start", "previous": "Previous move", "next": "Next move", "end": "Go to end", "close": "Close"},
     "game": {
       "turn": "Your turn",
+      "retryTurn": "Try it again",
       "findBestMove": "Find the best move for the",
       "continue": "Continue…"
     },

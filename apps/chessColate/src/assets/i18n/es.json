@@ -171,7 +171,7 @@
   },
   "TRAINING": {
     "noPuzzles": {"title": "No pudimos traer los ejercicios", "message": "Revisa tu conexión e inténtalo de nuevo."},
-    "feedback": {"good": "¡Bien!", "bad": "Ese no es el mejor movimiento", "timeOut": "Se acabó el tiempo"},
+    "failed": {"retry": "Reintentar", "solution": "Ver solución", "next": "Siguiente"}, "feedback": {"good": "¡Bien!", "bad": "Ese no es el mejor movimiento", "timeOut": "Se acabó el tiempo"},
     "blocks": {"chip": "Bloque {{current}}/{{total}}", "sessionTime": "Tiempo que queda del bloque"},
     "continuousStats": {
       "guestTitle": "Tus temas fuertes y débiles",
@@ -382,6 +382,7 @@
     "loginToSeeElo": "Inicia sesión para ver tu ELO",
     "record": "Récord",
     "puzzlesPlayed": "Ejercicios jugados",
+    "puzzlesPlayedHint": "Abre cada bloque para ver sus tableros y toca uno para repasar la solución.",
     "statistics": "Estadísticas de la sesión",
     "playPlan": "Ir al inicio",
     "loadMore": "Cargar más",
@@ -392,7 +393,7 @@
     "sessionDone": "Sesión terminada",
     "newRecord": "¡Nuevo récord!",
     "achievement": {"perfect": "¡Sesión perfecta!", "great": "¡Muy buena sesión!"},
-    "stats": {"solved": "Aciertos", "accuracy": "Acierto", "time": "Tiempo", "elo": "ELO"},
+    "stats": {"solved": "Aciertos", "accuracy": "Acierto", "elo": "ELO"},
     "blockScore": "{{solved}} de {{played}} resueltos",
     "guestElo": "Inicia sesión para guardar tu ELO: cada sesión lo mueve y ves cuánto subiste.",
     "loginRequired": {
@@ -1037,6 +1038,7 @@
     "controls": {"flip": "Girar el tablero", "start": "Ir al inicio", "previous": "Jugada anterior", "next": "Jugada siguiente", "end": "Ir al final", "close": "Cerrar"},
     "game": {
       "turn": "Tu turno",
+      "retryTurn": "Inténtalo otra vez",
       "findBestMove": "Encuentra el mejor movimiento para las",
       "continue": "Continúa…"
     },

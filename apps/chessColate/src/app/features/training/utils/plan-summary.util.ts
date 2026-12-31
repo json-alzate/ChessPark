@@ -15,8 +15,6 @@ export interface PlanSummary {
   played: number;
   /** Porcentaje de acierto, de 0 a 100 y redondeado. `null` si no se jugó ningún ejercicio. */
   accuracy: number | null;
-  /** Segundos jugando: la suma del tiempo de cada ejercicio (sin presentaciones ni soluciones). */
-  seconds: number;
   blocks: BlockScore[];
 }
 
@@ -28,7 +26,7 @@ export const MIN_PUZZLES_FOR_ACHIEVEMENT = 3;
 /** Acierto (en %) a partir del cual la sesión cuenta como muy buena. */
 export const GREAT_SESSION_ACCURACY = 80;
 
-/** Cuenta aciertos, acierto y tiempo de una sesión a partir de sus bloques. */
+/** Cuenta aciertos y acierto de una sesión a partir de sus bloques. */
 export function summarizePlan(plan: Pick<Plan, 'blocks'>): PlanSummary {
   const blocks = (plan.blocks ?? []).map((block) => {
     const played = block.puzzlesPlayed ?? [];
@@ -36,15 +34,10 @@ export function summarizePlan(plan: Pick<Plan, 'blocks'>): PlanSummary {
   });
   const solved = blocks.reduce((sum, b) => sum + b.solved, 0);
   const played = blocks.reduce((sum, b) => sum + b.played, 0);
-  const seconds = (plan.blocks ?? []).reduce(
-    (sum, block) => sum + (block.puzzlesPlayed ?? []).reduce((s, p) => s + (p.resolvedTime > 0 ? p.resolvedTime : 0), 0),
-    0
-  );
   return {
     solved,
     played,
     accuracy: played > 0 ? Math.round((solved / played) * 100) : null,
-    seconds,
     blocks,
   };
 }

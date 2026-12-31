@@ -24,7 +24,7 @@
 
     <!-- Tablero -->
     <div class="flex justify-center px-2 w-full flex-shrink-0 lg:flex-1 lg:items-center lg:flex">
-      <div id="boardPuzzleSolution" class="board-puzzle-solution"></div>
+      <div #boardContainer class="board-puzzle-solution"></div>
     </div>
 
     <!-- Controles de navegación: en móvil, botones de 44 px (lo mínimo cómodo para el dedo) repartidos a lo ancho -->
@@ -100,6 +100,12 @@
             <ion-icon name="checkmark-circle-outline" class="text-xl"></ion-icon>
             <span class="font-semibold">{{ 'PUZZLE_SOLUTION.feedback.goodDone' | transloco }}</span>
           </div>
+        } @else if (isPlaying) {
+          <!-- Reproduciendo la solución (también al abrir con «Ver solución») -->
+          <div role="status" class="alert">
+            <ion-icon name="bulb-outline" class="text-xl"></ion-icon>
+            <span class="font-semibold">{{ 'PUZZLE_SOLUTION.feedback.solutionShown' | transloco }}</span>
+          </div>
         } @else if (okTextShow) {
           <div role="alert" class="alert alert-success">
             <ion-icon name="thumbs-up-outline" class="text-xl"></ion-icon>
@@ -120,7 +126,7 @@
           <div role="alert" class="alert">
             <ion-icon name="information-circle-outline" class="text-xl"></ion-icon>
             <div>
-              <div class="font-semibold">{{ 'PUZZLE_SOLUTION.game.turn' | transloco }}</div>
+              <div class="font-semibold">{{ (failedResult ? 'PUZZLE_SOLUTION.game.retryTurn' : 'PUZZLE_SOLUTION.game.turn') | transloco }}</div>
               <div class="text-sm opacity-70">
                 {{ 'PUZZLE_SOLUTION.game.findBestMove' | transloco }}
                 @if (piecePathKingTurn === 'wK.svg') {
@@ -166,10 +172,12 @@
           </div>
         }
 
-        <!-- Timer -->
+        <!-- Timer: solo cuando se juega; al abrir con «Ver solución» no mide nada -->
+        @if (startWith !== 'solution') {
         <div class="text-center">
           <span class="text-3xl font-bold tabular-nums">{{ time | secondsToMinutesSeconds }}</span>
         </div>
+        }
 
         <!-- Cerrar: neutro mientras se resuelve; al terminar es la única acción que queda -->
         <button

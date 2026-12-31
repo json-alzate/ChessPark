@@ -56,6 +56,7 @@ import {
   bulbOutline,
   homeOutline,
   refreshOutline,
+  arrowForward,
 } from 'ionicons/icons';
 
 // models
@@ -301,6 +302,12 @@ export class TrainingPage implements OnInit, OnDestroy {
    * fallado y solo después se pasa al bloque siguiente.
    */
   private isSolutionOpen = false;
+  /**
+   * Se falló un ejercicio de un bloque con solución: bajo el tablero se ve el aviso con
+   * «Reintentar», «Ver solución» y «Siguiente», y la sesión espera a que el usuario elija
+   * (con el reloj del bloque en pausa). `null` mientras se juega.
+   */
+  failedResult: 'bad' | 'timeOut' | null = null;
   forceStopTimerInPuzzleBoard = false;
   streamSolutionActive = false;
 
@@ -394,6 +401,7 @@ export class TrainingPage implements OnInit, OnDestroy {
       bulbOutline,
       homeOutline,
       refreshOutline,
+      arrowForward,
     });
 
     // El reloj solo avisa; qué hacer al vencer (esperar a que se cierre una
@@ -856,7 +864,7 @@ export class TrainingPage implements OnInit, OnDestroy {
 
     const block = this.plan.blocks[this.currentIndexBlock];
     if (block.showPuzzleSolution) {
-      this.showSolution();
+      this.holdOnFailure(puzzleStatus);
     } else if (block.streamSolution) {
       this.activateStreamSolution();
     } else {
@@ -904,7 +912,9 @@ export class TrainingPage implements OnInit, OnDestroy {
    * quien llama decida qué pasa al cerrarse. Los temas van traducidos porque
    * el modal del tablero vive en una librería sin acceso al catálogo.
    */
-  private async openSolutionModal() {
+  private async openSolutionModal(
+    options: { startWith?: 'practice' | 'solution'; failedResult?: 'bad' | 'timeOut' | null } = {}
+  ) {
     const themesTranslated = this.puzzleToPlay.themes.map((theme) =>
       this.appService.getNameThemePuzzleByValue(theme)
     );
@@ -915,6 +925,8 @@ export class TrainingPage implements OnInit, OnDestroy {
       componentProps: {
         puzzle: this.puzzleToPlay,
         themesTranslated,
+        startWith: options.startWith ?? 'practice',
+        failedResult: options.failedResult ?? null,
       },
     });
 
@@ -1050,7 +1062,48 @@ export class TrainingPage implements OnInit, OnDestroy {
     }
   }
 
-  async showSolution() {
+  /**
+   * Un fallo en un bloque con solución no abre nada por su cuenta: el tablero se queda con la
+   * jugada fallada, el reloj del bloque se para y el usuario elige qué hacer
+   * (`retryFailedPuzzle`, `showFailedSolution` o `nextAfterFailure`). Cuenta como solución en
+   * curso para que el fin de tiempo del bloque espere a que elija.
+   */
+  private holdOnFailure(result: 'bad' | 'timeOut') {
+    this.failedResult = result;
+    this.isSolutionOpen = true;
+    this.forceStopTimerInPuzzleBoard = true;
+    if (this.plan.blocks[this.currentIndexBlock].time !== -1) {
+      this.pauseBlockTimer();
+    }
+  }
+
+  /** «Reintentar»: el ejercicio fallado otra vez, en el modal, con pistas y sin contar. */
+  retryFailedPuzzle() {
+    void this.showSolution('practice');
+  }
+
+  /** «Ver solución»: el modal se abre reproduciendo la solución. */
+  showFailedSolution() {
+    void this.showSolution('solution');
+  }
+
+  /** «Siguiente»: se deja el ejercicio fallado y sigue la sesión. */
+  nextAfterFailure() {
+    if (!this.failedResult || this.isFailedModalOpen) {
+      return;
+    }
+    this.resumeAfterSolution();
+  }
+
+  /** El modal de solución abierto desde el aviso de fallo (para no abrir dos). */
+  private isFailedModalOpen = false;
+
+  async showSolution(startWith: 'practice' | 'solution' = 'practice') {
+    // Una sola solución a la vez: una segunda encima tapa la primera
+    if (this.isFailedModalOpen) {
+      return;
+    }
+    this.isFailedModalOpen = true;
     // Se marca antes de cualquier espera: mientras el modal se crea y aparece
     // el cronómetro del bloque puede vencer, y necesita saber que hay una
     // solución en curso para no abrir la presentación del bloque encima.
@@ -1060,25 +1113,34 @@ export class TrainingPage implements OnInit, OnDestroy {
       this.pauseBlockTimer();
     }
 
-    const modal = await this.openSolutionModal();
+    const modal = await this.openSolutionModal({ startWith, failedResult: this.failedResult });
 
     modal.onDidDismiss().then(() => {
-      this.isSolutionOpen = false;
-
-      // El tiempo del bloque se acabó mientras se veía la solución: primero la
-      // solución, y ahora sí el cambio de bloque.
-      if (this.blockTimeExpired) {
-        this.playNextBlock();
-        return;
-      }
-
-      this.forceStopTimerInPuzzleBoard = false;
-      // Asegurar que el mensaje de ajedrez a la ciegas se muestre si aplica
-      this.selectPuzzleToPlay();
-      if (this.plan.blocks[this.currentIndexBlock].time !== -1) {
-        this.resumeBlockTimer();
-      }
+      this.isFailedModalOpen = false;
+      // Visto el ejercicio (reintentado o con su solución), la sesión sigue sola
+      this.resumeAfterSolution();
     });
+  }
+
+  /**
+   * Fin de la pausa por un fallo: se quita el aviso y sigue la sesión. Si el tiempo del bloque
+   * se acabó mientras tanto, primero la solución y ahora sí el cambio de bloque.
+   */
+  private resumeAfterSolution() {
+    this.failedResult = null;
+    this.isSolutionOpen = false;
+
+    if (this.blockTimeExpired) {
+      this.playNextBlock();
+      return;
+    }
+
+    this.forceStopTimerInPuzzleBoard = false;
+    // Asegurar que el mensaje de ajedrez a la ciegas se muestre si aplica
+    this.selectPuzzleToPlay();
+    if (this.plan.blocks[this.currentIndexBlock].time !== -1) {
+      this.resumeBlockTimer();
+    }
   }
 
   endPlan() {
@@ -1148,6 +1210,7 @@ export class TrainingPage implements OnInit, OnDestroy {
     this.isDropdownOpen = false;
     this.blockTimeExpired = false;
     this.isSolutionOpen = false;
+    this.failedResult = null;
     this.timeLeftBlock = 0;
     this.eloChanges = [];
     this.isInitialized = false;
@@ -1181,6 +1244,7 @@ export class TrainingPage implements OnInit, OnDestroy {
     this.isDropdownOpen = false;
     this.blockTimeExpired = false;
     this.isSolutionOpen = false;
+    this.failedResult = null;
 
     // Resetear variables del componente y la posición de la sesión (el plan
     // se conserva: así un null posterior del store no manda a inicio)

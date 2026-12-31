@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, Input, Output, EventEmitter, Renderer2, inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, Input, Output, EventEmitter, Renderer2, inject, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 // rxjs
@@ -56,12 +56,29 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
 
   @Input() puzzle!: Puzzle;
   @Input() themesTranslated: string[] = [];
+  /**
+   * Cómo empieza el modal: `practice` deja el ejercicio listo para jugarlo (con pista y ayudas);
+   * `solution` lo abre reproduciendo la solución, para quien pidió verla.
+   */
+  @Input() startWith: 'practice' | 'solution' = 'practice';
+  /**
+   * El ejercicio se acaba de fallar (jugada equivocada o tiempo agotado): el aviso de arriba lo
+   * dice y pide intentarlo otra vez, en vez de un «Tu turno» como si empezara de cero.
+   */
+  @Input() failedResult: 'bad' | 'timeOut' | null = null;
 
   @Output() close = new EventEmitter<void>();
 
   soundsService = inject(SoundsService);
   private modalController = inject(ModalController);
   private renderer = inject(Renderer2);
+
+  /**
+   * Contenedor del tablero de este modal. Se busca por referencia y no por id: si llegan a
+   * convivir dos modales de solución, el id repetido hacía que el segundo pintara su tablero
+   * dentro del primero y se quedara en blanco.
+   */
+  @ViewChild('boardContainer', { static: true }) boardContainer!: ElementRef<HTMLElement>;
 
   board!: Chessboard;
   chessInstance = new Chess();
@@ -155,8 +172,11 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
 
   ngAfterViewInit() {
     // Esperar a que el elemento esté en el DOM antes de construir el tablero
-    setTimeout(() => {
-      this.buildBoard(this.puzzle.fen);
+    setTimeout(async () => {
+      await this.buildBoard(this.puzzle.fen);
+      if (this.startWith === 'solution' && !this.closeCancelMoves) {
+        await this.startMoves();
+      }
     }, 0);
   }
 
@@ -349,7 +369,7 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
     this.chessInstance.load(this.puzzle.fen);
     this.piecePathKingTurn = this.chessInstance.turn() === 'b' ? 'wK.svg' : 'bK.svg';
 
-    this.board = await createChessboard(document.getElementById('boardPuzzleSolution') as HTMLElement, {
+    this.board = await createChessboard(this.boardContainer.nativeElement, {
       highlightCheck: true,
       position: fen,
       extensions: [
@@ -363,10 +383,11 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
 
     this.turnRoundBoard(this.chessInstance.turn() === 'b' ? 'w' : 'b');
     this.fenToCompareAndPlaySound = this.puzzle.fen;
-    this.getMoves();
+    await this.getMoves();
   }
 
-  getMoves() {
+  /** Prepara la solución y hace la primera jugada (la del rival); resuelve cuando ya está en el tablero. */
+  async getMoves() {
     this.currentMoveNumber = 0;
     this.allowMoveArrows = false;
 
@@ -383,7 +404,7 @@ export class BoardPuzzleSolutionComponent implements OnInit, AfterViewInit, OnDe
     this.totalMoves = this.arrayFenSolution.length - 1;
 
     // ejecutar primera jugada
-    this.puzzleMoveResponse();
+    await this.puzzleMoveResponse();
   }
 
   async validateMove() {

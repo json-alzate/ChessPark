@@ -171,6 +171,29 @@
 
       <!-- COLUMNA DERECHA: Info del jugador -->
       <div class="flex flex-col gap-2 p-4 lg:p-0 lg:pt-2 lg:w-[360px] lg:flex-shrink-0">
+        @if (failedResult) {
+        <!-- Fallo en un bloque con solución: la sesión espera aquí a que se elija qué hacer -->
+        <div class="flex flex-col gap-2" data-testid="training-failed">
+          <!-- Qué pasó y la acción principal en la misma fila: se ve sin bajar aunque la pantalla sea corta -->
+          <div class="flex items-center justify-between gap-2">
+            <app-move-feedback class="cc-pop min-w-0" mode="inline" [result]="failedResult" />
+            <button class="cc-press btn btn-primary shrink-0 font-bold shadow-md" (click)="nextAfterFailure()" data-testid="training-failed-next">
+              <span>{{ 'TRAINING.failed.next' | transloco }}</span>
+              <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button class="btn btn-outline font-bold" (click)="retryFailedPuzzle()" data-testid="training-failed-retry">
+              <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+              <span>{{ 'TRAINING.failed.retry' | transloco }}</span>
+            </button>
+            <button class="btn btn-outline font-bold" (click)="showFailedSolution()" data-testid="training-failed-solution">
+              <ion-icon name="bulb-outline" aria-hidden="true"></ion-icon>
+              <span>{{ 'TRAINING.failed.solution' | transloco }}</span>
+            </button>
+          </div>
+        </div>
+        } @else {
         <div class="flex items-center gap-3">
           <img
             [src]="playerColor | kingImage"
@@ -190,6 +213,7 @@
             </span>
           </div>
         </div>
+        }
         <!-- Progreso de la sesión: elo del usuario y lo que sumó o restó cada
              puzzle. La píldora sin número es el puzzle que se está jugando.
              Solo con sesión: sin ella el elo no se guarda y no avanzaría. -->

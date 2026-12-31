@@ -33,7 +33,6 @@ import { LoginComponent } from '@shared/components/login/login.component';
 import { NavbarComponent } from '@shared/components/navbar/navbar.component';
 import { ReminderPermissionModalComponent } from '@features/reminders/containers/reminder-permission-modal/reminder-permission-modal.component';
 import { planImage } from '@features/training/config/training-plans.config';
-import { SecondsToMinutesSecondsPipe } from '@chesspark/common-utils';
 import { CelebrationService } from '@shared/celebration/celebration.service';
 import {
   PlanAchievement,
@@ -75,7 +74,6 @@ import { EloDeltaComponent } from '@shared/components/elo-delta/elo-delta.compon
     NavbarComponent,
     CountUpComponent,
     EloDeltaComponent,
-    SecondsToMinutesSecondsPipe,
   ],
   templateUrl: './plan-played.page.html',
   styleUrl: './plan-played.page.scss',
@@ -115,6 +113,13 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
   puzzlesPerPage = 4;
   showMoreButtons: { [blockIndex: number]: boolean } = {};
   userPuzzlesToShowInBoards: { [blockIndex: number]: UserPuzzle[] } = {};
+  /**
+   * Bloques desplegados en «Ejercicios jugados». El primero empieza abierto: así se ve que cada
+   * fila guarda los tableros de sus ejercicios y que se pueden abrir.
+   */
+  openBlocks: { [blockIndex: number]: boolean } = {};
+  /** Cuántos puntos de resultado caben en la cabecera de un bloque antes de resumir con «+n». */
+  readonly MAX_RESULT_DOTS = 12;
   eloTotal: number = 0;
   // Puntos que subió (+) o bajó (-) el ELO total en esta rutina.
   // null cuando el plan no guardó el ELO inicial (planes antiguos del historial).
@@ -178,6 +183,7 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
           this.plan = null;
           this.userPuzzlesToShowInBoards = {};
           this.showMoreButtons = {};
+          this.openBlocks = {};
         }
       });
 
@@ -216,6 +222,7 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
             this.eloReady = this.getTotalElo();
             void this.celebrateResult(plan.uid);
 
+            this.openBlocks = { 0: true };
             this.plan.blocks.forEach((block, blockIndex) => {
               // Inicialmente carga 4 tableros por bloque
               this.userPuzzlesToShowInBoards[blockIndex] =
@@ -244,6 +251,7 @@ export class PlanPlayedPage implements OnInit, OnDestroy {
               this.hasHadPlan = true;
               this.setSummary(planFromHistory);
               this.getTotalElo();
+              this.openBlocks = { 0: true };
               this.plan.blocks.forEach((block, blockIndex) => {
                 this.userPuzzlesToShowInBoards[blockIndex] =
                   block.puzzlesPlayed.slice(0, this.puzzlesPerPage);

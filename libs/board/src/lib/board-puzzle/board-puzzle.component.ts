@@ -288,8 +288,12 @@ export class BoardPuzzleComponent implements OnInit, AfterViewInit, OnDestroy {
   // (PuzzleEngine) y qué hacer cuando se acepta una jugada (validarla contra la solución).
   private handleMoveInput = createMoveInputHandler({
     board: () => this.board,
-    destinationsFrom: (square) => this.engine.movesFrom(square).map((move) => move.to),
-    tryMove: (from, to, promotion) => this.engine.tryMove(from, to, promotion),
+    // Con el ejercicio ya terminado (tiempo agotado, fallo o resuelto) el tablero no acepta más
+    // jugadas: una jugada que llegaba justo después del fin de tiempo daba un segundo resultado
+    // del mismo ejercicio y abría otra solución encima de la primera.
+    destinationsFrom: (square) =>
+      this.isPlaying ? this.engine.movesFrom(square).map((move) => move.to) : [],
+    tryMove: (from, to, promotion) => this.isPlaying && this.engine.tryMove(from, to, promotion),
     fen: () => this.engine.fen,
     showLastMove: () => this.showLastMove(),
     clearArrows: () => this.board.removeArrows(),

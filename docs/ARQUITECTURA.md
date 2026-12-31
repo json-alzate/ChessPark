@@ -292,6 +292,10 @@ El más largo y el que más cuesta seguir. En orden:
    - suena el efecto y se ve el aviso del resultado sobre el tablero (`flashFeedback` →
      `app-move-feedback`, el mismo que usa el entrenamiento continuo del inicio: borde y píldora
      durante ~1 s, sin frenar el ejercicio siguiente); según el bloque: muestra solución, la reproduce o sigue.
+     «Muestra solución» (`showPuzzleSolution`) no abre nada solo: `holdOnFailure` deja el tablero con el fallo, para el
+     reloj del bloque y pone bajo el tablero el aviso con «Siguiente», «Reintentar» (el modal `BoardPuzzleSolutionComponent`
+     con `startWith: 'practice'` y `failedResult`, que titula «Inténtalo otra vez») y «Ver solución» (`startWith: 'solution'`,
+     el modal se abre reproduciéndola). Al cerrar el modal o pulsar «Siguiente», `resumeAfterSolution` sigue la sesión.
      En el `reto333` un fallo termina el reto en un solo paso: `showReto333Alert()` guarda el intento
      (`Reto333StorageService.saveAttempt`) y abre el resultado, que lleva «Ver solución» como botón.
 7. `session.nextStepAfterPuzzle()` decide: otro ejercicio / siguiente bloque /
@@ -303,7 +307,7 @@ El más largo y el que más cuesta seguir. En orden:
    dispositivo (`PlanStorageService`), llama a
    `TrainingReminderService.onSessionCompleted()` (reprograma el recordatorio),
    suma "veces jugado" si es custom, limpia recursos y navega a `plan-played`.
-   El resumen calcula su marcador (aciertos, % y tiempo jugando) con `summarizePlan` (`utils/plan-summary.util.ts`)
+   El resumen calcula su marcador (aciertos y %; sin tiempo, que ya lo fija la rutina) con `summarizePlan` (`utils/plan-summary.util.ts`)
    a partir del plan guardado, así que el invitado también lo ve; solo el ELO y las estadísticas por tema piden cuenta.
 
 **Salir a medias** (`onExitTraining()`): en continuo se sale directo; en una sesión por bloques se confirma
